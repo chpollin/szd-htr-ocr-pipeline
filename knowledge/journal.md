@@ -31,6 +31,13 @@ Nothing open.
 
 ## Einträge
 
+### 2026-11-28 SZD-Lesungen in denselben Bildregionen verglichen
+
+- Anlass: Den explorativen Vergleich mit archivierter HTR und neuen Bildlesungen reproduzierbar machen.
+- Befund: Die Normalisierung nach dem Annotationsprotokoll verändert bei der Nachrechnung sowohl den Zeichennenner als auch die Zahl der Zeichenoperationen. Eine handschriftliche Kataloglesung blieb ungeklärt und ging als Ausschluss ein.
+- Geändert: `pipeline/score_frozen_regions.py`, Regressionstests und [[transcription-verification]].
+- Belege: Der lokale Wiederholungslauf prüfte die Hashes der Bildzuweisungen, verglich die zugeordneten Textintervalle und schrieb beim erneuten Aufruf denselben JSON-Bericht.
+
 ### 2026-11-28 Aussage zur Bildbindung präzisiert
 
 - Die Bildbindung aus dem Freeze gleicht die gespeicherte Scan-ID mit dem lokalen Bild ab und hasht die Bilddatei beim Einfrieren. Ein historischer Bildhash für den Vergleich mit der Eingabe des ursprünglichen HTR-Laufs fehlt. Die [[transcription-verification#Eingefrorene menschlich bestätigte Vergleichsfassungen]] hält die Prüfgrenze fest.

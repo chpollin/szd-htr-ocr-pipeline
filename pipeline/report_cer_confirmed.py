@@ -27,7 +27,6 @@ import argparse
 import json
 from pathlib import Path
 
-from config import RESULTS_BASE
 from evaluate import normalize_text
 
 SKIP_DIRS = frozenset({"groundtruth", "test"})
@@ -97,6 +96,8 @@ def with_rates(totals: dict[str, dict]) -> dict[str, dict]:
 
 
 def main() -> None:
+    from config import RESULTS_BASE
+
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--json", action="store_true", help="print the rows as JSON")
     args = parser.parse_args()
