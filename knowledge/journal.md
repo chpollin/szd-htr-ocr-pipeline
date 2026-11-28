@@ -31,6 +31,10 @@ Nothing open.
 
 ## Einträge
 
+### 2026-11-28 Aussage zur Bildbindung präzisiert
+
+- Die Bildbindung aus dem Freeze gleicht die gespeicherte Scan-ID mit dem lokalen Bild ab und hasht die Bilddatei beim Einfrieren. Ein historischer Bildhash für den Vergleich mit der Eingabe des ursprünglichen HTR-Laufs fehlt. Die [[transcription-verification#Eingefrorene menschlich bestätigte Vergleichsfassungen]] hält die Prüfgrenze fest.
+
 ### 2026-11-28 Menschlich bestätigte Vergleichsfassungen eingefroren
 
 - Anlass: Auftrag zur Wiederverwendung geprüfter SZD-Texte im agentischen Qualitätslauf.
