@@ -547,3 +547,13 @@ python pipeline/audit_scan_inventory.py --backup BACKUP --tei-schema SCHEMA --ou
 Der Bericht bestimmt die erwarteten physischen Scan-IDs aus den METS-Quelldateien und gleicht sie mit der lokalen Bildliste ab. Bei fehlender METS-Datei werden bekannte lokale Bilder als eigener Nenner ausgewiesen. Katalogobjekte ohne lokales Backup behalten den Status eines unbekannten Seitennenners. Das Inventar zählt fehlende HTR- und Page-JSON-Seiten, Platzhalter, fehlende oder abweichende Faksimilebindungen und unlesbare TEI. Ein Eingabefehler erzeugt einen strukturierten Befund und führt zu Rückgabecode 2.
 
 Die Arbeitsliste kennzeichnet physische Scans mit technischen Auffälligkeiten. Die reproduzierbare Kontrollstichprobe aus unauffälligen Seiten ist für die Sichtung am Faksimile bestimmt. Bereits gespeicherte Modell- und Reviewangaben beschreiben den Quellenstand. Eine neue fachliche Beurteilung braucht eine Sichtung der betreffenden Textregion. Für einen Vorher-nachher-Vergleich wird dieselbe Region gegen eine unabhängig erstellte Referenz gemessen. Der Bericht sichert Dateihashes der geprüften Eingaben und des verwendeten Schemas, wenn eines angegeben ist.
+
+## Eingefrorene menschlich bestätigte Vergleichsfassungen
+
+```sh
+python pipeline/freeze_confirmed_reference.py --inventory INVENTAR --out REFERENZ --include-text
+```
+
+Das Skript bindet die im Inventar bestätigten Ergebnisdateien an ihren SHA-256-Stand. Der Export enthält pro Scan die Referenzlesung, den Rohtext soweit archiviert, die Bildbindung und getrennte Hashes für Rohtext und normalisierten Text. Die CER-Normalisierung folgt der bestehenden Auswertung. Fehlt die archivierte Modellfassung, kennzeichnet der Export die Verwendung der unverändert bestätigten Fassung als Annahme. Aus einem Freigabestatus allein lässt sich keine unabhängig erstellte Lesung ableiten.
+
+Für neue Vergleiche denselben Bildausschnitt in Referenz, archivierter Modellfassung und neuer Lesung verwenden. Unsichere Bereiche oder widersprüchliche Bildbindungen bleiben sichtbar. Die Referenzdatei mit den Texten liegt im lokalen Arbeitsbestand.

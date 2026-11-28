@@ -31,6 +31,13 @@ Nothing open.
 
 ## Einträge
 
+### 2026-11-28 Menschlich bestätigte Vergleichsfassungen eingefroren
+
+- Anlass: Auftrag zur Wiederverwendung geprüfter SZD-Texte im agentischen Qualitätslauf.
+- Befund: Der eingefrorene Bestand hält 63 Objekte mit 329 gespeicherten Scans fest. 240 Seiten enthalten auswertbaren Text und 239 haben eine passende lokale Bildbindung. Die Quelle der Baseline ist je Seite gekennzeichnet.
+- Geändert: `pipeline/freeze_confirmed_reference.py`, Regressionstests und [[transcription-verification#Eingefrorene menschlich bestätigte Vergleichsfassungen]].
+- Belege: Zwei identische Exporte und die Regressionstests für geprüfte Stände, Scanbindung und veraltete Hashes.
+
 ### 2026-11-28 Physische Scans und HTR-Abdeckung inventarisiert
 
 - Anlass: Auftrag zur Bestandsprüfung für die agentische Qualitätsarbeit und den TEI-Rückweg.
