@@ -537,3 +537,13 @@ Geprueft wurde, ob Claude-Code-Subagenten fehlende Seiten anstelle des Pipeline-
 Ergebnis gegen die freigegebene Fassung, Normalisierung nach [[transcription-guidelines]] §5, zeichengewichtete Levenshtein-CER: Agenten 6,1 Prozent, fruehere Gemini-Ausgabe 1,1 Prozent. Drei Einschraenkungen bestimmen die Deutung. Die Referenzen sind korrigierte Gemini-Ausgabe, uebernommene Lesungen und Konventionen (Klammeretiketten fuer Unterschriften, Zeileneinzug) zaehlen deshalb gegen jeden anderen Erzeuger. Mindestens zwei Referenzen enthalten sichtbare Lesefehler, an denen die Agentenlesung naeher am Bild liegt (`o_szd.1083`, `o_szd.2846`, Sichtpruefung der Session, nicht menschlich bestaetigt). `evaluate.cer()` misst mit `SequenceMatcher`, dessen Junk-Heuristik bei langen Texten die Ausrichtung verliert und CER-Werte ueber 1 erzeugt; fuer Vergleiche zwischen Erzeugern ist die Levenshtein-Distanz zu verwenden. Zusaetzlich trat eine bekannte Fehlerart auf, Ziffern-Normalisierung von Schreibmaschinen-„o“ zu „0“ (`o_szd.121`, Sonnet).
 
 Das Weiterkriterium war damit nicht erfuellt, kein Agentenergebnis steht im Datenbestand. Ein belastbarer Vergleich braucht Referenzseiten, die nicht aus Gemini-Ausgabe hervorgegangen sind.
+
+## Korpusweite Prüfung der Scanabdeckung
+
+```sh
+python pipeline/audit_scan_inventory.py --backup BACKUP --tei-schema SCHEMA --output BERICHT
+```
+
+Der Bericht bestimmt die erwarteten physischen Scan-IDs aus den METS-Quelldateien und gleicht sie mit der lokalen Bildliste ab. Bei fehlender METS-Datei werden bekannte lokale Bilder als eigener Nenner ausgewiesen. Katalogobjekte ohne lokales Backup behalten den Status eines unbekannten Seitennenners. Das Inventar zählt fehlende HTR- und Page-JSON-Seiten, Platzhalter, fehlende oder abweichende Faksimilebindungen und unlesbare TEI. Ein Eingabefehler erzeugt einen strukturierten Befund und führt zu Rückgabecode 2.
+
+Die Arbeitsliste kennzeichnet physische Scans mit technischen Auffälligkeiten. Die reproduzierbare Kontrollstichprobe aus unauffälligen Seiten ist für die Sichtung am Faksimile bestimmt. Bereits gespeicherte Modell- und Reviewangaben beschreiben den Quellenstand. Eine neue fachliche Beurteilung braucht eine Sichtung der betreffenden Textregion. Für einen Vorher-nachher-Vergleich wird dieselbe Region gegen eine unabhängig erstellte Referenz gemessen. Der Bericht sichert Dateihashes der geprüften Eingaben und des verwendeten Schemas, wenn eines angegeben ist.

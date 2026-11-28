@@ -15,7 +15,7 @@ template:
 status: active
 language: de
 created: 2026-03-30
-updated: 2026-11-18
+updated: 2026-11-28
 authors: [Christopher Pollin]
 related:
   - "[[plan]]"
@@ -30,6 +30,13 @@ related:
 Nothing open.
 
 ## Einträge
+
+### 2026-11-28 Physische Scans und HTR-Abdeckung inventarisiert
+
+- Anlass: Auftrag zur Bestandsprüfung für die agentische Qualitätsarbeit und den TEI-Rückweg.
+- Befund: Der Audit glich 2.583 Katalog- und Backup-Objekte ab. Für 21.168 physische Scans ist ein Seitennenner belegt, bei zehn Katalogobjekten bleibt er offen. 1.571 erwartete Scans haben keine HTR-Seitenausgabe, 1.675 weitere enthalten einen Platzhalter. Der Bericht hält fehlende oder unlesbare Eingaben einzeln fest.
+- Geändert: `pipeline/audit_scan_inventory.py` und die zugehörigen Regressionstests. Die [[transcription-verification#Korpusweite Prüfung der Scanabdeckung]] beschreibt Ablauf und Reichweite.
+- Belege: Zwei Vollkorpusläufe erzeugten dasselbe Inventar. Der Python-Testlauf bestand.
 
 ### 2026-11-18 Impressumslink im Footer des Viewers
 
