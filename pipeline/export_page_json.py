@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from config import BACKUP_ROOT, COLLECTIONS, DATA_DIR, MODEL, RESULTS_BASE
+from export_metadata import PUBLIC_PAGE_NOTES
 from export_pagexml import load_ocr_and_layout
 from tei_context import parse_tei_full_metadata
 
@@ -199,6 +200,7 @@ def export_object(object_id: str, collection: str, force: bool = False) -> Path 
     # --- Build pages ---
     pages = []
     ocr_pages = result.get("pages", [])
+    public_notes = PUBLIC_PAGE_NOTES.get((collection, object_id))
     layout_pages = {}
     if layout_data:
         for lp in layout_data.get("pages", []):
@@ -211,8 +213,9 @@ def export_object(object_id: str, collection: str, force: bool = False) -> Path 
             "type": p.get("type", "content"),
             "text": p.get("transcription", ""),
         }
-        if p.get("notes"):
-            page_obj["notes"] = p["notes"]
+        note = p.get("notes") if public_notes is None else public_notes.get(page_num)
+        if note:
+            page_obj["notes"] = note
 
         # Merge layout
         lp = layout_pages.get(page_num)

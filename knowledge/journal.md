@@ -15,7 +15,7 @@ template:
 status: active
 language: de
 created: 2026-03-30
-updated: 2026-11-28
+updated: 2026-11-29
 authors: [Christopher Pollin]
 related:
   - "[[plan]]"
@@ -30,6 +30,15 @@ related:
 Nothing open.
 
 ## Einträge
+
+### 2026-11-29 Export für o_szd.2215 reproduzierbar gemacht
+
+- Anlass: Den versionierten Export für o_szd.2215 erneut aus den gespeicherten Eingaben erzeugen.
+- Befund: Der erneute Export übernahm die aktuellen HTR-Seitennotizen und verlor den Geltungsbereich der historischen Freigabe.
+- Entschieden: Für dieses Objekt gelten die bereits veröffentlichten Seitennotizen als Vorgabe für den Page-JSON-Export. Die TEI dokumentiert den Geltungsbereich, wenn der gespeicherte Status `approved` und der Text der belegten Fassung entsprechen.
+- Korrigiert: Der wiederholte Export übernimmt die öffentlichen Notizen und kennzeichnet die Prüfung des gedruckten Textes in beiden TEI-Fassungen.
+- Geändert: `pipeline/export_metadata.py`, beide Exporter und das Verifikationskonzept.
+- Belege: `tests/test_export_2215.py` prüft je zwei erneute Läufe für o_szd.2215 und o_szd.2214. Eine Gegenprobe ändert den Text bei gleichbleibendem Status und prüft, ob der Export den fehlenden Geltungsbereich kennzeichnet.
 
 ### 2026-11-29 Export für o_szd.2215 nachgezogen
 

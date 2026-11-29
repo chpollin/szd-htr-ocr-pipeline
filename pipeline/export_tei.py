@@ -2,7 +2,8 @@
 
 Faithful Python-Port des Referenz-Prototyps
   teiCrafter/test/tools/szd-pagejson-to-tei.mjs
-Erzeugt BIT-FUER-BIT dieselbe Ausgabe wie der Prototyp. Kein LLM, kein API-Call.
+Erzeugt dieselbe Ausgabe wie der Prototyp; dokumentierte Pruefbereiche
+koennen objektbezogen ergaenzt werden. Kein LLM, kein API-Call.
 
 Kontrakt (Quelle der Wahrheit):
   teiCrafter/knowledge/converter-reference.md
@@ -31,6 +32,7 @@ import unicodedata
 from pathlib import Path
 
 from config import COLLECTIONS, RESULTS_BASE, results_dir_for
+from export_metadata import REVIEW_SCOPES, page_text_sha256
 from marker_enrich import enrich_line
 
 
@@ -186,10 +188,26 @@ def build_tei(pj: dict, enrich: bool = False, carry_notes: bool = False) -> str:
     review_status = rv.get("status") if (isinstance(rv, dict) and rv.get("status")) else "unreviewed"
     model = prov.get("model") or "unknown model"
 
+    historical_review = REVIEW_SCOPES.get((src.get("collection"), src.get("id"), review_status))
+    review_scope = ""
+    transcription_status = f"transcription {esc_text(review_status)}"
+    if historical_review:
+        expected_fingerprint, documented_scope = historical_review
+        transcription_status = f"recorded transcription status: {esc_text(review_status)}"
+        if page_text_sha256(pages) == expected_fingerprint:
+            review_scope = documented_scope
+        else:
+            transcription_status += " (scope not established for this transcription)"
+    notes_stmt = (
+        "      <notesStmt>\n"
+        f'        <note type="review-scope">{esc_text(review_scope)}</note>\n'
+        "      </notesStmt>\n"
+        if review_scope else ""
+    )
     pub_rights = f" Rights: {esc_text(rights)}." if rights else ""
     pub_p = (
         f"Machine-generated TEI from szd-htr Page-JSON ({esc_text(model)}). "
-        f"Structure unreviewed; transcription {esc_text(review_status)}.{pub_rights}"
+        f"Structure unreviewed; {transcription_status}.{pub_rights}"
     )
     repo_part = f"\n            <repository>{esc_text(repo)}</repository>" if repo else ""
     shelf_part = (f'\n            <idno type="shelfmark">{esc_text(shelf)}</idno>'
@@ -205,6 +223,7 @@ def build_tei(pj: dict, enrich: bool = False, carry_notes: bool = False) -> str:
         "      <publicationStmt>\n"
         f"        <p>{pub_p}</p>\n"
         "      </publicationStmt>\n"
+        f"{notes_stmt}"
         "      <sourceDesc>\n"
         "        <msDesc>\n"
         f"          <msIdentifier>{repo_part}{shelf_part}\n"
