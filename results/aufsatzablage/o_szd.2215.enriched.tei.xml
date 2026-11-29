@@ -7,8 +7,11 @@
         <respStmt><resp>contributor</resp><persName>Stefan Zweig</persName></respStmt>
       </titleStmt>
       <publicationStmt>
-        <p>Machine-generated TEI from szd-htr Page-JSON (gemini-3.1-flash-lite-preview). Structure unreviewed; transcription agent_verified. Rights: CC-BY.</p>
+        <p>Machine-generated TEI from szd-htr Page-JSON (gemini-3.1-flash-lite-preview). Structure unreviewed; recorded transcription status: approved. Rights: CC-BY.</p>
       </publicationStmt>
+      <notesStmt>
+        <note type="review-scope">The recorded approval concerns the printed text. The reproduced manuscript contains unresolved or obscured passages.</note>
+      </notesStmt>
       <sourceDesc>
         <msDesc>
           <msIdentifier>
@@ -64,9 +67,6 @@
       <div type="document" n="o_szd.2215">
       <pb n="1" facs="#surf_1"/>
       <p>
-        <lb/>5. Februar 25
-      </p>
-      <p>
         <lb/>AUS DER
         <lb/>WERKSTATT DER
         <lb/>DICHTER
@@ -81,6 +81,17 @@
         <lb/>diesem Thema zu bitten.
       </p>
       <p>
+        <lb/>bei jedem rechten Erzähler zu lesen spürte, ohne u<gap reason="illegible"/>
+        <lb/>über das Geheimnis dieser <gap reason="illegible"/> (Reche<gap reason="illegible"/>
+        <lb/>Aber ich schreibe diese Zei<gap reason="illegible"/> ich ü<gap reason="illegible"/>
+        <lb/><unclear cert="low">bestimmt</unclear>, etwas, was ich <gap reason="illegible"/> zu er<gap reason="illegible"/>
+        <lb/><unclear cert="low">dem</unclear> verständlich zu mac<gap reason="illegible"/> <gap reason="illegible"/> ver<gap reason="illegible"/>
+        <lb/><del><gap reason="illegible"/></del> eine<gap reason="illegible"/> <gap reason="illegible"/> <unclear cert="low">nur</unclear>
+        <lb/><unclear cert="low">liegt</unclear> und wie eine unabla<gap reason="illegible"/> <gap reason="illegible"/> beweg<gap reason="illegible"/>
+        <lb/>Sinne <add>endlich</add> fertig zu werden, e<gap reason="illegible"/> <gap reason="illegible"/> mich <gap reason="illegible"/>
+      </p>
+      <p>
+        <lb/>Phot. Boedecker
         <lb/>Stefan Zweig
         <lb/>Aus einer Manuskriptseite der „Phantastischen Nacht“ aus dem Novellenband „Amok“ (Originalgröße)
       </p>
@@ -89,8 +100,8 @@
         <lb/>„In einem seiner psychoanalytischen Werke
         <lb/>hat Professor Freud ausgezeichnet dar-
         <lb/>gestellt, wie jeder Mensch in seinen täg-
-        <lb/>lich wiederholten Funktionen – Anziehen,
-        <lb/>Waschen, Zähneputzen – ein gewisses
+        <lb/>lich wiederholten Funktionen — Anziehen,
+        <lb/>Waschen, Zähneputzen — ein gewisses
         <lb/>„Ritual“ entwickelt, eine ganz persönliche,
         <lb/>geradezu zwanghaft gewordene Form; uns,
         <lb/>denen die Arbeit eine fast tägliche und ge-
@@ -98,7 +109,11 @@
         <lb/>bedeutet, ist es unmöglich (und dafür bie-
         <lb/>ten gerade die Manuskripte ein sinnbild-
         <lb/>liches Zeugnis), gerade bei der Arbeit dieser
-        <lb/>Fortsetzung auf Seite 41
+        <lb/>Fortsetzung auf Seite 123
+        <lb/>41
+      </p>
+      <p>
+        <lb/>[Marginalie:] „Uhu“ 5. Februar 25
       </p>
       <pb n="2" facs="#surf_2"/>
       <p>
@@ -129,6 +144,7 @@
         <lb/>auch nichts von Mitleid mit den Künstlern,
         <lb/>deren Manuskripte auf jeder Seite un-
         <lb/>zählige Spuren der Nachbesserung auf-
+        <lb/>11 %
       </p>
       <p>
         <lb/>weisen – denn dies ständige Klären und

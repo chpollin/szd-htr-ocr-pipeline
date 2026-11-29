@@ -31,6 +31,15 @@ Nothing open.
 
 ## Einträge
 
+### 2026-11-29 Export für o_szd.2215 nachgezogen
+
+- Anlass: Transkription und Export zeigten unterschiedliche Lesungen und Prüfstatus.
+- Befund: In der Transkription steht „Uhu“ auf Scan 1. Der frühere Export stammt aus dem Stand mit `agent_verified`.
+- Entschieden: Die drei Exportfassungen werden nachgezogen. Der Geltungsbereich der historischen Prüfung wird in der Dokumentation festgehalten.
+- Korrigiert: Lesung und überlieferter Status stimmen mit der Quelle überein. Die angereicherte TEI bewahrt die Unsicherheitsmarkierungen.
+- Geändert: Page-JSON, Basis-TEI, angereicherte TEI und Verifikationsdokumentation.
+- Belege: [Verifikationskonzept](transcription-verification.md#nachgezogener-export-zu-o_szd2215), Page-JSON 0.2 und TEI All 4.11.
+
 ### 2026-11-28 SZD-Lesungen in denselben Bildregionen verglichen
 
 - Anlass: Den explorativen Vergleich mit archivierter HTR und neuen Bildlesungen reproduzierbar machen.

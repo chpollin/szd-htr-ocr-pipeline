@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-verification"
 status: active
 created: 2026-04-01
-updated: 2026-11-10
+updated: 2026-11-29
 authors: [Christopher Pollin]
 type: concept
 related:
@@ -49,6 +49,12 @@ Wesentliche Punkte:
 Der Korpus umfasst inzwischen fuenf Sammlungen; neu ist `autographen` (SZ-AAL, 379 Objekte, davon 377 transkribiert; reine Briefkonvolute → Prompt-Gruppe I; Anzeige-Label "Briefkonvolute (SZ-AAL)").
 
 ---
+
+### Nachgezogener Export zu o_szd.2215
+
+Das Page-JSON und beide TEI-Fassungen geben die in der gespeicherten Transkription korrigierte Lesung „Uhu“ auf Scan 1 wieder. Der Export übernimmt den historischen Objektstatus `approved`. Er dokumentiert in diesem Fall die Prüfung des gedruckten Textes. Die reproduzierte Manuskriptstelle enthält weiterhin unsichere und durch die Abbildung verdeckte Partien. Die angereicherte TEI weist solche Stellen mit `<unclear>` und `<gap>` aus. Beide TEI-Kopfzeilen kennzeichnen ihn als überlieferten Status und weisen den Geltungsbereich in einer Anmerkung aus. Für eine Referenz auf Zeichenebene zählt die tatsächlich geprüfte Textregion.
+
+Der Nachlauf vom 29. November 2026 verwendet die [versionierte Transkription](../results/aufsatzablage/o_szd.2215_gemini-3.1-flash-lite-preview.json) (SHA-256 `93d60618e3096ff1395cc92813864f894b1d70e5b9c4b577d2864eda727be5b9`). Das [Page-JSON](../results/aufsatzablage/o_szd.2215_page.json) besteht die Prüfung gegen Page-JSON 0.2. Die [Basis-TEI](../results/aufsatzablage/o_szd.2215.tei.xml) und die [angereicherte TEI](../results/aufsatzablage/o_szd.2215.enriched.tei.xml) bestehen TEI All 4.11. Die bereits veröffentlichten Seitennotizen bleiben im Page-JSON erhalten. Neuere interne Arbeitsnotizen verbleiben im Quellstand.
 
 ## Ausgangslage (historisch, April 2026)
 
