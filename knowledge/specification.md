@@ -15,7 +15,7 @@ template:
 status: active
 language: de
 created: 2026-10-28
-updated: 2026-10-28
+updated: 2026-12-10
 authors: [Christopher Pollin]
 related:
   - "[[project]]"
@@ -63,6 +63,8 @@ Drei Status in der Anzeige, vier gespeicherte Stufen (Entscheidung der Projektle
 Die gespeicherten `review.status`-Werte bleiben unverändert, die Zusammenfassung zu drei Status geschieht in der Anzeigeschicht (`docs/app.js`). CER-Referenz sind menschlich geprüfte Texte. Wer welchen Status setzen darf, regelt [[governance]]; die Außenbeschreibung für Gutachtende steht in `README.md` unter "Trust tiers and verification provenance".
 
 Je Seite führt das Ergebnis zwei Datenströme. `transcription` ist die Arbeitsfassung, `transcription_llm` der unveränderliche Roh-Output des Modells, gesetzt beim ersten Edit und für den Altbestand per `pipeline/backfill_transcription_llm.py` migriert. `edit_history` protokolliert jede Änderung. Die CER aus Korrekturen berechnet `python pipeline/report_cer_from_edits.py` nach `reports/cer-from-edits.md`.
+
+Für neue Review-Artefakte bleibt ein eigener Status des direkten Abgleichs am Faksimile, `source_check_status`, vom Review-Status (`review.status`) getrennt. Diese Vorgabe stand bis zum 2026-12-10 nur im Vault-Projektdokument zu SZD-HTR. Umgesetzt ist sie nicht, weder Schema noch Ergebnisdateien noch `serve.py` kennen das Feld. Ein kontrolliertes Vokabular wäre etwa `unchecked`, `source_checked` und `source_mismatch`. Daraus lässt sich ableiten, dass im bestehenden Modell `approved` beide Aussagen zugleich trifft, den Abgleich am Faksimile und die fachliche Annahme, was die Beobachtung in [[governance]] §1 und den Vorschlag `review.basis` in [[governance]] §5 berührt. Ob und in welcher Form das Feld eingeführt wird, ist offen ([[plan]], Offene Entscheidungen und Abhängigkeiten).
 
 ## Epics und User Stories
 

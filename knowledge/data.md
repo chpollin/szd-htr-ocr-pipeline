@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-data"
 status: active
 created: 2026-03-30
-updated: 2026-10-28
+updated: 2026-12-10
 authors: [Christopher Pollin]
 type: analysis
 related:
@@ -301,3 +301,7 @@ Die TEI-Metadaten liefern pro Objekt automatischen Kontext fuer den VLM-Prompt (
 - **Papierart** → Signalisiert Raster bei kariertem Papier oder Tabellenvordrucken
 - **Format/Masse** → Grosse Dokumente (54x38 cm) vs. Karten (12x8 cm)
 - **Beilagen** → Eingelegte Manuskripte koennen auf Scans auftauchen
+
+## 9. Seitenadressierung für nachnutzende Werkzeuge
+
+Die übernommene Seitennummer (`page`) ist innerhalb eines Objekts nicht eindeutig. Im Werk `o_szd.351` stehen die Nummern 121 und 161 je zweimal, sowohl in der Ergebnisdatei als auch im Page-JSON (geprüft am 2026-12-10 im Arbeitsbaum). Nachnutzende Werkzeuge brauchen deshalb eine Seitenadresse, die nicht von dieser Nummer abhängt. Das SZD-Leselabor (Repository `szd-needle-lab`, `knowledge/data.md`) führte dafür neben der Nummer die einsbasierte Arrayposition `pagePosition`. Beim Importstand des Leselabors vom 18.09.2026 ließ sich zudem ein Teil der Bildverweise außerhalb der Pipeline nicht laden, insbesondere lokale Dateiverweise. Beide Befunde standen bis zum 2026-12-10 nur im Vault-Projektdokument zu SZD-HTR.

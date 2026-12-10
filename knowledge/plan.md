@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-plan"
 status: active
 created: 2026-03-30
-updated: 2026-11-10
+updated: 2026-12-10
 language: de
 authors: [Christopher Pollin]
 type: plan
@@ -232,5 +232,7 @@ Die Entscheidungen liegen bei der Projektleitung, zum Teil gemeinsam mit der Pro
 - Neuberechnung der Signale nach Korrekturen oder ihr bewusstes Einfrieren als Stand der Maschinenfassung.
 - Empfehlung aus dem A/B/C-Experiment (Basismodell für Handschrift, `uncertain_words`).
 - Label-Vokabular und Kompetenzgrundlage einer Freigabe ([[governance]] §5–6, [[review-findings]] B-08).
+- Normalisierungsprofil, Aggregation und blind transkribierte Vergleichsmenge der CER, nach dem Entwurf in [[transcription-verification]], Abschnitt Normalisierungsprofil und Aggregation der CER (Entwurf), einschließlich eines einheitlichen Nenners und einer gemeinsamen Edit-Distanz für beide Berichtsskripte.
+- Einführung eines getrennten `source_check_status` neben `review.status` für neue Review-Artefakte ([[specification]], Review-Modell).
 
 Neuläufe und Neuexporte brauchen API-Key und lokales Bild-Backup; ohne Backup fällt unter anderem `rights` aus `metadata.json` still weg. Die teiCrafter-Aufgaben liegen im teiCrafter-Repository. Phase 6 hängt am Start des DIA-XAI-Pilotprojekts ([[dia-xai-integration]]).

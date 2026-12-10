@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-integration"
 status: active
 created: 2026-04-01
-updated: 2026-07-30
+updated: 2026-12-10
 authors: [Christopher Pollin]
 type: concept
 related:
@@ -92,3 +92,11 @@ Bis zum 18.07.2026 war dieses Dokument als Zulieferungsspezifikation an EQUALIS 
 **Was davon traegt.** Die Dimension Scalability nannte den bis heute gueltigen Grund, warum gerade dieser Korpus als Messgegenstand taugt, er enthaelt neun Dokumentgruppen, vier Sprachen und mehrere Schreiberhaende und liefert die Varianz, die ein homogener Korpus nicht hergibt. Die Dimension Interaction nannte mit dem Akzeptieren eines falschen Vorschlags einen Effekt, den der Antrag unter Verifikation weiterfuehrt. Die Dimension Explainability nannte die Provenienzunterscheidung, die im heutigen Vertrauensmodell (§3) implementiert ist.
 
 **Was nicht uebernommen wird.** Das Schema `dia-xai-metrics-v1`, die Zuordnung der Use-Case-Nummer UC3 und der damalige Meilensteinplan sind gegenstandslos. Sie stehen unveraendert in der Git-Historie dieses Dokuments (Stand vor dem 2026-07-30) und werden hier nicht fortgeschrieben.
+
+## 6. Anwendungsfall Exilbrief-Konvolut
+
+Das Konvolut der Exilbriefe von Stefan und Lotte Zweig (1933–1958) ist der Anwendungsfall für den Expert-in-the-Loop-Workflow. Es durchläuft die reguläre Ingestion in GAMS und wird parallel über die Prompt-Gruppe I (Korrespondenz) transkribiert. Der Abschnitt stand bis zum 2026-12-10 nur im Vault-Projektdokument zu SZD-HTR. Welche Objekte des Repositorys zum Konvolut gehören und wie weit Ingestion und Transkription gediehen sind, belegt dieses Dokument nicht.
+
+Die Kuratorinnen prüfen in einem Arbeitsgang die GAMS-Ingestion, also Bilder, Reihenfolge und Metadaten, und die VLM-Transkription. Die Korrektur findet bewusst getrennt vom Publikationssystem im lokalen Betrieb eines Repository-Klons statt ([[editorial-methodology]], Eine Anwendung in zwei Betriebskontexten). `pipeline/serve.py` schreibt die Korrekturen in die Ergebnis-JSONs, Git versioniert sie, und erst danach werden korrigierte Exporte nach GAMS eingespielt.
+
+Jede Korrektur schreibt einen Eintrag in die seitenweise `edit_history` mit der Quelle `human` oder `agent`, und beim ersten Eingriff wird der Roh-Output als `transcription_llm` festgeschrieben (§3.3). Daraus ergibt sich die korrekturbasierte CER als Differenz zwischen `transcription_llm` und korrigiertem Text. Normalisierung, Aggregation und Grenzen dieser Messung behandelt der Entwurf in [[transcription-verification]], Abschnitt Normalisierungsprofil und Aggregation der CER (Entwurf).

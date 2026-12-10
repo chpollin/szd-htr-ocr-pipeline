@@ -15,7 +15,7 @@ template:
 status: active
 language: de
 created: 2026-03-30
-updated: 2026-11-29
+updated: 2026-12-10
 authors: [Christopher Pollin]
 related:
   - "[[plan]]"
@@ -30,6 +30,14 @@ related:
 Nothing open.
 
 ## Einträge
+
+### 2026-12-10 Vault-Projektwissen in die Wissensbasis übernommen
+
+- Anlass: Entscheidung des Operators, das Vault-Projektdokument zu SZD-HTR auf ein operatives Projektwissensdokument mit Verweisen zu kürzen, nachdem sein nur dort geführter Inhalt in die Wissensbasis übernommen ist.
+- Befund: Nur im Vault standen der Entwurf für Normalisierungsprofil und Aggregation der CER mit blind transkribierter Vergleichsmenge, die Trennung von `source_check_status` und Review-Status, der Exilbrief-Anwendungsfall des Expert-in-the-Loop-Workflows und die doppelten Seitennummern in `o_szd.351`. Beim Abgleich mit dem Code zeigte sich, dass `report_cer_confirmed.py` und `report_cer_from_edits.py` mit verschiedener Edit-Distanz und Normalisierung rechnen und [[INDEX]] einen anderen Nenner nennt als §1.4 des Verifikationskonzepts.
+- Entschieden: Der CER-Entwurf und `source_check_status` stehen als Vorschläge ohne Umsetzung in der Wissensbasis, die Entscheidungen als offen in [[plan]]. Die Dokumente bleiben nach der Projektentscheidung in [[INDEX]] deutsch.
+- Geändert: [[transcription-verification]] (Abschnitt Normalisierungsprofil und Aggregation der CER (Entwurf), Verweis in §1.5), [[specification]] (Review-Modell), [[dia-xai-integration]] §6, [[data]] §9, [[plan]] (Offene Entscheidungen und Abhängigkeiten).
+- Belege: Vault-Dokument `Projects/szd/SZD-HTR.md` im Stand vom 2026-12-09, `pipeline/evaluate.py`, `pipeline/report_cer_confirmed.py`, `pipeline/report_cer_from_edits.py`, Seitennummern in `results/werke/o_szd.351_*.json`.
 
 ### 2026-11-29 Export für o_szd.2215 reproduzierbar gemacht
 

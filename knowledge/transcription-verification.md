@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-verification"
 status: active
 created: 2026-04-01
-updated: 2026-11-29
+updated: 2026-12-10
 authors: [Christopher Pollin]
 type: concept
 related:
@@ -119,6 +119,8 @@ Pipeline-Output und Referenz muessen auf derselben Repraesentationsebene verglic
 5. **Keine** Interpunktions-Entfernung (gehoert zur diplomatischen Transkription)
 
 Markup (`[?]`, `[...]`, `~~...~~`, `{...}`) wird fuer die Basis-CER entfernt, fuer Markup-Metriken separat ausgewertet.
+
+Einen Entwurf für ein versioniertes Normalisierungsprofil und für die Aggregation der CER enthält der Abschnitt [Normalisierungsprofil und Aggregation der CER (Entwurf)](#normalisierungsprofil-und-aggregation-der-cer-entwurf) am Ende dieses Dokuments.
 
 ### 1.6 CER-Schwellen pro Gruppe
 
@@ -577,3 +579,44 @@ Eine Vergleichsregion hat eine Objekt-ID, eine physische Scan-Nummer und eine Re
 Das Array `regions` nennt je Eintrag `object_id`, `scan`, `region_id` und `image_sha256`. Unter `spans` geben `reference`, `baseline` und `candidate` jeweils Start und exklusives Ende als nullbasierte Zeichenoffsets der unnormalisierten Texte an. Ein bewusst als fehlend beurteiltes Segment der archivierten Ausgabe oder der neuen Lesung erhält `null` und geht als Löschung ein. Ein ungelöster Fall erhält `exclude` mit `unresolved_reading`, `unresolved_alignment` oder `outside_scope` anstelle von `spans`. Die Region am Faksimile bestimmen und erst dann die drei Textintervalle zuordnen.
 
 Das Skript prüft die Orts- und Hashbindung bis zur aktuellen lokalen Bilddatei, die Verfügbarkeit der archivierten Modellfassung und überlappende Textintervalle. Es summiert die Levenshtein-Distanzen beider Fassungen über dieselben auswertbaren Regionen und teilt sie jeweils durch deren gemeinsame Referenzzeichenmenge. Der Bericht enthält Fallzahlen, Ausschlussgründe und die Anzahl verbesserter, verschlechterter und unveränderter Regionen. Ein technischer Fehler in einzelnen Regionen ergibt einen Bericht und Rückgabecode 2. Der Bericht bleibt lokal und enthält keine Lesungen. Die Referenz ist die menschlich kollationierte Modellausgabe. Die historische Identität der Bilddatei zum Zeitpunkt der archivierten HTR bleibt ungeprüft.
+
+## Normalisierungsprofil und Aggregation der CER (Entwurf)
+
+Dieser Abschnitt ist ein Vorschlag und im Code nicht umgesetzt. Er stand bis zum 2026-12-10 nur im Vault-Projektdokument zu SZD-HTR und wurde an diesem Tag hierher übernommen. Formuliert wurde er für die korrekturbasierte CER am Exilbrief-Konvolut ([[dia-xai-integration]] §6). Über Profil, Aggregation und Vergleichsmenge entscheidet die Projektleitung, die offenen Punkte stehen in [[plan]] unter „Offene Entscheidungen und Abhängigkeiten“.
+
+### Umgesetzter Stand
+
+- `evaluate.normalize_text` normalisiert nach [[transcription-guidelines]] §5, also Unicode NFC, Whitespace, Zusammenfügen der Silbentrennung, Zeilenumbrüche und Entfernung des Markups. Langes s, Ligaturen und kombinierende Diakritika behandelt die Funktion nicht eigens, und die Berichte nennen keine Version der Normalisierung.
+- `pipeline/report_cer_confirmed.py` misst die Levenshtein-Distanz nach `normalize_text` und teilt die über alle Seiten summierte Distanz durch die Zeichenzahl des bestätigten Textes, also ein zeichengewichtetes Mittel.
+- `pipeline/report_cer_from_edits.py` misst mit `evaluate.cer()` über `SequenceMatcher`, ohne vorherige Normalisierung, und gewichtet je Korrekturquelle nach Zeichenzahl. §10 beschreibt, warum `SequenceMatcher` bei langen Seiten keine verlässliche Edit-Distanz liefert.
+- Der Nenner ist nicht einheitlich beschrieben. [[INDEX]] definiert die CER als edit_distance(A, B) / max(len(A), len(B)), §1.4 und beide Berichtsskripte teilen durch die Länge der Referenz.
+- Die ursprüngliche Modellhypothese bleibt je Seite erhalten, weil `transcription_llm` beim ersten Eingriff gesetzt und danach nicht überschrieben wird (Snapshot-first, [[specification]] FR-05). Der zeichengenaue Vergleich liegt damit je Seite in `transcription_llm` und `edit_history` vor.
+
+### Vorgeschlagenes Normalisierungsprofil
+
+Für die Differenzberechnung ist ein versioniertes Normalisierungsprofil vorgesehen. Es legt fest, wie Unicode-Normalisierung (NFC), langes s, Ligaturen, kombinierende Diakritika, Whitespace und Interpunktion behandelt werden, und modernisiert historische Zeichen nicht stillschweigend. Jede Abbildung eines Zeichens auf ein anderes steht als benannte Regel im Profil, und jeder CER-Bericht nennt die Profilversion, mit der er gerechnet wurde. Das Profil muss mit [[transcription-guidelines]] §2.6 abgestimmt werden, wonach ein langes s in der Pipelineausgabe, wo die Vorlage ein normales s hat, als Fehler zählt.
+
+### Editorisches Ziel und Evaluationsziel
+
+Das editorische Ziel ist, das Material in einen geprüften Zustand zu überführen. Das methodische Evaluationsziel ist eine belastbare Aussage über die Leistung der Pipeline. Die Korrekturdaten dienen beiden Zielen, ihre Auswertung folgt aber verschiedenen Regeln. Für die Evaluation sind vorgeschlagen:
+
+- Mikromittel (zeichengewichtet über alle Seiten) und Makromittel (ungewichtet über die Auswertungseinheiten) werden nebeneinander berichtet.
+- Konfidenzintervalle entstehen über einen Bootstrap auf Briefebene. Vermutlich ist der Brief die Ziehungseinheit, weil die Seiten eines Briefes von derselben Hand, auf demselben Papier und im selben Modellaufruf entstehen und deshalb nicht unabhängig sind.
+- Ausgewertet wird stratifiziert nach Prompt-Gruppe und Sprache (Befund 1), zusätzlich nach Hand und Schrifttyp.
+
+Externe Benchmarks (Befund 1) begründen für das Projekt nur die Vorauswahl einer Verfahrensklasse. Maßgeblich bleiben die stratifizierte Projektprobe, die korrekturbasierte CER und der direkte Vergleich am Faksimile.
+
+### Anchoring und blind transkribierte Vergleichsmenge
+
+Wer die Modelltranskription vor dem Faksimile sieht, kann an plausible Lesarten gebunden werden ([[editorial-methodology]], Erkenntnisgrenzen der Qualitätsmessung). Korrigierte Transkriptionen taugen als Referenzdaten deshalb nur so weit, wie Prüfverfahren und Umfang der Prüfung dokumentiert sind. Vorgeschlagen ist eine nach Hand, Schrifttyp und Hauptsprache stratifizierte Teilmenge, die unabhängig vom Pipeline-Output am Bild transkribiert wird, um den Anteil übernommener Modellfehler abschätzen zu können. Dieselbe Menge würde den Maßstab liefern, den §10 für einen zweiten Erzeuger vermisst, und ließe sich mit `pipeline/score_frozen_regions.py` regionsweise gegen eine unabhängig erstellte Referenz messen.
+
+### Offene methodische Entscheidungen
+
+| Gegenstand | Offene Entscheidung |
+|---|---|
+| Kanonisierung | Versioniertes Normalisierungsprofil für Unicode, historische Zeichen, Whitespace und Interpunktion |
+| Anchoring | Verfahren und Auswahl der blind transkribierten Vergleichsmenge |
+| Stratifizierung | Verbindliche Merkmale für Hand, Schrifttyp und Sprache |
+| Aggregation | Berichtsstandard für Mikro- und Makromittel sowie Konfidenzintervalle |
+| Korrekturartefakte | Form der publizierbaren Objekt-Diffs und ihrer Provenienz |
+| Referenzqualität | Umgang mit fehlendem Inter-Annotator-Agreement ([[transcription-guidelines]], offene Frage zum Inter-Annotator-Agreement-Test) |
