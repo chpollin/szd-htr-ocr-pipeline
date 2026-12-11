@@ -14,6 +14,12 @@ The pipeline produces machine-readable text from the digitised facsimiles of the
 
 A July 2026 research synthesis is retained in [`paper/PAPER.md`](paper/PAPER.md), with its evidence base in [`paper/PAPER-FINDINGS.md`](paper/PAPER-FINDINGS.md). The manuscript is a historical research artefact and has no active submission target. The maintained conceptual account lives in [`knowledge/editorial-methodology.md`](knowledge/editorial-methodology.md).
 
+### Checking a transcription against the facsimile
+
+Open [SZ-AAP/B1.111, 26 October 1937](https://chpollin.github.io/szd-htr-ocr-pipeline/#view/o_szd.701_gemini-3.1-flash-lite-preview/1) and compare the first page with the transcription. Check how the handwritten insertion appears in the text and read the review status before quoting it.
+
+For [SZ-AAL/B1.124](https://chpollin.github.io/szd-htr-ocr-pipeline/#view/o_szd.3049_gemini-3.1-flash-lite-preview/1), compare the date on the first page with the catalogue title. The title supplies a year. A citation of that year requires evidence beyond the day and month on the page.
+
 ### Approach
 
 The pipeline combines a layered prompt system with automated quality assessment.

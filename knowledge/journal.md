@@ -31,6 +31,10 @@ Nothing open.
 
 ## Einträge
 
+### 2026-12-11 Transkription und Datierung am Faksimile prüfen
+
+Die README verlinkt die erste Seite von SZ-AAP/B1.111 und SZ-AAL/B1.124. Der öffentliche Viewer liefert beide Objektkennungen und die zugehörigen Bildadressen in den Sammlungsdateien aus. Die Prüfhinweise betreffen eine Einfügung und die Unterscheidung zwischen Datumszeile und Katalogtitel. Der Prüfstatus der Objekte bleibt unverändert.
+
 ### 2026-12-10 Vault-Projektwissen in die Wissensbasis übernommen
 
 - Anlass: Entscheidung des Operators, das Vault-Projektdokument zu SZD-HTR auf ein operatives Projektwissensdokument mit Verweisen zu kürzen, nachdem sein nur dort geführter Inhalt in die Wissensbasis übernommen ist.
