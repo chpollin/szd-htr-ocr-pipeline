@@ -178,3 +178,57 @@ def test_second_scan_review():
     }
     assert all(len(x["date_source_matches"]) == 1 for x in cases)
     assert controls["manifest"] == sha(folder / "manifest.json")
+
+
+def test_collated_positions():
+    from compare_witnesses import compare, DEST, V9
+    from freeze_tei_inputs import sha
+    from validate_tei_review import pages
+    from audit_tei_layers import parse, T
+
+    if not (DEST / "witness-comparison.json").exists():
+        pytest.skip("local witness comparison required")
+    result = compare()
+    assert result == read(DEST / "witness-comparison.json")
+    c = result["counts"]["total"]
+    assert (c["positions"], c["flagged"], c["after_no_pb"]) == (21596, 10278, 4)
+    assert c["before_text"] + c["added"] - c["vacated"] == c["after_text"]
+    old = read(V9 / "manifest.json")["objects"]
+    manifest = read(DEST / "manifest.json")
+    changes = read(DEST / "collation.json")
+    assert manifest["collation"] == sha(DEST / "collation.json")
+    assert sorted(changes) == manifest["changed"]
+    for oid, row in manifest["objects"].items():
+        if oid not in changes:
+            assert old[oid]["sha256"] == row["sha256"]
+            continue
+        before, after = [
+            list(pages(parse(folder / row["path"]))) for folder in [V9, DEST]
+        ]
+        for x, y in zip(before, after, strict=True):
+            assert (x["n"], x["target"]) == (y["n"], y["target"])
+            if str(x["n"]) not in changes[oid]:
+                assert x == y
+            else:
+                assert changes[oid][str(x["n"])]["accepted"] is None
+
+    def doc(number):
+        return parse(DEST / old[f"o_szd.{number}"]["path"])
+
+    def text(number, n):
+        return " ".join(next(a["words"] for a in pages(doc(number)) if a["n"] == n))
+
+    assert text(268, 301).startswith("- 150 -") and not text(268, 75)
+    assert text(268, 315).count("erbärmlich") == 1
+    assert "erbärmlich" in [x.text for x in doc(268).iter(T + "add")]
+    assert "ichhabe" in text(1418, 3)
+    assert not text(2574, 42) and not text(2574, 43) and text(2574, 41)
+    assert text(351, 121).startswith("61") and text(351, 123).startswith("62")
+    assert "handschriftlich, schwer lesbar" not in text(351, 233)
+    assert "London, den" in text(121, 1) and "Warschau, den" in text(121, 1)
+    assert text(2213, 3).startswith("67") and text(2213, 4).startswith("68")
+    assert "Abfahrt" in text(77, 34)
+    assert "Portug." in text(76, 49)
+    assert "Das Schiff geht (erster Tag)" in text(77, 36)
+    assert "MARIENBAD" in text(1879, 1)
+    assert result["positions"]["o_szd.3375"]["2"]["has_text"] is False

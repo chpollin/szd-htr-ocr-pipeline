@@ -15,7 +15,8 @@ const sha = data => createHash("sha256").update(data).digest("hex");
 const review = JSON.parse(read(resolve(folder, "review.json")));
 const manifest = read(resolve(folder, "manifest.json"));
 assert.equal(sha(manifest), review.manifest);
-const rows = JSON.parse(manifest).objects;
+const {objects:rows, changed=[]} = JSON.parse(manifest);
+const changedNumbers = changed.map(id=>Number(id.split(".")[1]));
 const origin = "http://127.0.0.1:48923";
 const labels = { altmann: "Altmann", korrespondenzen: "Korrespondenzen", aufsatzablage: "Aufsatzablage", lebensdokumente: "Lebensdokumente", werke: "Werke" };
 const collections = Object.entries(labels).map(([key,label]) => ({key,label,documents:[]}));
@@ -79,7 +80,7 @@ try {
     await page.goto(origin+"/");
     await page.waitForEvent("close",{timeout:0});
   }else{
-    for(const n of [2780,3528,1222,1270,1888,217,100,1338,1475,2373,2376,2611,3450,672,231,1546,1568,2664,3400,3401,179,196,197,198,202,209,843,937,939,1877]){
+    for(const n of new Set([2780,3528,1222,1270,1888,217,100,1338,1475,2373,2376,2611,3450,672,231,1546,1568,2664,3400,3401,179,196,197,198,202,209,843,937,939,1877,...changedNumbers])){
       const id="o_szd."+n, path="/data/"+rows[id].path;
       const xml=data.get(path);
       const images=review.documents[id].images;

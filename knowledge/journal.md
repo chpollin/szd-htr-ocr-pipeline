@@ -32,6 +32,15 @@ related:
 
 ## Einträge
 
+### 2026-12-12 Abgleich der Textzeugen, candidate-v12
+
+- Anlass. Vor weiteren Lesungen prüfen, welche Texte bereits vorlagen und warum sie in v9 fehlten.
+- Befund. Das Manifest e65b72dc verzeichnet dieselben 21.596 Bildpositionen wie v9. Unter den 10.278 markierten Positionen stieg die Zahl mit Text von 4 auf 126. Hinzu kamen 122 Positionen, davon 46 mit expliziter Restlücke. Außerhalb dieser Auswahl entfiel an 33 Positionen ein falsch zugeordneter oder doppelter Text. Insgesamt enthalten 11.348 Positionen in 2.452 TEIs Text. Vier Vergleichsaufnahmen haben weiterhin keinen eigenen Seitenwechsel.
+- Entschieden. Nur lokal zugeordnete Lesungen verwenden und ältere Texte vollständig erhalten. Die Ursachen umfassen Bestandswechsel, Mehrfachaufnahmen, verschobene Seiten, Parserfehler und unvollständige Antworten. Die Differenz ist keine Zahl nachgewiesener Exportfehler.
+- Korrigiert. Auf 268/315 ersetzt „erbärmlich“ ein getilgtes Wort vor „arm“. Die Zwischenfassung v10 wiederholte den Zusatz vor „brennenden Zorn“. Ungelesene Wörter bleiben offen. Bei 143/161–180 ist Formulardruck sichtbar. Daraus folgt kein Vertragsabschluss.
+- Geändert. Drei unabhängige Leser prüften die Zuordnungen nach Objektgruppen. Die überarbeitete Fassung unterscheidet den Stand der Bildzuordnung von einer redaktionellen Freigabe. Die Originale blieben unverändert.
+- Belege. SZD-HTR 68720c6 und Editor 3b9435c9, v9 7ad832c5, Textzeugen 10cb73c9. Wiedereinstieg in [[transcription-verification#Abgleich der Textzeugen und Bildfolgen]] und lokal in `candidate-v12/witness-comparison.json`.
+
 ### 2026-12-12 Bildprüfung und Datumsabgleich, candidate-v9
 
 - Manifest 7ad832c5, v7 als Basis. 2.443 der 2.574 TEIs haben mindestens ein Textzeichen. 11.259 Seiten haben Text. Bei 206 Dokumenten stehen noch explizite Lücken. Die 30 Editorproben, RNG, eingebettetes Schematron und lokale Strukturprüfungen bestanden. Keine redaktionelle Freigabe.
