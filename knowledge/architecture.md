@@ -73,7 +73,7 @@ In `requirements.txt` sind `google-genai`, `python-dotenv`, `markdown` und `pyya
 | `generate_gt.py` | Drei-Modell-GT-Pipeline | CLI, schreibt `results/groundtruth/` |
 | `layout_analysis.py` | Ensemble-Layoutanalyse | CLI, schreibt `*_layout.json` |
 | `export_page_json.py` | Ergebnis, Layout und TEI-Metadaten zu Page-JSON v0.2 | CLI, schreibt `*_page.json` |
-| `export_pagexml.py` | Page-JSON zu PAGE XML 2019 | CLI, schreibt `*_page/page_NNN.xml` |
+| `export_pagexml.py` | OCR und Layout zu PAGE XML 2019 | CLI, schreibt `*_page/page_NNN.xml` |
 | `export_mets.py` | METS-Container mit MODS und PAGE-XML-Referenzen | CLI, schreibt `*_mets.xml` |
 | `export_tei.py`, `marker_enrich.py` | teiCrafter-ladbares TEI mit Marker-Anreicherung | CLI, siehe [[teicrafter-integration]] |
 | `build_viewer_data.py` | `catalog.json`, `data/{collection}.json`, `knowledge.json` | CLI, `build()` und `build_knowledge()` |
@@ -136,8 +136,8 @@ Diagnose- und Einmalskripte (`diagnose_truncation.py`, `fraktur_postprocess.py`,
         │       export_page_json.py          ▼
         │       → *_page.json          serve.py (lokal)
         │               │              POST /api/approve, /api/edit
-        │               ▼              → review, edit_history
-        │       export_pagexml.py
+        │                              → review, edit_history
+        │       export_pagexml.py (aus OCR und Layout)
         │       → *_page/page_NNN.xml
         │               │
         │               ▼
@@ -233,7 +233,7 @@ Erweiterbar ist die Architektur um eine zweite `structMap TYPE="LOGICAL"` für i
 
 ### Bezug zur Pipeline
 
-Page-JSON v0.2 ist das interne Arbeitsformat, METS/MODS mit PAGE XML 2019 das Archiv- und Austauschformat, kompatibel mit GAMS, Transkribus, eScriptorium, OCR-D und teiCrafter. Webbasierte und ML-orientierte Arbeitsschritte arbeiten mit JSON; für das DH-Ökosystem wird nach METS und PAGE XML exportiert. GAMS nutzt METS nativ als Container, der Rückweg ist damit direkt.
+Page-JSON v0.2 ist das interne Arbeitsformat, METS/MODS mit PAGE XML 2019 das Archiv- und Austauschformat, kompatibel mit GAMS, Transkribus, eScriptorium, OCR-D und teiCrafter. Webbasierte und ML-orientierte Arbeitsschritte arbeiten mit JSON; für das DH-Ökosystem wird nach METS und PAGE XML exportiert. Der Nachweis eines vollständigen Rückimports in GAMS steht aus.
 
 ### Nachnutzbarkeit und Abhängigkeitsgrenze
 

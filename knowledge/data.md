@@ -30,7 +30,7 @@ Für die isolierte Editionsprüfung gilt der in [[transcription-verification]] b
 
 Eine identische Bildfolge bei mehreren PIDs kann bereits in den Eingaben vorliegen oder erst durch ergänzte Bilddateien entstehen. Vor jeder Auswertung sind die gemeinsamen Positionen mit `restored` im Manifest abzugleichen. Bei 1338 und 1475 stimmen die Aufnahmen schon vor der Ergänzungsrunde überein. Bei 179, 196 und 197 stammen Ergänzungen aus der Liste von 198. Diese Übereinstimmungen sind als Beleg für die Stückidentität voneinander abhängig.
 
-Lokales Backup unter `SZD_BACKUP_ROOT` (Default `~/Documents/PROJECTS/szd-backup/data/`, relativ zum Home-Verzeichnis). Jedes Objekt liegt als `o_szd.{nr}/metadata.json` + `o_szd.{nr}/mets.xml` + `o_szd.{nr}/images/IMG_*.jpg` vor; alle Objekte sind vollstaendig (100% Abdeckung). Das Mapping der Unterverzeichnisse auf die internen Sammlungsnamen steht in `config.py` (`COLLECTIONS`). **Fuenf Sammlungen** (autographen seit 2026-06-10, s. Abschnitt 5).
+Lokales Backup unter `SZD_BACKUP_ROOT` (Default `~/Documents/PROJECTS/szd-backup/data/`, relativ zum Home-Verzeichnis). Jedes Objekt liegt als `o_szd.{nr}/metadata.json` + `o_szd.{nr}/mets.xml` + `o_szd.{nr}/images/IMG_*.jpg` vor; die Tabelle zählt Verzeichnisse und Bilder im damaligen Backup. Der Abgleich mit den erwarteten Bildpositionen in [[transcription-verification]] weist fehlende und beschädigte Dateien gesondert aus. Das Mapping der Unterverzeichnisse auf die internen Sammlungsnamen steht in `config.py` (`COLLECTIONS`). **Fuenf Sammlungen** (autographen seit 2026-06-10, s. Abschnitt 5).
 
 | Sammlung | Backup-Dir | Objekte | Bilder | Volumen | Bilder/Obj (Median) | Bilder/Obj (Max) |
 |---|---|---|---|---|---|---|
@@ -40,6 +40,8 @@ Lokales Backup unter `SZD_BACKUP_ROOT` (Default `~/Documents/PROJECTS/szd-backup
 | Korrespondenzen | `korrespondenzen/` | 1.186 | 4.154 | 5,8 GB | 3 | 151 |
 | Briefkonvolute (SZ-AAL) | `autographen/` | 379 | 1.599 | 2,0 GB | 3 | 15 |
 | **Gesamt** | | **2.486** | **20.318** | **~25,6 GB** | | |
+
+**Speicherrisiko im HTR-Viewer.** Bei 351 stehen an den Listenpositionen 121 und 122 unterschiedliche Texte mit derselben Seitennummer 121. Beim Speichern bildet `pipeline/serve.py` ein Wörterbuch nach Seitennummer. Für 121 bleibt darin nur der zweite Eintrag. Eine Bearbeitung des ersten Texts könnte daher den zweiten verändern. Die isolierte TEI-Zuordnung in [[transcription-verification]] ändert den Speicherpfad des Viewers nicht.
 
 **Cross-Listing/Deduplizierung:** 34 lebensdokumente-Objekte (o_szd.71, 75–93, 159, 161, 168–181) liegen im Backup zusaetzlich physisch unter `korrespondenzen/` — die Doppelung stammt aus GAMS selbst, nicht aus einem Download-Fehler. Die Spalte **Objekte** zaehlt physische Verzeichnisse (inkl. Doppelungen); die Pipeline (`discover_objects` → `_canonical_collection`, `pipeline/transcribe.py`) dedupliziert TEI-kanonisch, sodass jedes Objekt genau einmal transkribiert wird. Fuenf der 34 (o_szd.76/77/175/176/179) stehen in keiner TEI; der Backup-Tie-Break (`COLLECTIONS`-Reihenfolge, lebensdokumente vor korrespondenzen) ordnet sie lebensdokumente zu — belegt durch Signatur-Kontinuitaet innerhalb der durchweg lebensdokumente-Serien SZ-AAP/L und SZ-AP2/L (SZD-seitige Katalog-Luecke, keine Pipeline-Ambiguitaet). Reihenfolge in `config.py` daher nicht aendern. Regressionstest: `pipeline/test_canonical_collection.py`.
 
@@ -57,7 +59,7 @@ Lokales Backup unter `SZD_BACKUP_ROOT` (Default `~/Documents/PROJECTS/szd-backup
 | Korrespondenzen | 5 | o_szd.75 | 151 |
 | Briefkonvolute (SZ-AAL) | 0 | — | 15 |
 
-Werke ist die bildintensivste Sammlung: 42% aller Bilder. Objekte mit >20 Bildern werden gechunkt (Pipeline-Default: 20 Bilder/Chunk).
+Werke ist die bildintensivste Sammlung: 38,6 % der Bilder in der obigen Tabelle. Objekte mit >20 Bildern werden gechunkt (Pipeline-Default: 20 Bilder/Chunk).
 
 ### Sprachen
 

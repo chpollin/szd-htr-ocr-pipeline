@@ -6,7 +6,7 @@ Jede Sammlung hat einen Unterordner. Pro Objekt koennen mehrere Dateien existier
 
 | Muster | Beispiel | Beschreibung |
 |---|---|---|
-| `{id}_{model}.json` | `o_szd.100_gemini-3.1-flash-lite-preview.json` | **Primaere Transkription** — Hauptergebnis der Pipeline. Enthaelt `pages[]`, `quality_signals`, optional `review`. |
+| `{id}_{model}.json` | `o_szd.100_gemini-3.1-flash-lite-preview.json` | **Primaere Transkription** — Hauptergebnis der Pipeline. Enthaelt `result.pages[]`, `quality_signals`, optional `review`. |
 | `{id}_consensus.json` | `o_szd.100_consensus.json` | **Modellkonsensus** — Vergleich von 2-3 Modellen (Flash Lite + Flash/Pro + Claude Judge). Erzeugt von `verify.py`. |
 | `{id}_gemini-3.1-pro.json` | `o_szd.100_gemini-3.1-pro.json` | **Zweittranskription** — Gemini Pro als Vergleichsmodell fuer Konsensus. |
 | `{id}_layout.json` | `o_szd.100_layout.json` | **Layout-Analyse** — VLM-basierte Regionenerkennung (Bounding Boxes). Erzeugt von `layout_analysis.py`. |
@@ -18,15 +18,18 @@ Jede Sammlung hat einen Unterordner. Pro Objekt koennen mehrere Dateien existier
 
 ```
 results/
-├── lebensdokumente/     127 Objekte
-├── werke/                54 Objekte
-├── aufsatzablage/       115 Objekte
-├── korrespondenzen/    1032 Objekte
-└── groundtruth/          18 GT-Drafts
+├── lebensdokumente/
+├── werke/
+├── aufsatzablage/
+├── korrespondenzen/
+├── autographen/
+└── groundtruth/
 ```
+
+Der frühere Verzeichnisstand in `4e7d4e8:results/README.md` nennt 127 Lebensdokumente, 54 Werke, 115 Aufsätze, 1.032 Korrespondenzobjekte und 18 GT-Entwürfe. Diese Aufstellung erfasst die zusätzliche Ablage `autographen/` nicht.
 
 Objektzahlen mit `python pipeline/transcribe.py --all --dry-run` pruefen.
 
 ## Primaeres Ergebnis vs. Nebenprodukte
 
-Die primaere Transkription (`{id}_{model}.json`) ist die einzige Datei, die von `transcribe.py` erzeugt wird und von `build_viewer_data.py` fuer den Viewer gelesen wird. Alle anderen Dateitypen sind Nebenprodukte der Verifikations- und Export-Pipeline.
+Die Primärdatei enthält den Modelltext und gegebenenfalls spätere Bearbeitungen. `build_viewer_data.py` liest zusätzlich verfügbare Konsensdaten, Layouts und GT-Entwürfe. Der Prüfstatus eines Exports kann vom aktuellen Stand der Primärdatei abweichen.

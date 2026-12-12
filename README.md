@@ -52,7 +52,7 @@ Tier 0 is implemented end to end, as the GT Verify action in the viewer and as a
 
 ## Data and rights
 
-The corpus consists of the digitised objects of five collections, fully available in a local backup with metadata. Object and image counts, sizes, languages and hands per collection are in [`knowledge/data.md`](knowledge/data.md); current processing figures come from `docs/catalog.json`.
+The corpus consists of the digitised objects of five collections, with metadata and images in a local backup. Some expected images are missing or damaged. The [scan review](knowledge/transcription-verification.md) distinguishes a physical image position from a transcribed page. Object and image counts, sizes, languages and hands per collection are in [`knowledge/data.md`](knowledge/data.md); current processing figures come from `docs/catalog.json`.
 
 | Collection | Metadata source |
 |---|---|
@@ -144,7 +144,7 @@ The Project Transparency panel (public and local) sits below the catalogue stati
 
 1. Open an object in the viewer.
 2. Click Edit to correct transcription errors page by page.
-3. Click Approve (human expert review), Agent Verify (Claude Vision comparison against facsimile), or GT Verify (character-exact ground-truth confirmation).
+3. Use Approve for expert review or GT Verify for a checked reference. Agent verification is a recorded status. The viewer has no Agent Verify button. Before editing, check that each page number is unique in the source JSON. See [the duplicate at 351](knowledge/data.md).
 4. Check the Curation Progress bar on the catalog page, whose counts shift as reviews accumulate.
 5. Commit and push the changed JSONs:
 

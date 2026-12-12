@@ -54,7 +54,7 @@ Status-Werte: `offen` · `in Klaerung` · `entschieden` · `umgesetzt` · `verwo
 | [B-04](#b-04--streichungen--was-machen-reviewerinnen-damit) | Streichungen — was machen Reviewer:innen damit? | **[J]** | in Klaerung |
 | [B-05](#b-05--vordrucke-auf-briefpapier-werden-willkuerlich-erfasst) | Vordrucke auf Briefpapier werden willkuerlich erfasst | **[J]** | offen |
 | [B-06](#b-06--ueberkorrektur-akzente-die-im-faksimile-nicht-stehen) | Ueberkorrektur: Akzente, die im Faksimile nicht stehen | **[J]** | offen |
-| [B-07](#b-07--bug-im-filter-bild-text-mismatch-lassen-sich-keine-bilder-aufrufen) | **Bug:** im Filter "Bild-Text-Mismatch" laesst sich kein Faksimile aufrufen | **[J]** | Ursache belegt, Fix offen |
+| [B-07](#b-07--bug-im-filter-bild-text-mismatch-lassen-sich-keine-bilder-aufrufen) | **Bug:** im Filter "Bild-Text-Mismatch" laesst sich kein Faksimile aufrufen | **[J]** | Bildliste im Generator korrigiert, Textprüfung offen |
 | [B-08](#b-08--label-vokabular-schriftart-und-funktionale-bloecke-markieren) | Label-Vokabular: Schriftart (gedruckt/handschriftlich) und funktionale Bloecke | **[J]** | Entwurf liegt vor, Entscheidung offen |
 
 ---
@@ -345,7 +345,7 @@ Dass der Effekt in beide Richtungen laeuft, zeigt `o:szd.1641` (derselbe Brief w
 |---|---|
 | **Aufgeworfen von** | **[J]**, 2026-08-07 |
 | **Betrifft** | `pipeline/build_viewer_data.py:157`, `docs/data/*.json`, Viewer-Faksimilepanel |
-| **Status** | Ursache belegt, Fix offen — zwei getrennte Probleme |
+| **Status** | Historischer Befund. Der Generator legt bei leerem `result.pages` Platzhalter für die Bilder aus den Metadaten an. Die Transkription bleibt offen. |
 
 ### Beobachtung **[J]**
 

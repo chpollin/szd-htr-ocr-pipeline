@@ -237,7 +237,7 @@ Gegen o_szd.100, 72, 1079, 2215, 161 geprueft:
 | **METS/MODS + PAGE XML** | Archiv-/Austauschformat (GAMS, Transkribus) | `export_pagexml.py`, `export_mets.py` |
 | **TEI (teiCrafter)** | Editor-/Annotationsformat (line-level, Expert-in-the-Loop) | `export_tei.py` |
 
-Alle drei werden deterministisch aus Page-JSON abgeleitet. TEI ist der Eingang in
+Der TEI-Export liest Page-JSON. PAGE XML entsteht separat aus OCR und Layout. METS kann auf die PAGE-Dateien verweisen. TEI ist der Eingang in
 die teiCrafter-Annotationsstufe (Personen/Orte/Organisationen, Marker → Editorial).
 
 ---

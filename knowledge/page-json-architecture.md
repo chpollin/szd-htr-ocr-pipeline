@@ -31,13 +31,13 @@ Version: 0.2 (Entwurf)
 
 ## 1. Zweck
 
-Page-JSON ist das **interne Arbeitsformat** der Pipeline: ein JSON-Format fuer VLM-basierte HTR/OCR-Ergebnisse, das Text, Layout und deskriptive Metadaten in einer Datei vereint. Das **Archiv- und Austauschformat** ist METS/MODS + PAGE XML (→ [[architecture]]). Page-JSON wird zuerst erzeugt, METS/MODS daraus abgeleitet.
+Page-JSON ist das **interne Arbeitsformat** der Pipeline: ein JSON-Format fuer VLM-basierte HTR/OCR-Ergebnisse, das Text, Layout und deskriptive Metadaten in einer Datei vereint. Das **Archiv- und Austauschformat** ist METS/MODS + PAGE XML (→ [[architecture]]). Die Exportwege sind in §5 beschrieben.
 
 ### 1.1 Designprinzipien
 
 1. **JSON-Serialisierung des PAGE-XML-Datenmodells:** Dokument → Seiten → Regionen → Text. Dieselbe Hierarchie, aber als JSON statt XML.
 2. **Progressive Anreicherung:** Funktioniert ohne Layout-Daten (nur Text). Regionen koennen nachtraeglich hinzugefuegt werden (via `layout_analysis.py`).
-3. **Bidirektionale PAGE-XML-Konvertierung:** Deterministisch und verlustfrei in beide Richtungen konvertierbar (§6).
+3. **PAGE XML:** Vorgesehene Abbildung und Grenzen der aktuellen Implementierung in §6.
 4. **Provenienz-transparent:** Welches Modell, welcher Prompt, wann? Reproduzierbarkeit.
 5. **Projektunabhaengig:** Keine SZD-spezifischen Felder auf Top-Level. Projektdaten gehoeren in `source.additional`.
 
@@ -286,18 +286,11 @@ Abgeleitet aus den TEI-Objekttypen der SZD-Sammlungen (inzwischen 5, → `config
 Der Kern-Workflow der Pipeline:
 
 ```
-Schritt 1: transcribe.py
-  → Page-JSON mit text + type + notes pro Seite
-  → Kein regions-Array
-
-Schritt 2: layout_analysis.py (optional)
-  → Fuegt regions[] zu bestehenden Seiten hinzu
-  → Setzt image_width, image_height
-  → Ordnet Text den Regionen zu
-
-Schritt 3: export_pagexml.py (optional)
-  → Konvertiert Page-JSON → PAGE XML 2019
-  → Nur wenn regions vorhanden
+transcribe.py → Modellantwort mit result.pages
+layout_analysis.py → separate Layoutdatei
+export_page_json.py → Page-JSON mit oder ohne Regionen
+export_pagexml.py → PAGE XML aus OCR und Layout
+export_mets.py → METS/MODS mit optionalen PAGE-Verweisen
 ```
 
 Beide Zustaende sind gueltige Page-JSON-Dokumente — ohne Regionen als Fliesstext, mit Regionen strukturiert.
@@ -308,7 +301,7 @@ Beide Zustaende sind gueltige Page-JSON-Dokumente — ohne Regionen als Fliesste
 
 ### 6.1 Page-JSON → PAGE XML
 
-Deterministisch, verlustfrei. Pro Seite eine PAGE-XML-Datei:
+Die Tabelle beschreibt das Zielmapping. Der aktuelle Export liest OCR und Layout direkt. Er schätzt die Verteilung der Zeilen auf Regionen. Ein verlustfreier Rückweg ist nicht nachgewiesen.
 
 | Page-JSON | PAGE XML |
 |---|---|
@@ -329,11 +322,11 @@ y2 = round((y% + h%) / 100 * image_height)
 points = "x1,y1 x2,y1 x2,y2 x1,y2"
 ```
 
-Implementiert in `pipeline/export_pagexml.py`.
+Die ausführbare Richtung steht in `pipeline/export_pagexml.py`.
 
 ### 6.2 PAGE XML → Page-JSON
 
-Umgekehrte Konvertierung (fuer Import aus Transkribus oder eScriptorium):
+Vorgesehene Rückrichtung für einen Import aus Transkribus oder eScriptorium
 
 | PAGE XML | Page-JSON |
 |---|---|
@@ -345,7 +338,7 @@ Umgekehrte Konvertierung (fuer Import aus Transkribus oder eScriptorium):
 
 ### 6.3 Pipeline-Format → Page-JSON
 
-Das aktuelle SZD-HTR-Output laesst sich verlustfrei abbilden:
+Die folgende Zuordnung beschreibt die angestrebte Übernahme. Beim Prüfstatus gibt es eine Abweichung. Das Schema v0.2 kennt den Primärstatus `gt_verified` nicht.
 
 | Pipeline-JSON | Page-JSON |
 |---|---|
@@ -383,8 +376,8 @@ Die Konvertierung kann als Export-Schritt (`export_page_json.py`) oder als schri
 |---|---|
 | Warum nicht direkt PAGE XML? | PAGE XML erfordert Koordinaten als Pflichtfeld. VLMs produzieren Fliesstext ohne Koordinaten. Page-JSON macht Koordinaten optional und ist das interne Arbeitsformat. PAGE XML ist Teil des Zielformats (METS/MODS + PAGE XML). |
 | Warum nicht ALTO? | ALTO erfordert Wort-Koordinaten. Dasselbe Grundproblem wie PAGE XML. |
-| Verhaeltnis zu METS/MODS? | Page-JSON = internes Arbeitsformat (Pipeline, Viewer). METS/MODS + PAGE XML = Archiv- und Austauschformat (GAMS, Transkribus, OCR-D). Page-JSON wird zuerst erzeugt, METS/MODS daraus abgeleitet. Siehe [[architecture]]. |
-| Kann man PAGE XML exportieren? | Ja. `export_pagexml.py` konvertiert Page-JSON → PAGE XML 2019 (§6.1). |
+| Verhaeltnis zu METS/MODS? | Page-JSON = internes Arbeitsformat (Pipeline, Viewer). METS/MODS + PAGE XML = Archiv- und Austauschformat (GAMS, Transkribus, OCR-D). METS/MODS kann auf separat erzeugte PAGE-Dateien verweisen. Siehe [[architecture]]. |
+| Kann man PAGE XML exportieren? | Ja. `export_pagexml.py` liest OCR und Layout (§6.1). |
 | Kann man PAGE XML importieren? | Ja. Die Umkehrkonvertierung (§6.2) ermoeglicht Import von extern erzeugtem PAGE XML. |
 
 ---

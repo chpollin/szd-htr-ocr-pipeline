@@ -52,7 +52,7 @@ Der Plan führt die angenommene Zukunftsarbeit der Pipeline in Phasen, vom laufe
 - [x] GT-Pipeline: `generate_gt.py` — 3-Modell-Merge (Flash Lite + Flash + Pro), 18 Objekte, 46 Content-Seiten (Session 14)
 - [x] GT-Drafts in `results/groundtruth/` — consensus_3of3 (33%), majority_2of3 (43%), pro_only (24%)
 - [x] Pilot uebersprungen — Modellkonsensus-Validierung + GT-Pipeline beantworten Pilotfragen empirisch
-- [~] **Expert-Review**: 3/18 GT-Objekte verifiziert (o_szd.153, o_szd.137, o_szd.194). 15 ausstehend.
+- [~] **Expert-Review**: Die frühere Meldung zu 153, 137 und 194 ist in den vorliegenden GT-Entwürfen nicht belegt. Entwurfsstatus und Prüfvermerke der Primärdateien getrennt abgleichen. Siehe [[journal]] vom 12. Dezember 2026.
 - [ ] quality_signals-Schwellenwerte anhand GT kalibrieren
 - [ ] **Editionsrichtlinien pflegen** — das Richtlinien-Panel im Viewer zeigt §3 des
       Annotationsprotokolls. Faelle, die beim Redigieren auftauchen und dort nicht geregelt sind,
@@ -192,7 +192,7 @@ Für die lokale SZD-Ableitung ist der TEI-Durchlauf in [[transcription-verificat
 ### Phase 6: DIA-XAI-Bewertung (ab Oktober 2026)
 
 - [ ] Transkriptionsergebnisse als Input fuer Expert-in-the-Loop-Workflow
-- [ ] EQUALIS-Evaluierung
+- Die frühere EQUALIS-Evaluierung entfiel am 18. Juli 2026. Hintergrund in [[dia-xai-integration]] §5.
 
 ### FAIR4RS: offene Maßnahmen
 
@@ -234,7 +234,7 @@ Die Entscheidungen liegen bei der Projektleitung, zum Teil gemeinsam mit der Pro
 - Neuberechnung der Signale nach Korrekturen oder ihr bewusstes Einfrieren als Stand der Maschinenfassung.
 - Empfehlung aus dem A/B/C-Experiment (Basismodell für Handschrift, `uncertain_words`).
 - Label-Vokabular und Kompetenzgrundlage einer Freigabe ([[governance]] §5–6, [[review-findings]] B-08).
-- Normalisierungsprofil, Aggregation und blind transkribierte Vergleichsmenge der CER, nach dem Entwurf in [[transcription-verification]], Abschnitt Normalisierungsprofil und Aggregation der CER (Entwurf), einschließlich eines einheitlichen Nenners und einer gemeinsamen Edit-Distanz für beide Berichtsskripte.
+- Normalisierungsprofil, Aggregation und blind transkribierte Vergleichsmenge der CER, nach dem Entwurf in [[transcription-verification]], Abschnitt Normalisierungsprofil und Aggregation der CER (Entwurf). Beide Berichtsskripte verwenden bereits die Summe der Referenzzeichen als Nenner.
 - Einführung eines getrennten `source_check_status` neben `review.status` für neue Review-Artefakte ([[specification]], Review-Modell).
 
 Neuläufe und Neuexporte brauchen API-Key und lokales Bild-Backup; ohne Backup fällt unter anderem `rights` aus `metadata.json` still weg. Die teiCrafter-Aufgaben liegen im teiCrafter-Repository. Phase 6 hängt am Start des DIA-XAI-Pilotprojekts ([[dia-xai-integration]]).

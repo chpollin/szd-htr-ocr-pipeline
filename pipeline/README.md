@@ -48,8 +48,8 @@ Zwei komplementaere Ausgabeformate: Page-JSON v0.2 (internes Arbeitsformat) und 
 |---|---|
 | `layout_analysis.py` | VLM-basierte Layout-Analyse (Regionen + Bounding Boxes) |
 | `export_page_json.py` | OCR + Layout + TEI-Metadaten → Page-JSON v0.2 (Arbeitsformat) |
-| `export_pagexml.py` | Page-JSON → PAGE XML 2019 (Teil des Zielformats) |
-| `export_mets.py` | METS-Container mit MODS + PAGE XML Referenzen (geplant) |
+| `export_pagexml.py` | OCR und Layout → PAGE XML 2019 (Teil des Zielformats) |
+| `export_mets.py` | METS-Container mit MODS + optionalen PAGE-XML-Verweisen |
 
 ## Diagnose & Werkzeuge
 

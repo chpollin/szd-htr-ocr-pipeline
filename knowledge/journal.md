@@ -32,6 +32,12 @@ related:
 
 ## Einträge
 
+### 2026-12-12 Dokumentationsabgleich nach v13
+
+- Anlass und Befund. Der Abgleich mit dem lokalen Code und den Ergebnisdateien zeigt unterschiedliche Prüfstände. Alle 18 GT-Entwürfe enthalten `expert_verified=false`. Bei 2220 und 3202 steht `gt_verified` in den Primärdateien. Für 2220 enthält Page-JSON noch `agent_verified`, für 3202 fehlt diese Datei.
+- Korrigiert. [[data]] trennt Backup und Bildprüfung und beschreibt das Risiko der doppelten Seitennummer bei 351. [[specification]] und [[page-json-architecture]] unterscheiden den implementierten Export vom Zielmapping. Der betroffene Speicherpfad wurde nur gelesen. [[review-findings]] B-07 unterscheidet den inzwischen vorhandenen Bildplatzhalter von der fehlenden Lesung. [[governance]] trennt wörtlich erhaltene Marker von ihrer TEI-Auszeichnung.
+- Belege. Ausgangsstand 4e7d4e8, `pipeline/serve.py`, `pipeline/export_pagexml.py`, `pipeline/export_mets.py` und `results/groundtruth/`. Der Forschungsstand bleibt v13.
+
 ### 2026-12-12 Bildklassifikation, candidate-v13
 
 - Anlass. Vor weiteren Lesungen prüfen, welche Bilder eigene Schrift zeigen. Basis e65b72dc, lokaler Nachfolger deafb017.

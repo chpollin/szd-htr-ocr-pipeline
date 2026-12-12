@@ -39,8 +39,8 @@ Die Pipeline und ihr Viewer sollen den Nachlass diplomatisch transkribieren, den
 - FR-04: Der Prüfstatus wird je Objekt im `review`-Block geführt (siehe Review-Modell). Akzeptanzkriterium: Übergänge der Review-API in `tests/test_trust_tiers.py`.
 - FR-05: Jede Korrektur bewahrt den Maschinenzustand. Akzeptanzkriterium: `transcription_llm` wird beim ersten Edit gesetzt und danach nie überschrieben, `edit_history` protokolliert jede Änderung.
 - FR-06: Page-JSON v0.2 wird aus Ergebnis, Layout und TEI-Metadaten exportiert. Akzeptanzkriterium: alle `results/*/*_page.json` validieren gegen `schemas/page-json-v0.2.json` (`tests/test_page_json_schema.py`).
-- FR-07: METS/MODS und PAGE XML werden deterministisch aus Page-JSON und TEI erzeugt. Akzeptanzkriterium: gleicher Eingabestand ergibt gleiche Ausgabe ohne Modellaufruf.
-- FR-08: Der öffentliche Viewer ist schreibgeschützt; Bearbeitung und Freigabe stehen nur im lokalen Betrieb mit `pipeline/serve.py` zur Verfügung. Akzeptanzkriterium: ohne `GET /api/status` bleiben Bearbeitungselemente verborgen.
+- FR-07: PAGE XML entsteht aus OCR und Layout. METS/MODS nutzt die OCR-Ergebnisse, TEI-Metadaten, Bildinformationen und gegebenenfalls PAGE XML. Akzeptanzkriterium: gleicher Eingabestand ergibt gleiche Ausgabe ohne Modellaufruf.
+- FR-08: Der öffentliche Viewer ist schreibgeschützt; Bearbeitung und Freigabe stehen nur im lokalen Betrieb mit `pipeline/serve.py` zur Verfügung. Akzeptanzkriterium: ohne erfolgreiche Serverprüfung bleiben Bearbeitungselemente verborgen. Dieses Ziel ist offen. Der Viewer bestimmt den lokalen Modus über Host oder Dateiprotokoll und liest über `GET /api/status` den Vorschlag für die prüfende Person.
 
 ### Nicht-funktionale Anforderungen
 
@@ -138,7 +138,7 @@ Interaktion. Drei Sektionen mit erklärendem Kopf und Quellenangabe, Karten zwei
 2. Textcharakteristik. Median der Zeichen je Inhaltsseite nach Dokumenttyp als horizontaler Balken. Er zeigt die strukturelle Spannweite von Registerblättern mit Stichwortnotizen bis zu dichten Zeitungsausschnitten. Quelle `chars_per_page` → `verification.avgCharsPerPage`.
 3. Signalanalyse. Heatmap als HTML-Tabelle mit dem Anteil der Objekte je Gruppe, die ein Signal auslösen; Gruppenname und Zellen verlinken auf den gefilterten Katalog. Quelle `needs_review_reasons` → `needsReviewReasons`.
 
-Welche Signale `needs_review` auslösen, wie sie definiert sind und welche Precision gemessen wurde, steht in [[transcription-verification]] §2. Informativ ohne Review-Auslösung bleiben `duplicate_pages` und `marker_density`. CER ist definiert als edit_distance(A, B) / max(len(A), len(B)), Referenz sind menschlich geprüfte Texte.
+Welche Signale `needs_review` auslösen, wie sie definiert sind und welche Precision gemessen wurde, steht in [[transcription-verification]] §2. Informativ ohne Review-Auslösung bleiben `duplicate_pages` und `marker_density`. Für die beiden CER-Berichte wird die Summe der Levenshtein-Distanzen durch die Summe der normalisierten Referenzzeichen geteilt. Bei leerem Nenner ist die Rate undefiniert. Korrigierter Arbeitstext und bestätigte Referenz ergeben unterschiedliche Vergleichsmengen.
 
 Grenzen. Entfernt wurden, weil nicht gegroundet oder transient (Session 22 ff.): Abdeckung und Seitenkomposition als Produktions-Tracking, das DWR-Histogramm nach Entfernung von DWR in v1.5, der Donut der VLM-Konfidenz, die nicht diskriminiert, und Modellkonsensus, der Übereinstimmung statt Korrektheit misst und auf wenigen Objekten beruht. Ein CER-zentriertes Dashboard entfällt, weil nur ein Bruchteil der Objekte CER-Daten hat.
 
@@ -188,7 +188,7 @@ Jedes Ergebnis liegt unter `results/{collection}/{object_id}_{model}.json`:
 - `quality_signals` trägt die Signale und `transcription_status` (complete, partial, failed); Katalog und Version stehen in [[transcription-verification]] §2.
 - `review` ist optional und wird von `serve.py`, `import_reviews.py` oder der Agent-Verifikation geschrieben.
 
-Daraus entstehen zwei komplementäre Formate. Page-JSON v0.2 (`*_page.json`) ist das interne Arbeitsformat mit Text, Layout und deskriptiven Metadaten nach Dublin Core und Materialtypologie, Koordinaten optional, exportiert von `pipeline/export_page_json.py` und beschrieben in [[page-json-architecture]]. METS/MODS mit PAGE XML 2019 ist das Archiv- und Austauschformat für GAMS, Transkribus, eScriptorium und teiCrafter, exportiert von `pipeline/export_pagexml.py` und `pipeline/export_mets.py` und beschrieben in [[architecture]]. Page-JSON entsteht zuerst, METS/MODS wird daraus abgeleitet.
+Daraus entstehen zwei komplementäre Formate. Page-JSON v0.2 (`*_page.json`) ist das interne Arbeitsformat mit Text, Layout und deskriptiven Metadaten nach Dublin Core und Materialtypologie, Koordinaten optional, exportiert von `pipeline/export_page_json.py` und beschrieben in [[page-json-architecture]]. METS/MODS mit PAGE XML 2019 ist das Archiv- und Austauschformat für GAMS, Transkribus, eScriptorium und teiCrafter, exportiert von `pipeline/export_pagexml.py` und `pipeline/export_mets.py` und beschrieben in [[architecture]]. Die beiden Exportwege lesen die Quelldaten getrennt, wie in FR-07 beschrieben.
 
 ## Entscheidungen
 
