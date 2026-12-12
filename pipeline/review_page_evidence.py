@@ -1,6 +1,7 @@
 """Separate observed scan content, declared roles and transcription states."""
 
 import hashlib
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from PIL import Image
@@ -73,11 +74,11 @@ def pairs(images):
     return records
 
 
-def main():
+def main(folder=NEXT):
     old = read(BASE / "open-positions.json")["objects"]
-    manifest = read(NEXT / "manifest.json")
-    docs = read(NEXT / "review.json")["documents"]
-    checks = read(NEXT / "validation-v2.json")
+    manifest = read(folder / "manifest.json")
+    docs = read(folder / "review.json")["documents"]
+    checks = read(folder / "validation-v2.json")
     mets = {p.parent.name: p for p in SCANS.glob("*/o_szd.*/mets.xml")}
     groups = defaultdict(Counter)
     details = {}
@@ -114,6 +115,11 @@ def main():
                 if str(n) in row.get("unreadable", {})
                 else "missing"
             )
+            evidence = row.get("reading_batch", {}).get(str(n))
+            if evidence:
+                if not file or sha(Path(file)) != evidence["sha"]:
+                    raise ValueError((oid, n))
+                seen = evidence["scan"]
             positions[n] = dict(tei=status, scan=seen, mets=sorted(labels.get(n, [])))
             counts["positions"] += 1
             counts["scan_" + seen] += 1
@@ -126,9 +132,9 @@ def main():
             human_acceptance=None,
         )
     write(
-        NEXT / "page-evidence.json",
+        folder / "page-evidence.json",
         dict(
-            manifest=sha(NEXT / "manifest.json"),
+            manifest=sha(folder / "manifest.json"),
             groups=groups,
             objects=details,
             raster_pairs=pairs(docs),
@@ -138,4 +144,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(NEXT.parent / sys.argv[1] if len(sys.argv) > 1 else NEXT)
