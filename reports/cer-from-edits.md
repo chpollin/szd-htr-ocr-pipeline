@@ -1,110 +1,116 @@
 # CER aus Korrekturen, getrennt nach Korrekturquelle
 
-Erzeugt mit `python pipeline/report_cer_from_edits.py`. Gruppiert nach dem Feld `source` in `edit_history`. Die Gruppen werden nicht zusammengelegt, weil nur menschliche Korrekturen als Referenz gegen menschlich geprüfte Texte gelten.
+Beide Texte werden pro Seite mit `evaluate.normalize_text` normalisiert. Die CER teilt die Summe der Levenshtein-Distanzen durch die Summe der Referenzzeichen. Auch bei leerer Referenz zählen Einfügungen. Die Gruppen folgen `edit_history.source` und umfassen unterschiedliche Seiten. Der Bericht erfasst ausschließlich bearbeitete Seiten.
 
-- Menschliche Korrekturen: 43 Seiten (29 Objekte, 36,016 Zeichen Referenz), Korpus-CER (zeichengewichtet) **8.413%**
-- Agentische Korrekturen: 50 Seiten (36 Objekte, 104,499 Zeichen Referenz), Korpus-CER (zeichengewichtet) **0.955%**
-- Gemischte Korrekturen (Mensch und Agent): 6 Seiten (5 Objekte, 10,774 Zeichen Referenz), Korpus-CER (zeichengewichtet) **5.346%**
-- Mensch-geprüft ohne Edits (per Konvention fehlerfrei, nicht eingerechnet): 28 Objekte
+- Menschliche Korrekturen: 47 Seiten (31 Objekte, 35,425 Zeichen Referenz, 1,210 Edits), Korpus-CER **3.416%**
+- Agentische Korrekturen: 52 Seiten (36 Objekte, 103,702 Zeichen Referenz, 1,594 Edits), Korpus-CER **1.537%**
+- Gemischte Korrekturen (Mensch und Agent): 6 Seiten (5 Objekte, 10,542 Zeichen Referenz, 378 Edits), Korpus-CER **3.586%**
+- Menschlich geprüfte Objekte ohne gespeicherte Änderungen außerhalb dieser Auswertung: 28 Objekte
 
-| Objekt | Sammlung | Seite | Quelle | Review-Status | CER | Zeichen |
-|---|---|---|---|---|---|---|
-| o_szd.1639 | korrespondenzen | 2 | human | approved | 100.00% | 53 |
-| o_szd.1648 | korrespondenzen | 2 | human | approved | 100.00% | 52 |
-| o_szd.1649 | korrespondenzen | 2 | human | approved | 100.00% | 52 |
-| o_szd.1268 | korrespondenzen | 6 | human | approved | 59.57% | 94 |
-| o_szd.1432 | korrespondenzen | 1 | human | approved | 58.02% | 524 |
-| o_szd.378 | korrespondenzen | 2 | human | approved | 50.64% | 314 |
-| o_szd.1646 | korrespondenzen | 1 | human | approved | 36.57% | 2439 |
-| o_szd.3202 | autographen | 1 | human | gt_verified | 31.58% | 171 |
-| o_szd.2342 | aufsatzablage | 1 | human | approved | 27.43% | 1553 |
-| o_szd.1620 | korrespondenzen | 2 | human | approved | 26.06% | 142 |
-| o_szd.1676 | korrespondenzen | 2 | human | approved | 23.70% | 405 |
-| o_szd.389 | korrespondenzen | 2 | human | approved | 16.56% | 326 |
-| o_szd.1083 | korrespondenzen | 2 | human | approved | 12.75% | 345 |
-| o_szd.1643 | korrespondenzen | 2 | human | approved | 11.02% | 490 |
-| o_szd.1188 | korrespondenzen | 2 | human | approved | 9.85% | 274 |
-| o_szd.3256 | autographen | 1 | human | approved | 8.92% | 1446 |
-| o_szd.1641 | korrespondenzen | 2 | human | approved | 8.40% | 726 |
-| o_szd.1620 | korrespondenzen | 1 | human | approved | 7.74% | 452 |
-| o_szd.1641 | korrespondenzen | 1 | human | approved | 7.12% | 800 |
-| o_szd.316 | werke | 21 | human | approved | 5.37% | 242 |
-| o_szd.1647 | korrespondenzen | 1 | human | approved | 4.91% | 1529 |
-| o_szd.139 | lebensdokumente | 1 | human | approved | 4.29% | 210 |
-| o_szd.1690 | korrespondenzen | 2 | human | approved | 3.30% | 727 |
-| o_szd.2213 | aufsatzablage | 1 | human | approved | 2.99% | 1973 |
-| o_szd.3255 | autographen | 2 | human | approved | 2.77% | 1010 |
-| o_szd.3256 | autographen | 2 | human | approved | 2.71% | 958 |
-| o_szd.2846 | aufsatzablage | 1 | human | approved | 2.70% | 1038 |
-| o_szd.1639 | korrespondenzen | 1 | human | approved | 2.38% | 631 |
-| o_szd.1650 | korrespondenzen | 1 | human | approved | 2.12% | 1930 |
-| o_szd.1644 | korrespondenzen | 2 | human | approved | 1.86% | 215 |
-| o_szd.316 | werke | 3 | human | approved | 1.53% | 327 |
-| o_szd.316 | werke | 32 | human | approved | 1.04% | 770 |
-| o_szd.316 | werke | 5 | human | approved | 1.00% | 1696 |
-| o_szd.1268 | korrespondenzen | 1 | human | approved | 0.98% | 407 |
-| o_szd.1083 | korrespondenzen | 1 | human | approved | 0.72% | 415 |
-| o_szd.1270 | korrespondenzen | 2 | human | approved | 0.56% | 532 |
-| o_szd.3255 | autographen | 1 | human | approved | 0.56% | 1076 |
-| o_szd.316 | werke | 24 | human | approved | 0.39% | 1020 |
-| o_szd.1648 | korrespondenzen | 1 | human | approved | 0.34% | 1490 |
-| o_szd.2215 | aufsatzablage | 2 | human | approved | 0.27% | 1860 |
-| o_szd.3202 | autographen | 3 | human | gt_verified | 0.16% | 3082 |
-| o_szd.1643 | korrespondenzen | 1 | human | approved | 0.15% | 668 |
-| o_szd.2224 | aufsatzablage | 2 | human | approved | 0.00% | 1552 |
-| o_szd.1090 | korrespondenzen | 2 | agent | agent_verified | 89.07% | 430 |
-| o_szd.1090 | korrespondenzen | 1 | agent | agent_verified | 34.25% | 73 |
-| o_szd.1093 | korrespondenzen | 1 | agent | agent_verified | 25.93% | 162 |
-| o_szd.2305 | aufsatzablage | 1 | agent | agent_verified | 21.74% | 69 |
-| o_szd.2305 | aufsatzablage | 3 | agent | agent_verified | 21.74% | 69 |
-| o_szd.1100 | korrespondenzen | 2 | agent | agent_verified | 9.04% | 166 |
-| o_szd.1093 | korrespondenzen | 2 | agent | agent_verified | 8.82% | 726 |
-| o_szd.1081 | korrespondenzen | 1 | agent | agent_verified | 6.12% | 49 |
-| o_szd.1088 | korrespondenzen | 2 | agent | agent_verified | 6.12% | 98 |
-| o_szd.1088 | korrespondenzen | 1 | agent | agent_verified | 5.31% | 113 |
-| o_szd.2232 | aufsatzablage | 1 | agent | agent_verified | 3.92% | 4718 |
-| o_szd.1089 | korrespondenzen | 2 | agent | agent_verified | 2.38% | 252 |
-| o_szd.1173 | korrespondenzen | 1 | agent | agent_verified | 1.68% | 477 |
-| o_szd.1150 | korrespondenzen | 2 | agent | agent_verified | 1.67% | 180 |
-| o_szd.1094 | korrespondenzen | 2 | agent | agent_verified | 1.65% | 486 |
-| o_szd.1081 | korrespondenzen | 2 | agent | agent_verified | 1.61% | 186 |
-| o_szd.1106 | korrespondenzen | 1 | agent | agent_verified | 1.47% | 68 |
-| o_szd.1080 | korrespondenzen | 2 | agent | agent_verified | 1.29% | 387 |
-| o_szd.1097 | korrespondenzen | 2 | agent | agent_verified | 1.14% | 175 |
-| o_szd.1079 | korrespondenzen | 4 | agent | agent_verified | 1.12% | 356 |
-| o_szd.1161 | korrespondenzen | 2 | agent | agent_verified | 0.90% | 335 |
-| o_szd.1173 | korrespondenzen | 2 | agent | agent_verified | 0.72% | 419 |
-| o_szd.2322 | aufsatzablage | 3 | agent | agent_verified | 0.67% | 595 |
-| o_szd.1102 | korrespondenzen | 1 | agent | agent_verified | 0.64% | 156 |
-| o_szd.2326 | aufsatzablage | 1 | agent | approved | 0.60% | 168 |
-| o_szd.150 | lebensdokumente | 1 | agent | agent_verified | 0.58% | 172 |
-| o_szd.1171 | korrespondenzen | 2 | agent | agent_verified | 0.52% | 581 |
-| o_szd.2226 | aufsatzablage | 1 | agent | agent_verified | 0.48% | 15374 |
-| o_szd.2220 | aufsatzablage | 2 | agent | gt_verified | 0.44% | 906 |
-| o_szd.1441 | korrespondenzen | 1 | agent | agent_verified | 0.39% | 772 |
-| o_szd.2222 | aufsatzablage | 3 | agent | agent_verified | 0.38% | 6509 |
-| o_szd.1079 | korrespondenzen | 3 | agent | agent_verified | 0.36% | 1653 |
-| o_szd.2213 | aufsatzablage | 2 | agent | approved | 0.30% | 2371 |
-| o_szd.160 | lebensdokumente | 1 | agent | agent_verified | 0.29% | 1372 |
-| o_szd.1382 | korrespondenzen | 1 | agent | agent_verified | 0.23% | 442 |
-| o_szd.91 | lebensdokumente | 1 | agent | agent_verified | 0.22% | 1824 |
-| o_szd.1383 | korrespondenzen | 1 | agent | agent_verified | 0.21% | 468 |
-| o_szd.2264 | aufsatzablage | 1 | agent | agent_verified | 0.19% | 6808 |
-| o_szd.182 | lebensdokumente | 1 | agent | agent_verified | 0.12% | 1631 |
-| o_szd.2222 | aufsatzablage | 4 | agent | agent_verified | 0.11% | 7252 |
-| o_szd.2220 | aufsatzablage | 1 | agent | gt_verified | 0.10% | 5750 |
-| o_szd.3375 | autographen | 1 | agent | agent_verified | 0.09% | 1084 |
-| o_szd.2222 | aufsatzablage | 1 | agent | agent_verified | 0.09% | 3264 |
-| o_szd.2226 | aufsatzablage | 2 | agent | agent_verified | 0.07% | 16310 |
-| o_szd.2249 | aufsatzablage | 1 | agent | agent_verified | 0.07% | 5525 |
-| o_szd.1263 | korrespondenzen | 1 | agent | agent_verified | 0.06% | 1556 |
-| o_szd.2213 | aufsatzablage | 3 | agent | approved | 0.05% | 1928 |
-| o_szd.102 | lebensdokumente | 1 | agent | agent_verified | 0.05% | 2189 |
-| o_szd.2232 | aufsatzablage | 2 | agent | agent_verified | 0.04% | 2703 |
-| o_szd.2222 | aufsatzablage | 2 | agent | agent_verified | 0.02% | 5142 |
-| o_szd.2215 | aufsatzablage | 1 | mixed | approved | 31.25% | 1440 |
-| o_szd.2326 | aufsatzablage | 5 | mixed | approved | 21.05% | 76 |
-| o_szd.2296 | aufsatzablage | 3 | mixed | approved | 6.80% | 103 |
-| o_szd.2217 | aufsatzablage | 1 | mixed | approved | 1.60% | 6113 |
-| o_szd.2296 | aufsatzablage | 1 | mixed | approved | 0.26% | 1545 |
-| o_szd.2224 | aufsatzablage | 1 | mixed | approved | 0.07% | 1497 |
+| Objekt | Sammlung | Seite | Quelle | Review-Status | CER | Zeichen | Edits |
+|---|---|---|---|---|---|---|---|
+| o_szd.1639 | korrespondenzen | 2 | human | approved | 100.00% | 42 | 42 |
+| o_szd.1648 | korrespondenzen | 2 | human | approved | 100.00% | 41 | 41 |
+| o_szd.1649 | korrespondenzen | 2 | human | approved | 100.00% | 41 | 41 |
+| o_szd.1268 | korrespondenzen | 6 | human | approved | 59.14% | 93 | 55 |
+| o_szd.1620 | korrespondenzen | 2 | human | approved | 27.94% | 136 | 38 |
+| o_szd.1676 | korrespondenzen | 2 | human | approved | 23.44% | 401 | 94 |
+| o_szd.378 | korrespondenzen | 2 | human | approved | 19.49% | 313 | 61 |
+| o_szd.3202 | autographen | 1 | human | gt_verified | 17.61% | 142 | 25 |
+| o_szd.389 | korrespondenzen | 2 | human | approved | 16.31% | 325 | 53 |
+| o_szd.1083 | korrespondenzen | 2 | human | approved | 10.76% | 344 | 37 |
+| o_szd.1643 | korrespondenzen | 2 | human | approved | 9.03% | 476 | 43 |
+| o_szd.1641 | korrespondenzen | 1 | human | approved | 7.07% | 792 | 56 |
+| o_szd.1641 | korrespondenzen | 2 | human | approved | 6.99% | 715 | 50 |
+| o_szd.1432 | korrespondenzen | 1 | human | approved | 6.46% | 480 | 31 |
+| o_szd.1188 | korrespondenzen | 2 | human | approved | 6.30% | 270 | 17 |
+| o_szd.1620 | korrespondenzen | 1 | human | approved | 5.34% | 431 | 23 |
+| o_szd.139 | lebensdokumente | 1 | human | approved | 3.96% | 202 | 8 |
+| o_szd.1647 | korrespondenzen | 1 | human | approved | 3.48% | 1494 | 52 |
+| o_szd.1646 | korrespondenzen | 1 | human | approved | 3.08% | 2406 | 74 |
+| o_szd.1639 | korrespondenzen | 1 | human | approved | 2.88% | 624 | 18 |
+| o_szd.2213 | aufsatzablage | 1 | human | approved | 2.81% | 1954 | 55 |
+| o_szd.1650 | korrespondenzen | 1 | human | approved | 2.15% | 1905 | 41 |
+| o_szd.3256 | autographen | 2 | human | approved | 1.88% | 958 | 18 |
+| o_szd.1690 | korrespondenzen | 2 | human | approved | 1.82% | 715 | 13 |
+| o_szd.2846 | aufsatzablage | 1 | human | approved | 1.74% | 975 | 17 |
+| o_szd.3255 | autographen | 2 | human | approved | 1.72% | 987 | 17 |
+| o_szd.316 | werke | 3 | human | approved | 1.57% | 319 | 5 |
+| o_szd.3256 | autographen | 1 | human | approved | 1.54% | 1433 | 22 |
+| o_szd.316 | werke | 21 | human | approved | 1.07% | 187 | 2 |
+| o_szd.316 | werke | 5 | human | approved | 1.02% | 1674 | 17 |
+| o_szd.1268 | korrespondenzen | 1 | human | approved | 0.99% | 405 | 4 |
+| o_szd.316 | werke | 32 | human | approved | 0.52% | 766 | 4 |
+| o_szd.1644 | korrespondenzen | 2 | human | approved | 0.49% | 205 | 1 |
+| o_szd.3255 | autographen | 1 | human | approved | 0.47% | 1070 | 5 |
+| o_szd.1270 | korrespondenzen | 2 | human | approved | 0.38% | 528 | 2 |
+| o_szd.2342 | aufsatzablage | 1 | human | approved | 0.32% | 1543 | 5 |
+| o_szd.2215 | aufsatzablage | 2 | human | approved | 0.22% | 1839 | 4 |
+| o_szd.1648 | korrespondenzen | 1 | human | approved | 0.20% | 1467 | 3 |
+| o_szd.3202 | autographen | 3 | human | gt_verified | 0.16% | 3076 | 5 |
+| o_szd.1643 | korrespondenzen | 1 | human | approved | 0.15% | 666 | 1 |
+| o_szd.2219 | aufsatzablage | 4 | human | approved | undefiniert | 0 | 50 |
+| o_szd.2219 | aufsatzablage | 6 | human | approved | undefiniert | 0 | 50 |
+| o_szd.2224 | aufsatzablage | 2 | human | approved | 0.00% | 1552 | 0 |
+| o_szd.2229 | aufsatzablage | 4 | human | approved | undefiniert | 0 | 5 |
+| o_szd.2229 | aufsatzablage | 6 | human | approved | undefiniert | 0 | 5 |
+| o_szd.1083 | korrespondenzen | 1 | human | approved | 0.00% | 413 | 0 |
+| o_szd.316 | werke | 24 | human | approved | 0.00% | 1020 | 0 |
+| o_szd.1090 | korrespondenzen | 1 | agent | agent_verified | 29.17% | 72 | 21 |
+| o_szd.1093 | korrespondenzen | 1 | agent | agent_verified | 22.93% | 157 | 36 |
+| o_szd.2305 | aufsatzablage | 1 | agent | agent_verified | 13.24% | 68 | 9 |
+| o_szd.2305 | aufsatzablage | 3 | agent | agent_verified | 13.24% | 68 | 9 |
+| o_szd.1090 | korrespondenzen | 2 | agent | agent_verified | 12.92% | 418 | 54 |
+| o_szd.1100 | korrespondenzen | 2 | agent | agent_verified | 8.59% | 163 | 14 |
+| o_szd.1081 | korrespondenzen | 1 | agent | agent_verified | 6.12% | 49 | 3 |
+| o_szd.1088 | korrespondenzen | 2 | agent | agent_verified | 6.12% | 98 | 6 |
+| o_szd.1093 | korrespondenzen | 2 | agent | agent_verified | 6.06% | 726 | 44 |
+| o_szd.1088 | korrespondenzen | 1 | agent | agent_verified | 5.41% | 111 | 6 |
+| o_szd.1106 | korrespondenzen | 1 | agent | agent_verified | 1.72% | 58 | 1 |
+| o_szd.1150 | korrespondenzen | 2 | agent | agent_verified | 1.68% | 179 | 3 |
+| o_szd.1081 | korrespondenzen | 2 | agent | agent_verified | 1.61% | 186 | 3 |
+| o_szd.1094 | korrespondenzen | 2 | agent | agent_verified | 1.48% | 474 | 7 |
+| o_szd.1080 | korrespondenzen | 2 | agent | agent_verified | 1.31% | 383 | 5 |
+| o_szd.1173 | korrespondenzen | 1 | agent | agent_verified | 1.28% | 470 | 6 |
+| o_szd.1173 | korrespondenzen | 2 | agent | agent_verified | 1.20% | 417 | 5 |
+| o_szd.1097 | korrespondenzen | 2 | agent | agent_verified | 1.17% | 171 | 2 |
+| o_szd.1161 | korrespondenzen | 2 | agent | agent_verified | 0.91% | 331 | 3 |
+| o_szd.1079 | korrespondenzen | 4 | agent | agent_verified | 0.85% | 355 | 3 |
+| o_szd.1102 | korrespondenzen | 1 | agent | agent_verified | 0.65% | 154 | 1 |
+| o_szd.2326 | aufsatzablage | 1 | agent | approved | 0.61% | 165 | 1 |
+| o_szd.150 | lebensdokumente | 1 | agent | agent_verified | 0.59% | 170 | 1 |
+| o_szd.2226 | aufsatzablage | 1 | agent | agent_verified | 0.47% | 15285 | 72 |
+| o_szd.2220 | aufsatzablage | 2 | agent | gt_verified | 0.44% | 899 | 4 |
+| o_szd.1089 | korrespondenzen | 2 | agent | agent_verified | 0.43% | 235 | 1 |
+| o_szd.1171 | korrespondenzen | 2 | agent | agent_verified | 0.35% | 578 | 2 |
+| o_szd.2322 | aufsatzablage | 3 | agent | agent_verified | 0.34% | 585 | 2 |
+| o_szd.160 | lebensdokumente | 1 | agent | agent_verified | 0.29% | 1372 | 4 |
+| o_szd.1441 | korrespondenzen | 1 | agent | agent_verified | 0.28% | 727 | 2 |
+| o_szd.1079 | korrespondenzen | 3 | agent | agent_verified | 0.24% | 1645 | 4 |
+| o_szd.1382 | korrespondenzen | 1 | agent | agent_verified | 0.23% | 440 | 1 |
+| o_szd.91 | lebensdokumente | 1 | agent | agent_verified | 0.22% | 1794 | 4 |
+| o_szd.1383 | korrespondenzen | 1 | agent | agent_verified | 0.21% | 467 | 1 |
+| o_szd.2222 | aufsatzablage | 3 | agent | agent_verified | 0.20% | 6468 | 13 |
+| o_szd.2213 | aufsatzablage | 2 | agent | approved | 0.17% | 2366 | 4 |
+| o_szd.2264 | aufsatzablage | 1 | agent | agent_verified | 0.15% | 6752 | 10 |
+| o_szd.182 | lebensdokumente | 1 | agent | agent_verified | 0.12% | 1623 | 2 |
+| o_szd.2222 | aufsatzablage | 4 | agent | agent_verified | 0.11% | 7191 | 8 |
+| o_szd.3375 | autographen | 1 | agent | agent_verified | 0.09% | 1068 | 1 |
+| o_szd.2222 | aufsatzablage | 1 | agent | agent_verified | 0.09% | 3219 | 3 |
+| o_szd.2220 | aufsatzablage | 1 | agent | gt_verified | 0.09% | 5712 | 5 |
+| o_szd.2232 | aufsatzablage | 1 | agent | agent_verified | 0.09% | 4698 | 4 |
+| o_szd.2226 | aufsatzablage | 2 | agent | agent_verified | 0.07% | 16204 | 12 |
+| o_szd.2249 | aufsatzablage | 1 | agent | agent_verified | 0.07% | 5519 | 4 |
+| o_szd.1263 | korrespondenzen | 1 | agent | agent_verified | 0.06% | 1540 | 1 |
+| o_szd.2213 | aufsatzablage | 3 | agent | approved | 0.05% | 1911 | 1 |
+| o_szd.102 | lebensdokumente | 1 | agent | agent_verified | 0.05% | 2178 | 1 |
+| o_szd.2232 | aufsatzablage | 2 | agent | agent_verified | 0.04% | 2695 | 1 |
+| o_szd.2222 | aufsatzablage | 2 | agent | agent_verified | 0.02% | 5088 | 1 |
+| o_szd.3375 | autographen | 2 | agent | agent_verified | undefiniert | 0 | 716 |
+| o_szd.1383 | korrespondenzen | 3 | agent | agent_verified | undefiniert | 0 | 467 |
+| o_szd.2215 | aufsatzablage | 1 | mixed | approved | 24.19% | 1290 | 312 |
+| o_szd.2326 | aufsatzablage | 5 | mixed | approved | 22.67% | 75 | 17 |
+| o_szd.2296 | aufsatzablage | 3 | mixed | approved | 3.16% | 95 | 3 |
+| o_szd.2217 | aufsatzablage | 1 | mixed | approved | 0.69% | 6066 | 42 |
+| o_szd.2296 | aufsatzablage | 1 | mixed | approved | 0.20% | 1523 | 3 |
+| o_szd.2224 | aufsatzablage | 1 | mixed | approved | 0.07% | 1493 | 1 |

@@ -7,19 +7,19 @@ def _object(status: str, pages: list[dict]) -> dict:
     return {"review": {"status": status}, "result": {"pages": pages}}
 
 
-def test_levenshtein_known_answers():
+def test_levenshtein_known_answers() -> None:
     assert levenshtein("kitten", "sitting") == 3
     assert levenshtein("", "abc") == 3
     assert levenshtein("auch tief", "auch tief") == 0
 
 
-def test_only_human_statuses_are_measured():
+def test_only_human_statuses_are_measured() -> None:
     page = {"transcription": "nicht tief", "transcription_llm": "auch tief"}
     assert measure_object(_object("agent_verified", [page])) is None
     assert measure_object(_object("approved", [page])) is not None
 
 
-def test_edited_page_counts_its_distance_and_unedited_page_counts_zero():
+def test_edited_page_counts_its_distance_and_unedited_page_counts_zero() -> None:
     counts = measure_object(
         _object(
             "approved",
@@ -39,8 +39,33 @@ def test_edited_page_counts_its_distance_and_unedited_page_counts_zero():
     }
 
 
-def test_rate_is_distance_over_confirmed_characters():
+def test_rate_is_distance_over_confirmed_characters() -> None:
     rows = with_rates(
-        {"korrespondenzen": {"objects": 1, "pages": 1, "pages_with_text": 1, "pages_edited": 1, "distance": 5, "chars": 100}}
+        {
+            "korrespondenzen": {
+                "objects": 1,
+                "pages": 1,
+                "pages_with_text": 1,
+                "pages_edited": 1,
+                "distance": 5,
+                "chars": 100,
+            }
+        }
     )
     assert rows["all"]["cer"] == 0.05
+
+
+def test_empty_confirmed_reference_counts_insertions() -> None:
+    counts = measure_object(
+        _object("gt_verified", [{"transcription": "[?]", "transcription_llm": "{abc}"}])
+    )
+    assert counts == {
+        "pages": 1,
+        "pages_with_text": 0,
+        "pages_edited": 1,
+        "distance": 3,
+        "chars": 0,
+    }
+    rows = with_rates({"werke": {"objects": 1, **counts}})
+    assert rows["all"]["distance"] == 3
+    assert rows["all"]["cer"] is None

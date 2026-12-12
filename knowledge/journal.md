@@ -31,6 +31,15 @@ Nothing open.
 
 ## Einträge
 
+### 2026-12-12 Basis-TEI und Zeichenfehlerrate
+
+- Anlass. Aufbau eines lokalen Vergleichskorpus aus dem Scaninventar.
+- Befund. Die bisherigen Exporte enthielten doppelte IDs und ein XML-Steuerzeichen. Die Levenshtein-Auswertung ließ bei vier leer korrigierten Seiten 110 Einfügungen aus.
+- Entschieden. Im separaten Export bleiben Lücken und mehrdeutige Seitenbindungen sichtbar. Bei `o_szd.1888` bestätigt die Bildprüfung die Negation auf Scan 1. Auf Scan 3 stehen im Druck zwei Striche um das Wort Hand.
+- Korrigiert. Der Vergleich mit den bestätigten Texten ergibt 1.603 Editieroperationen bei 251.061 Referenzzeichen. Die Auswertung ausschließlich bearbeiteter Seiten trennt die Korrekturquellen.
+- Geändert. [[transcription-verification]], [[INDEX]], Basisexport, beide CER-Berichte und Regressionstests.
+- Belege. Ausgangsstand `98216ae`, `pipeline/export_base_corpus.py`, `pipeline/report_cer_confirmed.py --json`, `reports/cer-from-edits.md`. Die 2.583 lokal erzeugten TEI bestanden die Prüfung gegen TEI All, 2.426 enthalten Text.
+
 ### 2026-12-12 Reichweite früherer Freigaben nach einem Neulauf
 
 - Anlass. Abgleich der Fehlertypologie mit den gespeicherten Transkriptionen.

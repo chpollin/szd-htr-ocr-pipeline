@@ -1,7 +1,9 @@
 """CER report from corrections, reported separately per correction source.
 
-Every edited page yields a measurement: CER between the raw LLM text
-(transcription_llm) and the corrected working text (transcription). Who
+Every edited page contributes Levenshtein edits and normalized reference
+characters, using the same normalization as report_cer_confirmed.py.
+Empty references contribute insertions, and a zero denominator leaves CER
+undefined. The reference is the corrected working text (transcription). Who
 corrected the page decides what the figure means, so pages are grouped by
 the `source` values in their edit_history and never pooled: "human" pages
 measure against human corrections, "agent" pages against a vision agent's
@@ -19,10 +21,15 @@ import json
 from pathlib import Path
 
 from config import RESULTS_BASE
-from evaluate import cer
+from evaluate import normalize_text
+from report_cer_confirmed import (
+    HUMAN_STATUSES,
+    SKIP_DIRS,
+    SKIP_SUFFIXES,
+    cer_rate,
+    levenshtein,
+)
 
-SKIP_DIRS = {"groundtruth", "test"}
-HUMAN_STATUSES = {"approved", "gt_verified"}
 SOURCE_ORDER = ("human", "agent", "mixed", "unknown")
 SOURCE_LABELS = {
     "human": "Menschliche Korrekturen",
@@ -56,9 +63,7 @@ def collect(
         if collection_filter and subdir.name != collection_filter:
             continue
         for f in sorted(subdir.glob("*.json")):
-            if f.name.endswith(
-                (".bak", "_consensus.json", "_layout.json", "_page.json")
-            ):
+            if f.name.endswith(SKIP_SUFFIXES):
                 continue
             data = json.loads(f.read_text(encoding="utf-8"))
             review = data.get("review") or {}
@@ -69,10 +74,10 @@ def collect(
                     approved_without_edits += 1
                 continue
             for p in edited:
-                raw = p.get("transcription_llm", "")
-                corrected = p.get("transcription", "")
-                if not corrected.strip():
-                    continue
+                raw = normalize_text(p.get("transcription_llm") or "")
+                corrected = normalize_text(p.get("transcription") or "")
+                distance = levenshtein(raw, corrected)
+                chars = len(corrected)
                 rows.append(
                     {
                         "object_id": data.get("object_id", f.stem),
@@ -80,8 +85,9 @@ def collect(
                         "page": p.get("page"),
                         "source": edit_source(p),
                         "review_status": review.get("status") or "-",
-                        "cer": cer(raw, corrected),
-                        "chars": len(corrected),
+                        "cer": cer_rate(distance, chars),
+                        "distance": distance,
+                        "chars": chars,
                     }
                 )
     return rows, approved_without_edits
@@ -95,11 +101,13 @@ def summarize(rows: list[dict]) -> dict[str, dict]:
         if not group:
             continue
         chars = sum(r["chars"] for r in group)
+        distance = sum(r["distance"] for r in group)
         summary[source] = {
             "pages": len(group),
             "objects": len({r["object_id"] for r in group}),
             "chars": chars,
-            "cer": sum(r["cer"] * r["chars"] for r in group) / chars if chars else 0.0,
+            "distance": distance,
+            "cer": cer_rate(distance, chars),
         }
     return summary
 
@@ -109,26 +117,36 @@ def render(rows: list[dict], approved_clean: int) -> str:
     lines = [
         "# CER aus Korrekturen, getrennt nach Korrekturquelle",
         "",
-        "Erzeugt mit `python pipeline/report_cer_from_edits.py`. Gruppiert nach dem Feld "
-        "`source` in `edit_history`. Die Gruppen werden nicht zusammengelegt, weil nur "
-        "menschliche Korrekturen als Referenz gegen menschlich geprüfte Texte gelten.",
+        (
+            "Beide Texte werden pro Seite mit `evaluate.normalize_text` normalisiert. "
+            "Die CER teilt die Summe der Levenshtein-Distanzen durch die Summe der "
+            "Referenzzeichen. Auch bei leerer Referenz zählen Einfügungen. "
+            "Die Gruppen folgen `edit_history.source` und umfassen unterschiedliche Seiten. "
+            "Der Bericht erfasst ausschließlich bearbeitete Seiten."
+        ),
         "",
     ]
     for source, s in summary.items():
+        rate = s["cer"]
+        rate_text = f"{rate:.3%}" if rate is not None else "undefiniert"
         lines.append(
             f"- {SOURCE_LABELS[source]}: {s['pages']} Seiten ({s['objects']} Objekte, "
-            f"{s['chars']:,} Zeichen Referenz), Korpus-CER (zeichengewichtet) **{s['cer']:.3%}**"
+            f"{s['chars']:,} Zeichen Referenz, {s['distance']:,} Edits), Korpus-CER **{rate_text}**"
         )
     lines += [
-        f"- Mensch-geprüft ohne Edits (per Konvention fehlerfrei, nicht eingerechnet): {approved_clean} Objekte",
+        f"- Menschlich geprüfte Objekte ohne gespeicherte Änderungen außerhalb dieser Auswertung: {approved_clean} Objekte",
         "",
-        "| Objekt | Sammlung | Seite | Quelle | Review-Status | CER | Zeichen |",
-        "|---|---|---|---|---|---|---|",
+        "| Objekt | Sammlung | Seite | Quelle | Review-Status | CER | Zeichen | Edits |",
+        "|---|---|---|---|---|---|---|---|",
     ]
-    for r in sorted(rows, key=lambda r: (SOURCE_ORDER.index(r["source"]), -r["cer"])):
+    for r in sorted(
+        rows, key=lambda r: (SOURCE_ORDER.index(r["source"]), -(r["cer"] or 0))
+    ):
+        rate = r["cer"]
+        rate_text = f"{rate:.2%}" if rate is not None else "undefiniert"
         lines.append(
             f"| {r['object_id']} | {r['collection']} | {r['page']} | {r['source']} | "
-            f"{r['review_status']} | {r['cer']:.2%} | {r['chars']} |"
+            f"{r['review_status']} | {rate_text} | {r['chars']} | {r['distance']} |"
         )
     return "\n".join(lines)
 

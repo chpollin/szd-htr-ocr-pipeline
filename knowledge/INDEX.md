@@ -16,7 +16,7 @@ status: active
 language: de
 version: 0.3
 created: 2026-04-01
-updated: 2026-10-28
+updated: 2026-12-12
 authors: [Christopher Pollin]
 related: [project, data, specification, architecture, governance, journal]
 ---
@@ -133,7 +133,7 @@ Verwendet in [[transcription-verification]], [[specification]].
 
 ### CER
 
-Character Error Rate, edit_distance(A, B) / max(len(A), len(B)), gemessen gegen menschlich geprüfte Texte. Die korrekturbasierte CER misst den kuratierten Bestand und ist keine Zufallsstichprobe.
+The correction reports divide summed page-level Levenshtein distances by the total normalized reference length. See [[transcription-verification]] for the reference populations and the offline base TEI export.
 
 Verwendet in [[transcription-verification]], [[editorial-methodology]].
 

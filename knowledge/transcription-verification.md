@@ -509,7 +509,7 @@ VLM normalisiert gelegentlich Grossschreibung weg, besonders bei Handschrift und
 | Fehler | Transkription | Korrekt | Objekt |
 |---|---|---|---|
 | Fehlendes Wort | bloß angefuehlt | **nicht** bloß angefuehlt | o_szd.1888 |
-| Wortgrenze | erhoben — Hand — | erhoben**e Hand** — | o_szd.1888 |
+
 | Fehlende Anfuehrung | ADEPTS IN SELF | **"**ADEPTS IN SELF | o_szd.102 |
 
 ### 9.6 Fremdsprachliche Fehler (Schweregrad: mittel)
@@ -530,9 +530,9 @@ Bei fremdsprachigen Dokumenten fehlt teils Kontextwissen fuer Vokale und Ortsnam
 
 **Root Cause**: `run_sample_batch.py` hatte `--max-images` mit Default 5; das initiale Sample kappte alle Objekte auf 5 Bilder, und `transcribe.py --all` uebersprang sie spaeter (skip-if-exists). Das Chunking war **nicht** der Fehler. `diagnose_truncation.py` fand 97 betroffene Objekte: 24 `max5_truncated`, 18 `vlm_mismatch` (VLM lieferte weniger Seiten), 26 `zero_pages` (API-Fehler). **Fix**: Default auf 0 (kein Limit); `transcribe.py` speichert `metadata.input_image_count_total` zur Erkennung; Re-Transkription mit `--force --chunk-size 20`.
 
-The two corrections for `o_szd.1888` in §9.5 describe the approved five-page version at `0c5cd1c`. Compare the first and third pages of `results/werke/o_szd.1888_gemini-3.1-flash-lite-preview.json` immediately before and after `dcfaa23`. The expanded version omits the negation and restores the earlier word division. Both readings persist in the Page-JSON and TEI at `a9bccaa`. In `results/groundtruth/o_szd.1888_gt_draft.json` the first page has `consensus_3of3` even though one variant lacks the negation. The criterion in `pipeline/generate_gt.py` is pairwise character error below two percent across the normalized page. It allows disagreement at a specific word.
+The two edits for `o_szd.1888` describe the approved five-page version at `0c5cd1c`. Compare the first and third pages of `results/werke/o_szd.1888_gemini-3.1-flash-lite-preview.json` immediately before and after `dcfaa23`. The expanded version omits the negation and restores the earlier word division. Both readings persist in the Page-JSON and TEI at `a9bccaa`. In `results/groundtruth/o_szd.1888_gt_draft.json` the first page has `consensus_3of3` even though one variant lacks the negation. The criterion in `pipeline/generate_gt.py` is pairwise character error below two percent across the normalized page. It allows disagreement at a specific word.
 
-In the same revision, page 4 of `o_szd.194` retained an empty transcription. The earlier note explained that writing showed through from the front. The later note describes a blank verso. Identical text alone cannot establish that the earlier judgement informed the later reading. Both expanded objects lack the earlier object approval. That approval covered only the earlier scope. Reassessing a passage requires its previous reading and rationale alongside the corresponding scan. This comparison did not reassess either facsimile.
+In the same revision, page 4 of `o_szd.194` retained an empty transcription. The earlier note explained that writing showed through from the front. The later note describes a blank verso. Identical text alone cannot establish that the earlier judgement informed the later reading. Both expanded objects lack the earlier object approval. That approval covered only the earlier scope. Reassessing a passage requires its previous reading and rationale alongside the corresponding scan. A subsequent blind agent reading and a second image check on 12 December 2026 confirmed the negation on scan 1 (printed page 75). Scan 3 (printed page 76) reads “erhoben — Hand —”. The earlier “erhobene Hand” would be an emendation. Only the negation on scan 1 entered the derived local corpus as an agent reading. No human approval was assigned.
 
 ### 9.8 Strukturfehler bei tabellarischen Layouts (Schweregrad: hoch)
 
@@ -561,6 +561,14 @@ python pipeline/audit_scan_inventory.py --backup BACKUP --tei-schema SCHEMA --ou
 Der Bericht bestimmt die erwarteten physischen Scan-IDs aus den METS-Quelldateien und gleicht sie mit der lokalen Bildliste ab. Bei fehlender METS-Datei werden bekannte lokale Bilder als eigener Nenner ausgewiesen. Katalogobjekte ohne lokales Backup behalten den Status eines unbekannten Seitennenners. Das Inventar zählt fehlende HTR- und Page-JSON-Seiten, Platzhalter, fehlende oder abweichende Faksimilebindungen und unlesbare TEI. Ein Eingabefehler erzeugt einen strukturierten Befund und führt zu Rückgabecode 2.
 
 Die Arbeitsliste kennzeichnet physische Scans mit technischen Auffälligkeiten. Die reproduzierbare Kontrollstichprobe aus unauffälligen Seiten ist für die Sichtung am Faksimile bestimmt. Bereits gespeicherte Modell- und Reviewangaben beschreiben den Quellenstand. Eine neue fachliche Beurteilung braucht eine Sichtung der betreffenden Textregion. Für einen Vorher-nachher-Vergleich wird dieselbe Region gegen eine unabhängig erstellte Referenz gemessen. Der Bericht sichert Dateihashes der geprüften Eingaben und des verwendeten Schemas, wenn eines angegeben ist.
+
+## Offline base TEI export
+
+Run `python pipeline/export_base_corpus.py INVENTORY TEI_ALL_RNG NEW_DIRECTORY` after the scan audit above. Supply a local TEI All Relax NG schema, for example `schemas/tei_all.rng` from the Agentic Edition Pipeline. The export uses the audited results and the same backup on this machine. It builds a minimal page representation in memory and calls `export_tei.build_tei`. Earlier Page-JSON files, layout zones, entity enrichment and release decisions are outside this export.
+
+Each physical page has a page break. A relative graphic link points to a local image when available. Missing readings, placeholders and ambiguous assignments produce explicit gaps. A catalogue object without a known page sequence has a gap of unknown extent. A stored blank or colour chart with no text stays empty. The manifest records these cases separately, including control character replacements, excluded page numbers, original review status and source and output hashes. Text presence and schema validity say nothing about the correctness of a reading.
+
+The optional `--readings FILE` takes a JSON object keyed by object ID. Each array entry identifies a scan, the source JSON and image SHA-256 values, a unique before string, its replacement and the agent evidence. The export checks those anchors and records the edit in the manifest. It leaves the original transcription unchanged. Only a completed run with its manifest is usable.
 
 ## Eingefrorene menschlich bestätigte Vergleichsfassungen
 
@@ -592,8 +600,7 @@ Dieser Abschnitt ist ein Vorschlag und im Code nicht umgesetzt. Er stand bis zum
 
 - `evaluate.normalize_text` normalisiert nach [[transcription-guidelines]] §5, also Unicode NFC, Whitespace, Zusammenfügen der Silbentrennung, Zeilenumbrüche und Entfernung des Markups. Langes s, Ligaturen und kombinierende Diakritika behandelt die Funktion nicht eigens, und die Berichte nennen keine Version der Normalisierung.
 - `pipeline/report_cer_confirmed.py` misst die Levenshtein-Distanz nach `normalize_text` und teilt die über alle Seiten summierte Distanz durch die Zeichenzahl des bestätigten Textes, also ein zeichengewichtetes Mittel.
-- `pipeline/report_cer_from_edits.py` misst mit `evaluate.cer()` über `SequenceMatcher`, ohne vorherige Normalisierung, und gewichtet je Korrekturquelle nach Zeichenzahl. §10 beschreibt, warum `SequenceMatcher` bei langen Seiten keine verlässliche Edit-Distanz liefert.
-- Der Nenner ist nicht einheitlich beschrieben. [[INDEX]] definiert die CER als edit_distance(A, B) / max(len(A), len(B)), §1.4 und beide Berichtsskripte teilen durch die Länge der Referenz.
+- `pipeline/report_cer_from_edits.py` applies the same normalization and Levenshtein distance to edited pages only, grouped by correction source. Both reports count insertions on pages with an empty reference. A zero denominator leaves the rate undefined. The comparison measures changes to an existing transcription. It cannot establish independent recognition accuracy.
 - Die ursprüngliche Modellhypothese bleibt je Seite erhalten, weil `transcription_llm` beim ersten Eingriff gesetzt und danach nicht überschrieben wird (Snapshot-first, [[specification]] FR-05). Der zeichengenaue Vergleich liegt damit je Seite in `transcription_llm` und `edit_history` vor.
 
 ### Vorgeschlagenes Normalisierungsprofil

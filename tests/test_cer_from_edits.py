@@ -1,11 +1,14 @@
 """CER from edits must never count agent corrections as human corrections."""
 
 import json
+from pathlib import Path
 
-from report_cer_from_edits import collect, edit_source, summarize
+from report_cer_from_edits import collect, edit_source, render, summarize
 
 
-def _write(path, object_id, status, source, raw, corrected):
+def _write(
+    path: Path, object_id: str, status: str, source: str, raw: str, corrected: str
+) -> None:
     path.write_text(
         json.dumps(
             {
@@ -29,7 +32,7 @@ def _write(path, object_id, status, source, raw, corrected):
     )
 
 
-def test_agent_edits_are_not_counted_as_human(tmp_path):
+def test_agent_edits_are_not_counted_as_human(tmp_path: Path) -> None:
     coll = tmp_path / "werke"
     coll.mkdir()
     # human page: 1 of 10 characters wrong; agent page: identical text
@@ -47,10 +50,31 @@ def test_agent_edits_are_not_counted_as_human(tmp_path):
     assert summary["agent"]["cer"] == 0.0
 
 
-def test_mixed_and_missing_sources_stay_out_of_human():
+def test_mixed_and_missing_sources_stay_out_of_human() -> None:
     assert (
         edit_source({"edit_history": [{"source": "human"}, {"source": "agent"}]})
         == "mixed"
     )
     assert edit_source({"edit_history": [{}]}) == "unknown"
     assert edit_source({}) == "unknown"
+
+
+def test_normalized_counts_include_insertions_on_empty_references(
+    tmp_path: Path,
+) -> None:
+    collection = tmp_path / "werke"
+    collection.mkdir()
+    _write(collection / "a.json", "a", "approved", "human", "abc", "[?]")
+    _write(collection / "b.json", "b", "approved", "human", "ab", "{ab}  ")
+    _write(collection / "c.json", "c", "agent_verified", "agent", "xy", "")
+
+    rows, approved_clean = collect(tmp_path, None)
+    summary = summarize(rows)
+    assert summary["human"]["chars"] == 2
+    assert summary["human"]["distance"] == 3
+    assert summary["human"]["cer"] == 1.5
+    assert summary["agent"]["distance"] == 2
+    assert summary["agent"]["cer"] is None
+    assert "| a | werke | 1 | human | approved | undefiniert | 0 | 3 |" in render(
+        rows, approved_clean
+    )
