@@ -99,3 +99,36 @@ def test_image_recovery_preserves_readings_and_exposes_overlap():
     )["groups"]["all"]["missing"] == sum(
         len(x["restored"]) for x in rows.values() if x.get("alternate_list")
     )
+
+
+def test_refined_corpus_preserves_object_identity():
+    current = OUT / "candidate-v6"
+    if not (current / "manifest.json").exists():
+        pytest.skip("local successor required")
+    from freeze_tei_inputs import sha
+    from validate_tei_review import pages
+
+    prior = read(OUT / "candidate-v4/manifest.json")["objects"]
+    manifest = read(current / "manifest.json")
+    rows = manifest["objects"]
+    assert set(prior) == set(rows)
+    changed = {k for k, r in rows.items() if prior[k]["sha256"] != r["sha256"]}
+    assert changed == set(manifest["changed"])
+    for k in changed:
+        row = rows[k]
+        path = current / row["path"]
+        assert sha(path) == row["sha256"]
+        doc = ET.parse(path)
+        assert doc.find(".//{*}body/{*}div").get("n") == k
+        assert prior[k]["body"] != "editor"
+    note = ET.parse(current / rows["o_szd.1475"]["path"])
+    assert [p["n"] for p in pages(note)] == [1, 2]
+    first = " ".join(next(pages(note))["words"])
+    assert first.index("Okt 37") < first.index("10340") < first.index("Aug 39")
+    card = ET.parse(current / rows["o_szd.672"]["path"])
+    assert not card.findall(".//{*}graphic")
+    assert len(rows["o_szd.672"]["comparison_only"]) == 3
+    for oid in ("o_szd.2233", "o_szd.2291"):
+        assert rows[oid]["unreadable"]
+    assert rows["o_szd.231"]["restored"]["96"]["sha"].startswith("ae1c1cb1")
+    assert sum(a["body"] == "partial_agent" for a in rows.values()) == 4

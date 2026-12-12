@@ -79,16 +79,16 @@ try {
     await page.goto(origin+"/");
     await page.waitForEvent("close",{timeout:0});
   }else{
-    for(const n of [2780,3528,1222,1270,1888,217,100,1338]){
+    for(const n of [2780,3528,1222,1270,1888,217,100,1338,1475,2373,2376,2611,3450,672,231]){
       const id="o_szd."+n, path="/data/"+rows[id].path;
       const xml=data.get(path);
       const images=review.documents[id].images;
       const scan=i=>page.waitForResponse(r=>r.url()===origin+"/local/"+id+"/"+i && r.ok());
-      const first=images.length?scan(0):null;
+      const first=images[0]?scan(0):null;
       await page.goto(origin+"/?doc="+path.slice(1));
       await page.locator(".cm-content").waitFor();
       await first;
-      if(images.length>1){
+      if(images[1]){
         await Promise.all([scan(1),page.click("#page-next")]);
         await page.waitForFunction(()=>document.querySelector("#page-label").textContent.includes("Seite 2"));
         await page.click("#page-prev");
@@ -104,7 +104,7 @@ try {
       await page.locator(".cm-content").waitFor();
       const [again]=await Promise.all([page.waitForEvent("download"),page.click("#tei-save")]);
       assert.equal(sha(read(await again.path())),sha(exported));
-      results.browser[id]={export:sha(exported),scanRequests:Math.min(2,images.length)};
+      results.browser[id]={export:sha(exported),scanRequests:images.slice(0,2).filter(Boolean).length};
       console.log(id,"ok");
     }
     write(resolve(folder,"editor-check.json"),JSON.stringify(results,null,2),{flag:"wx"});

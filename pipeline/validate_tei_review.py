@@ -61,6 +61,10 @@ def test_object(path, oid, row, ctx, terms, pattern):
     root = parse(path)
     obj = audit(root, ctx)
     issues = []
+    if [x.get("n") for x in root.findall(".//{*}body/{*}div[@type='document']")] != [
+        oid
+    ]:
+        issues.append("body_object_id")
     if [n.text for n in root.findall(".//{*}idno[@type='objectId']")] != [oid]:
         issues.append("objectId")
     if row["header"] == "catalogue" and oid.replace("_", ":") not in [
@@ -107,7 +111,14 @@ def test_object(path, oid, row, ctx, terms, pattern):
             issues.append("catalogue_link:" + old)
     parts = list(pages(root))
     seq = row["sequence"]
-    if oid in {"o_szd.2780", "o_szd.3528", "o_szd.1338"}:
+    if row.get("alternate_view"):
+        if (
+            row["alternate_view"] != seq[-1]
+            or surfaces.get(f"surf_{seq[-1]}", {}).get("corresp") != "#surf_1"
+        ):
+            issues.append("alternate_view")
+        seq = seq[:-1]
+    elif oid in {"o_szd.2780", "o_szd.3528", "o_szd.1338"}:
         seq = seq[:-1]
     if [p["n"] for p in parts] != seq:
         issues.append("page_order")

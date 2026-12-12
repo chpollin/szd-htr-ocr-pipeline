@@ -28,9 +28,18 @@ related:
 ## Open
 
 - Fachredaktion. Bei der Volpone-Notiz die Zuordnung zur Zeile „Okt 37“ und die Lesung der Währungszeichen an Bild 1 prüfen. Bild 3 zeigt dieselbe Seite mit Farbkarte. Die Katalogbeziehung zwischen 1338 und 1475 bleibt bis zur Prüfung der Ingest-Geschichte offen. Belege in [[transcription-verification]] §9.8.
-- Katalogredaktion. Bei 878, 883 und 1757 die abweichenden Verweise auf den Aufbewahrungsort anhand von `authority-check-v2.json` und SZDSTA.1 prüfen. Für die offenen Bildpositionen und die Zuordnung von SZDAUT gilt die M12-Liste unten. Die gemeinsame Edition braucht noch das verbindliche Projektprofil und eine fachliche Prüfung der einzelnen Stücke.
+- Katalogredaktion. Bei 878, 883 und 1757 die abweichenden Verweise auf den Aufbewahrungsort anhand von `authority-check-v2.json` und SZDSTA.1 prüfen. Für die Bildpositionen gilt die M12-Fortsetzung zu candidate-v6. Die Zuordnung von SZDAUT bleibt offen. Die gemeinsame Edition braucht noch das verbindliche Projektprofil und eine fachliche Prüfung der einzelnen Stücke.
 
 ## Einträge
+
+### 2026-12-12 M12-Fortsetzung, candidate-v6
+
+- Anlass. Fehlende Aufnahmen, unlesbare Dateien und ausstehende Transkriptionen getrennt prüfen. Einstieg in [[transcription-verification]] unter „Fortsetzung mit candidate-v6“.
+- Befund. Von 21.596 Bildpositionen haben 21.574 eine lokal dekodierbare Datei. Bei 231 ist Bild 96 über dieselbe PID und den Abgleich von 186 weiteren Positionen wiederhergestellt. Die Lücken 188 bis 192 bleiben. Gegenüber der früheren Liste kommen zwei unlesbare Dateien hinzu, 2233 Bild 3 und 2291 Bild 6. Ihre Ingest-Kopien sind bytegleich beschädigt. Bei 672 sind die Bilder von 517 wegen Signatur, Datum, Rollen und Katalogtitel als Vergleich vermerkt. Sie zählen nicht als eigene Aufnahmen.
+- Korrigiert. Zwei Bildlesungen stützen die Textanfänge bei 2373, 2376, 2611 und 3450. Die restlichen Passagen sind offen. Bei 1475 folgt die Zahl der Oktoberzeile und die Farbaufnahme wiederholt den Text nicht. Eine unabhängige Gegenprüfung fand in v5 die fremde Objektkennung im Textkörper. V6 prüft die Übereinstimmung der Kennungen im gesamten Bestand.
+- Grenzen. 142 Entwürfe haben noch keinen Text. Auf 1.872 Positionen der älteren Teilmenge ohne Text lieferte Tesseract 1.253 Ausgaben und 615 leere Ergebnisse. Eine Aufnahme war unlesbar, drei fehlten. Die Prüfung identischer Bilder ergibt 84 Lesungshinweise für 82 Positionen, davon 19 Platzhalter. Auf 311 Bild 17 liegt eine Farbkarte über dem Text. Die abweichenden Lesungen der Vergleichsobjekte bleiben getrennt.
+- Geprüft. 2.574 Entwürfe, 21.592 Seitenwechsel, 15 Browserdurchläufe. 1.710 Verweise mit expliziter SZD-Registerkennung haben ein lokales Ziel. Für 738 davon fehlt eine direkte Namensübereinstimmung im verwendeten Vergleich. Auch übereinstimmende Zeichenfolgen belegen keine Identität. Die menschliche Prüfung bleibt offen.
+- Belege. `szd-tei-review-20261212/candidate-v6/manifest.json` mit SHA-256 `4418d7da6eb27f93d0818208b2d9b9cc61b71da4dbb83046cea09c487e45759a`, daneben `open-positions.json`, `review.json`, `validation-v2.json`, `editor-check.json`, `overlaps.json`, `reading-leads.json` und `authority-check-v2.json`. Ursprungsprüfung in `candidate-v4/decode.json` und `ocr-leads-v1/inputs.json`.
 
 ### 2026-12-12 Projektinterne Kuration des Prüfstands
 

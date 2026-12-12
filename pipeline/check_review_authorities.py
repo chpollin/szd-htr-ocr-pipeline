@@ -102,4 +102,6 @@ def check(folder):
 
 
 if __name__ == "__main__":
-    check(OUT / "candidate-v4")
+    import sys
+
+    check(OUT / (sys.argv[1] if len(sys.argv) > 1 else "candidate-v4"))

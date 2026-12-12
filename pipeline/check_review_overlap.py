@@ -39,4 +39,6 @@ def overlaps(folder):
 
 
 if __name__ == "__main__":
-    overlaps(OUT / "candidate-v4")
+    import sys
+
+    overlaps(OUT / (sys.argv[1] if len(sys.argv) > 1 else "candidate-v4"))
