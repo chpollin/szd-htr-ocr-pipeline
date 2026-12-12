@@ -8,7 +8,7 @@ from build_tei_review import agent
 from continue_tei_review import NEXT as BASE, DIGESTS
 from freeze_tei_inputs import OUT, read, sha, write, RNG
 
-DEST = OUT / "candidate-v8"
+DEST = OUT / "candidate-v9"
 INPUT = OUT / "readings-v8.json"
 COPIES = (179, 196, 197, 198)
 
@@ -54,6 +54,18 @@ def correct(div, number):
         changes[12].append(("angoisse d'épleptique", "angoise d'épleptique"))
         changes[13] = [("vierges de l'âme.", "vierges de l'esprit.")]
         changes[15].append(("nent lequel", "nent sur lequel"))
+        changes[15].append(("on trouve de la place", "on touve de la place"))
+    else:
+        changes[11].extend(
+            [
+                ("vos meilleures pages", "vos meilleurs pages"),
+                ("plusieurs années", "plusieures années"),
+                ("Marie Thérèse", "Marie Therèse"),
+                ("Marie Ane-", "Marie An-"),
+            ]
+        )
+        changes[13] = [("a dû abandonner", "a dû abondonner")]
+        changes[14].append(("leurs energies", "leurs énergies"))
     for n, edits in changes.items():
         _, parts = section(div, n)
         for old, new in edits:
@@ -62,6 +74,23 @@ def correct(div, number):
                 raise ValueError((number, n, old))
             hits[0].tail = hits[0].tail.replace(old, new)
             hits[0].getparent().set("resp", "#agent")
+
+    for n, token in [
+        (11, "An-"),
+        (14, "géé"),
+        (15, "espéir" if number == 198 else "espair"),
+    ]:
+        _, parts = section(div, n)
+        hits = [x for p in parts for x in p.iter(T + "lb") if token in (x.tail or "")]
+        if len(hits) != 1:
+            raise ValueError((number, token))
+        x = hits[0]
+        before, after = x.tail.split(token, 1)
+        x.tail = before
+        mark = ET.Element(T + "unclear", reason="overwritten", resp="#agent")
+        mark.text = token
+        mark.tail = after
+        x.addnext(mark)
 
 
 def main():
@@ -106,6 +135,32 @@ def main():
                 raise ValueError(oid)
             if number in (198, 197):
                 correct(div, number)
+            if number == 196:
+                # The type from the next sheet shows through on this line.
+                lines = [x for p in section(div, 6)[1] for x in p.iter(T + "lb")]
+                a, b = [
+                    x
+                    for x in lines
+                    if any(
+                        y in (x.tail or "")
+                        for y in (
+                            "philosophique. Après nous identifions",
+                            "personnage, à ce que faut-il-dire",
+                        )
+                    )
+                ]
+                a.tail = a.tail.replace(
+                    "philosophique. Après nous identifions un pick-pochet. Curieux",
+                    "philosophique.",
+                )
+                b.tail = b.tail.replace(
+                    "personnage, à ce que faut-il-dire", "Que faut-il-dire"
+                )
+                for line in (a, b):
+                    line.getparent().set("resp", "#agent")
+                evidence[6] = dict(
+                    sha=sha(files[6]), scan="text", source="own, show-through excluded"
+                )
             if number == 198:
                 donor = div
             for i in range(10, 16):

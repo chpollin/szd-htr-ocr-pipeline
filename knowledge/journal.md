@@ -32,6 +32,14 @@ related:
 
 ## Einträge
 
+### 2026-12-12 Bildprüfung und Datumsabgleich, candidate-v9
+
+- Manifest 7ad832c5, v7 als Basis. 2.443 der 2.574 TEIs haben mindestens ein Textzeichen. 11.259 Seiten haben Text. Bei 206 Dokumenten stehen noch explizite Lücken. Die 30 Editorproben, RNG, eingebettetes Schematron und lokale Strukturprüfungen bestanden. Keine redaktionelle Freigabe.
+- Zwei Leserunden. Bei 843 wurde der maschinenschriftliche Brief gelesen, die Unterschrift bleibt offen. Bei 937 bleiben Teile verdeckt. Die Werklesungen betreffen 202, 209, 1877/85–86 sowie 939/3 und 7. Der vergrößerte Ausschnitt auf 939/3 zeigt „konrtollieren“. Der rote Längsstrich auf den beiden Typoskriptseiten ist sichtbar, seine Funktion ungeklärt. Für 1877/85 bleiben besonders die Eingriffe in der oberen Hälfte offen. Bei 86 stehen eigene Notizen auf der Rückseite.
+- Die Folgen 179, 196, 197 und 198 haben getrennte Pfade und dieselben 15 Bildhashes. Von 198 wurden Lesungen für 179 und 196 auf 10–15 und für 197 nur auf 10 übernommen. Auf Bild 13 steht „de l’esprit“. V9 korrigiert zusätzlich die Durchscheinung bei 196/6 und belässt „touve“ auf 15. Überlagerte Zeichen sind unsicher. Objektidentität bleibt offen.
+- `sent-controls.json` dokumentiert unter 1.452 Versandhandlungen 444 mit Adresse und 27 mit numerischer Stempelortangabe. Bei 388, 482, 617, 652 und 937 stehen verschieden genaue Sprachfassungen bereits in SZD-split 21da2ddb. Zuordnung über die jeweilige XML-ID. Die Abweichung ist kein gemessener KI-Effekt.
+- In den v6-Gruppen ohne Text und mit Lücke oder leerer Seite bleiben 1.807 und 8.471 Positionen mit leerem Text, Lücke oder Teiltext ohne Bildurteil dieser Runde. Die 20 fehlenden und zwei beschädigten Dateien bleiben separat. Die übrigen dokumentierten Sichtungen sind keine vollständige Kollation. Einstieg in [[transcription-verification]] unter „Zweite Leserunde und Quellenkontrolle“.
+
 ### 2026-12-12 Bildlektüre in candidate-v7
 
 Manifest c06f2d1b. 1546 und 1568 nennen dieselbe Adresse und unterschiedliche Schreibungen. Die GND-Kennung in beiden Katalogeinträgen entspricht SZDPER.435. Die Schreibungen bleiben erhalten. Bei 2664 sind beide Druckseiten mit Text belegt. Bei 3400 und 3401 sind die Handschriften nur auszugsweise gelesen. 137 Entwürfe haben weiterhin keinen Text. Alle 2.574 Strukturprüfungen und 20 Editorproben bestanden. Die Bildbefunde betreffen 90 Positionen, davon 60 in vier getrennten Objekten mit identischer Bildfolge. Acht weitere Bildpaare mit verschiedenen Dateihashes zeigen jeweils dasselbe Raster. Die verfügbaren Archivkopien lieferten keinen Ersatz für die 22 fehlenden oder beschädigten Positionen.

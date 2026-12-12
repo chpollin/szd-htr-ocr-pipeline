@@ -147,3 +147,34 @@ def test_reading_evidence():
     assert len(e["raster_pairs"]) == 8
     for x in read(folder / "open-positions.json")["objects"].values():
         assert not set(x["damaged"]) & set(x["unavailable"])
+
+
+def test_second_scan_review():
+    from freeze_tei_inputs import sha
+    from apply_scan_readings import section
+
+    folder = OUT / "candidate-v9"
+    manifest = read(folder / "manifest.json")
+    assert manifest["previous"] == sha(OUT / "candidate-v7/manifest.json")
+    assert manifest["reading_input"] == sha(OUT / "readings-v8.json")
+    rows = manifest["objects"]
+    for number in [179, 196, 197, 198]:
+        row = rows[f"o_szd.{number}"]
+        div = ET.parse(folder / row["path"]).find(".//{*}body/{*}div")
+        assert div.get("n") == f"o_szd.{number}"
+
+        def text(n):
+            return " ".join("".join(p.itertext()) for p in section(div, n)[1])
+
+        assert "pick-pochet" not in text(6)
+        assert "vierges de l'esprit" in text(13)
+        assert "on touve" in text(15)
+        assert (row["reading_batch"]["11"]["source"] == "own") == (number in [197, 198])
+    assert "konrtollieren" in (folder / rows["o_szd.939"]["path"]).read_text("utf8")
+    controls = read(folder / "sent-controls.json")
+    cases = [x for x in controls["records"] if "date_precision" in x["flags"]]
+    assert {x["oid"] for x in cases} == {
+        f"o_szd.{n}" for n in [388, 482, 617, 652, 937]
+    }
+    assert all(len(x["date_source_matches"]) == 1 for x in cases)
+    assert controls["manifest"] == sha(folder / "manifest.json")

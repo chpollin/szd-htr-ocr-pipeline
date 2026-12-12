@@ -602,6 +602,16 @@ Der Einstieg ist `page-evidence.json`. Die Gruppen beziehen sich auf v6. Sie tre
 
 Für v7 zuerst `continue_tei_review.py` ausführen, dann dieselben Prüfungen wie für v6 mit dem neuen Ordner und zuletzt `review_open_positions.py candidate-v7` und `review_page_evidence.py`. In der offenen Liste sind beschädigte und fehlende Bilder ab v7 disjunkt. Die Rasterprobe vergleicht ausgewählte Paare in voller Auflösung samt Abmessungen und Orientierung. Sie ist keine vollständige Dublettensuche.
 
+### Zweite Leserunde und Quellenkontrolle
+
+Die aktuelle Arbeitsfassung ist candidate-v9. Der erste Durchgang v8 bleibt als Vergleich erhalten. Beide verwenden v7 und die private, über SHA-256 gebundene Lesedatei `../szd-tei-review-20261212/readings-v8.json`. Sie enthält auch die Entscheidungen zu durchscheinender Schrift und Seiten ohne erkennbaren eigenen Text. Diese lokale Datei gehört zum Forschungsbestand. Ohne sie lässt sich der Lauf allein aus dem Repository nicht wiederholen. Die Skripte erstellen nur neue Zielordner.
+
+1. `apply_scan_readings.py` prüft die Ausgangsfassung, die Einzelbilder und die Folge der französischen Abschriften. Lesungen bleiben vorläufig. `reading_batch` identifiziert bei jeder übernommenen Seite die Bilddatei und die Herkunft. Die übrigen Seiten behalten ihre eigene Fassung.
+2. Die Strukturprüfung, den Bericht und die Verweisprüfungen wie bei v6 ausführen. Für `review_page_evidence.py`, `review_open_positions.py` und `check_sent_controls.py` jeweils den Ordnernamen `candidate-v9` angeben. Der Editor benötigt den relativen Pfad. Die TEI-Prüfung benötigt SaxonC-HE 13.1. Die Proben sichern den Export eines geänderten Dokuments und die ersten verfügbaren Bildwechsel.
+3. Wiedereinstieg über `page-evidence.json` nach v6_group, Objekt und Bildposition. Zuerst scan gleich not_inspected_here mit tei gleich gap, empty oder partial prüfen. Bei no_pb die Zuordnung zusätzlicher Ansichten gesondert klären. Bei text_present bleibt der Vergleich mit dem Bild erforderlich. Für weitere Lesungen die Ausgangsfassung festhalten und einen eigenen Folgeordner verwenden.
+
+Die Abfrage in `check_sent_controls.py` erfasst Angaben innerhalb von correspAction mit type sent. Bei 843 ist Napoli Teil der Empfängeranschrift. Die Datierung des früheren Schreibens im Betreff ist vom Briefdatum zu unterscheiden. Bei 937 verdecken Streifen die Adresse teilweise. Die Ziffern im Feld für den Stempelort erlauben keine Ortszuordnung. Eine Adresse unter sent allein beweist weder einen Fehler noch den Absendeort. Die fünf Fälle verschiedener Datumsgenauigkeit stehen bereits in den zugeordneten Originalkatalogen. Ein Tagesfilter kann deshalb vor jedem Modelllauf abweichen. Ob eine technische Vorgabe den ersten Tag ergänzt hat, bleibt offen.
+
 ## Offline base TEI export
 
 Run `python pipeline/export_base_corpus.py INVENTORY TEI_ALL_RNG NEW_DIRECTORY` after the scan audit above. Supply a local TEI All Relax NG schema, for example `schemas/tei_all.rng` from the Agentic Edition Pipeline. The export uses the audited results and the same backup on this machine. It builds a minimal page representation in memory and calls `export_tei.build_tei`. Earlier Page-JSON files, layout zones, entity enrichment and release decisions are outside this export.
