@@ -31,6 +31,15 @@ Nothing open.
 
 ## Einträge
 
+### 2026-12-12 Bildprüfung der Referenz
+
+- Anlass. Im lokalen SIDE-Pilot wurden dieselben Scans zweimal blind und einmal mit sichtbarer Vorfassung gelesen.
+- Befund. Bei `o_szd.1270` auf Scan 2 widersprechen die Bildlesungen der bestätigten Fassung. Der Scan stützt „notamment à Toscanini“. Die bestätigte Fassung enthält „{en} Touraine“. Der Abstand zur Referenz kann also durch eine sachlich begründete Korrektur wachsen.
+- Entschieden. Objektstatus und Prüfung einer konkreten Stelle bleiben getrennt. Bei P10 umfassen die Bildlesungen auch die Briefmarken. P12 hat zusätzliche Randtexte. Beide Fälle bleiben außerhalb des gepaarten Vergleichs.
+- Korrigiert. Nur der zweite lokale Export enthält die drei punktuellen Änderungen auf P09. Die Quelldaten blieben erhalten.
+- Geändert. Im lokalen Arbeitskorpus dokumentiert `readings-2.json` die Lesarten. Die Bilddateien der Hilfskennungen 99001 bis 99005 sind seitenweise bytegleich mit den Scans der Objekte 3020, 3132, 3144, 3155 und 3166 in dieser Reihenfolge.
+- Belege. Exporter `68a7ed4`, `edition-corpus-2026-12-12/pilot/score.py`, `alias-hashes.json` und beide Exportmanifeste. Alle 2.583 Dateien der zweiten Fassung bestanden die Prüfung gegen TEI All.
+
 ### 2026-12-12 Basis-TEI und Zeichenfehlerrate
 
 - Anlass. Aufbau eines lokalen Vergleichskorpus aus dem Scaninventar.
