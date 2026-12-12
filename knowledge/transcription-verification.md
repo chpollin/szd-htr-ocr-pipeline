@@ -596,6 +596,12 @@ Die jüngste Prüffassung baut direkt auf candidate-v4 auf. Den Zwischenstand ca
 - `validate_tei_review.py` und `tei_review_report.py` mit dem Ordnerpfad von v6 erneut ausführen. Für `check_review_overlap.py` und `check_review_authorities.py` den Ordnernamen `candidate-v6` als Argument angeben. `review_open_positions.py` verbindet die Lücken mit Dekodierbefunden, OCR-Status und Zuordnungsvorschlägen. Der Browseraufruf oben verwendet für die aktuelle Fassung den Pfad `../szd-tei-review-20261212/candidate-v6`.
 - Die redaktionelle Prüfung beginnt bei `open-positions.json`. `unavailable` umfasst fehlende und beschädigte Bildpositionen. `damaged` ist die Teilmenge der beschädigten Dateien. `comparison_only` verweist auf Aufnahmen eines anderen Objekts, die für den Vergleich infrage kommen. `reading-leads.json` enthält weitere Lesungen zu identischen Bilddateien mit Quellkennung und Seitenposition. Sprachhinweise sind dort als Platzhalter markiert. Keine dieser Lesungen wird allein aufgrund gleicher Bildbytes als bestätigt behandelt.
 
+### Bildlektüre ab candidate-v7
+
+Der Einstieg ist `page-evidence.json`. Die Gruppen beziehen sich auf v6. Sie trennen Entwürfe ohne Text, solche mit Text und mindestens einer Lücke oder leeren Seite sowie die übrigen Entwürfe. Der TEI-Befund gilt für die neue Fassung. Die METS-Rolle beschreibt die Katalogisierung, das Feld scan nur den Bildbefund der jeweiligen Runde. Eine ungelesene Position bleibt offen. Eine verdeckte Seite ist nicht leer. Die unabhängigen Lesungen stammen von Agenten. Die fachliche Abnahme steht aus.
+
+Für v7 zuerst `continue_tei_review.py` ausführen, dann dieselben Prüfungen wie für v6 mit dem neuen Ordner und zuletzt `review_open_positions.py candidate-v7` und `review_page_evidence.py`. In der offenen Liste sind beschädigte und fehlende Bilder ab v7 disjunkt. Die Rasterprobe vergleicht ausgewählte Paare in voller Auflösung samt Abmessungen und Orientierung. Sie ist keine vollständige Dublettensuche.
+
 ## Offline base TEI export
 
 Run `python pipeline/export_base_corpus.py INVENTORY TEI_ALL_RNG NEW_DIRECTORY` after the scan audit above. Supply a local TEI All Relax NG schema, for example `schemas/tei_all.rng` from the Agentic Edition Pipeline. The export uses the audited results and the same backup on this machine. It builds a minimal page representation in memory and calls `export_tei.build_tei`. Earlier Page-JSON files, layout zones, entity enrichment and release decisions are outside this export.

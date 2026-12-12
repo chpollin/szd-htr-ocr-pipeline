@@ -79,7 +79,7 @@ try {
     await page.goto(origin+"/");
     await page.waitForEvent("close",{timeout:0});
   }else{
-    for(const n of [2780,3528,1222,1270,1888,217,100,1338,1475,2373,2376,2611,3450,672,231]){
+    for(const n of [2780,3528,1222,1270,1888,217,100,1338,1475,2373,2376,2611,3450,672,231,1546,1568,2664,3400,3401]){
       const id="o_szd."+n, path="/data/"+rows[id].path;
       const xml=data.get(path);
       const images=review.documents[id].images;

@@ -28,9 +28,13 @@ related:
 ## Open
 
 - Fachredaktion. Bei der Volpone-Notiz die Zuordnung zur Zeile „Okt 37“ und die Lesung der Währungszeichen an Bild 1 prüfen. Bild 3 zeigt dieselbe Seite mit Farbkarte. Die Katalogbeziehung zwischen 1338 und 1475 bleibt bis zur Prüfung der Ingest-Geschichte offen. Belege in [[transcription-verification]] §9.8.
-- Katalogredaktion. Bei 878, 883 und 1757 die abweichenden Verweise auf den Aufbewahrungsort anhand von `authority-check-v2.json` und SZDSTA.1 prüfen. Für die Bildpositionen gilt die M12-Fortsetzung zu candidate-v6. Die Zuordnung von SZDAUT bleibt offen. Die gemeinsame Edition braucht noch das verbindliche Projektprofil und eine fachliche Prüfung der einzelnen Stücke.
+- Katalogredaktion. Bei 878, 883 und 1757 die abweichenden Verweise auf den Aufbewahrungsort anhand von `authority-check-v2.json` und SZDSTA.1 prüfen. Für die Bildpositionen gilt die Bildlektüre ab candidate-v7. Die Zuordnung von SZDAUT bleibt offen. Die gemeinsame Edition braucht noch das verbindliche Projektprofil und eine fachliche Prüfung der einzelnen Stücke.
 
 ## Einträge
+
+### 2026-12-12 Bildlektüre in candidate-v7
+
+Manifest c06f2d1b. 1546 und 1568 nennen dieselbe Adresse und unterschiedliche Schreibungen. Die GND-Kennung in beiden Katalogeinträgen entspricht SZDPER.435. Die Schreibungen bleiben erhalten. Bei 2664 sind beide Druckseiten mit Text belegt. Bei 3400 und 3401 sind die Handschriften nur auszugsweise gelesen. 137 Entwürfe haben weiterhin keinen Text. Alle 2.574 Strukturprüfungen und 20 Editorproben bestanden. Die Bildbefunde betreffen 90 Positionen, davon 60 in vier getrennten Objekten mit identischer Bildfolge. Acht weitere Bildpaare mit verschiedenen Dateihashes zeigen jeweils dasselbe Raster. Die verfügbaren Archivkopien lieferten keinen Ersatz für die 22 fehlenden oder beschädigten Positionen.
 
 ### 2026-12-12 M12-Fortsetzung, candidate-v6
 

@@ -1,5 +1,6 @@
-"""Join the v4 OCR screening and scan checks with per-object v6 review tasks."""
+"""Join the v4 OCR screening and scan checks with per-object review tasks."""
 
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from check_review_images import inspect
@@ -7,7 +8,7 @@ from freeze_tei_inputs import OUT, sha, read, write
 
 
 def main():
-    folder = OUT / "candidate-v6"
+    folder = OUT / (sys.argv[1] if len(sys.argv) > 1 else "candidate-v6")
     prev = OUT / "candidate-v4"
     raw = OUT / "ocr-leads-v1"
     input_data = read(raw / "inputs.json")
@@ -63,7 +64,9 @@ def main():
             text_pages=check["text_pages"],
             gaps=[p["n"] for p in check["pages"] if p["gaps"]],
             no_text_no_gap=check["empty_unclassified"],
-            unavailable=check["missing"],
+            unavailable=sorted(
+                set(check["missing"]) - set(map(int, row.get("unreadable", {})))
+            ),
             damaged=list(map(int, row.get("unreadable", {}))),
             comparison_only=row.get("comparison_only", []),
             scan_review=row["scan_review"],

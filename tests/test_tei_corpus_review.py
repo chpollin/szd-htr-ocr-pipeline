@@ -132,3 +132,18 @@ def test_refined_corpus_preserves_object_identity():
         assert rows[oid]["unreadable"]
     assert rows["o_szd.231"]["restored"]["96"]["sha"].startswith("ae1c1cb1")
     assert sum(a["body"] == "partial_agent" for a in rows.values()) == 4
+
+
+def test_reading_evidence():
+    from freeze_tei_inputs import sha
+
+    folder = OUT / "candidate-v7"
+    e = read(folder / "page-evidence.json")
+    assert e["manifest"] == sha(folder / "manifest.json")
+    assert sum(x["positions"] for x in e["groups"].values()) == 21596
+    assert e["groups"]["gaps_or_empty"]["objects"] == 1809
+    assert e["objects"]["o_szd.1568"]["positions"]["3"]["scan"] == "colour_view_of_1"
+    assert e["objects"]["o_szd.2664"]["positions"]["2"]["tei"] == "partial"
+    assert len(e["raster_pairs"]) == 8
+    for x in read(folder / "open-positions.json")["objects"].values():
+        assert not set(x["damaged"]) & set(x["unavailable"])
