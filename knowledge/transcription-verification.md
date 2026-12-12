@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-verification"
 status: active
 created: 2026-04-01
-updated: 2026-12-10
+updated: 2026-12-12
 authors: [Christopher Pollin]
 type: concept
 related:
@@ -529,6 +529,10 @@ Bei fremdsprachigen Dokumenten fehlt teils Kontextwissen fuer Vokale und Ortsnam
 *Entdeckt in Session 20, Root Cause und Fix in Phase A.*
 
 **Root Cause**: `run_sample_batch.py` hatte `--max-images` mit Default 5; das initiale Sample kappte alle Objekte auf 5 Bilder, und `transcribe.py --all` uebersprang sie spaeter (skip-if-exists). Das Chunking war **nicht** der Fehler. `diagnose_truncation.py` fand 97 betroffene Objekte: 24 `max5_truncated`, 18 `vlm_mismatch` (VLM lieferte weniger Seiten), 26 `zero_pages` (API-Fehler). **Fix**: Default auf 0 (kein Limit); `transcribe.py` speichert `metadata.input_image_count_total` zur Erkennung; Re-Transkription mit `--force --chunk-size 20`.
+
+The two corrections for `o_szd.1888` in §9.5 describe the approved five-page version at `0c5cd1c`. Compare the first and third pages of `results/werke/o_szd.1888_gemini-3.1-flash-lite-preview.json` immediately before and after `dcfaa23`. The expanded version omits the negation and restores the earlier word division. Both readings persist in the Page-JSON and TEI at `a9bccaa`. In `results/groundtruth/o_szd.1888_gt_draft.json` the first page has `consensus_3of3` even though one variant lacks the negation. The criterion in `pipeline/generate_gt.py` is pairwise character error below two percent across the normalized page. It allows disagreement at a specific word.
+
+In the same revision, page 4 of `o_szd.194` retained an empty transcription. The earlier note explained that writing showed through from the front. The later note describes a blank verso. Identical text alone cannot establish that the earlier judgement informed the later reading. Both expanded objects lack the earlier object approval. That approval covered only the earlier scope. Reassessing a passage requires its previous reading and rationale alongside the corresponding scan. This comparison did not reassess either facsimile.
 
 ### 9.8 Strukturfehler bei tabellarischen Layouts (Schweregrad: hoch)
 

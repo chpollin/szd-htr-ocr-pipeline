@@ -31,6 +31,15 @@ Nothing open.
 
 ## Einträge
 
+### 2026-12-12 Reichweite früherer Freigaben nach einem Neulauf
+
+- Anlass. Abgleich der Fehlertypologie mit den gespeicherten Transkriptionen.
+- Befund. In `dcfaa23` wuchs der Umfang bei `o_szd.1888` von fünf auf 14 Seiten und bei `o_szd.194` von fünf auf 135 Seiten. Beide Freigaben fehlen danach. Bei ersterem fehlen zwei Korrekturen, bei letzterem die Begründung zur durchscheinenden Schrift auf Seite 4.
+- Entschieden. Der Vergleich unterscheidet den Seitenkonsens, die Lesart und den Umfang der Objektfreigabe.
+- Korrigiert. Die Beispiele in §9.5 sind in §9.7 dem früheren Stand zugeordnet. Die Daten und Freigaben blieben unverändert.
+- Geändert. [[transcription-verification]] §9.7.
+- Belege. `0c5cd1c`, `dcfaa23^..dcfaa23`, `a9bccaa`, der Entwurf in `results/groundtruth/o_szd.1888_gt_draft.json` und die Vergleichsregel in `pipeline/generate_gt.py`.
+
 ### 2026-12-12 Suche nach Provenienzmerkmalen im Korrespondenzbestand
 
 Ein Agent verglich in [[dia-xai-integration]] §7 die gespeicherten Ausgaben in `a9ac846` für 65 Objekte mit 139 Seiten. Für „Andree“ ergaben sich im Ausgangstext 2 Objekte, mit den Notizen 34. In der Arbeitsfassung waren es 9 und mit denselben Notizen 35. Die zusätzliche Suche nach „Ex Libris“ in Arbeitsfassung und Notizen ergab insgesamt 40 Objekte. Hinzu kamen `o:szd.912`, `o:szd.922`, `o:szd.927`, `o:szd.928` und `o:szd.1636`. Im Katalogstand `703638b` ist die Sammlung bei allen 65 Objekten verzeichnet. Der Ausdruck „Andree“ fehlt in allen gespeicherten `context`-Feldern. Die Auswertung erfolgte ohne neuen Modellaufruf oder Änderung eines Prüfstatus.
