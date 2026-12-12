@@ -31,6 +31,10 @@ Nothing open.
 
 ## Einträge
 
+### 2026-12-12 Suche nach Provenienzmerkmalen im Korrespondenzbestand
+
+Ein Agent verglich in [[dia-xai-integration]] §7 die gespeicherten Ausgaben in `a9ac846` für 65 Objekte mit 139 Seiten. Für „Andree“ ergaben sich im Ausgangstext 2 Objekte, mit den Notizen 34. In der Arbeitsfassung waren es 9 und mit denselben Notizen 35. Die zusätzliche Suche nach „Ex Libris“ in Arbeitsfassung und Notizen ergab insgesamt 40 Objekte. Hinzu kamen `o:szd.912`, `o:szd.922`, `o:szd.927`, `o:szd.928` und `o:szd.1636`. Im Katalogstand `703638b` ist die Sammlung bei allen 65 Objekten verzeichnet. Der Ausdruck „Andree“ fehlt in allen gespeicherten `context`-Feldern. Die Auswertung erfolgte ohne neuen Modellaufruf oder Änderung eines Prüfstatus.
+
 ### 2026-12-12 Datierung und Modellkontext getrennt
 
 Der Abgleich von `context` und der ersten Transkriptionsseite in `results/autographen/o_szd.3049_gemini-3.1-flash-lite-preview.json` zeigt, dass das Modell das vollständige Datum vorab erhielt. Die README verlinkt den Eingabekontext. [[editorial-methodology]] erläutert die Prüfung ergänzter Angaben. Der Viewer übernimmt beim Neuaufbau auch die bisherigen Änderungen der Wissensdokumente.

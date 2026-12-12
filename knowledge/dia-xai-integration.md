@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-integration"
 status: active
 created: 2026-04-01
-updated: 2026-12-10
+updated: 2026-12-12
 authors: [Christopher Pollin]
 type: concept
 related:
@@ -30,11 +30,9 @@ Abhaengigkeit: [[transcription-verification]] (Reviewmodell, quality_signals, CE
 
 ## 1. Zweck
 
-Dieses Dokument haelt fest, in welchem Verhaeltnis die SZD-HTR-Pipeline zum DIA-XAI-Pilotprojekt (PLUS Early Career Grant, April 2026 bis April 2027) und zu dem daraus wachsenden Antrag zur Verifikation in der LLM-gestuetzten geisteswissenschaftlichen Forschung steht. Es ersetzt die frueher hier dokumentierte Zulieferung an das Evaluationsframework EQUALIS, das am 18.07.2026 aufgeloest und in den Evaluationsansatz des Antrags ueberfuehrt wurde. Der historische Stand steht in §5.
+In DIA-XAI (PLUS Early Career Grant, April 2026 bis April 2027) untersuchen wir unter anderem die Zeichenfehlerrate der Transkriptionen. Für den Folgeantrag *Grounds of Uncertainty* prüfen wir außerdem, welche Quellen Forschende bei einer bestimmten Abfrage finden. §7 beschreibt einen Vergleich am selben Bestand. Die Angaben zum früheren Arbeitsplan und die Nummerierung der Arbeitspakete in §§2–4 beziehen sich auf die Antragsfassung vom Juli 2026. Die Vorgeschichte des Evaluationsansatzes steht in §5.
 
-Das Verhaeltnis hat zwei Seiten. Die Pipeline ist Messgegenstand, weil im Pilotprojekt eine CER-Evaluation an ihr laeuft. Und sie ist Vorarbeit, weil ihr Vertrauensmodell einer der Provenienzansaetze ist, die der geplante Antrag in seinem ersten Arbeitspaket zusammenfuehrt.
-
-## 2. Wie der Antrag die Pipeline beschreibt
+## 2. Die Pipeline in der Antragsfassung vom Juli 2026
 
 Der Antragstext fuehrt das Repository in §4 als laufende Vorarbeit. Die Beschreibung lautet im Original:
 
@@ -100,3 +98,11 @@ Das Konvolut der Exilbriefe von Stefan und Lotte Zweig (1933–1958) ist der Anw
 Die Kuratorinnen prüfen in einem Arbeitsgang die GAMS-Ingestion, also Bilder, Reihenfolge und Metadaten, und die VLM-Transkription. Die Korrektur findet bewusst getrennt vom Publikationssystem im lokalen Betrieb eines Repository-Klons statt ([[editorial-methodology]], Eine Anwendung in zwei Betriebskontexten). `pipeline/serve.py` schreibt die Korrekturen in die Ergebnis-JSONs, Git versioniert sie, und erst danach werden korrigierte Exporte nach GAMS eingespielt.
 
 Jede Korrektur schreibt einen Eintrag in die seitenweise `edit_history` mit der Quelle `human` oder `agent`, und beim ersten Eingriff wird der Roh-Output als `transcription_llm` festgeschrieben (§3.3). Daraus ergibt sich die korrekturbasierte CER als Differenz zwischen `transcription_llm` und korrigiertem Text. Normalisierung, Aggregation und Grenzen dieser Messung behandelt der Entwurf in [[transcription-verification]], Abschnitt Normalisierungsprofil und Aggregation der CER (Entwurf).
+
+## 7. Welche Provenienzmerkmale findet eine Suche im Briefbestand?
+
+Im [zweiten Scan von SZ-LAS/B1.41](https://gams.uni-graz.at/o:szd.922/IMG.2) steht am unteren Rand ein Stempel. In der [Ergebnisdatei](https://github.com/chpollin/szd-htr-ocr-pipeline/blob/a96cd7fdf3c733d8bf6f84da33fe00bf334d15e9/results/korrespondenzen/o_szd.922_gemini-3.1-flash-lite-preview.json) beschrieb das Vision-Language-Modell den Stempel in `notes` und las „ANDRES“. Wer nach dem Katalognamen „Andree“ sucht, findet dieses Objekt auch mit den Notizen nicht. Über „EX LIBRIS“ lässt es sich für die Prüfung am Bild auswählen.
+
+Für die Wiederholung im Stand `a9ac846` unter `results/korrespondenzen/` die Dateien `*_gemini-3.1-flash-lite-preview.json` auswählen, deren `metadata.title` die Zeichenfolge „Masereel“ enthält. In `result.pages` jede Seite einzeln durchsuchen. Als Ausgangstext gilt `transcription_llm`, bei fehlendem Feld `transcription`. Die Arbeitsfassung steht in `transcription`. In beiden Fassungen dieselben gespeicherten `notes` getrennt durchsuchen und für die kombinierte Abfrage die Treffer vereinigen. Die regulären Ausdrücke `\bandree\b` und `\bex\s*libris\b` ignorieren Groß- und Kleinschreibung. Pro Abfrage jede `object_id` mit mindestens einem Treffer einmal zählen. Die Differenz der Objektmengen vor und nach Erweiterung der Suche steht im [[journal]] unter dem 12. Dezember 2026.
+
+Der [SZD-Katalog](https://github.com/chpollin/SZD/blob/f6ff1bb05376a542b1baac0d913d95db67d53086/data/Correspondence/konvolute/szd.korrespondenzen.masereel-frans.xml) nennt die Sammlung bereits in `history/provenance`. Für den Abgleich die Kennung `o_szd.` in `o:szd.` überführen und mit `idno[@type='PID']` verbinden. Die Sammlungszuordnung allein belegt keinen sichtbaren Stempel auf einer bestimmten Seite. Der Vergleich misst die Auffindbarkeit möglicher Belegstellen. Für eine Aussage über die Vollständigkeit der Treffer wäre eine unabhängige Sichtung auch der übrigen Bilder erforderlich.
