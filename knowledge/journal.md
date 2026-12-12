@@ -15,7 +15,7 @@ template:
 status: active
 language: de
 created: 2026-03-30
-updated: 2026-12-10
+updated: 2026-12-12
 authors: [Christopher Pollin]
 related:
   - "[[plan]]"
@@ -30,6 +30,10 @@ related:
 Nothing open.
 
 ## Einträge
+
+### 2026-12-12 Datierung und Modellkontext getrennt
+
+Der Abgleich von `context` und der ersten Transkriptionsseite in `results/autographen/o_szd.3049_gemini-3.1-flash-lite-preview.json` zeigt, dass das Modell das vollständige Datum vorab erhielt. Die README verlinkt den Eingabekontext. [[editorial-methodology]] erläutert die Prüfung ergänzter Angaben. Der Viewer übernimmt beim Neuaufbau auch die bisherigen Änderungen der Wissensdokumente.
 
 ### 2026-12-11 Transkription und Datierung am Faksimile prüfen
 

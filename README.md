@@ -18,7 +18,7 @@ A July 2026 research synthesis is retained in [`paper/PAPER.md`](paper/PAPER.md)
 
 Open [SZ-AAP/B1.111, 26 October 1937](https://chpollin.github.io/szd-htr-ocr-pipeline/#view/o_szd.701_gemini-3.1-flash-lite-preview/1) and compare the first page with the transcription. Check how the handwritten insertion appears in the text and read the review status before quoting it.
 
-For [SZ-AAL/B1.124](https://chpollin.github.io/szd-htr-ocr-pipeline/#view/o_szd.3049_gemini-3.1-flash-lite-preview/1), compare the date on the first page with the catalogue title. The title supplies a year. A citation of that year requires evidence beyond the day and month on the page.
+For [SZ-AAL/B1.124](https://chpollin.github.io/szd-htr-ocr-pipeline/#view/o_szd.3049_gemini-3.1-flash-lite-preview/1), compare the date on the first page with the catalogue title. The transcription reads “6. May”. The model received 1941 in both the title and the date field of its [input context](https://github.com/chpollin/szd-htr-ocr-pipeline/blob/52f695a2596f7606ae0b5adcbdefa3be8f84338d/results/autographen/o_szd.3049_gemini-3.1-flash-lite-preview.json#L26). Cite the catalogue for the supplied year and the page for the wording.
 
 ### Approach
 

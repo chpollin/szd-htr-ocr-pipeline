@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-domain-knowledge"
 status: active
 created: 2026-08-21
-updated: 2026-08-21
+updated: 2026-12-12
 authors: [Christopher Pollin]
 type: concept
 related:
@@ -53,6 +53,14 @@ Eine Korrektur ersetzt den Maschinenzustand nicht spurlos. Vier Felder halten un
 | `review` | Pruefstatus und Provenienz auf Objektebene |
 
 Das Datenmodell fuehrt Review-Status, die kategoriale Modellkonfidenz und regelbasierte Qualitaetssignale getrennt. Diese Felder beantworten verschiedene Fragen. Der Status dokumentiert erfolgte Pruefung, die Modellkonfidenz eine Selbsteinschaetzung des Modells und die Signale eine heuristische Triage. Eine Verdichtung wuerde ihre unterschiedlichen Evidenzwerte verdecken.
+
+## Datierung und Modellkontext
+
+Für eine Datierung sind drei Fragen getrennt zu prüfen. Was ist auf dem Blatt zu lesen? Welche Angaben lagen dem Modell schon vor? Welcher unabhängige Beleg stützt eine Ergänzung?
+
+Im Ergebnis-JSON zu `SZ-AAL/B1.124` (`results/autographen/o_szd.3049_gemini-3.1-flash-lite-preview.json`) enthält `context` das Jahr 1941 im Titel und im Datumsfeld. Die Transkription der ersten Seite gibt „6. May“ wieder. Wer das Jahr mit dem Umschlag begründet, muss dessen Zuordnung zum Brief und die Lesung des Poststempels prüfen. Auch dann bleibt offen, worauf die ursprüngliche Katalogdatierung beruhte.
+
+`pipeline/tei_context.py` formatiert die Angaben für den Prompt. `pipeline/transcribe.py` übergibt den Kontext an das Modell und speichert ihn im Ergebnis. Stimmen Modellantwort und mitgegebenes Datum überein, belegt das allein keine unabhängige Bestätigung.
 
 ## Wissensarbeit und agentische Arbeit
 
