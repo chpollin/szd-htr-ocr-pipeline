@@ -55,7 +55,7 @@ Einstieg in die Wissensbasis der SZD OCR/HTR Pipeline für einen Coding-Agenten 
 
 | Pfad | Funktion | Routing Question | Aktualisierung |
 |---|---|---|---|
-| [[transcription-verification]] | Verification | Wie wird geprüft, mit welchen Signalen, Konsensus- und Agentenverfahren, und welche Fehlertypen kehren wieder? | bei Änderung eines Verfahrens oder Signals |
+| [[transcription-verification]] | Verification | Wie prüfen wir Lesungen, Bildfolgen und Registerlinks? Wie lässt sich die isolierte SZD-Arbeitsfassung mit dem Editor und den SIDE-Beständen abgleichen? | bei Änderung eines Verfahrens oder Signals |
 | [[review-findings]] | Quality Assurance | Welche Befunde und Vorschläge kommen aus dem laufenden Review, mit welcher Urheberschaft? | bei jedem neuen Befund oder Statuswechsel |
 
 ### Schnittstellen
