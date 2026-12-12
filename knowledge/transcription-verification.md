@@ -394,7 +394,7 @@ Die Validierung (27 Objekte, §4.3) und die GT-Pipeline (18 Objekte, §7.1 im Fo
 
 Menschliches Review skaliert nicht ueber tausende Objekte; rein automatische Messung (quality_signals, Modellkonsensus) ist blind fuer Fehler, die nur im Bild-Text-Vergleich sichtbar werden (z.B. Fraktur-f/s-Verwechslungen, die echte Woerter ergeben). Agent-Verifikation schliesst die Luecke: Ein Claude-Vision-Agent vergleicht systematisch Faksimile gegen Gemini-Transkription — ein automatisierter Cross-Provider-Check mit Vision, die Operationalisierung von VbV (§5).
 
-Im Drei-Status-Modell ist `agent_verified` der mittlere Status ("Agent-geprueft"): Er priorisiert menschliche Zeit (wahrscheinlich korrekte Objekte), findet und korrigiert konkrete Fehler und liefert CER-Schaetzungen — ersetzt aber keine menschliche Pruefung und zaehlt nicht als Ground Truth.
+Im Drei-Status-Modell bezeichnet `agent_verified` die mittlere Stufe. Der Prüfvermerk kann Hinweise für die menschliche Nachprüfung liefern. Ob eine Lesung geändert wurde, lässt sich an der betroffenen Stelle vor und nach der Bearbeitung feststellen. Das Feld `estimated_accuracy` enthält eine Schätzung des Agenten. Für eine gemessene Zeichenfehlerrate braucht es einen Vergleich mit einer unabhängigen Referenz derselben Passage.
 
 ### 8.2 Technische Umsetzung
 
@@ -536,11 +536,11 @@ In the same revision, page 4 of `o_szd.194` retained an empty transcription. The
 
 ### 9.8 Strukturfehler bei tabellarischen Layouts (Schweregrad: hoch)
 
-| Fehler | Beschreibung | Objekt |
-|---|---|---|
-| Betraege falscher Zeile zugeordnet | ffr 10.340 auf Aug-Zeile statt Okt-Zeile | o_szd.1475 |
+Auf der Volpone-Notiz steht die Ziffernfolge „10340“ rechts auf Höhe der Zeile „Okt 37“. Im gespeicherten Text von `o_szd.1475` steht „10 340“ hinter „Aug 39“. Eine Auswertung nach Transkriptionszeilen würde die Zahl damit einem anderen Monat und Jahr zuordnen. Welche Zahlung die Notiz belegt, bleibt eine eigene historische Frage. Die Währungsabkürzung ist unsicher.
 
-VLMs linearisieren Tabellen von oben nach unten; bei rechtsbuendigen Betraegen und linksbuendigen Beschreibungen verrutscht die Zuordnung. Schwerwiegendster systematischer Fehler im Korpus.
+Das Problem der Zeilenzuordnung war bereits im Prüfbericht vom 2. April 2026 vermerkt. Im Ergebnis-JSON unter `results/korrespondenzen/o_szd.1475_gemini-3.1-flash-lite-preview.json` stehen `agent_verified`, vier gemeldete Fehler und eine leere Liste `edited_pages`. Daraus geht nicht hervor, welcher einzelne Fehler bearbeitet wurde. Der Textvergleich zeigt, dass die August-Zuordnung im Ergebnis-JSON, im Page-JSON und in beiden TEI-Exporten erhalten blieb. Auf Scan 3 erscheint derselbe Text nochmals, weil die Aufnahme die beschriftete Seite mit Farbkarte zeigt.
+
+Die isolierte Gegenprüfung verbindet den METS-Bestand 1475 mit der Katalog-PID 1338 über drei paarweise bytegleiche Bilder. Die Arbeitsfassung von 1338 ordnet die Zahl der Oktoberzeile zu und behandelt die Farbaufnahme als weitere Ansicht. Beide Lesungen beziehen sich auf dieselbe Bildgrundlage. Vor einer Aggregation sind die Zeilenzuordnung, die Zahl der Aufnahmen und die Stückidentität getrennt zu prüfen. Der Fall belegt die mögliche Auswirkung einer Zeilenverschiebung. Häufigkeit, Ursache und Schwere im Vergleich zu anderen Fehlerarten wurden damit nicht gemessen.
 
 ---
 

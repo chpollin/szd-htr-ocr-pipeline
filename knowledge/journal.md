@@ -27,9 +27,17 @@ related:
 
 ## Open
 
-Nothing open.
+- Fachredaktion. Bei der Volpone-Notiz die Zuordnung zur Zeile „Okt 37“ und die Lesung der Währungszeichen an Bild 1 prüfen. Bild 3 zeigt dieselbe Seite mit Farbkarte. Die Katalogbeziehung zwischen 1338 und 1475 bleibt bis zur Prüfung der Ingest-Geschichte offen. Belege in [[transcription-verification]] §9.8.
+- Katalogredaktion. Bei 878, 883 und 1757 die abweichenden Verweise auf den Aufbewahrungsort anhand von `authority-check-v2.json` und SZDSTA.1 prüfen. Für die offenen Bildpositionen und die Zuordnung von SZDAUT gilt die M12-Liste unten. Die gemeinsame Edition braucht noch das verbindliche Projektprofil und eine fachliche Prüfung der einzelnen Stücke.
 
 ## Einträge
+
+### 2026-12-12 Projektinterne Kuration des Prüfstands
+
+- Anlass. Die Bedeutung des Prüfstatus und der getrennten Bildbestände war für die Auswertung der Volpone-Notiz zu klären.
+- Befund. Der Abgleich durch den Projektagenten bestätigt den früher dokumentierten Zeilenfehler im gespeicherten Text. Die unabhängigen Bildlesungen stimmen bei der Zeile überein, bei Abkürzungen bleiben Varianten. Der neue Befund betrifft die Fortsetzung des Fehlers in den Exporten und die zweite PID.
+- Korrigiert. [[transcription-verification]] §8.1 und §9.8 trennen Prüfsignal, Textänderung und fachliches Urteil. Die Rangfolge der Fehlerarten war unbelegt. [[specification]], [[data]] und [[plan]] grenzen Status, Zähleinheit und Browserprüfung ein.
+- Belege. Lokaler Stand `6105e12`, Ergebnis-JSON, Page-JSON und beide TEI-Dateien von 1475, `candidate-v4/overlaps.json` und `editor-check.json`. Keine Änderung an Lesungen, Registereinträgen oder älteren Journalabschnitten.
 
 ### 2026-12-12 M12, isolierte SZD-Arbeitsfassung
 

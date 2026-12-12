@@ -182,6 +182,8 @@ Der Plan führt die angenommene Zukunftsarbeit der Pipeline in Phasen, vom laufe
 - [ ] GAMS-Reingest-Test mit METS/MODS-Output
 
 #### 5c: teiCrafter-Integration
+
+Für die lokale SZD-Ableitung ist der TEI-Durchlauf in [[transcription-verification]] dokumentiert. Die Liste im isolierten Browser enthält den ganzen Kandidatenbestand. Der Test an ausgewählten Dateien prüft eine Änderung am Dateiende, Download und erneutes Öffnen. Eine fachliche Korrektur im laufenden Editor, das dauerhafte Speichern am ursprünglichen Ort und der anschließende Reingest sind damit noch offen. Die folgenden Aufgaben betreffen den separaten JSON-Import.
 - [ ] teiCrafter-Repo: JSON-Import in Step 1 einbauen
 - [ ] teiCrafter-Repo: Sprachen (en/fr/it/es) und Epoche (20c) ergaenzen
 - [ ] teiCrafter-Repo: DTABf-Schema um gap/del/add/stamp/table/cb erweitern

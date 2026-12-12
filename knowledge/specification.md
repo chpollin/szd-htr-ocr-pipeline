@@ -57,7 +57,7 @@ Drei Status in der Anzeige, vier gespeicherte Stufen (Entscheidung der Projektle
 | Status (Anzeige) | Status im JSON | Bedeutung |
 |---|---|---|
 | Mensch-geprüft | `gt_verified` oder `approved` | Am Faksimile gegengelesen, bei Bedarf korrigiert. Gilt als verifiziert und Ground-Truth-fähig. Approve heißt gegengelesen, nicht überflogen. |
-| Agent-geprüft | `agent_verified` | Bild-Text-Vergleich durch einen Vision-Agenten. Kann stimmen, ersetzt keine menschliche Prüfung. |
+| Agent-geprüft | `agent_verified` | Der Status dokumentiert eine agentische Prüfung. Ob eine bestimmte Korrektur in der vorliegenden Fassung steht, ist am Textvergleich zu prüfen. Die menschliche Abnahme bleibt offen. Gegenprobe in [[transcription-verification]] §9.8. |
 | Ungeprüft | kein `review`-Block | Nur Pipeline-Selbsteinschätzung. `needs_review` ist Triage innerhalb dieser Stufe und kein eigener Status. |
 
 Die gespeicherten `review.status`-Werte bleiben unverändert, die Zusammenfassung zu drei Status geschieht in der Anzeigeschicht (`docs/app.js`). CER-Referenz sind menschlich geprüfte Texte. Wer welchen Status setzen darf, regelt [[governance]]; die Außenbeschreibung für Gutachtende steht in `README.md` unter "Trust tiers and verification provenance".
