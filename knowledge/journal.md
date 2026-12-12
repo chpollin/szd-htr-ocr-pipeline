@@ -32,6 +32,14 @@ related:
 
 ## Einträge
 
+### 2026-12-12 Bildklassifikation, candidate-v13
+
+- Anlass. Vor weiteren Lesungen prüfen, welche Bilder eigene Schrift zeigen. Basis e65b72dc, lokaler Nachfolger deafb017.
+- Befund. In 939 zeigen 131 Aufnahmen Typoskript und 84 Handschrift. Auf 130 scheint Maschinenschrift durch, 81 zeigen keine selbständige Beschriftung, eine ist eine Vergleichsaufnahme. Unter den 99 Positionen mit älterem Parserfehler zeigen 51 eigene Schrift. Bei 213 beschrifteten Positionen fehlt noch die Lesung.
+- Entschieden und korrigiert. Die Zettelrückseite bei 71/48 separat lesen und den Hintergrund nur einmal zählen. Bei 76 sieben Teillesungen statt der fehlerhaften Einfügungsketten. Keine pauschale Neutranskription.
+- Geändert. Drei unabhängige Leser prüften Teilfolgen. 451 Positionen aus der v12-Auswahl erhielten eine Bildklassifikation. 9.633 bleiben dort offen, technische Ausfälle separat. Die fachliche Abnahme steht aus.
+- Belege und Wiedereinstieg. [[transcription-verification#Bildprüfung der Notizbücher und des Typoskripts]], lokal `candidate-v13/visual-review.json` und `scan-coverage.json`.
+
 ### 2026-12-12 Abgleich der Textzeugen, candidate-v12
 
 - Anlass. Vor weiteren Lesungen prüfen, welche Texte bereits vorlagen und warum sie in v9 fehlten.

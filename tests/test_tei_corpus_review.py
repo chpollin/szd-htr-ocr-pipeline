@@ -232,3 +232,43 @@ def test_collated_positions():
     assert "Das Schiff geht (erster Tag)" in text(77, 36)
     assert "MARIENBAD" in text(1879, 1)
     assert result["positions"]["o_szd.3375"]["2"]["has_text"] is False
+
+
+def test_visual_sequence():
+    from review_scan_sequence import BASE, DEST, coverage
+    from freeze_tei_inputs import sha
+    from audit_tei_layers import parse
+    from validate_tei_review import pages
+
+    if not (DEST / "scan-coverage.json").exists():
+        pytest.skip("local visual review required")
+    result = coverage()
+    assert result == read(DEST / "scan-coverage.json")
+    c = result["counts"]["total"]
+    assert c["classified_now"] + c["still_unclassified"] == c["open_v12"] == 10084
+    manifest = read(DEST / "manifest.json")
+    assert manifest["visual_review"] == sha(DEST / "visual-review.json")
+    before = read(BASE / "manifest.json")["objects"]
+    for k, row in manifest["objects"].items():
+        if k not in {"o_szd.71", "o_szd.76", "o_szd.939"}:
+            assert before[k]["sha256"] == row["sha256"]
+            continue
+        old, new = [list(pages(parse(f / row["path"]))) for f in (BASE, DEST)]
+        for a, b in zip(old, new, strict=True):
+            assert (a["n"], a["target"]) == (b["n"], b["target"])
+            if k == "o_szd.939":
+                assert a["words"] == b["words"]
+        if k == "o_szd.71":
+            assert not new[35]["words"]
+            assert "Leopardi" in " ".join(new[40]["words"])
+            assert "Directions" in " ".join(new[46]["words"])
+            assert "Piracicaba" in " ".join(new[47]["words"])
+            assert not new[51]["words"]
+    visual = read(DEST / "visual-review.json")["o_szd.939"]
+    assert len(visual) == 427
+    assert sum(a["parser_failure"] for a in visual.values()) == 99
+    assert (
+        sum(a["scan"] in ("typescript", "handwriting") for a in visual.values()) == 215
+    )
+    assert visual["344"]["scan"] == "handwriting"
+    assert visual["427"]["scan"] == "colour_view_of_425"
