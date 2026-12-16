@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-plan"
 status: active
 created: 2026-03-30
-updated: 2026-12-10
+updated: 2026-12-16
 language: de
 authors: [Christopher Pollin]
 type: plan
@@ -84,10 +84,7 @@ Der Plan führt die angenommene Zukunftsarbeit der Pipeline in Phasen, vom laufe
       Handschrift (Literaturarchiv Salzburg) flaggen; neben dem Review-Status, nicht als eigener Status. Achtung: `handle_approve()`/`handle_edit()` ersetzen
       `review` komplett, die Markierung braucht ein eigenes Feld. Beispiel `o:szd.2215`.
       Vorschlag → `reports/issue-expertenrueckfrage.md` (Issue #2)
-- [ ] **Edit-Konflikte erkennen** (Review 2026-10-30) — Speichern aus einem veralteten Viewer-Tab
-      ueberschreibt den neueren Stand still, auch die Notizen (ohne Historie); Fehler werden
-      verschluckt, `edited_pages` wird ersetzt statt vereinigt. Vor Issue #2 (mehrere Bearbeitende)
-      loesen. Befund → Fehlersammlung, Befund 8
+- [x] **Edit-Konflikte erkennen** (Review 2026-10-30, umgesetzt 2026-12-16) — `serve.py` prüft `expected_reviewed_at` (HTTP 409 bei Abweichung), vereinigt `review.edited_pages` sortiert und dedupliziert, aktualisiert `notes` nur bei Änderung mit `edit_history`-Eintrag und erhält übrige Review-Felder. `docs/app.js` sendet `expected_reviewed_at` und meldet 409/Speicherfehler sichtbar per Toast. Befund → Fehlersammlung, Befund 8
 
 #### 4b: Quality Signals & Batch
 - [x] `quality_signals` implementieren (v1.5: 7 Signale + page.type, DWR entfernt wegen rho=0.05)
@@ -113,12 +110,7 @@ Der Plan führt die angenommene Zukunftsarbeit der Pipeline in Phasen, vom laufe
       nichts in `results/` geschrieben. Offen fuer die Projektleitung: ob ein Massstab gilt, der
       nicht an korrigierter Gemini-Ausgabe verankert ist (blinde Referenz oder Bildpruefung), und
       ob die Ziffern-Normalisierung im Agentenbrief ausdruecklich verboten wird
-- [ ] **API-Fehler in `_call_api()` richtig einordnen** (2026-11-10) — die Rate-Limit-Erkennung
-      sucht die Teilzeichenkette `rate` im Fehlertext und trifft damit jede Meldung, die
-      `GenerateContent` nennt. Ein 401 (ungueltiger Schluessel) wird so viermal mit Backoff
-      wiederholt und als "Rate Limit nach 4 Versuchen" gemeldet, die eigentliche Ursache erscheint
-      nicht im Log. Vorschlag: auf Statuscode bzw. `429`/`resource_exhausted` pruefen und andere
-      Fehler sofort mit Meldung abbrechen
+- [x] **API-Fehler in `_call_api()` richtig einordnen** (2026-11-10, umgesetzt 2026-12-16) — `_is_retryable_api_error()` trennt Statuscodes und explizite transiente Meldungen (`429`, `503`, `504`, `resource_exhausted`, `rate limit`, `quota`, `timeout`, `deadline`, `unavailable`) von nicht wiederholbaren Auth-/Client-Fehlern (`400`, `401`, `403`, `404`), sodass `generateContent` nicht mehr auf `rate` trifft und echte Fehler sofort ausgegeben werden. Tests in `tests/test_call_api_errors.py`
 - [ ] **Exporte der 67 Objekte neu erzeugen** — `_page.json` und `_mets.xml` stammen vom alten Stand (keine Seiten bzw. ungelesene Scans als `blank`). Nur auf einem Rechner mit Backup: ohne Backup faellt u.a. `rights` aus `metadata.json` still weg
 - [ ] **Veraltete Signale nach Korrekturen** — `serve.py` rechnet `quality_signals` nach einem Edit nicht neu; bei 21 approbierten Objekten passen Zeichenzahlen, Marker, teils `page_types` nicht mehr zum Text. Entscheiden: nach Edit neu berechnen, oder Signale bewusst als Stand der Maschinenfassung einfrieren
 - [ ] quality_signals-Schwellenwerte anhand GT kalibrieren
@@ -133,9 +125,7 @@ Der Plan führt die angenommene Zukunftsarbeit der Pipeline in Phasen, vom laufe
       Flash Lite, `uncertain_words` kommt in Prompts, Schema und Code nicht vor. Eine Entscheidung
       gegen die Empfehlung ist nicht dokumentiert. Grundlage war ein kleines Test-Set (6 Objekte,
       20 Seiten), agentisch am Faksimile ausgewertet. Die Entscheidung liegt bei der Projektleitung
-- [ ] **Freigabe-Sperre fuer Objekte ohne Seiten** — Viewer zeigt die Faksimile der 16 Totalausfaelle
-      seit `624c6e0` mit Badge "Nicht transkribiert"; `handle_approve()`/`handle_edit()` pruefen aber
-      weiter nicht, ob das Ergebnis Seiten hat. Befund → Fehlersammlung, Befund 1
+- [x] **Freigabe-Sperre fuer Objekte ohne Seiten** (umgesetzt 2026-12-16) — `handle_approve()` und `handle_edit()` lehnen Objekte mit leerem `result.pages` ab (HTTP 400); `build_viewer_data.py` schreibt `hasTranscribedPages` in `docs/data/*.json` und `docs/app.js` sperrt Edit, Approve und GT-Verify für diese Objekte. Befund → Fehlersammlung, Befund 1
 
 #### 4c: Modellkonsensus & Vergleich
 - [x] `verify.py`: Modellkonsensus (Flash Lite + Flash + Claude Judge)

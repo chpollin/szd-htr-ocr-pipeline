@@ -76,8 +76,66 @@ def find_result_file(object_id: str, collection: str, model: str = "") -> Path |
     return None
 
 
+def _check_expected_reviewed_at(data: dict, result: dict) -> dict | None:
+    """Return a 409 conflict payload if expected_reviewed_at disagrees with disk."""
+    if "expected_reviewed_at" not in data:
+        return None
+    expected = data.get("expected_reviewed_at") or None
+    current = (result.get("review") or {}).get("reviewed_at") or None
+    if expected != current:
+        return {
+            "error": "Objekt wurde inzwischen geändert, bitte neu laden.",
+            "conflict": True,
+            "current_reviewed_at": current,
+            "status_code": 409,
+        }
+    return None
+
+
+def _resolve_target_page(
+    export_page: dict, result_pages: list[dict]
+) -> tuple[dict | None, dict | None]:
+    """Resolve an edit payload entry to its page dict in result_pages.
+
+    Prefers 1-based page_position (knowledge/data.md §9). Falls back to page
+    number only when unique in result_pages; returns an error dict on invalid
+    page_position (400) or ambiguous page number (409).
+    """
+    page_pos = export_page.get("page_position")
+    if page_pos is not None:
+        if (
+            isinstance(page_pos, bool)
+            or not isinstance(page_pos, int)
+            or not (1 <= page_pos <= len(result_pages))
+        ):
+            return None, {
+                "error": f"Ungueltige page_position: {page_pos} (erlaubt: 1..{len(result_pages)})",
+                "status_code": 400,
+            }
+        return result_pages[page_pos - 1], None
+
+    page_num = export_page.get("page")
+    if page_num is None:
+        return None, {
+            "error": "Seite ohne page_position und ohne page-Nummer.",
+            "status_code": 400,
+        }
+    matches = [rp for rp in result_pages if rp.get("page") == page_num]
+    if len(matches) > 1:
+        return None, {
+            "error": (
+                f"Mehrdeutige Seitennummer {page_num} ({len(matches)} Treffer); "
+                "page_position erforderlich."
+            ),
+            "status_code": 409,
+        }
+    if not matches:
+        return None, None
+    return matches[0], None
+
+
 def handle_approve(data: dict) -> dict:
-    """Write review.status to the result JSON (approved or agent_verified)."""
+    """Write review.status to the result JSON (approved, agent_verified or gt_verified)."""
     object_id = data.get("object_id", "")
     collection = data.get("collection", "")
     model = data.get("model", "")
@@ -96,13 +154,21 @@ def handle_approve(data: dict) -> dict:
         return {"error": f"Ergebnis-Datei nicht gefunden: {object_id} in {collection}"}
 
     result = json.loads(result_path.read_text(encoding="utf-8"))
+    result_pages = result.get("result", {}).get("pages") or []
+    if not result_pages:
+        return {
+            "error": "Objekt hat keine transkribierten Seiten und kann nicht freigegeben werden.",
+            "status_code": 400,
+        }
+    if conflict := _check_expected_reviewed_at(data, result):
+        return conflict
 
-    review = {
-        "status": status,
-        "edited_pages": result.get("review", {}).get("edited_pages", []),
-        "reviewed_by": reviewer,
-        "reviewed_at": datetime.now(timezone.utc).isoformat(),
-    }
+    now_iso = datetime.now(timezone.utc).isoformat()
+    review = dict(result.get("review") or {})
+    review["status"] = status
+    review["edited_pages"] = list(review.get("edited_pages") or [])
+    review["reviewed_by"] = reviewer
+    review["reviewed_at"] = now_iso
     if status == "agent_verified":
         review["agent_model"] = data.get("agent_model", "claude-opus-4-6")
         if "errors_found" in data:
@@ -122,7 +188,12 @@ def handle_approve(data: dict) -> dict:
         return {"error": f"Schreibfehler: {e}"}
 
     print(f"  {status.upper()}: {result_path.name} (by {reviewer})")
-    return {"ok": True, "file": result_path.name, "status": status}
+    return {
+        "ok": True,
+        "file": result_path.name,
+        "status": status,
+        "reviewed_at": now_iso,
+    }
 
 
 def handle_edit(data: dict) -> dict:
@@ -144,15 +215,27 @@ def handle_edit(data: dict) -> dict:
         return {"error": f"Ergebnis-Datei nicht gefunden: {object_id} in {collection}"}
 
     result = json.loads(result_path.read_text(encoding="utf-8"))
-    result_pages = result.get("result", {}).get("pages", [])
-    result_page_map = {rp.get("page"): rp for rp in result_pages}
+    result_pages = result.get("result", {}).get("pages") or []
+    if not result_pages:
+        return {
+            "error": "Objekt hat keine transkribierten Seiten und kann nicht bearbeitet werden.",
+            "status_code": 400,
+        }
+    if conflict := _check_expected_reviewed_at(data, result):
+        return conflict
 
-    edited_page_nums = []
+    # Resolve all target pages before mutating so an invalid/ambiguous entry leaves disk untouched
+    resolved: list[tuple[dict, dict]] = []
     for export_page in pages:
-        page_num = export_page.get("page")
-        rp = result_page_map.get(page_num)
-        if not rp:
-            continue
+        rp, err = _resolve_target_page(export_page, result_pages)
+        if err:
+            return err
+        if rp is not None:
+            resolved.append((export_page, rp))
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    edited_page_nums = []
+    for export_page, rp in resolved:
         if export_page.get("transcription") is not None:
             old_text = rp.get("transcription", "")
             new_text = export_page["transcription"]
@@ -165,24 +248,42 @@ def handle_edit(data: dict) -> dict:
                 history.append({
                     "original_transcription": old_text,
                     "edited_by": reviewer,
-                    "edited_at": datetime.now(timezone.utc).isoformat(),
+                    "edited_at": now_iso,
                     "source": "human",
                 })
                 rp["edit_history"] = history
             rp["transcription"] = new_text
-        if export_page.get("notes") is not None:
-            rp["notes"] = export_page["notes"]
-        edited_page_nums.append(page_num)
+        if "notes" in export_page and export_page["notes"] is not None:
+            old_notes = rp.get("notes", "")
+            new_notes = export_page["notes"]
+            if old_notes != new_notes:
+                history = rp.get("edit_history", [])
+                history.append({
+                    "field": "notes",
+                    "original_notes": old_notes,
+                    "edited_by": reviewer,
+                    "edited_at": now_iso,
+                    "source": "human",
+                })
+                rp["edit_history"] = history
+                rp["notes"] = new_notes
+        page_num = rp.get("page")
+        if page_num is None:
+            page_num = export_page.get("page")
+        if page_num is not None:
+            edited_page_nums.append(page_num)
 
     if status not in ("approved", "gt_verified"):
         status = "approved"
 
-    result["review"] = {
-        "status": status,
-        "edited_pages": edited_page_nums,
-        "reviewed_by": reviewer,
-        "reviewed_at": datetime.now(timezone.utc).isoformat(),
-    }
+    review = dict(result.get("review") or {})
+    existing_edited = review.get("edited_pages") or []
+    merged_edited = sorted(set(existing_edited) | set(edited_page_nums))
+    review["status"] = status
+    review["edited_pages"] = merged_edited
+    review["reviewed_by"] = reviewer
+    review["reviewed_at"] = now_iso
+    result["review"] = review
 
     try:
         backup_path = result_path.with_suffix(".json.bak")
@@ -198,7 +299,8 @@ def handle_edit(data: dict) -> dict:
         "ok": True,
         "file": result_path.name,
         "status": status,
-        "edited_pages": edited_page_nums,
+        "edited_pages": merged_edited,
+        "reviewed_at": now_iso,
     }
 
 
@@ -342,7 +444,7 @@ class SZDHandler(SimpleHTTPRequestHandler):
             self._json_response({"error": f"Unbekannter Endpunkt: {self.path}"}, status=404)
             return
 
-        status = 400 if "error" in result else 200
+        status = result.get("status_code") or (400 if "error" in result else 200)
         self._json_response(result, status=status)
 
     def _cors_origin(self) -> str:

@@ -427,10 +427,66 @@ def parse_api_response(text: str, object_id: str) -> tuple[dict, list[str]]:
 # --- Chunking ---
 
 
+_NON_RETRYABLE_STATUS_RE = re.compile(r"\b(?:400|401|403|404)\b")
+_RETRYABLE_STATUS_RE = re.compile(r"\b(?:429|503|504)\b")
+_NON_RETRYABLE_TOKENS = (
+    "unauthenticated",
+    "permission_denied",
+    "invalid_argument",
+    "api_key_invalid",
+    "api key not valid",
+)
+_RETRYABLE_TOKENS = (
+    "resource_exhausted",
+    "rate limit",
+    "rate_limit",
+    "ratelimit",
+    "too many requests",
+    "quota",
+    "timeout",
+    "timed out",
+    "deadline",
+    "unavailable",
+    "overloaded",
+)
+
+
+def _is_retryable_api_error(exc: Exception) -> bool:
+    """Distinguish transient API errors from non-retryable auth/client errors.
+
+    Checks numeric status codes first (on exc.code / exc.status_code and in the
+    message), then explicit phrases. Avoids matching bare "rate" because SDK
+    error messages contain "generateContent".
+    """
+    if isinstance(exc, TimeoutError):
+        return True
+
+    code = getattr(exc, "code", None)
+    if code is None:
+        code = getattr(exc, "status_code", None)
+    if isinstance(code, int):
+        if code in (429, 503, 504):
+            return True
+        if code in (400, 401, 403, 404):
+            return False
+
+    err_str = str(exc).lower()
+    if _NON_RETRYABLE_STATUS_RE.search(err_str) or any(
+        tok in err_str for tok in _NON_RETRYABLE_TOKENS
+    ):
+        return False
+    if _RETRYABLE_STATUS_RE.search(err_str) or any(
+        tok in err_str for tok in _RETRYABLE_TOKENS
+    ):
+        return True
+    return False
+
+
 def _call_api(client, parts, object_id, label=""):
     """Single API call with exponential backoff. Returns (result_text, success)."""
     prefix = f"  {label} " if label else "  "
     response = None
+    last_error = None
     for attempt in range(4):
         try:
             response = client.models.generate_content(
@@ -443,16 +499,19 @@ def _call_api(client, parts, object_id, label=""):
             )
             break
         except Exception as e:
-            err_str = str(e).lower()
-            if any(k in err_str for k in ("429", "resource_exhausted", "rate", "timeout", "deadline")):
+            last_error = e
+            if _is_retryable_api_error(e):
                 wait = (2 ** attempt) * 5
-                print(f"{prefix}RATE LIMIT (Versuch {attempt + 1}/4): warte {wait}s...")
+                print(
+                    f"{prefix}TRANSIENTER FEHLER (Versuch {attempt + 1}/4): "
+                    f"warte {wait}s... ({e})"
+                )
                 time.sleep(wait)
             else:
                 print(f"{prefix}FEHLER bei API-Aufruf: {e}")
                 return None, False
     if response is None:
-        print(f"{prefix}FEHLER: Rate Limit nach 4 Versuchen nicht aufgehoben")
+        print(f"{prefix}FEHLER: API-Aufruf nach 4 Versuchen gescheitert: {last_error}")
         return None, False
 
     result_text = response.text

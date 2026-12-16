@@ -15,7 +15,7 @@ template:
 status: active
 language: de
 created: 2026-03-30
-updated: 2026-12-12
+updated: 2026-12-16
 authors: [Christopher Pollin]
 related:
   - "[[plan]]"
@@ -31,6 +31,14 @@ related:
 - Katalogredaktion. Bei 878, 883 und 1757 die abweichenden Verweise auf den Aufbewahrungsort anhand von `authority-check-v2.json` und SZDSTA.1 prüfen. Für die Bildpositionen gilt die Bildlektüre ab candidate-v7. Die Zuordnung von SZDAUT bleibt offen. Die gemeinsame Edition braucht noch das verbindliche Projektprofil und eine fachliche Prüfung der einzelnen Stücke.
 
 ## Einträge
+
+### 2026-12-16 Offline-Bugfix-Paket: API-Fehlerklassifikation, Seitenadressierung und Review-Schutz
+
+- Anlass. Offene technische Befunde aus [[plan]], [[data]] §9 und `reports/issue-review-fehlersammlung.md` (Befunde 1, 7, 8) ohne Live-API-Aufrufe beheben.
+- Befund. `_call_api()` traf mit der Teilzeichenkette `rate` auf `generateContent` und wiederholte 401/403/400-Fehler als Rate Limit. Der Viewer adressierte bearbeitete Seiten mit dem gefilterten Index `currentPage + 1` statt über die Position in `result.pages`, was bei doppelten Seitennummern (`o_szd.351`) und `color_chart`-Seiten falsche Seiten traf. `serve.py` ließ Freigaben/Edits auf leeren `result.pages` zu, überschrieb veraltete Stände ohne Konfliktprüfung, ersetzte `edited_pages` und übrige Review-Felder und verschluckte Speicherfehler im Frontend.
+- Entschieden und korrigiert. `_is_retryable_api_error()` in `pipeline/transcribe.py` trennt transiente Fehler (`429`, `503`, `504`, `resource_exhausted`, `rate limit`, `quota`, `timeout`, `deadline`, `unavailable`) von nicht wiederholbaren Client-/Auth-Fehlern (`400`, `401`, `403`, `404`). `pipeline/build_viewer_data.py` ergänzt die einsbasierte `page_position` je realer Seite sowie `hasTranscribedPages` je Objekt. `pipeline/serve.py` löst zuerst über `page_position` auf (Fallback auf eindeutiges `page`, HTTP 409 bei Mehrdeutigkeit), sperrt Objekte mit leerem `result.pages` (HTTP 400), prüft `expected_reviewed_at` (HTTP 409), vereinigt `edited_pages`, protokolliert Notizänderungen nur bei tatsächlicher Änderung und erhält übrige Review-Felder ohne Neuberechnung von `quality_signals`. `docs/app.js` sendet `page_position` und `expected_reviewed_at`, sperrt Edit/Approve/GT-Verify ohne transkribierte Seiten und meldet Konflikte und Speicherfehler per Toast.
+- Geändert. `pipeline/transcribe.py`, `pipeline/build_viewer_data.py`, `pipeline/serve.py`, `docs/app.js`, `docs/data/`, `tests/test_call_api_errors.py`, `tests/test_mojibake.py`, `tests/test_trust_tiers.py`, [[plan]], [[journal]].
+- Belege. `python -m pytest tests/ pipeline/ -q` (einschließlich Offline-Mocks für `_call_api()`, Regressionstests für `page_position`/Konflikte/Leerseiten und UTF-8-Mojibake-Guard über `results/`), `node --check docs/app.js`, Neuaufbau via `python pipeline/build_viewer_data.py`.
 
 ### 2026-12-12 Dokumentationsabgleich nach v13
 

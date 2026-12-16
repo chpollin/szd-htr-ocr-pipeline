@@ -1936,16 +1936,27 @@ function toggleGuidelines(force) {
   if (show) panel.scrollTop = 0;
 }
 
+function hasTranscribedPages(obj) {
+  if (!obj) return false;
+  if (obj.hasTranscribedPages === false) return false;
+  const pages = obj.pages || [];
+  if (pages.length === 0) return false;
+  if (obj.hasTranscribedPages === true) return true;
+  // Fallback for cached data without hasTranscribedPages flag
+  return pages.some(p => p.page_position != null || !/^Nicht transkribiert: Modellantwort ohne verwertbare Seiten\./.test(p.notes || ''));
+}
+
 function saveCurrentEdit() {
   if (!state.editMode || !state.isLocal) return;
   const textarea = document.getElementById('transcriptionEdit');
   if (!textarea) return;
 
   const obj = getViewerObject(state.currentObjectId);
-  if (!obj) return;
+  if (!obj || !hasTranscribedPages(obj)) return;
   const page = (obj.pages || [])[state.currentPage];
-  const origTranscription = page ? page.transcription : '';
-  const origNotes = page ? page.notes : '';
+  if (!page) return;
+  const origTranscription = page.transcription || '';
+  const origNotes = page.notes || '';
 
   const newTranscription = textarea.value;
   const newNotes = origNotes;
@@ -1961,17 +1972,50 @@ function saveCurrentEdit() {
     if (state.isLocal) {
       const objData = getViewerObject(state.currentObjectId);
       if (objData) {
-        const pageNum = state.currentPage + 1;
+        const reviewerName = ensureReviewer();
+        const pagePayload = {
+          page: page.page ?? (state.currentPage + 1),
+          transcription: newTranscription,
+          edited: true,
+        };
+        if (page.page_position != null) {
+          pagePayload.page_position = page.page_position;
+        }
+        if (newNotes !== origNotes) {
+          pagePayload.notes = newNotes;
+        }
         fetch('/api/edit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             object_id: objData.pid?.replace('o:', 'o_') || state.currentObjectId.split('_gemini')[0],
             collection: objData.collection,
-            reviewed_by: ensureReviewer(),
-            pages: [{ page: pageNum, transcription: newTranscription, notes: newNotes, edited: true }],
+            reviewed_by: reviewerName,
+            expected_reviewed_at: objData.review?.reviewed_at ?? null,
+            pages: [pagePayload],
           }),
-        }).catch(() => {});
+        })
+          .then(async resp => {
+            const d = await resp.json().catch(() => ({}));
+            if (resp.status === 409 || d.conflict) {
+              showToast('Konflikt (409): Objekt wurde inzwischen ge\u00e4ndert \u2014 bitte Seite neu laden!', 8000);
+              return;
+            }
+            if (!resp.ok || !d.ok) {
+              showToast('Speichern fehlgeschlagen: ' + (d.error || `HTTP ${resp.status}`), 6000);
+              return;
+            }
+            if (d.reviewed_at) {
+              if (!objData.review) objData.review = {};
+              objData.review.reviewed_at = d.reviewed_at;
+              objData.review.status = d.status || objData.review.status;
+              objData.review.reviewed_by = reviewerName || objData.review.reviewed_by;
+              if (Array.isArray(d.edited_pages)) objData.review.edited_pages = d.edited_pages;
+            }
+          })
+          .catch(() => {
+            showToast('Speichern fehlgeschlagen: Server nicht erreichbar', 6000);
+          });
       }
     }
   } else {
@@ -1997,11 +2041,19 @@ function updateEditButtons() {
     ? state.editedTranscriptions.has(editKey(state.currentObjectId, state.currentPage))
     : false;
 
+  const currentObj = state.currentObjectId ? getViewerObject(state.currentObjectId) : null;
+  const canTranscribeEdit = hasTranscribedPages(currentObj);
+
   if (!state.isLocal) {
     editBtn.disabled = true;
     editBtn.dataset.tooltip = 'Lokal starten für Edit-Modus: python -m http.server 8000';
     jsonBtn.disabled = true;
     jsonBtn.dataset.tooltip = 'Lokal starten für Export: python -m http.server 8000';
+  } else if (!canTranscribeEdit) {
+    editBtn.disabled = true;
+    editBtn.dataset.tooltip = 'Nicht bearbeitbar: Objekt hat keine transkribierten Seiten';
+    jsonBtn.disabled = false;
+    jsonBtn.dataset.tooltip = 'Korrekturen als JSON herunterladen';
   } else {
     editBtn.disabled = false;
     editBtn.dataset.tooltip = state.editMode ? 'Zurück zur Leseansicht' : 'Transkription bearbeiten';
@@ -2063,25 +2115,32 @@ function updateEditButtons() {
     gtBtn.classList.toggle('gt-active', state.gtReviewMode);
   }
 
-  // Approve button: show when local, toggle approved state
+  // Approve button: show when local, disable when object has no transcribed pages
   const approveBtn = document.getElementById('approveBtn');
   if (approveBtn) {
     approveBtn.classList.toggle('is-hidden', !state.isLocal);
     const approved = state.currentObjectId && isObjectApproved(state.currentObjectId);
+    approveBtn.disabled = !canTranscribeEdit;
     approveBtn.classList.toggle('approved', approved);
     approveBtn.innerHTML = approved ? '&#10003; Gepr\u00fcft' : '&#10003; Approve';
-    approveBtn.dataset.tooltip = approved
-      ? 'Klick um Approval zu entfernen'
-      : 'Objekt als korrekt transkribiert markieren';
+    approveBtn.dataset.tooltip = !canTranscribeEdit
+      ? 'Nicht freigebbar: Objekt hat keine transkribierten Seiten'
+      : approved
+        ? 'Klick um Approval zu entfernen'
+        : 'Objekt als korrekt transkribiert markieren';
   }
 
-  // GT Verify button: show when local
+  // GT Verify button: show when local, disable when object has no transcribed pages
   const gtVerifyBtn = document.getElementById('gtVerifyBtn');
   if (gtVerifyBtn) {
     gtVerifyBtn.classList.toggle('is-hidden', !state.isLocal);
     const gtv = state.currentObjectId && state.approvals.get(state.currentObjectId)?.gt_verified;
+    gtVerifyBtn.disabled = !canTranscribeEdit;
     gtVerifyBtn.classList.toggle('approved', !!gtv);
     gtVerifyBtn.innerHTML = gtv ? '&#9733; GT Verified' : '&#9733; GT Verify';
+    if (!canTranscribeEdit) {
+      gtVerifyBtn.dataset.tooltip = 'Nicht freigebbar: Objekt hat keine transkribierten Seiten';
+    }
   }
 }
 
@@ -2095,12 +2154,16 @@ function buildExportJson(objectId) {
   const pages = (fullObj.pages || []).map((page, i) => {
     const key = editKey(objectId, i);
     const edited = state.editedTranscriptions.get(key);
-    return {
+    const entry = {
       page: page.page || i + 1,
       transcription: edited ? edited.transcription : page.transcription,
       notes: edited ? edited.notes : page.notes,
       edited: !!edited,
     };
+    if (page.page_position != null) {
+      entry.page_position = page.page_position;
+    }
+    return entry;
   });
 
   const approval = state.approvals.get(objectId);
@@ -2742,86 +2805,171 @@ function isObjectApproved(objectId) {
 }
 
 function toggleObjectApproval(objectId) {
+  const obj = getViewerObject(objectId);
   const isRemoving = state.approvals.has(objectId);
+  if (!isRemoving && !hasTranscribedPages(obj)) {
+    showToast('Objekt hat keine transkribierten Seiten und kann nicht freigegeben werden.', 5000);
+    return;
+  }
   if (isRemoving) {
     state.approvals.delete(objectId);
     showToast('Approval entfernt');
-  } else {
-    state.approvals.set(objectId, {
-      approved: true,
-      reviewed_by: ensureReviewer() || 'Unbekannt',
-      reviewed_at: new Date().toISOString(),
-    });
-    showToast('Objekt als gepr\u00fcft markiert \u2713');
+    saveApprovalsToStorage();
+    updateEditButtons();
+    renderViewerNav();
+    return;
   }
+
+  const reviewerName = ensureReviewer() || 'Unbekannt';
+  const prevApproval = state.approvals.get(objectId);
+  state.approvals.set(objectId, {
+    approved: true,
+    reviewed_by: reviewerName,
+    reviewed_at: new Date().toISOString(),
+  });
   saveApprovalsToStorage();
   updateEditButtons();
   renderViewerNav();
+
   // Persist to server API (write into pipeline JSON)
-  if (state.isLocal && !isRemoving) {
-    const obj = getViewerObject(objectId);
-    if (obj) {
-      fetch('/api/approve', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ object_id: obj.pid?.replace('o:', 'o_') || objectId.split('_gemini')[0], collection: obj.collection, reviewed_by: state.reviewer }),
-      }).catch(() => {});
-    }
+  if (state.isLocal && obj) {
+    fetch('/api/approve', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        object_id: obj.pid?.replace('o:', 'o_') || objectId.split('_gemini')[0],
+        collection: obj.collection,
+        reviewed_by: state.reviewer,
+        expected_reviewed_at: obj.review?.reviewed_at ?? null,
+      }),
+    })
+      .then(async resp => {
+        const d = await resp.json().catch(() => ({}));
+        if (resp.status === 409 || d.conflict) {
+          if (prevApproval) state.approvals.set(objectId, prevApproval);
+          else state.approvals.delete(objectId);
+          saveApprovalsToStorage();
+          updateEditButtons();
+          renderViewerNav();
+          showToast('Konflikt (409): Objekt wurde inzwischen ge\u00e4ndert \u2014 bitte Seite neu laden!', 8000);
+          return;
+        }
+        if (!resp.ok || !d.ok) {
+          if (prevApproval) state.approvals.set(objectId, prevApproval);
+          else state.approvals.delete(objectId);
+          saveApprovalsToStorage();
+          updateEditButtons();
+          renderViewerNav();
+          showToast('Approval fehlgeschlagen: ' + (d.error || `HTTP ${resp.status}`), 6000);
+          return;
+        }
+        if (d.reviewed_at) {
+          if (!obj.review) obj.review = {};
+          obj.review.reviewed_at = d.reviewed_at;
+          obj.review.status = d.status || 'approved';
+          obj.review.reviewed_by = reviewerName;
+        }
+        showToast('Objekt als gepr\u00fcft markiert \u2713');
+      })
+      .catch(() => {
+        showToast('Approval fehlgeschlagen: Server nicht erreichbar', 6000);
+      });
+  } else {
+    showToast('Objekt als gepr\u00fcft markiert \u2713');
   }
 }
 
 function gtVerifyObject(objectId) {
   const obj = getViewerObject(objectId);
   if (!obj) return;
+  if (!hasTranscribedPages(obj)) {
+    showToast('Objekt hat keine transkribierten Seiten und kann nicht verifiziert werden.', 5000);
+    return;
+  }
   const pages = obj.pages || [];
   const contentPages = pages.filter(p => p.type === 'content');
   if (!confirm(`GT Verify: ${contentPages.length} Content-Seiten als Ground Truth verifizieren?\n\nDas setzt den hoechsten Review-Status (gt_verified).\nNur verwenden, wenn ALLE Seiten zeichengenau gegen das Faksimile geprueft wurden.`)) return;
 
-  // Collect any pending edits
+  // Collect any pending edits using 1-based page_position (knowledge/data.md §9)
   const editedPages = [];
   pages.forEach((page, i) => {
     const key = editKey(objectId, i);
     const edited = state.editedTranscriptions.get(key);
     if (edited) {
-      editedPages.push({ page: i + 1, transcription: edited.transcription, notes: edited.notes });
+      const entry = {
+        page: page.page ?? (i + 1),
+        transcription: edited.transcription,
+      };
+      if (page.page_position != null) {
+        entry.page_position = page.page_position;
+      }
+      if (edited.notes !== undefined && edited.notes !== (page.notes || '')) {
+        entry.notes = edited.notes;
+      }
+      editedPages.push(entry);
     }
   });
 
   const oid = obj.pid?.replace('o:', 'o_') || objectId.split('_gemini')[0];
   const reviewerName = ensureReviewer();
+  const expectedReviewedAt = obj.review?.reviewed_at ?? null;
 
-  if (editedPages.length > 0) {
-    // Save edits first, then set gt_verified
-    fetch('/api/edit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ object_id: oid, collection: obj.collection, status: 'gt_verified', reviewed_by: reviewerName, pages: editedPages }),
-    }).then(r => r.json()).then(d => {
-      if (d.ok) showToast(`GT Verified: ${oid} (${editedPages.length} Seiten editiert)`);
-      else showToast('Fehler: ' + (d.error || 'unbekannt'));
-    }).catch(() => showToast('Server-Fehler'));
-  } else {
-    // No edits — just approve as gt_verified
-    fetch('/api/approve', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ object_id: oid, collection: obj.collection, status: 'gt_verified', reviewed_by: reviewerName }),
-    }).then(r => r.json()).then(d => {
-      if (d.ok) showToast(`GT Verified: ${oid}`);
-      else showToast('Fehler: ' + (d.error || 'unbekannt'));
-    }).catch(() => showToast('Server-Fehler'));
-  }
+  const endpoint = editedPages.length > 0 ? '/api/edit' : '/api/approve';
+  const payload = editedPages.length > 0
+    ? {
+        object_id: oid,
+        collection: obj.collection,
+        status: 'gt_verified',
+        reviewed_by: reviewerName,
+        expected_reviewed_at: expectedReviewedAt,
+        pages: editedPages,
+      }
+    : {
+        object_id: oid,
+        collection: obj.collection,
+        status: 'gt_verified',
+        reviewed_by: reviewerName,
+        expected_reviewed_at: expectedReviewedAt,
+      };
 
-  // Update local state
-  state.approvals.set(objectId, {
-    approved: true,
-    gt_verified: true,
-    reviewed_by: reviewerName || 'Unbekannt',
-    reviewed_at: new Date().toISOString(),
-  });
-  saveApprovalsToStorage();
-  updateEditButtons();
-  renderViewerNav();
+  fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+    .then(async resp => {
+      const d = await resp.json().catch(() => ({}));
+      if (resp.status === 409 || d.conflict) {
+        showToast('Konflikt (409): Objekt wurde inzwischen ge\u00e4ndert \u2014 bitte Seite neu laden!', 8000);
+        return;
+      }
+      if (!resp.ok || !d.ok) {
+        showToast('Fehler: ' + (d.error || `HTTP ${resp.status}`), 6000);
+        return;
+      }
+      if (d.reviewed_at) {
+        if (!obj.review) obj.review = {};
+        obj.review.reviewed_at = d.reviewed_at;
+        obj.review.status = 'gt_verified';
+        obj.review.reviewed_by = reviewerName || 'Unbekannt';
+        if (Array.isArray(d.edited_pages)) obj.review.edited_pages = d.edited_pages;
+      }
+      state.approvals.set(objectId, {
+        approved: true,
+        gt_verified: true,
+        reviewed_by: reviewerName || 'Unbekannt',
+        reviewed_at: d.reviewed_at || new Date().toISOString(),
+      });
+      saveApprovalsToStorage();
+      updateEditButtons();
+      renderViewerNav();
+      showToast(
+        editedPages.length > 0
+          ? `GT Verified: ${oid} (${editedPages.length} Seiten editiert)`
+          : `GT Verified: ${oid}`
+      );
+    })
+    .catch(() => showToast('Server-Fehler: Speichern fehlgeschlagen', 6000));
 }
 
 function toggleGtReview() {

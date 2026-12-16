@@ -151,6 +151,7 @@ def build():
             ]
 
         raw_pages = result.get("pages", [])
+        has_real_pages = bool(raw_pages)
         if not raw_pages and all_images:
             # Totalausfall (leere/kaputte Modellantwort): Pages entstehen sonst nur
             # aus transkribierten Seiten, das Objekt stuende ohne Faksimile im Viewer.
@@ -161,9 +162,14 @@ def build():
                  "notes": "Nicht transkribiert: Modellantwort ohne verwertbare Seiten."}
                 for i in range(len(all_images))
             ]
-        # Filter out color_chart pages (archival reference only, no transcription)
+        # Filter out color_chart pages (archival reference only, no transcription).
+        # Attach 1-based page_position (index in result.pages, knowledge/data.md §9)
+        # so edits address the exact slot even on duplicate page numbers or color_chart shifts.
         filtered = [(i, p) for i, p in enumerate(raw_pages) if p.get("type") != "color_chart"]
-        pages = [p for _, p in filtered]
+        if has_real_pages:
+            pages = [{**p, "page_position": i + 1} for i, p in filtered]
+        else:
+            pages = [dict(p) for _, p in filtered]
         page_images = [all_images[i] for i, _ in filtered if i < len(all_images)] if all_images else []
 
         full_title = meta.get("title", "")
@@ -241,6 +247,7 @@ def build():
             "ingestLabel": ingest_label,
             "pidStatus": pid_status,
             "pages": pages,
+            "hasTranscribedPages": has_real_pages,
             "confidence": result.get("confidence", ""),
             "confidenceNotes": result.get("confidence_notes", ""),
             "pageCount": len(pages),
@@ -343,6 +350,7 @@ def build():
                 "id": obj["id"],
                 "images": obj["images"],
                 "pages": obj["pages"],
+                "hasTranscribedPages": obj["hasTranscribedPages"],
                 "confidence": obj["confidence"],
                 "confidenceNotes": obj["confidenceNotes"],
                 "verification": obj["verification"],
