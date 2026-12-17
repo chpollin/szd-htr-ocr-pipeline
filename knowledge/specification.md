@@ -57,10 +57,10 @@ Drei Status in der Anzeige, vier gespeicherte Stufen (Entscheidung der Projektle
 | Status (Anzeige) | Status im JSON | Bedeutung |
 |---|---|---|
 | Mensch-geprüft | `gt_verified` oder `approved` | Am Faksimile gegengelesen, bei Bedarf korrigiert. Gilt als verifiziert und Ground-Truth-fähig. Approve heißt gegengelesen, nicht überflogen. |
-| Agent-geprüft | `agent_verified` | Der Status dokumentiert eine agentische Prüfung. Ob eine bestimmte Korrektur in der vorliegenden Fassung steht, ist am Textvergleich zu prüfen. Die menschliche Abnahme bleibt offen. Gegenprobe in [[transcription-verification]] §9.8. |
+| Agent-geprüft | `agent_verified` | Der Status dokumentiert eine agentische Prüfung. Ob eine bestimmte Korrektur in der vorliegenden Fassung steht, ist am Textvergleich zu prüfen. Die menschliche Abnahme bleibt offen. Gegenprobe in [[evaluation-results]] §9.8. |
 | Ungeprüft | kein `review`-Block | Nur Pipeline-Selbsteinschätzung. `needs_review` ist Triage innerhalb dieser Stufe und kein eigener Status. |
 
-Die gespeicherten `review.status`-Werte bleiben unverändert, die Zusammenfassung zu drei Status geschieht in der Anzeigeschicht (`docs/app.js`). CER-Referenz sind menschlich geprüfte Texte, die CER gegen sie ist vermutlich eine Untergrenze, weil an der Modellfassung korrigiert wurde ([[transcription-verification]], „Reichweite der menschlichen Prüfungen“). Wer welchen Status setzen darf, regelt [[governance]]; die Außenbeschreibung für Gutachtende steht in `README.md` unter "Trust tiers and verification provenance".
+Die gespeicherten `review.status`-Werte bleiben unverändert, die Zusammenfassung zu drei Status geschieht in der Anzeigeschicht (`docs/app.js`). CER-Referenz sind menschlich geprüfte Texte, die CER gegen sie ist vermutlich eine Untergrenze, weil an der Modellfassung korrigiert wurde ([[evaluation-results]], „Reichweite der menschlichen Prüfungen“). Wer welchen Status setzen darf, regelt [[governance]]; die Außenbeschreibung für Gutachtende steht in `README.md` unter "Trust tiers and verification provenance".
 
 Je Seite führt das Ergebnis zwei Datenströme. `transcription` ist die Arbeitsfassung, `transcription_llm` der unveränderliche Roh-Output des Modells, gesetzt beim ersten Edit und für den Altbestand per `pipeline/backfill_transcription_llm.py` migriert. `edit_history` protokolliert jede Änderung. Die CER aus Korrekturen berechnet `python pipeline/report_cer_from_edits.py` nach `reports/cer-from-edits.md`.
 
@@ -150,15 +150,15 @@ Literatur zum Dashboard:
 - Levchenko, M. (2025). Evaluating LLMs for Historical Document OCR. *LM4DH 2025, RANLP*.
 - Priestley, M. et al. (2023). A Survey of Data Quality Requirements That Matter in ML Development Pipelines. *JDIQ* 15(2).
 
-### Research Vault und Projektseite
+### Projektseite
 
-Zweck. Den Wissensstand und die Projektbeschreibung im Viewer lesbar machen.
+Zweck. Die Projektbeschreibung im Viewer lesbar machen. Die Wissensbasis ist seit dem 2026-12-17 kein Teil der veröffentlichten Webansicht und wird auf GitHub verlinkt.
 
-Datengrundlage. `docs/data/knowledge.json`, gebaut von `build_knowledge()` aus `knowledge/*.md` und `README.md`. Die Abschnitte und die Leseordnung kommen aus den Tabellen in [[INDEX]]; frühere Dateinamen aus `aliases:` leiten alte Links und Lesezeichen auf das aktuelle Dokument um.
+Datengrundlage. `docs/data/about.json`, gebaut von `build_about()` aus `README.md`. Verweise auf Dateien des Repositorys führen auf GitHub.
 
-Interaktion. `#knowledge`, `#knowledge/{slug}`, `#about`.
+Interaktion. `#about`. Alte Lesezeichen auf `#knowledge` führen auf die Projektseite.
 
-Grenzen. Die Darstellung ist ein Build-Zeit-Abbild; nach Änderungen an `knowledge/` muss `build_knowledge()` laufen.
+Grenzen. Die Darstellung ist ein Build-Zeit-Abbild; nach Änderungen an `README.md` muss `build_about()` laufen.
 
 ## Ausgabeformate
 

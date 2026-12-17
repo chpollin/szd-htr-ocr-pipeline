@@ -25,7 +25,7 @@ related:
 ---
 # Plan
 
-Der Plan führt die angenommene Zukunftsarbeit der Pipeline in Phasen, vom laufenden Qualitätsausbau bis zur Übergabe an die DIA-XAI-Bewertung. Er wird fortgeschrieben; gefallene Entscheidungen wandern in [[specification]], abgeschlossene Übergänge in [[journal]].
+Der Plan führt die angenommene Zukunftsarbeit der Pipeline in Phasen, vom laufenden Qualitätsausbau bis zur Übergabe an die DIA-XAI-Bewertung. Er führt nur offene Aufgaben. Gefallene Entscheidungen wandern in [[specification]], Abgeschlossenes steht im [[journal]] und bis zum 2026-12-17 als erledigte Liste in der Git-Historie dieses Dokuments (`660d496`).
 
 ## Zielbild
 
@@ -47,15 +47,7 @@ Der Plan führt die angenommene Zukunftsarbeit der Pipeline in Phasen, vom laufe
 ### Phase 4: Qualitaet & Vergleich (laufend)
 
 #### 4a: Ground Truth
-- [x] CER-Berechnungsscript (`pipeline/evaluate.py`)
-- [x] Modellkonsensus-Metriken v2: `word_overlap()`, `effective_cer`, 4-Tier-Klassifikation (Session 14)
-- [x] GT-Pipeline: `generate_gt.py` — 3-Modell-Merge (Flash Lite + Flash + Pro), 18 Objekte, 46 Content-Seiten (Session 14)
-- [x] GT-Drafts in `results/groundtruth/` — consensus_3of3 (33%), majority_2of3 (43%), pro_only (24%)
-- [x] Pilot uebersprungen — Modellkonsensus-Validierung + GT-Pipeline beantworten Pilotfragen empirisch
 - [~] **Expert-Review**: Die frühere Meldung zu 153, 137 und 194 ist in den vorliegenden GT-Entwürfen nicht belegt. Entwurfsstatus und Prüfvermerke der Primärdateien getrennt abgleichen. Siehe [[journal]] vom 12. Dezember 2026.
-- [ ] **Rueckfragen an Handschriftkundige markieren** (Issue #2, 2026-10-30) — eigenes Feld neben
-      dem Review-Status, nicht umgesetzt. Entwurf → `reports/issue-expertenrueckfrage.md`
-- [ ] quality_signals-Schwellenwerte anhand GT kalibrieren
 - [ ] **Editionsrichtlinien pflegen** — das Richtlinien-Panel im Viewer zeigt §3 des
       Annotationsprotokolls. Faelle, die beim Redigieren auftauchen und dort nicht geregelt sind,
       gehoeren zurueck in `knowledge/transcription-guidelines.md` und von dort ins Panel. Offen ist,
@@ -86,42 +78,24 @@ Der Plan führt die angenommene Zukunftsarbeit der Pipeline in Phasen, vom laufe
       Handschrift (Literaturarchiv Salzburg) flaggen; neben dem Review-Status, nicht als eigener Status. Achtung: `handle_approve()`/`handle_edit()` ersetzen
       `review` komplett, die Markierung braucht ein eigenes Feld. Beispiel `o:szd.2215`.
       Vorschlag → `reports/issue-expertenrueckfrage.md` (Issue #2)
-- [x] **Edit-Konflikte erkennen** (Review 2026-10-30, umgesetzt 2026-12-16) — `serve.py` prüft `expected_reviewed_at` (HTTP 409 bei Abweichung), vereinigt `review.edited_pages` sortiert und dedupliziert, aktualisiert `notes` nur bei Änderung mit `edit_history`-Eintrag und erhält übrige Review-Felder. `docs/app.js` sendet `expected_reviewed_at` und meldet 409/Speicherfehler sichtbar per Toast. Befund → Fehlersammlung, Befund 8
 
 #### 4b: Quality Signals & Batch
-- [x] `quality_signals` implementieren (v1.5: 7 Signale + page.type, DWR entfernt wegen rho=0.05)
-- [x] `needs_review`-Indikator im Viewer
-- [x] quality_signals v1.1–v1.5: Rekalibrierung, Leerseiten-Klassifikation, DWR entfernt, Duplikat-Schwelle 200→50
-- [x] System-Prompt: JSON-Schema, Blank-Page-Handling, Konfidenz-Kriterien, Bleed-Through-Regel
-- [x] Seiten-Bild-Synchronisation: `_fill_missing_pages()` fuer VLM-Luecken (41 Objekte backfilled)
 - [~] Alle Sammlungen transkribieren. Lebensdokumente 100%, Korrespondenzen 100%. Fortschritt → `--dry-run`.
-- [x] **Salvage der Totalausfaelle** (2026-09-25): Parser-Stufe 6 uebernimmt die vollstaendigen Seiten vor einer Wiederholungsschleife, `salvage_raw_results.py` hat 18 der 34 Objekte teilweise gerettet (300 Seiten, 187 mit Text). `quality_signals` v1.7: `transcription_status` complete/partial/failed als eigene Review-Gruende im Katalog; ungelesene Scans gelten nicht mehr als Leerseite
-- [ ] **Neulauf der unvollstaendigen Transkriptionen, zurueckgestellt** (Projektleitung 2026-12-17, nicht dringend).
-      Nachzaehlung am Dateistand vom 2026-12-17: In denselben 67 Objekten sind 1.784 an das Modell
-      uebergebene Scans ungelesen, davon 1.315 Handschrift. Die 1.675 unten sind ueberholt. Bei den
-      fuenf Objekten mit Bildluecken kommen Scans hinzu, die nie uebergeben wurden; ihre heutige
-      Verfuegbarkeit ist vor einem Lauf zu pruefen. Leerseiten und im Dezember nachgelesene Seiten
-      (candidate-v13) vorher abziehen. Das bisherige Modell `gemini-3.1-flash-lite-preview` ist seit
-      2026-05-25 abgeschaltet, `HTR_MODEL` muss vor jedem Lauf umgestellt werden. Vorgeschlagen,
-      nicht entschieden: `gemini-4-hydrogen`, zuvor ein Test an den 20 Seiten des
-      A/B/C-Experiments gegen `gemini-4-carbon`. Ein Beleg fuer historische Handschrift fehlt
-      fuer beide Modelle. Frueherer Stand (braucht API-Key + Backup) — 16 `transcription_failed` + 51 `transcription_partial` mit zusammen 1.675 ungelesenen Scans. Liste: Katalog-Filter "Transkription unvollstaendig/fehlgeschlagen" oder `quality_report.py`. `--force` laesst das ganze Objekt neu laufen; bei grossen Objekten kleineres `--chunk-size`. Befund → `reports/pipeline-totalausfaelle.md`.
-      Stand 2026-11-10 ([[journal]]): Der Inhaltsscan aller Ergebnisdateien bestaetigt genau diese
-      Objekte, keines mit Review-Status. Ein Neulauf scheiterte, weil der Schluessel in `.env` von der
-      API mit 401 abgewiesen wird; neuer Schluessel ist Voraussetzung. Grundlast bei `--chunk-size 20`
-      rund 260 Aufrufe, mit Retries und Sub-Chunks bei diesen schleifenanfaelligen Objekten
-      voraussichtlich deutlich mehr; Freigabe des Umfangs liegt bei der Projektleitung.
-      Bildquelle unvollstaendig: Im Backup fehlen Scans gegenueber der GAMS-Bildliste bei
-      `o_szd.267` (107 von 232), `o_szd.939` (99 von 427), `o_szd.231` (189 von 195),
-      `o_szd.351` (232 von 234) und `o_szd.227` (184 von 185). Ein Neulauf transkribiert nur die
-      vorhandenen Scans und meldet danach `complete`, obwohl Scans fehlen; vorher Backup ergaenzen
-      oder die Luecke bewusst hinnehmen
-      Agententranskription statt Neulauf (Entscheidung Projektleitung 2026-11-10): Pilot nach
-      [[transcription-verification]] §10 hat das Weiterkriterium nicht erfuellt, kein Durchlauf,
-      nichts in `results/` geschrieben. Offen fuer die Projektleitung: ob ein Massstab gilt, der
-      nicht an korrigierter Gemini-Ausgabe verankert ist (blinde Referenz oder Bildpruefung), und
-      ob die Ziffern-Normalisierung im Agentenbrief ausdruecklich verboten wird
-- [x] **API-Fehler in `_call_api()` richtig einordnen** (2026-11-10, umgesetzt 2026-12-16) — `_is_retryable_api_error()` trennt Statuscodes und explizite transiente Meldungen (`429`, `503`, `504`, `resource_exhausted`, `rate limit`, `quota`, `timeout`, `deadline`, `unavailable`) von nicht wiederholbaren Auth-/Client-Fehlern (`400`, `401`, `403`, `404`), sodass `generateContent` nicht mehr auf `rate` trifft und echte Fehler sofort ausgegeben werden. Tests in `tests/test_call_api_errors.py`
+- [ ] **Neulauf der unvollständigen Transkriptionen, zurückgestellt** (Projektleitung 2026-12-17, nicht dringend)
+      - Umfang am 2026-12-17: 67 Objekte, 1.784 an das Modell übergebene, aber ungelesene Scans,
+        davon 1.315 Handschrift. Vor einem Lauf Leerseiten und die im Dezember nachgelesenen Seiten
+        abziehen ([[tei-working-edition]]). Frühere Zählung und Ursachen in `reports/pipeline-totalausfaelle.md`.
+      - Modell: `gemini-3.1-flash-lite-preview` ist seit 2026-05-25 abgeschaltet, `HTR_MODEL` muss
+        umgestellt werden. Vorgeschlagen ist `gemini-4-hydrogen`, zuvor ein Test an den 20 Seiten
+        des A/B/C-Experiments gegen `gemini-4-carbon`. Für historische Handschrift fehlt ein Beleg
+        für beide Modelle.
+      - Voraussetzungen: gültiger Schlüssel in `.env` (der bisherige wurde mit 401 abgewiesen), Bild-Backup
+        und Freigabe von Aufrufzahl und Kosten durch die Projektleitung. Grundlast bei `--chunk-size 20`
+        rund 260 Aufrufe, mit Wiederholungen mehr. `--force` läuft über das ganze Objekt.
+      - Bildlücken: Am 2026-11-10 fehlten im Backup Scans bei `o_szd.267` (107 von 232 vorhanden),
+        `o_szd.939` (99 von 427), `o_szd.231` (189 von 195), `o_szd.351` (232 von 234) und
+        `o_szd.227` (184 von 185). Ein Lauf meldet danach trotzdem `complete`. Vorher neu prüfen.
+      - Agenten sind kein Ersatz, der Pilot verfehlte das Kriterium ([[evaluation-results]] §10).
 - [ ] **Exporte der 67 Objekte neu erzeugen** — `_page.json` und `_mets.xml` stammen vom alten Stand (keine Seiten bzw. ungelesene Scans als `blank`). Nur auf einem Rechner mit Backup: ohne Backup faellt u.a. `rights` aus `metadata.json` still weg
 - [ ] **Veraltete Signale nach Korrekturen** — `serve.py` rechnet `quality_signals` nach einem Edit nicht neu; bei 21 approbierten Objekten passen Zeichenzahlen, Marker, teils `page_types` nicht mehr zum Text. Entscheiden: nach Edit neu berechnen, oder Signale bewusst als Stand der Maschinenfassung einfrieren
 - [ ] quality_signals-Schwellenwerte anhand GT kalibrieren
@@ -136,55 +110,18 @@ Der Plan führt die angenommene Zukunftsarbeit der Pipeline in Phasen, vom laufe
       Flash Lite, `uncertain_words` kommt in Prompts, Schema und Code nicht vor. Eine Entscheidung
       gegen die Empfehlung ist nicht dokumentiert. Grundlage war ein kleines Test-Set (6 Objekte,
       20 Seiten), agentisch am Faksimile ausgewertet. Die Entscheidung liegt bei der Projektleitung
-- [x] **Freigabe-Sperre fuer Objekte ohne Seiten** (umgesetzt 2026-12-16) — `handle_approve()` und `handle_edit()` lehnen Objekte mit leerem `result.pages` ab (HTTP 400); `build_viewer_data.py` schreibt `hasTranscribedPages` in `docs/data/*.json` und `docs/app.js` sperrt Edit, Approve und GT-Verify für diese Objekte. Befund → Fehlersammlung, Befund 1
 
-#### 4c: Modellkonsensus & Vergleich
-- [x] `verify.py`: Modellkonsensus (Flash Lite + Flash + Claude Judge)
-- [x] Modellkonsensus-Validierung: 29 Objekte (3/Gruppe), 4-Tier-Ergebnis: 26% verified, 33% moderate, 15% review, 26% divergent
-- [x] Diff-Ansicht im Viewer (echte Modellkonsensus-Daten, CER, Modell-Namen)
-- [x] Statistik-Dashboard im Frontend (Seiten, Konfidenz, DWR, Modellkonsensus, Review)
-- [x] GT Review-Modus: 3-Varianten-Panel, Approve, localStorage, JSON-Export
-#### 4d: Frontend & Dokumentation
-- [x] Knowledge Vault im Frontend: 12 Markdown-Dokumente als navigierbare Ansicht (`#knowledge`, `#knowledge/{slug}`) (Session 15)
-- [x] Projekt-Seite aus README.md (`#about`) (Session 15)
-- [x] `build_viewer_data.py`: `build_knowledge()` — Markdown → HTML → knowledge.json (Session 15)
-- [x] Layout-Analyse v1: VLM-only (`layout_analysis.py`) + PAGE XML Export (`export_pagexml.py`) (Session 14)
-- [x] Layout-Analyse v4: Ensemble-Pipeline Docling + Surya + Gemini 3 Flash (Session 23-24). Alle 9 Gruppen getestet (25 Objekte, 72% good). Robustness-Refactoring (8 Fixes), Post-Processing-Filter (3 Filter), Prompt-Verfeinerung, Merge+Verify kombiniert (1 statt 2 VLM-Calls/Seite).
+#### 4c: Layout
 - [~] Layout-Batch: Visuelle Verifikation Welle 2 ausstehend, dann Batch ueber ~1300 Objekte.
-- [x] Layout-Viewer: SVG-Overlay auf Faksimile, Toggle (L), Farblegende, Pan/Zoom-Sync (Session 23)
-- [x] Lokaler Dev-Server (`serve.py`) mit Review-API: POST /api/approve, /api/edit (Session 17)
-- [x] Expert-Review Write-Back (`import_reviews.py`) + 3-stufiger Review-Status (Session 16)
-- [x] Katalog-Bereinigung: Duplikate (Pro-Modell), Color-Chart-Seiten, Test-Daten gefiltert (Session 16-17)
-- [x] Katalog: Filter je einzelnem `needs_review`-Grund (`reason`-Param, Dropdown "Alle Signale") + Grund als klickbarer Chip in der Status-Spalte statt nur im Tooltip; Signal-Balkendiagramm und Heatmap-Zellen im Statistik-Dashboard verlinken auf den jeweiligen Signal-Filter (Operator-Feedback 2026-07-27)
-- [x] Viewer: Objekt- und Seitennavigation optisch getrennt — die Objektebene ist eine ruhige
-      Pille mit kleineren, randlosen Buttons, die Seitenebene bleibt der primaere Control; beide
-      Zaehler benennen ihre Einheit ("Objekt 12 / 2452", "Seite 3 / 7") statt zweier nackter
-      Zahlenpaare mit fast gleichen Pfeilzeichen (Operator-Feedback 2026-08-26)
-- [x] Viewer: Editionsrichtlinien am Ort der Arbeit — Button "§ Richtlinien" (Taste G) blendet
-      §3 des Annotationsprotokolls neben dem Text ein (Streichungen, Schwelle [?] gegen [...],
-      Einfuegungen, Randbemerkungen), im Edit-Modus zusaetzlich eine Markup-Leiste, die die Marker
-      regelkonform setzt: Auswahl in ~~...~~ / {...} einschliessen, [?] ohne Leerzeichen ans
-      vorangehende Wort, [Marginalie:] ans Seitenende nach Leerzeile (Operator-Feedback 2026-08-26)
 
 ### Phase 5: Export & Austauschformate
 
-#### 5a: Page-JSON v0.2 (Arbeitsformat)
-- [x] Page-JSON v0.2 Schema (`schemas/page-json-v0.2.json`) — Dublin Core + materialtypologische Erweiterungen
-- [x] `_extract_full_metadata()` in `tei_context.py` — 10 neue TEI-Felder (creators+GND, holding+GND, provenance, origPlace, writing_material, dimensions, binding, inscriptions)
-- [x] `export_page_json.py` — OCR + Layout + TEI-Metadaten → Page-JSON v0.2
-- [x] Wissensdokument zur Schichtenarchitektur PAGE XML / MODS / METS, heute [[architecture]] (Abschnitt Archivformat)
-- [x] Batch-Export aller Objekte nach Page-JSON v0.2 (2030 Dateien, Session 24)
-
-#### 5b: METS/MODS + PAGE XML (Zielformat)
-- [x] PAGE XML Export (`export_pagexml.py`) — deterministisch, PAGE 2019
-- [x] `export_mets.py` — METS-Container mit MODS (aus TEI-Metadaten) + PAGE XML Referenzen (Session 25)
-- [x] TEI msDesc → MODS Mapping (automatisch via `parse_tei_full_metadata()`, Backup-Fallback fuer Korrespondenzen)
-- [x] Batch-Export: 2074 METS-Dateien, 0 Fehler (Session 25)
 - [ ] GAMS-Reingest-Test mit METS/MODS-Output
 
-#### 5c: teiCrafter-Integration
+#### teiCrafter-Integration
 
-Für die lokale SZD-Ableitung ist der TEI-Durchlauf in [[transcription-verification]] dokumentiert. Die Liste im isolierten Browser enthält den ganzen Kandidatenbestand. Der Test an ausgewählten Dateien prüft eine Änderung am Dateiende, Download und erneutes Öffnen. Eine fachliche Korrektur im laufenden Editor, das dauerhafte Speichern am ursprünglichen Ort und der anschließende Reingest sind damit noch offen. Die folgenden Aufgaben betreffen den separaten JSON-Import.
+Für die lokale SZD-Ableitung ist der TEI-Durchlauf in [[tei-working-edition]] dokumentiert. Die Liste im isolierten Browser enthält den ganzen Kandidatenbestand. Der Test an ausgewählten Dateien prüft eine Änderung am Dateiende, Download und erneutes Öffnen. Eine fachliche Korrektur im laufenden Editor, das dauerhafte Speichern am ursprünglichen Ort und der anschließende Reingest sind damit noch offen. Die folgenden Aufgaben betreffen den separaten JSON-Import.
+
 - [ ] teiCrafter-Repo: JSON-Import in Step 1 einbauen
 - [ ] teiCrafter-Repo: Sprachen (en/fr/it/es) und Epoche (20c) ergaenzen
 - [ ] teiCrafter-Repo: DTABf-Schema um gap/del/add/stamp/table/cb erweitern
@@ -200,7 +137,7 @@ Für die lokale SZD-Ableitung ist der TEI-Durchlauf in [[transcription-verificat
 Befund vom 2026-07-23 und Umsetzungsstand in `reports/fair4rs-verification-2026-07-23.md`. Dual-Licensing, `CITATION.cff`, `codemeta.json`, Description und Topics sind seit `2641b28` umgesetzt.
 
 - [ ] Versionierte Releases mit Tags (F1.2)
-- [ ] Zenodo-Release mit DOI, geschnitten wenn der Stand trägt (F1, A2)
+- [ ] Zenodo-Release mit DOI, sobald der Stand veröffentlichungsreif ist (F1, A2)
 
 ### Aus dem Journal übernommene Punkte
 
@@ -215,17 +152,7 @@ Diese Punkte standen bis zur Verdichtung vom 2026-10-28 nur im Journal. Ihr Datu
 - [ ] Layout-Analyse: Sachfotos als `page.type=photograph` erkennen (2026-04-03).
 - [ ] Offene Fragen vom 2026-04-03: Bildgröße vor dem API-Call, Text auf falscher Seite bei Typoskripten mit Rückseiten, Zuordnung der `correspDesc`-Einträge zu Einzelbriefen, Kalibrierung der Verification-by-Vision gegen Ground Truth, Precision und Recall von `language_mismatch`.
 
-## Status-Tracker
-
-| Phase | Status | Notizen |
-|---|---|---|
-| Phase 1–3 | completed | |
-| Phase 4 | in progress | Expert-Review, Neulauf der unvollständigen Transkriptionen, Editionsregeln |
-| Phase 5 | in progress | GAMS-Reingest-Test, teiCrafter-Import |
-| Phase 6 | pending | |
-| FAIR4RS | in progress | Release und DOI |
-
-Legende: completed, in progress, pending. Aktuelle Zahlen liefern `docs/catalog.json` und `python pipeline/transcribe.py --all --dry-run`.
+Aktuelle Zahlen liefern `docs/catalog.json` und `python pipeline/transcribe.py --all --dry-run`.
 
 ## Offene Entscheidungen und Abhängigkeiten
 

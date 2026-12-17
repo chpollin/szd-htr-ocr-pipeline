@@ -32,6 +32,12 @@ related:
 
 ## Einträge
 
+### 2026-12-17 Wissensbasis geteilt und aus der Webansicht genommen
+
+- Anlass. Kuration vor dem Push der seit dem 11. Dezember lokalen Commits.
+- Entschieden. Die Webansicht zeigt nur noch die README als Projektseite, weil Arbeitsstände und interne Notizen nicht als Webseiten ausgeliefert werden sollen. Die Dokumente bleiben im öffentlichen Repository lesbar und sind dort verlinkt.
+- Geändert. [[transcription-verification]] enthält nur noch Verfahren, [[evaluation-results]] die Ergebnisse mit §9 und §10, [[tei-working-edition]] die TEI-Arbeitsfassung. Frühere Journaleinträge nennen für alle drei noch das alte Dokument. [[plan]] führt nur offene Aufgaben. `build_about()` ersetzt `build_knowledge()`, `docs/data/about.json` ersetzt `knowledge.json`.
+
 ### 2026-12-17 Reichweite der menschlichen Prüfungen ausgewertet
 
 - Anlass. Die Projektleitung fragte, was die Projekt-Reviewer:in bearbeitet hat und ob daraus eine CER folgt.
@@ -67,7 +73,7 @@ related:
 - Befund. In 939 zeigen 131 Aufnahmen Typoskript und 84 Handschrift. Auf 130 scheint Maschinenschrift durch, 81 zeigen keine selbständige Beschriftung, eine ist eine Vergleichsaufnahme. Unter den 99 Positionen mit älterem Parserfehler zeigen 51 eigene Schrift. Bei 213 beschrifteten Positionen fehlt noch die Lesung.
 - Entschieden und korrigiert. Die Zettelrückseite bei 71/48 separat lesen und den Hintergrund nur einmal zählen. Bei 76 sieben Teillesungen statt der fehlerhaften Einfügungsketten. Keine pauschale Neutranskription.
 - Geändert. Drei unabhängige Leser prüften Teilfolgen. 451 Positionen aus der v12-Auswahl erhielten eine Bildklassifikation. 9.633 bleiben dort offen, technische Ausfälle separat. Die fachliche Abnahme steht aus.
-- Belege und Wiedereinstieg. [[transcription-verification#Bildprüfung der Notizbücher und des Typoskripts]], lokal `candidate-v13/visual-review.json` und `scan-coverage.json`.
+- Belege und Wiedereinstieg. [[tei-working-edition#Bildprüfung der Notizbücher und des Typoskripts]], lokal `candidate-v13/visual-review.json` und `scan-coverage.json`.
 
 ### 2026-12-12 Abgleich der Textzeugen, candidate-v12
 
@@ -76,7 +82,7 @@ related:
 - Entschieden. Nur lokal zugeordnete Lesungen verwenden und ältere Texte vollständig erhalten. Die Ursachen umfassen Bestandswechsel, Mehrfachaufnahmen, verschobene Seiten, Parserfehler und unvollständige Antworten. Die Differenz ist keine Zahl nachgewiesener Exportfehler.
 - Korrigiert. Auf 268/315 ersetzt „erbärmlich“ ein getilgtes Wort vor „arm“. Die Zwischenfassung v10 wiederholte den Zusatz vor „brennenden Zorn“. Ungelesene Wörter bleiben offen. Bei 143/161–180 ist Formulardruck sichtbar. Daraus folgt kein Vertragsabschluss.
 - Geändert. Drei unabhängige Leser prüften die Zuordnungen nach Objektgruppen. Die überarbeitete Fassung unterscheidet den Stand der Bildzuordnung von einer redaktionellen Freigabe. Die Originale blieben unverändert.
-- Belege. SZD-HTR 68720c6 und Editor 3b9435c9, v9 7ad832c5, Textzeugen 10cb73c9. Wiedereinstieg in [[transcription-verification#Abgleich der Textzeugen und Bildfolgen]] und lokal in `candidate-v12/witness-comparison.json`.
+- Belege. SZD-HTR 68720c6 und Editor 3b9435c9, v9 7ad832c5, Textzeugen 10cb73c9. Wiedereinstieg in [[tei-working-edition#Abgleich der Textzeugen und Bildfolgen]] und lokal in `candidate-v12/witness-comparison.json`.
 
 ### 2026-12-12 Bildprüfung und Datumsabgleich, candidate-v9
 
@@ -204,7 +210,7 @@ Die README verlinkt die erste Seite von SZ-AAP/B1.111 und SZ-AAL/B1.124. Der öf
 
 - Anlass: Auftrag zur Bestandsprüfung für die agentische Qualitätsarbeit und den TEI-Rückweg.
 - Befund: Der Audit glich 2.583 Katalog- und Backup-Objekte ab. Für 21.168 physische Scans ist ein Seitennenner belegt, bei zehn Katalogobjekten bleibt er offen. 1.571 erwartete Scans haben keine HTR-Seitenausgabe, 1.675 weitere enthalten einen Platzhalter. Der Bericht hält fehlende oder unlesbare Eingaben einzeln fest.
-- Geändert: `pipeline/audit_scan_inventory.py` und die zugehörigen Regressionstests. Die [[transcription-verification#Korpusweite Prüfung der Scanabdeckung]] beschreibt Ablauf und Reichweite.
+- Geändert: `pipeline/audit_scan_inventory.py` und die zugehörigen Regressionstests. Die [[tei-working-edition#Korpusweite Prüfung der Scanabdeckung]] beschreibt Ablauf und Reichweite.
 - Belege: Zwei Vollkorpusläufe erzeugten dasselbe Inventar. Der Python-Testlauf bestand.
 
 ### 2026-11-18 Impressumslink im Footer des Viewers

@@ -76,7 +76,7 @@ In `requirements.txt` sind `google-genai`, `python-dotenv`, `markdown` und `pyya
 | `export_pagexml.py` | OCR und Layout zu PAGE XML 2019 | CLI, schreibt `*_page/page_NNN.xml` |
 | `export_mets.py` | METS-Container mit MODS und PAGE-XML-Referenzen | CLI, schreibt `*_mets.xml` |
 | `export_tei.py`, `marker_enrich.py` | teiCrafter-ladbares TEI mit Marker-Anreicherung | CLI, siehe [[teicrafter-integration]] |
-| `build_viewer_data.py` | `catalog.json`, `data/{collection}.json`, `knowledge.json` | CLI, `build()` und `build_knowledge()` |
+| `build_viewer_data.py` | `catalog.json`, `data/{collection}.json`, `about.json` | CLI, `build()` und `build_about()` |
 | `serve.py` | lokaler Dev-Server mit Review-API | HTTP auf 127.0.0.1 |
 | `import_reviews.py` | Review-Import aus Frontend-Exporten | CLI |
 | `docs/app.js` | Routing, Katalog, Viewer, Bearbeitung, Diff, Statistik, Research Vault | Browser |
@@ -250,7 +250,7 @@ Die Anwendung hat zwei Betriebskontexte mit unterschiedlicher Angriffsfläche.
 | Zugang | jeder im Internet | nur localhost (127.0.0.1) |
 | Schreibzugriff | keiner (statische Dateien) | POST-Endpoints (approve, edit, rebuild) |
 | Authentifizierung | entfällt | keine |
-| Daten | `catalog.json`, `data/*.json`, `knowledge.json`, committed und öffentlich | dieselben plus die Pipeline-JSONs in `results/` |
+| Daten | `catalog.json`, `data/*.json` einschließlich `about.json`, committed und öffentlich | dieselben plus die Pipeline-JSONs in `results/` |
 | Bearbeitung | in der Oberfläche deaktiviert über die `isLocal`-Prüfung | aktiv |
 | CORS | entfällt (GitHub setzt eigene Header) | beschränkt auf localhost-Origins |
 
@@ -285,7 +285,7 @@ szd-htr/
 │   ├── index.html, app.js, app.css
 │   ├── lib/                         ← vendored Chart.js, Schriften unter lib/fonts/
 │   ├── catalog.json                 ← Katalogmetadaten
-│   └── data/                        ← Sammlungsdaten, groundtruth.json, knowledge.json
+│   └── data/                        ← Sammlungsdaten, groundtruth.json, about.json
 └── knowledge/                       ← Wissensbasis, Einstieg über knowledge/INDEX.md
 ```
 
@@ -298,4 +298,4 @@ szd-htr/
 
 ## Build und Deployment
 
-Lokale Entwicklung läuft über `python pipeline/serve.py` (Port 8000, `--port`, `--rebuild`), der den Viewer ausliefert und die Review-API bereitstellt. `python pipeline/build_viewer_data.py` baut Katalog, Sammlungsdaten und Wissensdaten neu; `build_knowledge()` allein erneuert nur `docs/data/knowledge.json`. GitHub Pages liefert `docs/` bei jedem Push auf `main` aus. Tests laufen mit `python -m pytest tests/ pipeline/` ohne API-Key und ohne Bild-Backup.
+Lokale Entwicklung läuft über `python pipeline/serve.py` (Port 8000, `--port`, `--rebuild`), der den Viewer ausliefert und die Review-API bereitstellt. `python pipeline/build_viewer_data.py` baut Katalog, Sammlungsdaten und Projektseite neu; `build_about()` allein erneuert nur `docs/data/about.json`. GitHub Pages liefert `docs/` bei jedem Push auf `main` aus. Tests laufen mit `python -m pytest tests/ pipeline/` ohne API-Key und ohne Bild-Backup.

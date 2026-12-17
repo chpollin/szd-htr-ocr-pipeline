@@ -30,7 +30,7 @@ Abhaengigkeit: [[transcription-verification]] (Reviewmodell, quality_signals, CE
 
 ## 1. Zweck
 
-In DIA-XAI (PLUS Early Career Grant, April 2026 bis April 2027) untersuchen wir unter anderem die Zeichenfehlerrate der Transkriptionen. Für den Folgeantrag *Grounds of Uncertainty* prüfen wir außerdem, welche Quellen Forschende bei einer bestimmten Abfrage finden. §7 beschreibt einen Vergleich am selben Bestand. Die Angaben zum früheren Arbeitsplan und die Nummerierung der Arbeitspakete in §§2–4 beziehen sich auf die Antragsfassung vom Juli 2026. Die Vorgeschichte des Evaluationsansatzes steht in §5.
+In DIA-XAI (PLUS Early Career Grant, April 2026 bis April 2027) untersuchen wir unter anderem die Zeichenfehlerrate der Transkriptionen. Für einen Folgeantrag prüfen wir außerdem, welche Quellen Forschende bei einer bestimmten Abfrage finden. §7 beschreibt einen Vergleich am selben Bestand. Die Angaben zum früheren Arbeitsplan und die Nummerierung der Arbeitspakete in §§2–4 beziehen sich auf die Antragsfassung vom Juli 2026. Die Vorgeschichte des Evaluationsansatzes steht in §5.
 
 ## 2. Die Pipeline in der Antragsfassung vom Juli 2026
 

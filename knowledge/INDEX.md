@@ -16,14 +16,14 @@ status: active
 language: de
 version: 0.3
 created: 2026-04-01
-updated: 2026-12-12
+updated: 2026-12-17
 authors: [Christopher Pollin]
 related: [project, data, specification, architecture, governance, journal]
 ---
 
 # Index
 
-Einstieg in die Wissensbasis der SZD OCR/HTR Pipeline für einen Coding-Agenten zu Sessionbeginn, für Gutachtende, die eine Aussage gegen Code und Daten prüfen, und für die Projektleitung beim Wiedereinstieg. Die Tabellen unten ordnen jedes Dokument seiner Funktion nach der Konvention für Promptotyping Documents zu und steuern zugleich die Abschnitte des Research Vault im Viewer. Veränderliche Zahlen stehen in ihren Quellen, `docs/catalog.json`, `python pipeline/transcribe.py --all --dry-run` und `reports/`. Die Wissensbasis ist als Projektentscheidung auf Deutsch geschrieben, weil die Projektpartner auf Deutsch arbeiten.
+Einstieg in die Wissensbasis der SZD OCR/HTR Pipeline für einen Coding-Agenten zu Sessionbeginn, für Gutachtende, die eine Aussage gegen Code und Daten prüfen, und für die Projektleitung beim Wiedereinstieg. Die Tabellen unten ordnen jedes Dokument seiner Funktion nach der Konvention für Promptotyping Documents zu. Veränderliche Zahlen stehen in ihren Quellen, `docs/catalog.json`, `python pipeline/transcribe.py --all --dry-run` und `reports/`. Die Wissensbasis ist als Projektentscheidung auf Deutsch geschrieben, weil die Projektpartner auf Deutsch arbeiten.
 
 ## Dokumente
 
@@ -55,7 +55,9 @@ Einstieg in die Wissensbasis der SZD OCR/HTR Pipeline für einen Coding-Agenten 
 
 | Pfad | Funktion | Routing Question | Aktualisierung |
 |---|---|---|---|
-| [[transcription-verification]] | Verification | Wie prüfen wir Textzeugen, Lesungen, Bildfolgen und Registerlinks? Wie lässt sich die isolierte SZD-Arbeitsfassung mit dem Editor und den SIDE-Beständen abgleichen? | bei Änderung eines Verfahrens oder Signals |
+| [[transcription-verification]] | Verification | Mit welchen Verfahren, Signalen und Maßen prüfen wir Transkriptionen? | bei Änderung eines Verfahrens oder Signals |
+| [[evaluation-results]] | Verification | Wie gut sind die Transkriptionen, welche Fehler treten auf, und wie weit reicht die CER? | bei neuer Messung oder neuem Fehlertyp |
+| [[tei-working-edition]] | Verification | Wie entsteht und wie prüft man die isolierte TEI-Arbeitsfassung mit Textzeugen, Bildfolgen und Registerlinks? | bei neuer Kandidatenfassung |
 | [[review-findings]] | Quality Assurance | Welche Befunde und Vorschläge kommen aus dem laufenden Review, mit welcher Urheberschaft? | bei jedem neuen Befund oder Statuswechsel |
 
 ### Schnittstellen
@@ -76,7 +78,7 @@ Einstieg in die Wissensbasis der SZD OCR/HTR Pipeline für einen Coding-Agenten 
 
 ### Frühere Dateinamen
 
-Die Wissensbasis wurde am 2026-10-28 nach den Promptotyping-Vorlagen vereinheitlicht. **[J]**-Absätze und das Manuskript unter `paper/` verwenden die früheren Namen, ebenso das Journal vor seiner Verdichtung (`3d7f216`); `aliases:` im Frontmatter und die Alias-Tabelle des Viewers führen sie auf das aktuelle Dokument.
+Die Wissensbasis wurde am 2026-10-28 nach den Promptotyping-Vorlagen vereinheitlicht. **[J]**-Absätze und das Manuskript unter `paper/` verwenden die früheren Namen, ebenso das Journal vor seiner Verdichtung (`3d7f216`); `aliases:` im Frontmatter führen sie auf das aktuelle Dokument.
 
 | Früherer Name | Aktuelles Dokument |
 |---|---|
@@ -85,7 +87,7 @@ Die Wissensbasis wurde am 2026-10-28 nach den Promptotyping-Vorlagen vereinheitl
 | `annotation-protocol.md` | `transcription-guidelines.md` |
 | `editorial-model.md` | `editorial-methodology.md` |
 | `verification-concept.md` | `transcription-verification.md` |
-| `evaluation-results.md` | Fehlertypologie in `transcription-verification.md` §9, Messbericht `reports/cer-baseline-report-2026-04-02.md` |
+| `evaluation-results.md` (bis 2026-10-28) | seit 2026-12-17 wieder eigenes Dokument, Messbericht `reports/cer-baseline-report-2026-04-02.md` |
 | `expert-in-the-loop.md` | `governance.md` |
 | `htr-interchange-format.md` | `page-json-architecture.md` |
 | `layout-analysis.md` | `layout-analysis-architecture.md` |
@@ -113,7 +115,7 @@ Die Wissensbasis wurde am 2026-10-28 nach den Promptotyping-Vorlagen vereinheitl
 
 ## Konvention
 
-Die Wissensbasis folgt der Konvention für Promptotyping Documents (https://dhcraft.org/Promptotyping/), die Naming Contract, Frontmatter-Schema, Routing-Heuristik und Strukturprinzipien regelt. Jedes Dokument trägt den Pflichtkern `title`, `project`, `method`, `status`, `created`, `updated`; wo eine Katalogvorlage existiert, bindet `template:` das Dokument an sie. Die gemeinsame Schemaversion steht nur hier im Feld `version:` und gilt für alle Dokumente dieses Ordners; sie steigt, wenn sich Pflichtfelder oder Funktionen ändern. Das Feld `generated-with` steht nur, wo die Git-Historie ein einziges Modell über die gesamte Dateigeschichte ausweist. `pipeline/build_viewer_data.py` liest die Tabellen unter Dokumente für die Navigation des Viewers.
+Die Wissensbasis folgt der Konvention für Promptotyping Documents (https://dhcraft.org/Promptotyping/), die Naming Contract, Frontmatter-Schema, Routing-Heuristik und Strukturprinzipien regelt. Jedes Dokument trägt den Pflichtkern `title`, `project`, `method`, `status`, `created`, `updated`; wo eine Katalogvorlage existiert, bindet `template:` das Dokument an sie. Die gemeinsame Schemaversion steht nur hier im Feld `version:` und gilt für alle Dokumente dieses Ordners; sie steigt, wenn sich Pflichtfelder oder Funktionen ändern. Das Feld `generated-with` steht nur, wo die Git-Historie ein einziges Modell über die gesamte Dateigeschichte ausweist. Der Viewer bindet die Wissensbasis seit dem 2026-12-17 nicht mehr ein und verlinkt sie auf GitHub.
 
 Design hat kein eigenes Dokument; das Designsystem liegt in `docs/app.css`, die Gestaltungsregeln des Statistik-Dashboards in [[specification]]. Die Teststrategie steht im Action-Layer `CLAUDE.md`, die Prüfungen selbst unter `tests/` und `pipeline/test_*.py`. Eine Technology Baseline entfällt, weil das Repository keine Artefaktfamilie mit anderen Projekten teilt.
 
@@ -133,7 +135,7 @@ Verwendet in [[transcription-verification]], [[specification]].
 
 ### CER
 
-The correction reports divide summed page-level Levenshtein distances by the total normalized reference length. See [[transcription-verification]] for the reference populations and the offline base TEI export.
+The correction reports divide summed page-level Levenshtein distances by the total normalized reference length. See [[transcription-verification]] for the procedure, [[evaluation-results]] for the reference populations and [[tei-working-edition]] for the offline base TEI export.
 
 Verwendet in [[transcription-verification]], [[editorial-methodology]].
 

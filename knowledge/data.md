@@ -26,11 +26,11 @@ related:
 
 ## Physischer Bestand
 
-Für die isolierte Editionsprüfung gilt der in [[transcription-verification]] beschriebene Bestand. Die älteren Bestandszahlen unten beziehen sich auf den jeweiligen Pipeline- oder Viewerstand. Für eine Zählung nach Sammlung gilt im Prüfmanifest `collection`. Der Ordner `autographen` enthält Altmann-Korrespondenz. Das Fragment `o_szd.3528` liegt unter `korrespondenzen` und gehört ebenfalls zu Altmann. Der Autographenkatalog SZDAUT bleibt eine eigene Quelle.
+Für die isolierte Editionsprüfung gilt der in [[tei-working-edition]] beschriebene Bestand. Die älteren Bestandszahlen unten beziehen sich auf den jeweiligen Pipeline- oder Viewerstand. Für eine Zählung nach Sammlung gilt im Prüfmanifest `collection`. Der Ordner `autographen` enthält Altmann-Korrespondenz. Das Fragment `o_szd.3528` liegt unter `korrespondenzen` und gehört ebenfalls zu Altmann. Der Autographenkatalog SZDAUT bleibt eine eigene Quelle.
 
 Eine identische Bildfolge bei mehreren PIDs kann bereits in den Eingaben vorliegen oder erst durch ergänzte Bilddateien entstehen. Vor jeder Auswertung sind die gemeinsamen Positionen mit `restored` im Manifest abzugleichen. Bei 1338 und 1475 stimmen die Aufnahmen schon vor der Ergänzungsrunde überein. Bei 179, 196 und 197 stammen Ergänzungen aus der Liste von 198. Diese Übereinstimmungen sind als Beleg für die Stückidentität voneinander abhängig.
 
-Lokales Backup unter `SZD_BACKUP_ROOT` (Default `~/Documents/PROJECTS/szd-backup/data/`, relativ zum Home-Verzeichnis). Jedes Objekt liegt als `o_szd.{nr}/metadata.json` + `o_szd.{nr}/mets.xml` + `o_szd.{nr}/images/IMG_*.jpg` vor; die Tabelle zählt Verzeichnisse und Bilder im damaligen Backup. Der Abgleich mit den erwarteten Bildpositionen in [[transcription-verification]] weist fehlende und beschädigte Dateien gesondert aus. Das Mapping der Unterverzeichnisse auf die internen Sammlungsnamen steht in `config.py` (`COLLECTIONS`). **Fuenf Sammlungen** (autographen seit 2026-06-10, s. Abschnitt 5).
+Lokales Backup unter `SZD_BACKUP_ROOT` (Default `~/Documents/PROJECTS/szd-backup/data/`, relativ zum Home-Verzeichnis). Jedes Objekt liegt als `o_szd.{nr}/metadata.json` + `o_szd.{nr}/mets.xml` + `o_szd.{nr}/images/IMG_*.jpg` vor; die Tabelle zählt Verzeichnisse und Bilder im damaligen Backup. Der Abgleich mit den erwarteten Bildpositionen in [[tei-working-edition]] weist fehlende und beschädigte Dateien gesondert aus. Das Mapping der Unterverzeichnisse auf die internen Sammlungsnamen steht in `config.py` (`COLLECTIONS`). **Fuenf Sammlungen** (autographen seit 2026-06-10, s. Abschnitt 5).
 
 | Sammlung | Backup-Dir | Objekte | Bilder | Volumen | Bilder/Obj (Median) | Bilder/Obj (Max) |
 |---|---|---|---|---|---|---|

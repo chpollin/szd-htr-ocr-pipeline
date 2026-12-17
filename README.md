@@ -52,7 +52,7 @@ Tier 0 is implemented end to end, as the GT Verify action in the viewer and as a
 
 ## Data and rights
 
-The corpus consists of the digitised objects of five collections, with metadata and images in a local backup. Some expected images are missing or damaged. The [scan review](knowledge/transcription-verification.md) distinguishes a physical image position from a transcribed page. Object and image counts, sizes, languages and hands per collection are in [`knowledge/data.md`](knowledge/data.md); current processing figures come from `docs/catalog.json`.
+The corpus consists of the digitised objects of five collections, with metadata and images in a local backup. Some expected images are missing or damaged. The [scan review](knowledge/tei-working-edition.md) distinguishes a physical image position from a transcribed page. Object and image counts, sizes, languages and hands per collection are in [`knowledge/data.md`](knowledge/data.md); current processing figures come from `docs/catalog.json`.
 
 | Collection | Metadata source |
 |---|---|
@@ -136,8 +136,8 @@ The Editorial Workspace dashboard (local only) makes the Git-based workflow visi
 
 The Project Transparency panel (public and local) sits below the catalogue statistics and makes the project's methodological decisions and evidence inspectable:
 
-- Promptotyping Vault enumerates the Markdown documents in `knowledge/` with in-app links.
-- Research Journal links to `knowledge/journal.md` and shows its number of entries.
+- Knowledge base links to the index and the main documents in `knowledge/` on GitHub.
+- Research Journal links to `knowledge/journal.md`.
 - Exports & Artefacts links to `results/`, to the METS/MODS + PAGE-XML architecture and to the Page-JSON v0.2 format specification.
 
 #### Review workflow
@@ -177,7 +177,7 @@ Checking is layered. Verification runs automated tests on schema, trust-tier tra
 
 - Transcription runs on a proprietary preview model behind a paid API, and its output varies between runs at the configured temperature (`knowledge/transcription-verification.md`, section 4.3). Re-running the pipeline does not reproduce the stored results. The committed result files, including the raw model output, are the record.
 - Human-verified reference text is scarce. Only part of the ground-truth drafts has been reviewed, so error rates rest on a small human-checked base and on agent checks, which are a model checking a model. The reviewers corrected the model output while seeing it, so a character error rate against their text is probably a lower bound. Current tier counts are in `docs/catalog.json`.
-- The model's self-assessed confidence does not discriminate reliably, and recurring error types (Kurrent letter confusions, invented words instead of `[?]`, tabular linearisation, repetition loops) are described in `knowledge/transcription-verification.md` §2 and §9.
+- The model's self-assessed confidence does not discriminate reliably, and recurring error types (Kurrent letter confusions, invented words instead of `[?]`, tabular linearisation, repetition loops) are described in `knowledge/transcription-verification.md` §2 and `knowledge/evaluation-results.md` §9.
 - Open work, among it rerunning incomplete transcriptions and calibrating the quality signals against ground truth, is tracked in [`knowledge/plan.md`](knowledge/plan.md).
 
 ## Licence and citation

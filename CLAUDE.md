@@ -21,7 +21,9 @@ The knowledge base lives in `knowledge/` and is written in German, a project dec
 | Page-JSON format | `knowledge/page-json-architecture.md` |
 | Layout analysis | `knowledge/layout-analysis-architecture.md` |
 | Transcription rules and markup | `knowledge/transcription-guidelines.md` |
-| Quality signals, verification, error types, known model limits | `knowledge/transcription-verification.md` |
+| Quality signals and verification procedures | `knowledge/transcription-verification.md` |
+| Error types, CER against human-checked text, known model limits | `knowledge/evaluation-results.md` |
+| TEI working edition, scan coverage, offline TEI export | `knowledge/tei-working-edition.md` |
 | Status, approval, authority | `knowledge/governance.md` |
 | Accepted work and open decisions | `knowledge/plan.md` |
 | Open input or handover | `knowledge/journal.md`, section `## Open` |
@@ -35,7 +37,7 @@ The knowledge base lives in `knowledge/` and is written in German, a project dec
 - Invent nothing. Figures come from code, result data or `reports/`, transcription rules from `knowledge/transcription-guidelines.md`. Ask when knowledge is missing.
 - Truth hierarchy. Code and result data precede `knowledge/`, `knowledge/` precedes `reports/` and `paper/`. Report contradictions instead of letting them diverge silently.
 - No volatile figures in this file or in knowledge documents. Current figures come from `python pipeline/transcribe.py --all --dry-run` and `docs/catalog.json`. Future work belongs in `knowledge/plan.md`, dated measurement and audit reports in `reports/`.
-- After changing `knowledge/` or `README.md`, rebuild the viewer data with `build_knowledge()` (see Commands), because the viewer renders both.
+- After changing `README.md`, rebuild the project page with `build_about()` (see Commands), because the viewer renders it. `knowledge/` is linked on GitHub and never built into `docs/`.
 
 ## Design principles
 
@@ -59,7 +61,7 @@ What you must not do:
 
 ## Known limits
 
-The recurring model errors (Kurrent confusions, invented words instead of `[?]`, repetition loops, tabular linearisation, false duplicate-page signals on colour-chart double shots) are described in `knowledge/transcription-verification.md` §2 and §9 and in `reports/pipeline-totalausfaelle.md`. Treat gaps listed there as known limits rather than new bugs.
+The recurring model errors (Kurrent confusions, invented words instead of `[?]`, repetition loops, tabular linearisation, false duplicate-page signals on colour-chart double shots) are described in `knowledge/transcription-verification.md` §2, `knowledge/evaluation-results.md` §9 and in `reports/pipeline-totalausfaelle.md`. Treat gaps listed there as known limits rather than new bugs.
 
 ## Tools
 
@@ -85,7 +87,7 @@ python pipeline/import_reviews.py path/to/export.json [--dry-run] [--reviewer "N
 
 # Viewer data
 python pipeline/build_viewer_data.py                                                   # everything
-cd pipeline && python -c "from build_viewer_data import build_knowledge; build_knowledge()"  # knowledge.json only
+cd pipeline && python -c "from build_viewer_data import build_about; build_about()"  # about.json only
 
 # Exports
 python pipeline/export_page_json.py --all [--force]             # Page-JSON v0.2
@@ -103,7 +105,7 @@ python -m pytest tests/ pipeline/
 
 ### Conventions
 
-- Renamed knowledge documents keep their former file name under `aliases:`. `build_knowledge()` redirects old links through it.
+- Renamed knowledge documents keep their former file name under `aliases:`.
 
 ### Security
 
