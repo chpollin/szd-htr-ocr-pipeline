@@ -36,7 +36,7 @@ related:
 
 - Anlass. Die Projektleitung fragte, was die Projekt-Reviewer:in bearbeitet hat und ob daraus eine CER folgt.
 - Befund. Die Korrekturrate über ihre Objekte ist durch unveränderte Drucke nach unten und bei den Masereel-Briefen durch nachgetragene Stempel nach oben verschoben. Für Zweigs Handschrift benennt sie selbst Lesegrenzen.
-- Entschieden. Die Projektleitung übernimmt die Empfehlung, die Vergleichsmenge auf 10 bis 15 Seiten in Zweigs Handschrift zu begrenzen. Auswahl und Beteiligung sind offen.
+- Entschieden. Eine blinde Vergleichstranskription von 10 bis 15 Seiten in Zweigs Handschrift war zunächst vorgesehen und wurde am selben Tag verworfen, weil dafür niemand zur Verfügung steht. Das Projekt berichtet Korrekturraten und keine unabhängige CER.
 - Geändert. [[transcription-verification]] (neuer Abschnitt), [[governance]] §6, [[specification]], [[plan]], README.
 
 ### 2026-12-17 Neulauf zurückgestellt, Reichweite der CER geklärt

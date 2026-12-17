@@ -112,7 +112,7 @@ Das ist kein Modellfehler, sondern eine **unbesetzte Rolle**: Niemand hat entsch
 ## 6. Offene Fragen
 
 1. Gibt es im SZD-Umfeld ueberhaupt Kurrent-Kompetenz mit Kapazitaet, oder muss das Ziel fuer die Handschriften-Gruppen von "geprueft" auf "als ungeprueft gekennzeichnet" gesenkt werden?
-   **[C]** Teilantwort 2026-12-17: Nach dem [Issue zur Expertenrueckfrage](https://github.com/chpollin/szd-htr-ocr-pipeline/issues/2) kennen zwei Personen im Umfeld Zweigs Hand. Ob sie Kapazitaet haben, ist offen. Die noetige Kompetenz ist dort die Vertrautheit mit Zweigs Hand, allgemeine Kurrent-Kenntnis deckt sie nicht ab. Befunde in [[transcription-verification]], Abschnitt „Reichweite der menschlichen Pruefungen".
+   **[C]** Teilantwort 2026-12-17: Nach dem [Issue zur Expertenrueckfrage](https://github.com/chpollin/szd-htr-ocr-pipeline/issues/2) kennen zwei Personen im Umfeld Zweigs Hand. Kapazitaet dafuer besteht nach Auskunft der Projektleitung nicht. Die noetige Kompetenz ist dort die Vertrautheit mit Zweigs Hand, allgemeine Kurrent-Kenntnis deckt sie nicht ab. Befunde in [[transcription-verification]], Abschnitt „Reichweite der menschlichen Pruefungen".
 2. Ist ein zweistufiges Approve sinnvoll (Transkription geprueft / Sachverhalt geprueft) oder ueberfrachtet das den Workflow?
 3. Kann die Agent-Verifikation ([[transcription-verification]] §8) palaeographisch schwierige Seiten wenigstens *vorsortieren*, damit die knappe Kurrent-Zeit nicht auf einfache Seiten faellt?
 4. Wer entscheidet das Label-Vokabular — und wird es geschlossen (nur definierte Labels erlaubt) oder offen mit Konvertierungsliste?

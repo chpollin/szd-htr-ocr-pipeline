@@ -53,10 +53,6 @@ Der Plan führt die angenommene Zukunftsarbeit der Pipeline in Phasen, vom laufe
 - [x] GT-Drafts in `results/groundtruth/` — consensus_3of3 (33%), majority_2of3 (43%), pro_only (24%)
 - [x] Pilot uebersprungen — Modellkonsensus-Validierung + GT-Pipeline beantworten Pilotfragen empirisch
 - [~] **Expert-Review**: Die frühere Meldung zu 153, 137 und 194 ist in den vorliegenden GT-Entwürfen nicht belegt. Entwurfsstatus und Prüfvermerke der Primärdateien getrennt abgleichen. Siehe [[journal]] vom 12. Dezember 2026.
-- [ ] **Blind transkribierte Vergleichsseiten in Zweigs Handschrift** (2026-12-17) — etwa 10 bis 15
-      Seiten, zum Teil bereits geprueft, allein vom Bild durch eine Person, die die Hand kennt.
-      Zuerst die Seiten auswaehlen, dann Beteiligung klaeren. Grundlage →
-      [[transcription-verification]], „Reichweite der menschlichen Pruefungen"
 - [ ] **Rueckfragen an Handschriftkundige markieren** (Issue #2, 2026-10-30) — eigenes Feld neben
       dem Review-Status, nicht umgesetzt. Entwurf → `reports/issue-expertenrueckfrage.md`
 - [ ] quality_signals-Schwellenwerte anhand GT kalibrieren
@@ -239,7 +235,7 @@ Die Entscheidungen liegen bei der Projektleitung, zum Teil gemeinsam mit der Pro
 - Neuberechnung der Signale nach Korrekturen oder ihr bewusstes Einfrieren als Stand der Maschinenfassung.
 - Empfehlung aus dem A/B/C-Experiment (Basismodell für Handschrift, `uncertain_words`).
 - Label-Vokabular und Kompetenzgrundlage einer Freigabe ([[governance]] §5–6, [[review-findings]] B-08).
-- Normalisierungsprofil, Aggregation und blind transkribierte Vergleichsmenge der CER, nach dem Entwurf in [[transcription-verification]], Abschnitt Normalisierungsprofil und Aggregation der CER (Entwurf). Beide Berichtsskripte verwenden bereits die Summe der Referenzzeichen als Nenner. Solange die blind transkribierte Menge fehlt, gibt es keine unabhängige CER. `report_cer_confirmed.py` misst nur, wie viel Menschen an der vorgelegten Modellfassung geändert haben.
+- Normalisierungsprofil, Aggregation und blind transkribierte Vergleichsmenge der CER, nach dem Entwurf in [[transcription-verification]], Abschnitt Normalisierungsprofil und Aggregation der CER (Entwurf). Die blinde Vergleichsmenge ruht, weil niemand mit Kenntnis der Hand verfügbar ist (2026-12-17). Beide Berichtsskripte verwenden bereits die Summe der Referenzzeichen als Nenner. Solange die blind transkribierte Menge fehlt, gibt es keine unabhängige CER. `report_cer_confirmed.py` misst nur, wie viel Menschen an der vorgelegten Modellfassung geändert haben.
 - Einführung eines getrennten `source_check_status` neben `review.status` für neue Review-Artefakte ([[specification]], Review-Modell).
 
 Neuläufe und Neuexporte brauchen API-Key und lokales Bild-Backup; ohne Backup fällt unter anderem `rights` aus `metadata.json` still weg. Die teiCrafter-Aufgaben liegen im teiCrafter-Repository. Phase 6 hängt am Start des DIA-XAI-Pilotprojekts ([[dia-xai-integration]]).

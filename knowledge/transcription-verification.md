@@ -679,7 +679,7 @@ Aus diesen Werten folgt keine unabhängige Erkennungsrate. Die Prüfende hatte d
 
 Bei Zweigs Handschrift liegt eine weitere Grenze. Die Projekt-Reviewer:in hält im [Issue zur Expertenrückfrage](https://github.com/chpollin/szd-htr-ocr-pipeline/issues/2) fest, dass sie einzelne Passagen schwer oder gar nicht lesen kann, und nennt zwei Personen, die die Hand kennen. Bei `o:szd.2215` ist der Druck freigegeben, während handschriftliche Zusätze offen sind. Der Objektstatus zeigt das nicht an.
 
-Vorgeschlagenes Vorgehen. Die geprüften Texte bleiben die Grundlage für Druck und Typoskript. Für Zweigs Handschrift transkribiert eine Person, die die Hand kennt, etwa 10 bis 15 Seiten allein vom Bild. Ein Teil davon sind bereits geprüfte Seiten, damit sich abschätzen lässt, wie viele Lesefehler beim Korrigieren übersehen wurden. Auswahl und beteiligte Personen sind offen.
+Eine blinde Vergleichstranskription in Zweigs Handschrift wurde am 2026-12-17 erwogen und verworfen, weil dafür niemand mit Kenntnis der Hand zur Verfügung steht. Bis sich das ändert, berichtet das Projekt Korrekturraten und weist sie als solche aus. Eine unabhängige CER für Zweigs Handschrift wird nicht angegeben.
 
 ## Normalisierungsprofil und Aggregation der CER (Entwurf)
 
