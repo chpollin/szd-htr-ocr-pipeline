@@ -2,7 +2,7 @@
 
 Run export_base_corpus.py INVENTORY TEI_ALL_RNG NEW_DIRECTORY. The local
 inventory defines physical coverage. Never infer a reading for an absent
-scan or inherit a release for a changed text. See transcription-verification.
+scan or inherit a release for a changed text. See tei-working-edition.
 """
 
 import argparse

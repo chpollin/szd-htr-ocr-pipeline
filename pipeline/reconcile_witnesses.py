@@ -29,7 +29,7 @@ def witnesses():
         ):
             yield path
     for p in (ROOT / "docs/data").glob("*.json"):
-        if p.name != "knowledge.json":
+        if p.name != "about.json":
             yield p
     for folder in (
         BASE,
@@ -64,7 +64,7 @@ def historical(repo, folders):
             if (
                 not (PID.search(name) or name.startswith("docs/data/"))
                 or not name.endswith((".tei.xml", ".json", ".bak"))
-                or name.endswith("knowledge.json")
+                or name.endswith(("knowledge.json", "about.json"))
             ):
                 continue
             p.stdin.write((blob + "\n").encode())

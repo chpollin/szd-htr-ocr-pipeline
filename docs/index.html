@@ -36,7 +36,6 @@
     <a href="#" class="site-header__back" id="backBtn">&#8592; Katalog</a>
     <span class="site-header__catalog-nav">
       <a href="#stats">Statistiken</a>
-      <a href="#knowledge">Methodik</a>
       <a href="#about">Projekt</a>
       <a href="#help">Hilfe</a>
       <a href="https://github.com/chpollin/szd-htr-ocr-pipeline" target="_blank" rel="noopener">GitHub</a>
@@ -392,7 +391,7 @@
         <p class="viewer__guidelines-more">
           Vollst&auml;ndiges Protokoll mit Abk&uuml;rzungen, historischer Orthographie, Stempeln, mehreren
           H&auml;nden und Beispielseiten:
-          <a href="#knowledge/transcription-guidelines">Annotationsprotokoll im Research Vault &rarr;</a>
+          <a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/transcription-guidelines.md" target="_blank" rel="noopener">Annotationsprotokoll auf GitHub &rarr;</a>
         </p>
       </aside>
 
@@ -428,21 +427,6 @@
   <div class="viewer__context" id="viewerContext"></div>
 </main>
 
-<!-- ===== Knowledge Index ===== -->
-<main id="knowledge" class="knowledge">
-  <div class="knowledge__header">
-    <h1 class="knowledge__title">Research Vault</h1>
-    <p class="knowledge__subtitle">Methodische Grundlagen, Datenanalysen und Entscheidungen des SZD-HTR-Projekts.</p>
-  </div>
-  <div id="knowledgeSections"></div>
-</main>
-
-<!-- ===== Knowledge Document ===== -->
-<main id="knowledgeDoc" class="knowledge-doc">
-  <aside class="knowledge-doc__sidebar" id="knowledgeDocSidebar"></aside>
-  <article class="knowledge-doc__content markdown-content" id="knowledgeDocContent"></article>
-</main>
-
 <!-- ===== About / Project ===== -->
 <main id="about" class="about">
   <article class="about__content markdown-content" id="aboutContent"></article>
@@ -454,19 +438,22 @@
     <div class="transparency">
       <div class="transparency__card">
         <div class="transparency__head">
-          <span class="transparency__label">Promptotyping Vault</span>
-          <span class="transparency__count" id="transparencyVaultCount"></span>
+          <span class="transparency__label">Knowledge base</span>
         </div>
         <p class="transparency__blurb">Markdown knowledge base that steered each LLM interaction during development — data overview, annotation protocol, verification concept, evaluation results, architecture decisions.</p>
-        <ul class="transparency__list" id="transparencyVaultList"></ul>
+        <ul class="transparency__list">
+          <li><a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/INDEX.md" target="_blank" rel="noopener">Index of all documents</a></li>
+          <li><a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/transcription-guidelines.md" target="_blank" rel="noopener">Transcription guidelines</a></li>
+          <li><a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/transcription-verification.md" target="_blank" rel="noopener">Verification procedures</a></li>
+          <li><a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/evaluation-results.md" target="_blank" rel="noopener">Evaluation results</a></li>
+        </ul>
       </div>
       <div class="transparency__card transparency__card--journal">
         <div class="transparency__head">
           <span class="transparency__label">Research Journal</span>
-          <span class="transparency__count" id="transparencyJournalCount"></span>
-        </div>
+                  </div>
         <p class="transparency__blurb">Chronological record of every session — what was decided, what was tried, what failed. The <em>why</em> behind the commit log.</p>
-        <a class="transparency__cta" href="#knowledge/journal">Read the Research Journal →</a>
+        <a class="transparency__cta" href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/journal.md" target="_blank" rel="noopener">Read the Research Journal →</a>
       </div>
       <div class="transparency__card">
         <div class="transparency__head">
@@ -475,8 +462,8 @@
         <p class="transparency__blurb">Archival exchange formats compatible with GAMS, Transkribus, eScriptorium, OCR-D.</p>
         <ul class="transparency__list">
           <li><a href="https://github.com/chpollin/szd-htr-ocr-pipeline/tree/main/results" target="_blank" rel="noopener"><code>results/</code></a> <span class="transparency__note">Page-JSON v0.2 per object</span></li>
-          <li><a href="#knowledge/architecture">METS/MODS + PAGE-XML architecture</a></li>
-          <li><a href="#knowledge/page-json-architecture">Page-JSON v0.2 interchange format</a></li>
+          <li><a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/architecture.md" target="_blank" rel="noopener">METS/MODS + PAGE-XML architecture</a></li>
+          <li><a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/page-json-architecture.md" target="_blank" rel="noopener">Page-JSON v0.2 interchange format</a></li>
           <li><a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/results/README.md" target="_blank" rel="noopener">Result file documentation</a></li>
         </ul>
       </div>
@@ -535,7 +522,7 @@
           <code>[Marginalie:]</code> ans Seitenende setzen.</li>
       <li><strong>§ Richtlinien</strong> — die Editionsrichtlinien neben dem Text (<kbd>G</kbd>):
           Streichungen, Schwelle <code>[?]</code> gegen <code>[...]</code>, Einfügungen, Randbemerkungen.
-          Vollständig im <a href="#knowledge/transcription-guidelines">Annotationsprotokoll</a>.</li>
+          Vollständig im <a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/transcription-guidelines.md" target="_blank" rel="noopener">Annotationsprotokoll</a>.</li>
       <li><strong>Speichern</strong> — schreibt direkt ins Pipeline-JSON (<kbd>Ctrl</kbd>+<kbd>S</kbd>). Der Originaltext wird in <code>edit_history</code> aufbewahrt.</li>
       <li><strong>Seite</strong> — aktuelle Seite auf Original zur&uuml;cksetzen</li>
       <li><strong>Alles verwerfen</strong> — alle &Auml;nderungen am Objekt l&ouml;schen</li>

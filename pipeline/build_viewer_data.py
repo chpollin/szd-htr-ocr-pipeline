@@ -1,11 +1,9 @@
-"""Build catalog.json + data/{collection}.json + data/knowledge.json from enriched result files."""
+"""Build catalog.json + data/{collection}.json + data/about.json from enriched result files and README.md."""
 
 import json
 import re
-from datetime import datetime, timezone
 
 import markdown
-import yaml
 
 from config import (
     COLLECTION_LABELS, COLLECTIONS, DATA_DIR as TEI_DIR, GROUP_LABELS,
@@ -17,6 +15,7 @@ DOCS_DIR = PROJECT_ROOT / "docs"
 CATALOG_PATH = DOCS_DIR / "catalog.json"
 DATA_DIR = DOCS_DIR / "data"
 GAMS_BASE = "https://gams.uni-graz.at/"
+REPO_BLOB = "https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/"
 
 
 def load_consensus(result_file) -> dict | None:
@@ -417,202 +416,24 @@ def build():
     print(f"Gesamt: {len(objects)} Objekte, {len(collections)} Sammlungen, {len(gt_objects)} GT-Drafts")
 
 
-def parse_frontmatter(text: str) -> tuple[dict, str]:
-    """Split YAML frontmatter from markdown body."""
-    if not text.startswith("---"):
-        return {}, text
-    end = text.find("---", 3)
-    if end == -1:
-        return {}, text
-    fm_raw = text[3:end].strip()
-    body = text[end + 3:].strip()
-    try:
-        fm = yaml.safe_load(fm_raw) or {}
-    except yaml.YAMLError:
-        fm = {}
-    return fm, body
+def build_about(readme_path=None, out_path=None):
+    """Build docs/data/about.json from README.md.
 
-
-def parse_index_sections(body: str) -> list[dict]:
-    """Group the document slugs of INDEX.md by their nearest heading.
-
-    Only wikilinks in table rows count as documents, so reading paths and term
-    definitions further down the index can link freely without becoming
-    navigation sections. A slug keeps the first section it appears in.
+    knowledge/ stays out of the published viewer; repository files are linked on GitHub.
     """
-    sections = []
-    seen = set()
-    current_label = None
-    current_slugs = []
-
-    for line in body.splitlines():
-        line = line.strip()
-        heading = re.match(r"^#{2,3} (.+)$", line)
-        if heading:
-            if current_label and current_slugs:
-                sections.append({"label": current_label, "slugs": current_slugs})
-            current_label = heading.group(1).strip()
-            current_slugs = []
-            continue
-        if not line.startswith("|") or not current_label:
-            continue
-        for slug in re.findall(r"\[\[(.+?)\]\]", line):
-            if slug not in seen:
-                seen.add(slug)
-                current_slugs.append(slug)
-
-    if current_label and current_slugs:
-        sections.append({"label": current_label, "slugs": current_slugs})
-
-    return sections
-
-
-def _is_index(slug: str) -> bool:
-    return slug.lower() == "index"
-
-
-def collect_titles_and_aliases(knowledge_dir) -> tuple[dict, dict]:
-    """Map each document slug to its title, and each former slug to its current one.
-
-    A renamed document lists its former slugs under ``aliases:``. The alias
-    table keeps old wikilinks and bookmarked ``#knowledge/<old-slug>`` URLs
-    working. Aliases that collide with a live slug, or that belong to the
-    index, are ignored, because a live document always wins.
-    """
-    title_map = {}
-    declared = {}
-    for md_file in sorted(knowledge_dir.glob("*.md")):
-        slug = md_file.stem
-        if _is_index(slug):
-            continue
-        fm, _ = parse_frontmatter(md_file.read_text(encoding="utf-8"))
-        title_map[slug] = fm.get("title", slug)
-        aliases = fm.get("aliases") or []
-        if isinstance(aliases, str):
-            aliases = [aliases]
-        for alias in aliases:
-            declared.setdefault(str(alias), slug)
-    alias_map = {old: new for old, new in declared.items() if old not in title_map}
-    return title_map, alias_map
-
-
-def build_knowledge(knowledge_dir=None, out_path=None):
-    """Build docs/data/knowledge.json from knowledge/*.md + README.md."""
-    knowledge_dir = knowledge_dir or PROJECT_ROOT / "knowledge"
-    out_path = out_path or DATA_DIR / "knowledge.json"
-    if not knowledge_dir.exists():
-        print("  Knowledge-Verzeichnis nicht gefunden, ueberspringe.")
-        return
-
-    md_extensions = ["tables", "fenced_code", "toc"]
-    md_converter = markdown.Markdown(extensions=md_extensions)
-
-    # First pass: titles for wikilink labels, aliases for renamed documents
-    title_map, alias_map = collect_titles_and_aliases(knowledge_dir)
-
-    # INDEX.md carries the section structure; it is not rendered as a document
-    index_file = next(
-        (f for f in sorted(knowledge_dir.glob("*.md")) if _is_index(f.stem)), None
+    readme_path = readme_path or PROJECT_ROOT / "README.md"
+    out_path = out_path or DATA_DIR / "about.json"
+    html = markdown.markdown(
+        readme_path.read_text(encoding="utf-8"), extensions=["tables", "fenced_code", "toc"]
     )
-    sections = []
-    if index_file:
-        _, index_body = parse_frontmatter(index_file.read_text(encoding="utf-8"))
-        sections = parse_index_sections(index_body)
-        placed = set()
-        for sec in sections:
-            current = [alias_map.get(s, s) for s in sec["slugs"]]
-            sec["slugs"] = [s for s in dict.fromkeys(current) if s not in placed]
-            placed.update(sec["slugs"])
-        sections = [sec for sec in sections if sec["slugs"]]
-
-    # Second pass: convert each document
-    docs = {}
-    for md_file in sorted(knowledge_dir.glob("*.md")):
-        slug = md_file.stem
-        if _is_index(slug):
-            continue
-
-        raw = md_file.read_text(encoding="utf-8")
-        fm, body = parse_frontmatter(raw)
-
-        # Resolve wiki-links: [[slug]] -> <a href="#knowledge/slug">title</a>
-        def resolve_wikilink(m):
-            target = alias_map.get(m.group(1), m.group(1))
-            if _is_index(target):
-                return '<a href="#knowledge" class="knowledge__wikilink">Index</a>'
-            title = title_map.get(target, target)
-            return f'<a href="#knowledge/{target}" class="knowledge__wikilink">{title}</a>'
-
-        body = re.sub(r"\[\[(.+?)\]\]", resolve_wikilink, body)
-
-        # Convert markdown to HTML
-        md_converter.reset()
-        html = md_converter.convert(body)
-
-        # Extract headings from TOC extension
-        headings = []
-        if hasattr(md_converter, "toc_tokens"):
-            def extract_headings(tokens, result):
-                for tok in tokens:
-                    result.append({
-                        "level": tok.get("level", 2),
-                        "id": tok.get("id", ""),
-                        "text": tok.get("name", ""),
-                    })
-                    if tok.get("children"):
-                        extract_headings(tok["children"], result)
-            extract_headings(md_converter.toc_tokens, headings)
-
-        # Parse related links from frontmatter
-        related = []
-        for r in fm.get("related", []) or []:
-            m_rel = re.search(r"\[\[(.+?)\]\]", str(r))
-            if m_rel:
-                related.append(alias_map.get(m_rel.group(1), m_rel.group(1)))
-
-        # Word count
-        words = len(re.findall(r"\w+", body))
-
-        docs[slug] = {
-            "slug": slug,
-            "title": fm.get("title", slug),
-            "type": fm.get("type", ""),
-            "status": fm.get("status", ""),
-            "tags": fm.get("tags", []),
-            "created": str(fm.get("created", "")),
-            "updated": str(fm.get("updated", "")),
-            "related": related,
-            "html": html,
-            "headings": headings,
-            "wordCount": words,
-        }
-
-    # README.md -> About page
-    readme_file = PROJECT_ROOT / "README.md"
-    about = {"html": "", "title": "SZD-HTR-OCR-Pipeline"}
-    if readme_file.exists():
-        readme_raw = readme_file.read_text(encoding="utf-8")
-        md_converter.reset()
-        about_html = md_converter.convert(readme_raw)
-        about["html"] = about_html
-
-    knowledge_json = {
-        "meta": {
-            "built_at": datetime.now(timezone.utc).isoformat(),
-            "count": len(docs),
-        },
-        "sections": sections,
-        "aliases": alias_map,
-        "docs": docs,
-        "about": about,
-    }
-
+    html = re.sub(r'href="#', f'href="{REPO_BLOB}README.md#', html)
+    html = re.sub(r'href="(?![a-z]+:)', f'href="{REPO_BLOB}', html)
     out_path.write_text(
-        json.dumps(knowledge_json, ensure_ascii=False, indent=2), encoding="utf-8"
+        json.dumps({"html": html}, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    print(f"  Knowledge Vault: {out_path} ({len(docs)} Dokumente)")
+    print(f"  Projektseite: {out_path}")
 
 
 if __name__ == "__main__":
     build()
-    build_knowledge()
+    build_about()
