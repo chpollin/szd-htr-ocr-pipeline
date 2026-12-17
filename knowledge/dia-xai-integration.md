@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-integration"
 status: active
 created: 2026-04-01
-updated: 2026-12-12
+updated: 2026-12-17
 authors: [Christopher Pollin]
 type: concept
 related:
@@ -34,11 +34,9 @@ In DIA-XAI (PLUS Early Career Grant, April 2026 bis April 2027) untersuchen wir 
 
 ## 2. Die Pipeline in der Antragsfassung vom Juli 2026
 
-Der Antragstext fuehrt das Repository in §4 als laufende Vorarbeit. Die Beschreibung lautet im Original:
+Die Antragsfassung nennt die Pipeline als laufende Vorarbeit. Für den Antrag ist sie relevant, weil sie an einem ganzen Nachlassbestand zeigt, wie sich unterschiedliche Prüfstände festhalten lassen. Sie schreibt zeilenbasierte Transkriptionen als Page-JSON, aus denen TEI erzeugt werden kann. Vier Vertrauensstufen unterscheiden, wer einen Text geprüft hat. Bei einer Korrektur bleibt die maschinelle Fassung erhalten, und die Prüfstände werden nicht mit Konfidenz oder Signalen zu einem Wert verrechnet.
 
-> Pipeline producing line-based TEI or Page-JSON, editor role; a four-tier trust model from checked ground truth to needs-checking implements graded verification provenance with editing history, preserves machine-generated states in an edit history when humans correct them, and refuses to collapse these statuses into a single confidence value. It is the project's operational proof that differentiated checking states can be carried through a production-scale workflow. Running.
-
-Diese Beschreibung ist gegen den Code pruefbar und wurde am 2026-07-30 geprueft. Die Belegstellen stehen in §3. Wer den Antrag begutachtet, findet die Behauptung im Repository an drei Orten bestaetigt, in der Tabelle **Trust tiers** in `README.md`, in `pipeline/serve.py` und in den Testfaellen unter `tests/test_trust_tiers.py`.
+Diese Eigenschaften wurden am 2026-07-30 gegen den Code geprüft. Sie sind in der Tabelle „Trust tiers“ in `README.md`, in `pipeline/serve.py` und in den Testfällen unter `tests/test_trust_tiers.py` nachvollziehbar, die Einzelheiten stehen in §3. Der Wortlaut des Antrags steht nicht in diesem Repository.
 
 ## 3. Die vier Vertrauensstufen als Provenienzansatz (WP1)
 

@@ -37,6 +37,7 @@ related:
 - Anlass. Kuration vor dem Push der seit dem 11. Dezember lokalen Commits.
 - Entschieden. Die Webansicht zeigt nur noch die README als Projektseite, weil Arbeitsstände und interne Notizen nicht als Webseiten ausgeliefert werden sollen. Die Dokumente bleiben im öffentlichen Repository lesbar und sind dort verlinkt.
 - Geändert. [[transcription-verification]] enthält nur noch Verfahren, [[evaluation-results]] die Ergebnisse mit §9 und §10, [[tei-working-edition]] die TEI-Arbeitsfassung. Frühere Journaleinträge nennen für alle drei noch das alte Dokument. [[plan]] führt nur offene Aufgaben. `build_about()` ersetzt `build_knowledge()`, `docs/data/about.json` ersetzt `knowledge.json`.
+- Entschieden. Die wörtliche Antragspassage in [[dia-xai-integration]] §2 ist nach Entscheidung der Projektleitung durch eine eigene Beschreibung ersetzt.
 
 ### 2026-12-17 Reichweite der menschlichen Prüfungen ausgewertet
 
