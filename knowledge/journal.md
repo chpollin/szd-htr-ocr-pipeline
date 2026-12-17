@@ -15,7 +15,7 @@ template:
 status: active
 language: de
 created: 2026-03-30
-updated: 2026-12-16
+updated: 2026-12-17
 authors: [Christopher Pollin]
 related:
   - "[[plan]]"
@@ -31,6 +31,14 @@ related:
 - Katalogredaktion. Bei 878, 883 und 1757 die abweichenden Verweise auf den Aufbewahrungsort anhand von `authority-check-v2.json` und SZDSTA.1 prüfen. Für die Bildpositionen gilt die Bildlektüre ab candidate-v7. Die Zuordnung von SZDAUT bleibt offen. Die gemeinsame Edition braucht noch das verbindliche Projektprofil und eine fachliche Prüfung der einzelnen Stücke.
 
 ## Einträge
+
+### 2026-12-17 Neulauf zurückgestellt, Reichweite der CER geklärt
+
+- Anlass. Die Projektleitung fragte nach Umfang und Modell eines Neulaufs und danach, ob es eine echte CER gibt.
+- Befund. Eine unabhängige CER gibt es nicht. Alle 18 GT-Entwürfe tragen `expert_verified=false`. `report_cer_confirmed.py` ergibt am heutigen Stand 0,64 Prozent über 63 menschlich bestätigte Objekte, Korrespondenzen 2,27 Prozent. Die Prüfenden sahen die Modellfassung vor dem Bild, die Auswahl ist keine Stichprobe, und übersehene Modellfehler zählen als richtig. Vermutlich liegt die tatsächliche Fehlerrate deshalb höher.
+- Befund zum Neulauf. Die Nachzählung ergibt mehr ungelesene Scans als im Plan stand. Das bisherige Transkriptionsmodell ist nach der Anbieterdokumentation (https://aistudio.google.com/docs/deprecations, Zugriff 2026-12-17) abgeschaltet.
+- Entschieden. Der Neulauf ist zurückgestellt. `gemini-4-hydrogen` ist als Modell vorgeschlagen, die Wahl fällt erst vor einem Lauf.
+- Geändert. [[plan]], [[journal]], `docs/data/knowledge.json`.
 
 ### 2026-12-16 Offline-Bugfix-Paket: API-Fehlerklassifikation, Seitenadressierung und Review-Schutz
 

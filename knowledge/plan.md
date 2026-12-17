@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-plan"
 status: active
 created: 2026-03-30
-updated: 2026-12-16
+updated: 2026-12-17
 language: de
 authors: [Christopher Pollin]
 type: plan
@@ -94,7 +94,16 @@ Der Plan führt die angenommene Zukunftsarbeit der Pipeline in Phasen, vom laufe
 - [x] Seiten-Bild-Synchronisation: `_fill_missing_pages()` fuer VLM-Luecken (41 Objekte backfilled)
 - [~] Alle Sammlungen transkribieren. Lebensdokumente 100%, Korrespondenzen 100%. Fortschritt → `--dry-run`.
 - [x] **Salvage der Totalausfaelle** (2026-09-25): Parser-Stufe 6 uebernimmt die vollstaendigen Seiten vor einer Wiederholungsschleife, `salvage_raw_results.py` hat 18 der 34 Objekte teilweise gerettet (300 Seiten, 187 mit Text). `quality_signals` v1.7: `transcription_status` complete/partial/failed als eigene Review-Gruende im Katalog; ungelesene Scans gelten nicht mehr als Leerseite
-- [ ] **Neulauf der unvollstaendigen Transkriptionen** (braucht API-Key + Backup) — 16 `transcription_failed` + 51 `transcription_partial` mit zusammen 1.675 ungelesenen Scans. Liste: Katalog-Filter "Transkription unvollstaendig/fehlgeschlagen" oder `quality_report.py`. `--force` laesst das ganze Objekt neu laufen; bei grossen Objekten kleineres `--chunk-size`. Befund → `reports/pipeline-totalausfaelle.md`.
+- [ ] **Neulauf der unvollstaendigen Transkriptionen, zurueckgestellt** (Projektleitung 2026-12-17, nicht dringend).
+      Nachzaehlung am Dateistand vom 2026-12-17: In denselben 67 Objekten sind 1.784 an das Modell
+      uebergebene Scans ungelesen, davon 1.315 Handschrift. Die 1.675 unten sind ueberholt. Bei den
+      fuenf Objekten mit Bildluecken kommen Scans hinzu, die nie uebergeben wurden; ihre heutige
+      Verfuegbarkeit ist vor einem Lauf zu pruefen. Leerseiten und im Dezember nachgelesene Seiten
+      (candidate-v13) vorher abziehen. Das bisherige Modell `gemini-3.1-flash-lite-preview` ist seit
+      2026-05-25 abgeschaltet, `HTR_MODEL` muss vor jedem Lauf umgestellt werden. Vorgeschlagen,
+      nicht entschieden: `gemini-4-hydrogen`, zuvor ein Test an den 20 Seiten des
+      A/B/C-Experiments gegen `gemini-4-carbon`. Ein Beleg fuer historische Handschrift fehlt
+      fuer beide Modelle. Frueherer Stand (braucht API-Key + Backup) — 16 `transcription_failed` + 51 `transcription_partial` mit zusammen 1.675 ungelesenen Scans. Liste: Katalog-Filter "Transkription unvollstaendig/fehlgeschlagen" oder `quality_report.py`. `--force` laesst das ganze Objekt neu laufen; bei grossen Objekten kleineres `--chunk-size`. Befund → `reports/pipeline-totalausfaelle.md`.
       Stand 2026-11-10 ([[journal]]): Der Inhaltsscan aller Ergebnisdateien bestaetigt genau diese
       Objekte, keines mit Review-Status. Ein Neulauf scheiterte, weil der Schluessel in `.env` von der
       API mit 401 abgewiesen wird; neuer Schluessel ist Voraussetzung. Grundlast bei `--chunk-size 20`
@@ -224,7 +233,7 @@ Die Entscheidungen liegen bei der Projektleitung, zum Teil gemeinsam mit der Pro
 - Neuberechnung der Signale nach Korrekturen oder ihr bewusstes Einfrieren als Stand der Maschinenfassung.
 - Empfehlung aus dem A/B/C-Experiment (Basismodell für Handschrift, `uncertain_words`).
 - Label-Vokabular und Kompetenzgrundlage einer Freigabe ([[governance]] §5–6, [[review-findings]] B-08).
-- Normalisierungsprofil, Aggregation und blind transkribierte Vergleichsmenge der CER, nach dem Entwurf in [[transcription-verification]], Abschnitt Normalisierungsprofil und Aggregation der CER (Entwurf). Beide Berichtsskripte verwenden bereits die Summe der Referenzzeichen als Nenner.
+- Normalisierungsprofil, Aggregation und blind transkribierte Vergleichsmenge der CER, nach dem Entwurf in [[transcription-verification]], Abschnitt Normalisierungsprofil und Aggregation der CER (Entwurf). Beide Berichtsskripte verwenden bereits die Summe der Referenzzeichen als Nenner. Solange die blind transkribierte Menge fehlt, gibt es keine unabhängige CER. `report_cer_confirmed.py` misst nur, wie viel Menschen an der vorgelegten Modellfassung geändert haben.
 - Einführung eines getrennten `source_check_status` neben `review.status` für neue Review-Artefakte ([[specification]], Review-Modell).
 
 Neuläufe und Neuexporte brauchen API-Key und lokales Bild-Backup; ohne Backup fällt unter anderem `rights` aus `metadata.json` still weg. Die teiCrafter-Aufgaben liegen im teiCrafter-Repository. Phase 6 hängt am Start des DIA-XAI-Pilotprojekts ([[dia-xai-integration]]).
