@@ -36,13 +36,13 @@ related:
 
 - Anlass. Die Projektleitung fragte, was die Projekt-Reviewer:in bearbeitet hat und ob daraus eine CER folgt.
 - Befund. Die Korrekturrate über ihre Objekte ist durch unveränderte Drucke nach unten und bei den Masereel-Briefen durch nachgetragene Stempel nach oben verschoben. Für Zweigs Handschrift benennt sie selbst Lesegrenzen.
-- Entschieden. Eine blinde Vergleichstranskription von 10 bis 15 Seiten in Zweigs Handschrift war zunächst vorgesehen und wurde am selben Tag verworfen, weil dafür niemand zur Verfügung steht. Das Projekt berichtet Korrekturraten und keine unabhängige CER.
+- Entschieden. Eine blinde Vergleichstranskription von 10 bis 15 Seiten in Zweigs Handschrift war zunächst vorgesehen und wurde am selben Tag verworfen, weil dafür niemand zur Verfügung steht. Berichtet wird die CER gegen die menschlich korrigierte Referenz der Projekt-Reviewer:in, als vermutliche Untergrenze.
 - Geändert. [[transcription-verification]] (neuer Abschnitt), [[governance]] §6, [[specification]], [[plan]], README.
 
 ### 2026-12-17 Neulauf zurückgestellt, Reichweite der CER geklärt
 
 - Anlass. Die Projektleitung fragte nach Umfang und Modell eines Neulaufs und danach, ob es eine echte CER gibt.
-- Befund. Eine unabhängige CER gibt es nicht. Alle 18 GT-Entwürfe tragen `expert_verified=false`. `report_cer_confirmed.py` ergibt am heutigen Stand 0,64 Prozent über 63 menschlich bestätigte Objekte, Korrespondenzen 2,27 Prozent. Die Prüfenden sahen die Modellfassung vor dem Bild, die Auswahl ist keine Stichprobe, und übersehene Modellfehler zählen als richtig. Vermutlich liegt die tatsächliche Fehlerrate deshalb höher.
+- Befund. Eine CER gibt es gegen menschlich korrigierte Texte, eine davon unabhängige nicht. Alle 18 GT-Entwürfe tragen `expert_verified=false`. `report_cer_confirmed.py` ergibt am heutigen Stand 0,64 Prozent über 63 menschlich bestätigte Objekte, Korrespondenzen 2,27 Prozent. Die Prüfenden sahen die Modellfassung vor dem Bild, die Auswahl ist keine Stichprobe, und übersehene Modellfehler zählen als richtig. Vermutlich liegt die tatsächliche Fehlerrate deshalb höher.
 - Befund zum Neulauf. Die Nachzählung ergibt mehr ungelesene Scans als im Plan stand. Das bisherige Transkriptionsmodell ist nach der Anbieterdokumentation (https://aistudio.google.com/docs/deprecations, Zugriff 2026-12-17) abgeschaltet.
 - Entschieden. Der Neulauf ist zurückgestellt. `gemini-4-hydrogen` ist als Modell vorgeschlagen, die Wahl fällt erst vor einem Lauf.
 - Geändert. [[plan]], [[journal]], `docs/data/knowledge.json`.

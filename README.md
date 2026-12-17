@@ -176,7 +176,7 @@ Checking is layered. Verification runs automated tests on schema, trust-tier tra
 ## Limits
 
 - Transcription runs on a proprietary preview model behind a paid API, and its output varies between runs at the configured temperature (`knowledge/transcription-verification.md`, section 4.3). Re-running the pipeline does not reproduce the stored results. The committed result files, including the raw model output, are the record.
-- Human-verified reference text is scarce. Only part of the ground-truth drafts has been reviewed, so error rates rest on a small human-checked base and on agent checks, which are a model checking a model. The reviewers corrected the model output while seeing it, so these figures are correction rates. An independently measured character error rate does not exist yet. Current tier counts are in `docs/catalog.json`.
+- Human-verified reference text is scarce. Only part of the ground-truth drafts has been reviewed, so error rates rest on a small human-checked base and on agent checks, which are a model checking a model. The reviewers corrected the model output while seeing it, so a character error rate against their text is probably a lower bound. Current tier counts are in `docs/catalog.json`.
 - The model's self-assessed confidence does not discriminate reliably, and recurring error types (Kurrent letter confusions, invented words instead of `[?]`, tabular linearisation, repetition loops) are described in `knowledge/transcription-verification.md` §2 and §9.
 - Open work, among it rerunning incomplete transcriptions and calibrating the quality signals against ground truth, is tracked in [`knowledge/plan.md`](knowledge/plan.md).
 

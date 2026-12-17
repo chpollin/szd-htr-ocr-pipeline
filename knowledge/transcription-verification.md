@@ -675,11 +675,11 @@ Die Projekt-Reviewer:in hat 42 Objekte am Faksimile geprüft und freigegeben, n�
 | Zweigs Briefe an Lotte Altmann (3255, 3256) | 1,0 % | Korrigierte Lesungen, einzelne Stellen mit `[?]` offen |
 | Briefe Rollands an Zweig (1268, 1269, 1270) | 1,0 % | Fast vollständig ein ergänzter Poststempel |
 
-Aus diesen Werten folgt keine unabhängige Erkennungsrate. Die Prüfende hatte die Modellfassung vor sich, die Auswahl folgt editorischen Prioritäten, und übersehene Lesefehler zählen als richtig. Die Rate vermischt außerdem Lesefehler mit Auslassungen wie Stempeln und Briefköpfen. Die Prompt-Gruppe bezeichnet auch nicht verlässlich die Schrift, denn die drei genannten Drucke stehen in der Gruppe `handschrift`.
+Für Zweigs Handschrift liegen damit acht von der Projekt-Reviewer:in geprüfte Briefe vor. Die CER der Modellfassung gegen ihren geprüften Text beträgt 2,6 %, ohne die drei nachgetragenen Sammlerstempel 1,7 %. Das ist eine CER gegen eine menschlich korrigierte Referenz. Sie ist vermutlich eine Untergrenze, denn die Prüfende hatte die Modellfassung vor sich, die Auswahl folgt editorischen Prioritäten, und übersehene Lesefehler zählen als richtig. Die Rate vermischt außerdem Lesefehler mit Auslassungen wie Stempeln und Briefköpfen. Die Prompt-Gruppe bezeichnet auch nicht verlässlich die Schrift, denn die drei genannten Drucke stehen in der Gruppe `handschrift`.
 
-Bei Zweigs Handschrift liegt eine weitere Grenze. Die Projekt-Reviewer:in hält im [Issue zur Expertenrückfrage](https://github.com/chpollin/szd-htr-ocr-pipeline/issues/2) fest, dass sie einzelne Passagen schwer oder gar nicht lesen kann, und nennt zwei Personen, die die Hand kennen. Bei `o:szd.2215` ist der Druck freigegeben, während handschriftliche Zusätze offen sind. Der Objektstatus zeigt das nicht an.
+Bei Zweigs Handschrift liegt eine weitere Grenze. Die Projekt-Reviewer:in hält im [Issue zur Expertenrückfrage](https://github.com/chpollin/szd-htr-ocr-pipeline/issues/2) fest, dass sie einzelne Passagen schwer oder gar nicht lesen kann, und nennt zwei Personen für Rückfragen. Das betrifft einzelne Stellen und stellt ihre übrigen Prüfungen nicht in Frage. Bei `o:szd.2215` ist der Druck freigegeben, während handschriftliche Zusätze offen sind. Der Objektstatus zeigt das nicht an.
 
-Eine blinde Vergleichstranskription in Zweigs Handschrift wurde am 2026-12-17 erwogen und verworfen, weil dafür niemand mit Kenntnis der Hand zur Verfügung steht. Bis sich das ändert, berichtet das Projekt Korrekturraten und weist sie als solche aus. Eine unabhängige CER für Zweigs Handschrift wird nicht angegeben.
+Eine zusätzliche blinde Vergleichstranskription wurde am 2026-12-17 erwogen und verworfen, weil dafür niemand zur Verfügung steht. Berichtet wird die CER gegen die menschlich korrigierte Referenz, mit Umfang, Auswahl und dem Hinweis, dass die Prüfung an der Modellfassung erfolgte.
 
 ## Normalisierungsprofil und Aggregation der CER (Entwurf)
 
