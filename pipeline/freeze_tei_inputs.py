@@ -11,7 +11,7 @@ OUT = HOME / "szd-tei-review-20261212"
 BASE = HOME / "edition-corpus-2026-12-12/szd-2"
 CAT = HOME / "SZD-split"
 EDITOR = HOME / "szd-teiCrafter"
-RNG = EDITOR / "docs/schemas/tei-p5-4.11.0/tei_all.rng"
+RNG = EDITOR / "docs/core/schemas/tei-p5-4.11.0/tei_all.rng"
 SCANS = HOME.parent / "PROJECTS/szd-backup/data"
 
 

@@ -4,10 +4,11 @@ import { resolve, extname, sep } from "node:path";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { chromium } from "../../szd-teiCrafter/test/node_modules/playwright/index.mjs";
-import { referenceProblems } from "../../szd-teiCrafter/docs/js/tei.js";
-import { openSpots, storedStatus } from "../../szd-teiCrafter/docs/js/state.js";
-import { openWorkFor } from "../../szd-teiCrafter/docs/js/source.js";
-import { loadActions } from "../../szd-teiCrafter/docs/js/actions.js";
+import { referenceProblems } from "../../szd-teiCrafter/docs/core/js/tei.js";
+import { openSpots, storedStatus } from "../../szd-teiCrafter/docs/core/js/state.js";
+import { openWorkFor } from "../../szd-teiCrafter/docs/core/js/openwork.js";
+import edition from "../../szd-teiCrafter/docs/edition/edition.js";
+import { loadActions } from "../../szd-teiCrafter/docs/core/js/actions.js";
 
 const base = resolve(import.meta.dirname, "../../szd-teiCrafter/docs");
 const folder = resolve(process.argv[2]);
@@ -21,7 +22,7 @@ const origin = "http://127.0.0.1:48923";
 const labels = { altmann: "Altmann", korrespondenzen: "Korrespondenzen", aufsatzablage: "Aufsatzablage", lebensdokumente: "Lebensdokumente", werke: "Werke" };
 const collections = Object.entries(labels).map(([key,label]) => ({key,label,documents:[]}));
 const data = new Map();
-const work = openWorkFor(loadActions(JSON.parse(read(resolve(base,"data/actions.json")))));
+const work = openWorkFor(loadActions(JSON.parse(read(resolve(base,"edition/actions.json")))), edition.openWork);
 const results = { objects: {}, browser: {} };
 for (const [id,row] of Object.entries(rows)) {
   assert.match(id,/^o_szd\.\d+$/);
@@ -44,7 +45,9 @@ assert.ok(referenceProblems(control.replace('facs="#surf_1"','facs="#surf_999999
 const browser = await chromium.launch({headless:!process.argv.includes("--interactive")});
 try {
   const ctx=await browser.newContext({acceptDownloads:true,serviceWorkers:"block"});
-  await ctx.addInitScript(()=>{delete window.showSaveFilePicker;delete window.showOpenFilePicker;});
+  await ctx.addInitScript(()=>{delete window.showSaveFilePicker;delete window.showOpenFilePicker;
+    // The first save would ask for the code of the editor; declined, it only exports.
+    sessionStorage.setItem("teicrafter-szd:pseudonym-declined", "1");});
   await ctx.route("**/*",route=>{
     const url=new URL(route.request().url());
     const p=url.pathname;
@@ -62,15 +65,15 @@ try {
       assert.match(image,/\.(jpe?g|png)$/i);
       return route.fulfill({path:image});
     }
-    if(p==="/js/source.js"){
-      const body=read(resolve(base,"js/source.js"),"utf8")
+    if(p==="/edition/edition.js"){
+      const body=read(resolve(base,"edition/edition.js"),"utf8")
         .replace(/return .https:\/\/gams.*getManifest.;/,'return location.origin+"/local/"+id;')
         .replace("collections: [",'collections: [{key:"altmann",label:"Altmann",description:"Altmann"},');
       assert.ok(body.includes('location.origin+"/local/"'));
       return route.fulfill({contentType:"text/javascript",body});
     }
     const file=resolve(base,p==="/"?"index.html":p.slice(1));
-    if(!file.startsWith(base+sep)||!/^\/(?:$|(?:js|css|schemas|vendor|data)\/)/.test(p)||extname(file)===".xml") return route.fulfill({status:404});
+    if(!file.startsWith(base+sep)||!/^\/(?:$|(?:core|edition|data)\/)/.test(p)||extname(file)===".xml") return route.fulfill({status:404});
     return route.fulfill({path:file});
   });
   const page=await ctx.newPage();
@@ -101,10 +104,15 @@ try {
       const exported=read(await download.path(),"utf8");
       assert.ok(exported===xml+" ",id+" unexpected byte change "+exported.length+" vs "+xml.length);
       await page.goto(origin+"/");
+      await page.waitForFunction(()=>"started" in document.documentElement.dataset);
       await page.setInputFiles("#tei-file",{name:id+".tei.xml",mimeType:"application/xml",buffer:Buffer.from(exported)});
       await page.locator(".cm-content").waitFor();
+      // The editor writes no file without a change, so the added space is taken away again.
+      await page.locator(".cm-content").click();
+      await page.keyboard.press("Control+End");
+      await page.keyboard.press("Backspace");
       const [again]=await Promise.all([page.waitForEvent("download"),page.click("#tei-save")]);
-      assert.equal(sha(read(await again.path())),sha(exported));
+      assert.equal(sha(read(await again.path(),"utf8")),sha(xml));
       results.browser[id]={export:sha(exported),scanRequests:images.slice(0,2).filter(Boolean).length};
       console.log(id,"ok");
     }
