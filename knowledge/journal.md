@@ -32,6 +32,12 @@ related:
 
 ## Einträge
 
+### 2026-12-17 Konvertervertrag aus teiCrafter übernommen
+
+- Anlass. teiCrafter ist seit Version 0.2.0 ein Editorkern und räumt die Dokumente der früheren Anwendung auf. Der Vertrag für `export_tei.py` lag noch dort.
+- Geändert. [[converter-reference]] liegt jetzt hier, inhaltlich unverändert. [[teicrafter-integration]], `export_tei.py` und der Index verweisen darauf. `check_review_editor.mjs` und `freeze_tei_inputs.py` lesen den Editor unter seinen neuen Pfaden `docs/core/` und `docs/edition/`.
+- Beleg. `test_export_tei.py` bestanden, die Browserprüfung an candidate-v12 lief durch alle ausgewählten Stücke.
+
 ### 2026-12-17 Wissensbasis geteilt und aus der Webansicht genommen
 
 - Anlass. Kuration vor dem Push der seit dem 11. Dezember lokalen Commits.

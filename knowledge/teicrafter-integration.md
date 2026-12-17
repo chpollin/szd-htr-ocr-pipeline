@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-integration"
 status: active
 created: 2026-06-08
-updated: 2026-06-08
+updated: 2026-12-17
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 4.8)
 type: spec
@@ -37,8 +37,8 @@ Kein LLM, kein API-Call — die Transkription steht bereits in `pages[].text`, h
 wird nur deterministisch umgeformt.
 
 > **Verbindlicher Kontrakt (Quelle der Wahrheit):**
-> `teiCrafter/knowledge/converter-reference.md` (Vollspec) und der lauffaehige
-> Referenz-Prototyp `teiCrafter/test/tools/szd-pagejson-to-tei.mjs`.
+> [[converter-reference]] (Vollspec). Der Referenz-Prototyp `szd-pagejson-to-tei.mjs`
+> liegt in der Git-Geschichte von teiCrafter, zuletzt im Commit `0c0922a`.
 > `export_tei.py` ist ein **faithful Port** dieses Prototyps und erzeugt
 > **bit-fuer-bit dieselbe Ausgabe**. Der Kontrakt ist auf `status: active` gehoben
 > (Realitaetsabgleich gegen reale Objekte, siehe §6).

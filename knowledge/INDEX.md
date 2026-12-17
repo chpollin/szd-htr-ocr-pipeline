@@ -65,6 +65,7 @@ Einstieg in die Wissensbasis der SZD OCR/HTR Pipeline für einen Coding-Agenten 
 | Pfad | Funktion | Routing Question | Aktualisierung |
 |---|---|---|---|
 | [[teicrafter-integration]] | Integration | Wie wird Page-JSON deterministisch zu teiCrafter-ladbarem TEI mit Marker-Anreicherung? | bei Änderung des Konverters oder der teiCrafter-Seite |
+| [[converter-reference]] | Reference | Welche Regel bildet welches Feld der Page-JSON auf welches TEI-Element ab (englischer Vertrag, aus teiCrafter übernommen)? | bei Änderung der Abbildung |
 | [[dia-xai-integration]] | Integration | In welchem Verhältnis steht die Pipeline zum DIA-XAI-Pilotprojekt und zum Verifikationsantrag? | bei Änderung des Antrags- oder Pilotstands |
 
 ### Prozess

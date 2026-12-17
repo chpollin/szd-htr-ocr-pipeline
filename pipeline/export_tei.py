@@ -6,7 +6,7 @@ Erzeugt dieselbe Ausgabe wie der Prototyp; dokumentierte Pruefbereiche
 koennen objektbezogen ergaenzt werden. Kein LLM, kein API-Call.
 
 Kontrakt (Quelle der Wahrheit):
-  teiCrafter/knowledge/converter-reference.md
+  knowledge/converter-reference.md
 Abnahme je Datei (gegen die echte teiCrafter-Engine, nicht per Behauptung):
   1. Byte-identischer Round-Trip: serialize(parseEdition(tei)) === tei
   2. Laedt line-level: profile == "line", folios == pages, cells > 0
