@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-verification"
 status: active
 created: 2026-04-01
-updated: 2026-12-12
+updated: 2026-12-17
 authors: [Christopher Pollin]
 type: concept
 related:
@@ -79,7 +79,7 @@ Ein verifiziertes Referenz-Sample dient zwei Zwecken:
 - **Fehlertypologie**: Welche Fehler macht die Pipeline? (Zeichenverwechslungen, Auslassungen, Halluzinationen, Strukturfehler)
 - **Metrische Basislinie**: Wie hoch ist die Fehlerrate, aufgeschluesselt nach Gruppe, Sprache und Schwierigkeitsgrad?
 
-Ohne Basislinie sind Optimierungen (Prompt-Tuning, Bildgroesse) nicht messbar. **Heute gilt:** Als Ground Truth zaehlen menschlich gepruefte Texte (Status Mensch-geprueft); die CER-Baseline steht in `reports/cer-baseline-report-2026-04-02.md`.
+Ohne Basislinie sind Optimierungen (Prompt-Tuning, Bildgroesse) nicht messbar. **Heute gilt:** Als Ground Truth zaehlen menschlich gepruefte Texte (Status Mensch-geprueft); die CER-Baseline steht in `reports/cer-baseline-report-2026-04-02.md`. Gemessen wird damit die Korrekturrate an der vorgelegten Modellfassung. Wie weit sie reicht, steht unter „Reichweite der menschlichen Prüfungen“.
 
 ### 1.2 Sample-Design (historische Planung)
 
@@ -661,6 +661,25 @@ Eine Vergleichsregion hat eine Objekt-ID, eine physische Scan-Nummer und eine Re
 Das Array `regions` nennt je Eintrag `object_id`, `scan`, `region_id` und `image_sha256`. Unter `spans` geben `reference`, `baseline` und `candidate` jeweils Start und exklusives Ende als nullbasierte Zeichenoffsets der unnormalisierten Texte an. Ein bewusst als fehlend beurteiltes Segment der archivierten Ausgabe oder der neuen Lesung erhält `null` und geht als Löschung ein. Ein ungelöster Fall erhält `exclude` mit `unresolved_reading`, `unresolved_alignment` oder `outside_scope` anstelle von `spans`. Die Region am Faksimile bestimmen und erst dann die drei Textintervalle zuordnen.
 
 Das Skript prüft die Orts- und Hashbindung bis zur aktuellen lokalen Bilddatei, die Verfügbarkeit der archivierten Modellfassung und überlappende Textintervalle. Es summiert die Levenshtein-Distanzen beider Fassungen über dieselben auswertbaren Regionen und teilt sie jeweils durch deren gemeinsame Referenzzeichenmenge. Der Bericht enthält Fallzahlen, Ausschlussgründe und die Anzahl verbesserter, verschlechterter und unveränderter Regionen. Ein technischer Fehler in einzelnen Regionen ergibt einen Bericht und Rückgabecode 2. Der Bericht bleibt lokal und enthält keine Lesungen. Die Referenz ist die menschlich kollationierte Modellausgabe. Die historische Identität der Bilddatei zum Zeitpunkt der archivierten HTR bleibt ungeprüft.
+
+## Reichweite der menschlichen Prüfungen
+
+Stand 2026-12-17, ausgezählt an `results/` mit `evaluate.normalize_text` und der Korrekturquelle je Seite aus `edit_history.source`.
+
+Die Projekt-Reviewer:in hat 42 Objekte am Faksimile geprüft und freigegeben, nämlich 24 Korrespondenzen, 13 Stücke der Aufsatzablage, drei Briefe aus SZ-AAL und zwei Werkstücke. Auf 48 von 178 Textseiten weicht die heutige Fassung von der Modellfassung ab. Von diesen Seiten gehen 37 auf menschliche, 5 auf agentische und 6 auf gemischte Korrekturen zurück.
+
+| Teilmenge | Änderungsrate | Einordnung |
+|---|---|---|
+| alle 42 Objekte | 0,60 % | Die Hälfte der Zeichen stammt aus drei unverändert freigegebenen Drucken (2434, 2538, 2639) |
+| Zweigs handschriftliche Briefe an Masereel (1639, 1641, 1642, 1643, 1648, 1649) | 3,8 % | Ohne die drei nachgetragenen Sammlerstempel 2,3 %. Der Rest enthält auch einen ergänzten Briefkopf |
+| Zweigs Briefe an Lotte Altmann (3255, 3256) | 1,0 % | Korrigierte Lesungen, einzelne Stellen mit `[?]` offen |
+| Briefe Rollands an Zweig (1268, 1269, 1270) | 1,0 % | Fast vollständig ein ergänzter Poststempel |
+
+Aus diesen Werten folgt keine unabhängige Erkennungsrate. Die Prüfende hatte die Modellfassung vor sich, die Auswahl folgt editorischen Prioritäten, und übersehene Lesefehler zählen als richtig. Die Rate vermischt außerdem Lesefehler mit Auslassungen wie Stempeln und Briefköpfen. Die Prompt-Gruppe bezeichnet auch nicht verlässlich die Schrift, denn die drei genannten Drucke stehen in der Gruppe `handschrift`.
+
+Bei Zweigs Handschrift liegt eine weitere Grenze. Die Projekt-Reviewer:in hält im [Issue zur Expertenrückfrage](https://github.com/chpollin/szd-htr-ocr-pipeline/issues/2) fest, dass sie einzelne Passagen schwer oder gar nicht lesen kann, und nennt zwei Personen, die die Hand kennen. Bei `o:szd.2215` ist der Druck freigegeben, während handschriftliche Zusätze offen sind. Der Objektstatus zeigt das nicht an.
+
+Vorgeschlagenes Vorgehen. Die geprüften Texte bleiben die Grundlage für Druck und Typoskript. Für Zweigs Handschrift transkribiert eine Person, die die Hand kennt, etwa 10 bis 15 Seiten allein vom Bild. Ein Teil davon sind bereits geprüfte Seiten, damit sich abschätzen lässt, wie viele Lesefehler beim Korrigieren übersehen wurden. Auswahl und beteiligte Personen sind offen.
 
 ## Normalisierungsprofil und Aggregation der CER (Entwurf)
 

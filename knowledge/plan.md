@@ -53,6 +53,12 @@ Der Plan führt die angenommene Zukunftsarbeit der Pipeline in Phasen, vom laufe
 - [x] GT-Drafts in `results/groundtruth/` — consensus_3of3 (33%), majority_2of3 (43%), pro_only (24%)
 - [x] Pilot uebersprungen — Modellkonsensus-Validierung + GT-Pipeline beantworten Pilotfragen empirisch
 - [~] **Expert-Review**: Die frühere Meldung zu 153, 137 und 194 ist in den vorliegenden GT-Entwürfen nicht belegt. Entwurfsstatus und Prüfvermerke der Primärdateien getrennt abgleichen. Siehe [[journal]] vom 12. Dezember 2026.
+- [ ] **Blind transkribierte Vergleichsseiten in Zweigs Handschrift** (2026-12-17) — etwa 10 bis 15
+      Seiten, zum Teil bereits geprueft, allein vom Bild durch eine Person, die die Hand kennt.
+      Zuerst die Seiten auswaehlen, dann Beteiligung klaeren. Grundlage →
+      [[transcription-verification]], „Reichweite der menschlichen Pruefungen"
+- [ ] **Rueckfragen an Handschriftkundige markieren** (Issue #2, 2026-10-30) — eigenes Feld neben
+      dem Review-Status, nicht umgesetzt. Entwurf → `reports/issue-expertenrueckfrage.md`
 - [ ] quality_signals-Schwellenwerte anhand GT kalibrieren
 - [ ] **Editionsrichtlinien pflegen** — das Richtlinien-Panel im Viewer zeigt §3 des
       Annotationsprotokolls. Faelle, die beim Redigieren auftauchen und dort nicht geregelt sind,

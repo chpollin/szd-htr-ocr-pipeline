@@ -32,6 +32,13 @@ related:
 
 ## Einträge
 
+### 2026-12-17 Reichweite der menschlichen Prüfungen ausgewertet
+
+- Anlass. Die Projektleitung fragte, was die Projekt-Reviewer:in bearbeitet hat und ob daraus eine CER folgt.
+- Befund. Die Korrekturrate über ihre Objekte ist durch unveränderte Drucke nach unten und bei den Masereel-Briefen durch nachgetragene Stempel nach oben verschoben. Für Zweigs Handschrift benennt sie selbst Lesegrenzen.
+- Entschieden. Die Projektleitung übernimmt die Empfehlung, die Vergleichsmenge auf 10 bis 15 Seiten in Zweigs Handschrift zu begrenzen. Auswahl und Beteiligung sind offen.
+- Geändert. [[transcription-verification]] (neuer Abschnitt), [[governance]] §6, [[specification]], [[plan]], README.
+
 ### 2026-12-17 Neulauf zurückgestellt, Reichweite der CER geklärt
 
 - Anlass. Die Projektleitung fragte nach Umfang und Modell eines Neulaufs und danach, ob es eine echte CER gibt.
