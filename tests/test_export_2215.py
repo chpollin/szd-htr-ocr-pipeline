@@ -12,6 +12,7 @@ from pytest import MonkeyPatch
 import config
 import export_page_json
 import export_tei
+from reviewer import reviewer_recorded
 
 COLLECTION = "aufsatzablage"
 MODEL = "gemini-3.1-flash-lite-preview"
@@ -89,7 +90,8 @@ def test_forced_export_replays(
                 tree = ET.fromstring(output.read_bytes())
                 assert tree.find(REVIEW_NOTE, TEI) is None
                 statement = tree.findtext(".//tei:publicationStmt/tei:p", namespaces=TEI)
-                assert f"transcription {raw['review']['status']}." in statement
+                note = "" if reviewer_recorded(raw["review"]) else ", reviewer not recorded"
+                assert f"transcription {raw['review']['status']}{note}." in statement
 
         # The existing exporter records a fresh export time on every run.
         del page_json["provenance"]["created_at"]

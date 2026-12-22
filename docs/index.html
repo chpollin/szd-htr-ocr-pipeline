@@ -158,6 +158,7 @@
     <select class="catalog__filter is-hidden" id="filterReviewStatus">
       <option value="">Alle Status</option>
       <option value="human_verified">Mensch-gepr&uuml;ft</option>
+      <option value="reviewer_unrecorded">Freigegeben, Pr&uuml;fende:r nicht festgehalten</option>
       <option value="agent_verified">Agent-gepr&uuml;ft</option>
       <option value="unchecked">Ungepr&uuml;ft</option>
       <option value="priority">Zuerst sichten</option>
@@ -538,6 +539,11 @@
           <td><strong>Mensch-gepr&uuml;ft</strong></td>
           <td>&#10003; Approve / &#9733; GT Verify</td>
           <td>Ein Mensch hat jede Seite am Faksimile gegengelesen und bei Bedarf korrigiert. Gilt im Projekt als verifiziert und als Ground Truth f&uuml;r die CER-Berechnung. Approve bedeutet verbindlich: gegengelesen, nicht nur &uuml;berflogen.</td>
+        </tr>
+        <tr>
+          <td>Freigegeben, Pr&uuml;fende:r nicht festgehalten</td>
+          <td>&mdash;</td>
+          <td>Fr&uuml;he Freigaben aus der Zeit, in der das Pr&uuml;fwerkzeug einen festen Namen einsetzte. Wer gepr&uuml;ft hat, steht nicht in den Daten. Diese Objekte z&auml;hlen nicht als Mensch-gepr&uuml;ft und gehen nicht in die CER ein, bis jemand sie unter eigenem Namen erneut freigibt.</td>
         </tr>
         <tr>
           <td>Agent-gepr&uuml;ft</td>

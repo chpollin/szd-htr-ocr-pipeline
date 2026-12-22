@@ -1,7 +1,8 @@
 """Character error rate of the raw LLM output against the texts a person confirmed.
 
 Purpose: give the one figure a reader can recompute for the objects whose review
-status was set by a person (`approved`, `gt_verified`).
+status was set by a person (`approved`, `gt_verified`). Approvals whose reviewer
+was not recorded (`reviewer_recorded: false`) are left out.
 
 Data flow: every result file under RESULTS_BASE with a human review status
 contributes all of its pages. A page that was edited keeps the raw output in
@@ -30,6 +31,7 @@ import json
 from pathlib import Path
 
 from evaluate import normalize_text
+from reviewer import reviewer_recorded
 
 SKIP_DIRS = frozenset({"groundtruth", "test"})
 SKIP_SUFFIXES = (".bak", "_consensus.json", "_layout.json", "_page.json")
@@ -83,7 +85,8 @@ def cer_rate(distance: int, reference_chars: int) -> float | None:
 
 def measure_object(data: dict) -> dict | None:
     """Return the counts of one result file, or None when no person confirmed it."""
-    if (data.get("review") or {}).get("status") not in HUMAN_STATUSES:
+    review = data.get("review") or {}
+    if review.get("status") not in HUMAN_STATUSES or not reviewer_recorded(review):
         return None
     counts = {
         "pages": 0,

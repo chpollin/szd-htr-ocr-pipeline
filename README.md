@@ -42,6 +42,8 @@ Every object records how far it has been checked and by which instance. Four tie
 | 2 | `agent_verified` | Claude Vision sub-agent compares each page against its image | slate |
 | 3 | no `review` block | Machine transcription only, not yet checked | gray, amber when flagged |
 
+Some early approvals carry `reviewer_recorded: false`. Until July 2026 the review tool entered a fixed name, so the data do not show who checked these objects. They keep their stored tier, the viewer shows and counts them separately, and they are left out of the human-checked count and the error rate until someone approves them again under their own name.
+
 `needs_review` from the quality signals is not a tier. It is a triage hint inside tier 3, set by the rule-based signals, and it says what to look at first rather than how reliable a text is. The display layer (`docs/app.js`) groups tiers 0 and 1 as "human-checked"; the stored values keep them apart.
 
 Machine states survive human correction. On the first edit of a page, `pipeline/serve.py` writes the raw model output once into `transcription_llm` and appends an entry to that page's `edit_history` carrying the text before the change, the timestamp, and a `source` field that separates human from agent corrections. `transcription` holds the current working text. Because the machine state is preserved, every human correction doubles as a CER measurement against the raw output (`pipeline/report_cer_from_edits.py`, report in `reports/cer-from-edits.md`).

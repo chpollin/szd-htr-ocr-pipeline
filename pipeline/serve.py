@@ -29,7 +29,7 @@ from pathlib import Path
 # Pipeline imports
 sys.path.insert(0, str(Path(__file__).parent))
 from config import BACKUP_ROOT, COLLECTIONS, RESULTS_BASE
-from reviewer import clean_reviewer, default_reviewer
+from reviewer import clean_reviewer, default_reviewer, record_reviewer
 
 DOCS_DIR = Path(__file__).parent.parent / "docs"
 _VALID_OBJECT_ID = re.compile(r"^o_szd\.[0-9a-zA-Z._-]+$")
@@ -169,6 +169,7 @@ def handle_approve(data: dict) -> dict:
     review["edited_pages"] = list(review.get("edited_pages") or [])
     review["reviewed_by"] = reviewer
     review["reviewed_at"] = now_iso
+    record_reviewer(review, data.get("reviewed_by"))
     if status == "agent_verified":
         review["agent_model"] = data.get("agent_model", "claude-opus-4-6")
         if "errors_found" in data:
@@ -283,6 +284,7 @@ def handle_edit(data: dict) -> dict:
     review["edited_pages"] = merged_edited
     review["reviewed_by"] = reviewer
     review["reviewed_at"] = now_iso
+    record_reviewer(review, data.get("reviewed_by"))
     result["review"] = review
 
     try:

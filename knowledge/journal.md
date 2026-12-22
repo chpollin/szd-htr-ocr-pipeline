@@ -32,6 +32,14 @@ related:
 
 ## Einträge
 
+### 2026-12-22 Freigaben ohne festgehaltene Prüfende gekennzeichnet
+
+- Anlass. Bei einem Teil der frühen Freigaben belegt der gespeicherte Name nicht, wer geprüft hat, weil der Viewer bis `4c81570` einen festen Namen einsetzte.
+- Entschieden. Die Projektleitung lässt die betroffenen Freigaben mit „Freigegeben, Prüfende:r nicht festgehalten“ kennzeichnen, auch in der öffentlichen Ansicht. Status, Text und Zeitpunkt bleiben.
+- Geändert. `reviewer_recorded: false` in 21 Ergebnisdateien und in den zugehörigen `_page.json`, soweit diese die Freigabe schon führen. Viewer, Zählung, Schema, `serve.py`, `import_reviews.py`, `report_cer_confirmed.py`, `audit_scan_inventory.py`, `freeze_confirmed_reference.py` und `export_tei.py` lesen den Vermerk. Regel in [[specification]], Review-Modell.
+- Korrigiert. Der Viewer zählte Objekte mit `review.status` `gt_verified` nicht als Mensch-geprüft. Betroffen waren 2220 und 3202.
+- Belege. Seitentexte und übrige Felder sind gegen `a0a19fa` unverändert. Die CER wird jetzt über 42 statt 63 Objekte gerechnet. `tests/test_trust_tiers.py` prüft, dass der Vermerk nur bei genanntem Namen entfällt.
+
 ### 2026-12-22 Page-JSON approbierter Objekte älter als die Korrekturen
 
 - Befund. Der Seitentext in `_page.json` weicht bei 26 approbierten Objekten mit korrigierten Seiten von der Ergebnisdatei ab, bei `o:szd.316` auf den Seiten 3, 5, 21, 24 und 32. Die Viewer-Daten von `o:szd.316` sind aktuell. METS und TEI wurden nicht verglichen.

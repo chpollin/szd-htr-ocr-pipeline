@@ -52,13 +52,15 @@ Die Pipeline und ihr Viewer sollen den Nachlass diplomatisch transkribieren, den
 
 ## Review-Modell
 
-Drei Status in der Anzeige, vier gespeicherte Stufen (Entscheidung der Projektleitung 2026-06-10).
+Drei Status in der Anzeige, vier gespeicherte Stufen (Entscheidung der Projektleitung 2026-06-10), dazu ein Vermerk für Freigaben ohne festgehaltene Prüfende (Entscheidung der Projektleitung 2026-12-22).
 
 | Status (Anzeige) | Status im JSON | Bedeutung |
 |---|---|---|
 | Mensch-geprüft | `gt_verified` oder `approved` | Am Faksimile gegengelesen, bei Bedarf korrigiert. Gilt als verifiziert und Ground-Truth-fähig. Approve heißt gegengelesen, nicht überflogen. |
 | Agent-geprüft | `agent_verified` | Der Status dokumentiert eine agentische Prüfung. Ob eine bestimmte Korrektur in der vorliegenden Fassung steht, ist am Textvergleich zu prüfen. Die menschliche Abnahme bleibt offen. Gegenprobe in [[evaluation-results]] §9.8. |
 | Ungeprüft | kein `review`-Block | Nur Pipeline-Selbsteinschätzung. `needs_review` ist Triage innerhalb dieser Stufe und kein eigener Status. |
+
+Trägt ein `review`-Block `reviewer_recorded: false`, zeigt der Viewer „Freigegeben, Prüfende:r nicht festgehalten“ und keinen Namen. Das Prüfwerkzeug setzte bis zum Commit `4c81570` vom 2026-07-28 ohne Nachfrage einen festen Namen ein, `reviewed_by` belegt bei diesen Freigaben deshalb nicht, wer geprüft hat. Status, Name und Zeitpunkt bleiben gespeichert. Solche Objekte zählen nicht als Mensch-geprüft und gehen weder in die CER noch in den eingefrorenen Referenzbestand ein. Der Vermerk entfällt, sobald jemand das Objekt mit ausdrücklich genanntem Namen erneut freigibt (`reviewer.record_reviewer()`). Maßstab: `tests/test_trust_tiers.py`.
 
 Die gespeicherten `review.status`-Werte bleiben unverändert, die Zusammenfassung zu drei Status geschieht in der Anzeigeschicht (`docs/app.js`). CER-Referenz sind menschlich geprüfte Texte, die CER gegen sie ist vermutlich eine Untergrenze, weil an der Modellfassung korrigiert wurde ([[evaluation-results]], „Reichweite der menschlichen Prüfungen“). Wer welchen Status setzen darf, regelt [[governance]]; die Außenbeschreibung für Gutachtende steht in `README.md` unter "Trust tiers and verification provenance".
 

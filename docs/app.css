@@ -107,6 +107,8 @@
   --sz-review-verified-bg: #c8e6c8;
   --sz-review-approved: #2d6a2d;
   --sz-review-approved-bg: #d4e8d4;
+  --sz-review-unrecorded: #6b4f12;
+  --sz-review-unrecorded-bg: #f3e9cf;
   --sz-review-auto: #1e5a8a;
   --sz-review-auto-bg: #dbe7f3;
   --sz-review-unchecked: #4b5563;
@@ -848,6 +850,13 @@ body.view-stats #help { display: none; }
   color: var(--sz-review-approved);
 }
 
+.badge-review-unrecorded {
+  background: var(--sz-review-unrecorded-bg);
+  color: var(--sz-review-unrecorded);
+  display: inline-block;
+  white-space: normal;
+}
+
 .badge-review-auto {
   background: var(--sz-review-auto-bg);
   color: var(--sz-review-auto);
@@ -1464,6 +1473,7 @@ body.view-stats #help { display: none; }
 
 .curation-seg--unreviewed { background: var(--sz-review-unchecked); opacity: 0.55; }
 .curation-seg--agent      { background: var(--sz-review-auto); }
+.curation-seg--unrecorded { background: var(--sz-review-unrecorded); opacity: 0.7; }
 .curation-seg--approved   { background: var(--sz-review-approved); }
 
 .curation-legend {

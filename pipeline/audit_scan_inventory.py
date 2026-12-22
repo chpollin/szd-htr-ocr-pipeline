@@ -24,6 +24,7 @@ from typing import Any
 
 from lxml import etree
 from quality_signals import UNTRANSCRIBED_PREFIXES
+from reviewer import reviewer_recorded
 from tei_context import list_tei_objects
 
 PROJECT = Path(__file__).resolve().parents[1]
@@ -437,6 +438,7 @@ def _audit_object(
         "htr_reported_needs_review": signals.get("needs_review"),
         "htr_reported_review_reasons": signals.get("needs_review_reasons"),
         "htr_recorded_review_status": _recorded_review(raw),
+        "htr_reviewer_recorded": reviewer_recorded((raw or {}).get("review")),
         "page_json_recorded_review_status": _recorded_review(page_json),
         "tei_artifacts": layers,
         "flags": sorted(set(flags)),

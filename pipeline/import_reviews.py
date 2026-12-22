@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 from config import COLLECTIONS, RESULTS_BASE
-from reviewer import default_reviewer
+from reviewer import UNKNOWN_REVIEWER, default_reviewer, reviewer_recorded
 
 GT_DIR = RESULTS_BASE / "groundtruth"
 
@@ -165,12 +165,16 @@ def import_regular_edit(data: dict, *, reviewer: str, dry_run: bool) -> None:
 
     # Add review metadata — approve even without edits if "reviewed" flag is set
     is_approved = data.get("reviewed", False) or len(edited_pages) > 0
+    was_recorded = reviewer_recorded(result.get("review"))
     result["review"] = {
         "status": "approved" if is_approved else "reviewed",
         "edited_pages": edited_pages,
         "reviewed_by": reviewer,
         "reviewed_at": data.get("exported_at"),
     }
+    # An import without a name says no more about who checked than before.
+    if not was_recorded and reviewer == UNKNOWN_REVIEWER:
+        result["review"]["reviewer_recorded"] = False
 
     suffix = " (keine Aenderungen noetig)" if not edited_pages else ""
     print(f"  {result_path.stem}: {len(edited_pages)} Seite(n) editiert -- "

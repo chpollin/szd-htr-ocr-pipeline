@@ -309,7 +309,8 @@
         "status":         { "type": "string", "enum": ["approved", "agent_verified"], "description": "Review-Stufe" },
         "edited_pages":   { "type": "array", "items": { "type": "integer" }, "description": "Bearbeitete Seitennummern" },
         "reviewed_by":    { "type": "string", "description": "Name des Reviewers oder Agents" },
-        "reviewed_at":    { "type": "string", "format": "date-time" }
+        "reviewed_at":    { "type": "string", "format": "date-time" },
+        "reviewer_recorded": { "type": "boolean", "description": "false, wenn nicht festgehalten ist, wer geprueft hat; reviewed_by ist dann ein vom Werkzeug eingesetzter Name" }
       }
     }
   }

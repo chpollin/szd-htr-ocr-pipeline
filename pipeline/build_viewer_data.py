@@ -9,6 +9,7 @@ from config import (
     COLLECTION_LABELS, COLLECTIONS, DATA_DIR as TEI_DIR, GROUP_LABELS,
     INGEST_INFO, MODEL, PROJECT_ROOT, RESULTS_BASE, RESULTS_DIR, UNIT_TERMS,
 )
+from reviewer import reviewer_recorded
 from tei_context import parse_tei_for_object
 
 DOCS_DIR = PROJECT_ROOT / "docs"
@@ -322,6 +323,8 @@ def build():
             "reviewStatus": obj["review"].get("status") if obj.get("review") else None,
             "hasLayout": obj.get("hasLayout", False),
         })
+        if not reviewer_recorded(obj.get("review")):
+            catalog_objects[-1]["reviewerRecorded"] = False
 
     catalog = {
         "objects": catalog_objects,

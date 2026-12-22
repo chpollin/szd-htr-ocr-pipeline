@@ -67,6 +67,27 @@ def normalize(value) -> str:
     return " ".join(value.split())[:MAX_LEN]
 
 
+def reviewer_recorded(review: dict | None) -> bool:
+    """False nur bei Freigaben, deren Pruefende:r nicht festgehalten ist.
+
+    Bis Commit 4c81570 (2026-07-28) trug der Viewer ohne Nachfrage einen festen
+    Namen ein. Solche Freigaben behalten Status, Namen und Zeitpunkt und stehen
+    mit `reviewer_recorded: false` in den Daten. Als menschlich geprueft zaehlen
+    sie erst nach einer erneuten Pruefung unter eigenem Namen.
+    """
+    return (review or {}).get("reviewer_recorded") is not False
+
+
+def record_reviewer(review: dict, sent_name) -> None:
+    """Vermerk entfernen, sobald jemand mit ausdruecklich genanntem Namen prueft.
+
+    Der Rueckfall auf default_reviewer() genuegt nicht, weil ein eingesetzter
+    Name genau der Fehler war, den der Vermerk festhaelt.
+    """
+    if normalize(sent_name):
+        review.pop("reviewer_recorded", None)
+
+
 def clean_reviewer(value) -> str:
     """Vom Frontend gesendeten Namen normalisieren; leer -> default_reviewer()."""
     return normalize(value) or default_reviewer()

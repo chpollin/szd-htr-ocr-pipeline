@@ -34,6 +34,7 @@ from pathlib import Path
 from config import COLLECTIONS, RESULTS_BASE, results_dir_for
 from export_metadata import REVIEW_SCOPES, page_text_sha256
 from marker_enrich import enrich_line
+from reviewer import reviewer_recorded
 
 
 # --- Escaping (Prototyp: escText / escAttr) ---------------------------------
@@ -191,6 +192,8 @@ def build_tei(pj: dict, enrich: bool = False, carry_notes: bool = False) -> str:
     historical_review = REVIEW_SCOPES.get((src.get("collection"), src.get("id"), review_status))
     review_scope = ""
     transcription_status = f"transcription {esc_text(review_status)}"
+    if not reviewer_recorded(rv if isinstance(rv, dict) else None):
+        transcription_status += ", reviewer not recorded"
     if historical_review:
         expected_fingerprint, documented_scope = historical_review
         transcription_status = f"recorded transcription status: {esc_text(review_status)}"

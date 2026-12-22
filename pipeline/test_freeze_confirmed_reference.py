@@ -118,3 +118,12 @@ def test_freeze_refuses_result_bytes_after_inventory(tmp_path: Path) -> None:
     result.write_bytes(result.read_bytes() + b"\n")
     with pytest.raises(ValueError, match="Inventory hash disagrees"):
         freeze(inventory, results, backup)
+
+
+def test_freeze_leaves_out_approvals_without_a_recorded_reviewer(tmp_path: Path) -> None:
+    inventory, results, backup, _ = _fixture(tmp_path)
+    data = json.loads(inventory.read_text(encoding="utf-8"))
+    data["objects"][0]["htr_reviewer_recorded"] = False
+    inventory.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="no approved or gt_verified"):
+        freeze(inventory, results, backup)

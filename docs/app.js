@@ -136,8 +136,32 @@ function unitTermPlural(collection) {
   return t + 'e';                            // Konvolut -> Konvolute
 }
 
+/* Approved while the review tool still entered a fixed name, so the data do not
+   say who checked the object. Shown and counted on its own, never as
+   human-checked, until someone approves it again under their own name. */
+const REVIEWER_UNRECORDED_LABEL = 'Freigegeben, Prüfende:r nicht festgehalten';
+const REVIEWER_UNRECORDED_TIP = 'Das Prüfwerkzeug setzte bis Juli 2026 einen festen Namen ein. Wer dieses Objekt geprüft hat, ist nicht festgehalten. Es zählt deshalb nicht als Mensch-geprüft';
+
+function isReviewerUnrecorded(o) {
+  return o.reviewerRecorded === false;
+}
+
 function isHumanChecked(o) {
-  return !!o.gtVerified || o.reviewStatus === 'approved' || isObjectApproved(o.id);
+  if (isReviewerUnrecorded(o)) return false;
+  return !!o.gtVerified || o.reviewStatus === 'gt_verified' || o.reviewStatus === 'approved' || isObjectApproved(o.id);
+}
+
+function isUnchecked(o) {
+  return !isHumanChecked(o) && !isAgentChecked(o) && !isReviewerUnrecorded(o);
+}
+
+/* The server drops the note on approval under a named reviewer; mirror that in
+   the loaded data so the badge changes without a rebuild. */
+function clearReviewerUnrecorded(objectId, obj, reviewerName) {
+  if (!reviewerName) return;
+  if (obj?.review) delete obj.review.reviewer_recorded;
+  const catalogObj = state.catalog.find(o => o.id === objectId);
+  if (catalogObj) delete catalogObj.reviewerRecorded;
 }
 
 function isAgentChecked(o) {
@@ -147,8 +171,9 @@ function isAgentChecked(o) {
 function reviewStatusPredicate(o, v) {
   if (v === 'human_verified') return isHumanChecked(o);
   if (v === 'agent_verified') return isAgentChecked(o);
-  if (v === 'unchecked') return !isHumanChecked(o) && !isAgentChecked(o);
-  if (v === 'priority') return !isHumanChecked(o) && !isAgentChecked(o) && !!o.needsReview;
+  if (v === 'reviewer_unrecorded') return isReviewerUnrecorded(o);
+  if (v === 'unchecked') return isUnchecked(o);
+  if (v === 'priority') return isUnchecked(o) && !!o.needsReview;
   return true;
 }
 
@@ -911,6 +936,9 @@ function renderReviewCell(obj) {
 }
 
 function reviewBadge(obj) {
+  if (isReviewerUnrecorded(obj)) {
+    return `<span class="badge-review badge-review-unrecorded" data-tooltip="${escapeHtml(REVIEWER_UNRECORDED_TIP)}">${escapeHtml(REVIEWER_UNRECORDED_LABEL)}</span>`;
+  }
   if (isHumanChecked(obj)) {
     return `<span class="badge-review badge-review-approved" data-tooltip="Von einem Menschen am Faksimile gegengelesen und bei Bedarf korrigiert — gilt als verifiziert (Ground-Truth-fähig)">Mensch-geprüft${HUMAN_ICON}</span>`;
   }
@@ -953,7 +981,7 @@ function renderStats() {
   for (const col of state.collections) perCol[col] = 0;
   const perGroup = {};
   const confDist = { high: 0, medium: 0, low: 0 };
-  let humanCount = 0, agentCount = 0, uncheckedCount = 0, priorityCount = 0;
+  let humanCount = 0, agentCount = 0, unrecordedCount = 0, uncheckedCount = 0, priorityCount = 0;
   let totalPages = 0, totalContentPages = 0, totalBlankPages = 0;
   let totalChars = 0;
   let dwrSum = 0, dwrCount = 0;
@@ -965,7 +993,8 @@ function renderStats() {
     const g = o.classification || o.groupLabel || '?';
     perGroup[g] = (perGroup[g] || 0) + 1;
     // mutually exclusive, same priority as renderReviewCell
-    if (isHumanChecked(o)) humanCount++;
+    if (isReviewerUnrecorded(o)) unrecordedCount++;
+    else if (isHumanChecked(o)) humanCount++;
     else if (o.reviewStatus === 'agent_verified') agentCount++;
     else if (o.needsReview !== undefined) { uncheckedCount++; if (o.needsReview) priorityCount++; }
     if (o.confidence) confDist[o.confidence] = (confDist[o.confidence] || 0) + 1;
@@ -1015,6 +1044,7 @@ function renderStats() {
   let reviewItems = '';
   if (state.hasReviewData) {
     reviewItems = `<span class="catalog__stats-bar-item"><strong>${humanCount}</strong> Mensch-geprüft</span>
+      ${unrecordedCount > 0 ? `<span class="catalog__stats-bar-item"><strong>${unrecordedCount}</strong> ${escapeHtml(REVIEWER_UNRECORDED_LABEL)}</span>` : ''}
       <span class="catalog__stats-bar-item"><strong>${agentCount}</strong> Agent-geprüft</span>
       <span class="catalog__stats-bar-item"><strong>${uncheckedCount}</strong> Ungeprüft, davon <strong>${priorityCount}</strong> zuerst sichten</span>`;
   }
@@ -1035,6 +1065,7 @@ function renderStats() {
   const segments = [
     { key: 'unchecked', count: uncheckedCount, label: 'Ungeprüft', cls: 'curation-seg--unreviewed', tip: `Nur Pipeline-Selbsteinschätzung; ${priorityCount} davon von den Qualitätssignalen zur Sichtung priorisiert` },
     { key: 'agent', count: agentCount, label: 'Agent-geprüft', cls: 'curation-seg--agent', tip: 'Claude-Vision-Agent hat Bild und Transkript verglichen — kann stimmen, ersetzt keine menschliche Prüfung' },
+    ...(unrecordedCount > 0 ? [{ key: 'unrecorded', count: unrecordedCount, label: REVIEWER_UNRECORDED_LABEL, cls: 'curation-seg--unrecorded', tip: REVIEWER_UNRECORDED_TIP }] : []),
     { key: 'human', count: humanCount, label: 'Mensch-geprüft', cls: 'curation-seg--approved', tip: 'Am Faksimile gegengelesen und bei Bedarf korrigiert — gilt als verifiziert (Ground-Truth-fähig)' }
   ];
   const curTotal = segments.reduce((s, x) => s + x.count, 0);
@@ -1060,7 +1091,7 @@ function renderStats() {
       <div class="catalog__stats-curation-head">
         <span class="catalog__stats-section-label">Editorial Progress</span>
       </div>
-      <div class="curation-bar" role="img" aria-label="Editorial Progress: ${uncheckedCount} ungeprüft (${priorityCount} zuerst sichten), ${agentCount} Agent-geprüft, ${humanCount} Mensch-geprüft">${curationBarSegments}</div>
+      <div class="curation-bar" role="img" aria-label="Editorial Progress: ${uncheckedCount} ungeprüft (${priorityCount} zuerst sichten), ${agentCount} Agent-geprüft, ${unrecordedCount} freigegeben ohne festgehaltene Prüfende, ${humanCount} Mensch-geprüft">${curationBarSegments}</div>
       <div class="curation-legend">${curationLegend}</div>
     </div>` : '';
 
@@ -1225,7 +1256,7 @@ function renderCatalog() {
 /* Three statuses (operator decision 2026-06-10): human-checked counts as
    verified and ground-truth-capable; "priority" is a triage hint within
    unchecked, not a status. Stored review.status values stay unchanged. */
-const REVIEW_STATUS_LABELS = { human_verified: 'Mensch-gepr\u00fcft', agent_verified: 'Agent-gepr\u00fcft', unchecked: 'Ungepr\u00fcft', priority: 'Zuerst sichten' };
+const REVIEW_STATUS_LABELS = { human_verified: 'Mensch-gepr\u00fcft', reviewer_unrecorded: REVIEWER_UNRECORDED_LABEL, agent_verified: 'Agent-gepr\u00fcft', unchecked: 'Ungepr\u00fcft', priority: 'Zuerst sichten' };
 
 /* Trefferzahl ueber der Tabelle. Ungefiltert nur die Gesamtzahl, gefiltert
    zusaetzlich der Bezug darauf ("340 von 2.486 Objekten") — ohne den Bezug
@@ -1377,7 +1408,9 @@ function renderViewerContext(obj) {
 
   // Review status
   const approved = obj.reviewStatus === 'approved' || isObjectApproved(obj.id);
-  if (obj.gtVerified) {
+  if (isReviewerUnrecorded(obj)) {
+    qualItems.push(`<span class="badge-review badge-review-unrecorded" data-tooltip="${escapeHtml(REVIEWER_UNRECORDED_TIP)}">${escapeHtml(REVIEWER_UNRECORDED_LABEL)}</span>`);
+  } else if (obj.gtVerified || obj.reviewStatus === 'gt_verified') {
     qualItems.push(`<span class="badge-review badge-review-verified">Verifiziert${HUMAN_ICON}</span>`);
   } else if (approved) {
     qualItems.push(`<span class="badge-review badge-review-approved">Gepr\u00fcft${HUMAN_ICON}</span>`);
@@ -1427,7 +1460,9 @@ function renderViewerContext(obj) {
 
   // Review info
   let reviewHtml = '';
-  if (obj.review) {
+  // The stored name of an unrecorded review was set by the tool, so the badge
+  // above is the whole statement and no name is shown.
+  if (obj.review && !isReviewerUnrecorded(obj)) {
     reviewHtml = `<span class="viewer__ctx-dim">Gepr\u00fcft von ${escapeHtml(obj.review.reviewed_by || '?')}${obj.review.reviewed_at ? ', ' + new Date(obj.review.reviewed_at).toLocaleDateString('de-AT') : ''}</span>`;
   }
 
@@ -1792,6 +1827,7 @@ function saveCurrentEdit() {
               objData.review.reviewed_at = d.reviewed_at;
               objData.review.status = d.status || objData.review.status;
               objData.review.reviewed_by = reviewerName || objData.review.reviewed_by;
+              clearReviewerUnrecorded(objData.id, objData, reviewerName);
               if (Array.isArray(d.edited_pages)) objData.review.edited_pages = d.edited_pages;
             }
           })
@@ -2650,6 +2686,7 @@ function toggleObjectApproval(objectId) {
           obj.review.reviewed_at = d.reviewed_at;
           obj.review.status = d.status || 'approved';
           obj.review.reviewed_by = reviewerName;
+          clearReviewerUnrecorded(objectId, obj, state.reviewer);
         }
         showToast('Objekt als gepr\u00fcft markiert \u2713');
       })
@@ -2734,6 +2771,7 @@ function gtVerifyObject(objectId) {
         obj.review.reviewed_at = d.reviewed_at;
         obj.review.status = 'gt_verified';
         obj.review.reviewed_by = reviewerName || 'Unbekannt';
+        clearReviewerUnrecorded(objectId, obj, reviewerName);
         if (Array.isArray(d.edited_pages)) obj.review.edited_pages = d.edited_pages;
       }
       state.approvals.set(objectId, {
@@ -3013,6 +3051,7 @@ function computeStatsData() {
     // Review tiers
     gtVerifiedCount: 0,
     approvedCount: 0,
+    unrecordedCount: 0,
     agentCount: 0,
     llmOkCount: 0,
     // Confidence
@@ -3047,7 +3086,8 @@ function computeStatsData() {
     d.pagesByCollection[col].other += (o.pageCount || 0) - (o.contentPages || 0) - (o.blankPages || 0);
 
     // Review tiers
-    if (o.gtVerified) d.gtVerifiedCount++;
+    if (isReviewerUnrecorded(o)) d.unrecordedCount++;
+    else if (o.gtVerified || o.reviewStatus === 'gt_verified') d.gtVerifiedCount++;
     else if (o.reviewStatus === 'approved') d.approvedCount++;
     else if (o.reviewStatus === 'agent_verified') d.agentCount++;
     else if (!o.needsReview) d.llmOkCount++;
@@ -3152,7 +3192,7 @@ function renderStatsPage() {
     <div class="stats-section">
       <div class="stats-section__header">
         <h2 class="stats-section__title">1. Verifikation</h2>
-        <p class="stats-section__desc">Drei Status: Mensch-geprüft (gilt als verifiziert, Ground-Truth-fähig), Agent-geprüft, Ungeprüft; Qualitätssignale priorisieren die Sichtung.</p>
+        <p class="stats-section__desc">Drei Status: Mensch-geprüft (gilt als verifiziert, Ground-Truth-fähig), Agent-geprüft, Ungeprüft. Eigens gezählt werden Freigaben, bei denen nicht festgehalten ist, wer geprüft hat. Qualitätssignale priorisieren die Sichtung.</p>
         <p class="stats-section__source">Quelle: <code>serve.py</code> (Review-API) + <code>quality_signals.py</code> \u2192 <code>catalog.json</code> (reviewStatus, needsReview)</p>
       </div>
       <div class="stats-section__grid">
@@ -3212,6 +3252,7 @@ function renderReviewDonut(d) {
   if (!ctx) return;
   const segments = [
     { label: 'Mensch-geprüft', value: d.gtVerifiedCount + d.approvedCount, color: CHART_COLORS.success },
+    { label: REVIEWER_UNRECORDED_LABEL, value: d.unrecordedCount, color: CHART_COLORS.gold },
     { label: 'Agent-geprüft', value: d.agentCount, color: CHART_COLORS.agentBlue },
     { label: 'Ungeprüft', value: d.llmOkCount, color: CHART_COLORS.muted },
     { label: 'Zuerst sichten', value: d.needsReview, color: CHART_COLORS.warningOrange },

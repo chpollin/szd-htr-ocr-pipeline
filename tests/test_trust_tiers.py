@@ -436,3 +436,45 @@ def test_edit_and_approve_preserve_unrelated_review_and_top_level_fields(result_
     assert after_approve["review"]["custom_flag"] is True
     assert after_approve["review"]["edited_pages"] == [1, 2]
     assert after_approve["quality_signals"] == BASE_RESULT["quality_signals"]
+
+
+# --- approvals whose reviewer was not recorded ---
+
+
+@pytest.fixture
+def unrecorded_file(result_file):
+    data = load(result_file)
+    data["review"] = {
+        "status": "approved", "edited_pages": [], "reviewed_by": "tool default",
+        "reviewed_at": "2026-04-02T12:47:11Z", "reviewer_recorded": False,
+    }
+    result_file.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    return result_file
+
+
+@pytest.mark.parametrize("handler, extra", [
+    (serve.handle_approve, {}),
+    (serve.handle_edit, {"pages": [{"page": 1, "transcription": "geprüfte Fassung"}]}),
+])
+def test_note_goes_only_when_a_reviewer_gives_a_name(unrecorded_file, handler, extra):
+    request = {"object_id": OBJECT_ID, "collection": COLLECTION, **extra}
+    assert handler(dict(request)).get("ok")
+    # the server filled in its own default name, which proves nothing about the reviewer
+    assert load(unrecorded_file)["review"]["reviewer_recorded"] is False
+
+    assert handler({**request, "reviewed_by": "test-reviewer"}).get("ok")
+    review = load(unrecorded_file)["review"]
+    assert "reviewer_recorded" not in review
+    assert review["reviewed_by"] == "test-reviewer"
+    assert review["status"] == "approved"
+
+
+def test_unrecorded_reviewer_is_no_human_reference_and_named_in_tei():
+    from export_tei import build_tei
+    from report_cer_confirmed import measure_object
+
+    review = {"status": "approved", "reviewer_recorded": False}
+    pages = [{"page": 1, "transcription": "Text"}]
+    assert measure_object({"review": review, "result": {"pages": pages}}) is None
+    assert "transcription approved, reviewer not recorded" in build_tei({"review": review})
+    assert "reviewer not recorded" not in build_tei({"review": {"status": "approved"}})

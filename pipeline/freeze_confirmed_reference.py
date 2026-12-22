@@ -4,7 +4,8 @@ The scan inventory resolves the canonical collection and result file. Refuse
 changed source files and preserve confirmed text, archived model text, their
 evaluation normalisation, and physical-image bindings. Selected pages without
 a saved pre-edit string follow the confirmed-CER convention for unchanged text.
-The local freeze does not grant a new approval.
+The local freeze does not grant a new approval. Approvals whose reviewer was not
+recorded (`reviewer_recorded: false`) are left out.
 """
 
 import argparse
@@ -210,7 +211,9 @@ def freeze(
     }
     for obj in sorted(source["objects"], key=lambda row: row["object_id"]):
         status = obj.get("htr_recorded_review_status")
-        if status not in STATUSES:
+        # An inventory without the field predates the marking, and the hash check
+        # below refuses it for every result file that was marked since.
+        if status not in STATUSES or obj.get("htr_reviewer_recorded") is False:
             continue
         object_id = obj["object_id"]
         if object_id in seen:
