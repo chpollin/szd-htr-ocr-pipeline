@@ -15,7 +15,7 @@ template:
 status: active
 language: de
 created: 2026-03-30
-updated: 2026-12-17
+updated: 2026-12-22
 authors: [Christopher Pollin]
 related:
   - "[[plan]]"
@@ -31,6 +31,12 @@ related:
 - Katalogredaktion. Bei 878, 883 und 1757 die abweichenden Verweise auf den Aufbewahrungsort anhand von `authority-check-v2.json` und SZDSTA.1 prüfen. Für die Bildpositionen gilt die Bildlektüre ab candidate-v7. Die Zuordnung von SZDAUT bleibt offen. Die gemeinsame Edition braucht noch das verbindliche Projektprofil und eine fachliche Prüfung der einzelnen Stücke.
 
 ## Einträge
+
+### 2026-12-22 Page-JSON approbierter Objekte älter als die Korrekturen
+
+- Befund. Der Seitentext in `_page.json` weicht bei 26 approbierten Objekten mit korrigierten Seiten von der Ergebnisdatei ab, bei `o:szd.316` auf den Seiten 3, 5, 21, 24 und 32. Die Viewer-Daten von `o:szd.316` sind aktuell. METS und TEI wurden nicht verglichen.
+- Geändert. [[plan]] führt den neuen Export als offene Aufgabe. [[transcription-guidelines]] §8 Nr. 5 nennt die offene Kennzeichnung von Bildbeschreibungen des LLM.
+- Beleg. Seitenweiser Textvergleich zwischen `results/**/o_szd.*.json` mit `review.status` `approved` und der zugehörigen `_page.json`, Leerraum normalisiert.
 
 ### 2026-12-17 Konvertervertrag aus teiCrafter übernommen
 

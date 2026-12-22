@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-plan"
 status: active
 created: 2026-03-30
-updated: 2026-12-17
+updated: 2026-12-22
 language: de
 authors: [Christopher Pollin]
 type: plan
@@ -97,6 +97,12 @@ Der Plan führt die angenommene Zukunftsarbeit der Pipeline in Phasen, vom laufe
         `o_szd.227` (184 von 185). Ein Lauf meldet danach trotzdem `complete`. Vorher neu prüfen.
       - Agenten sind kein Ersatz, der Pilot verfehlte das Kriterium ([[evaluation-results]] §10).
 - [ ] **Exporte der 67 Objekte neu erzeugen** — `_page.json` und `_mets.xml` stammen vom alten Stand (keine Seiten bzw. ungelesene Scans als `blank`). Nur auf einem Rechner mit Backup: ohne Backup faellt u.a. `rights` aus `metadata.json` still weg
+- [ ] **Page-JSON korrigierter Objekte neu erzeugen** (Befund 2026-12-22). Bei den meisten approbierten
+      Objekten mit korrigierten Seiten steht in `_page.json` noch der Text vor der Korrektur, bei
+      `o:szd.316` auf den Seiten 3, 5, 21, 24 und 32. Ergebnisdatei und Viewer-Daten von `o:szd.316`
+      stimmen überein. Es genügt ein neuer Export der geprüften Fassung auf einem Rechner mit
+      Bild-Backup, eine erneute menschliche Korrektur ist nicht nötig. Ob `_mets.xml` und TEI
+      dieser Objekte ebenfalls älter sind, ist nicht geprüft
 - [ ] **Veraltete Signale nach Korrekturen** — `serve.py` rechnet `quality_signals` nach einem Edit nicht neu; bei 21 approbierten Objekten passen Zeichenzahlen, Marker, teils `page_types` nicht mehr zum Text. Entscheiden: nach Edit neu berechnen, oder Signale bewusst als Stand der Maschinenfassung einfrieren
 - [ ] quality_signals-Schwellenwerte anhand GT kalibrieren
 - [ ] **Paraphrasen bei Konfidenz `high` erkennen** (Review 2026-10-19) — Fraktur-Drucke werden
