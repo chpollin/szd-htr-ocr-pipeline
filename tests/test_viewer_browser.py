@@ -52,6 +52,18 @@ def page(browser):
     context.close()
 
 
+def test_viewer_buttons_lie_inside_a_phone_screen(site, page):
+    page.set_viewport_size(PHONE)
+    page.goto(site + VALID)
+    sync_api.expect(page.locator("#pageInfo")).to_contain_text("1 / 8")
+    outside = page.evaluate(
+        """() => [...document.querySelectorAll('.viewer__nav button')]
+            .filter(b => b.offsetParent && b.getBoundingClientRect().right > innerWidth)
+            .map(b => b.id)"""
+    )
+    assert outside == []
+
+
 def test_status_chart_counts_every_object_once(site, page):
     page.goto(site + "#stats")
     page.wait_for_selector("#chartReview")
