@@ -155,6 +155,14 @@ function isUnchecked(o) {
   return !isHumanChecked(o) && !isAgentChecked(o) && !isReviewerUnrecorded(o);
 }
 
+/* getViewerObject() returns a merged copy. A first review has to be stored in the
+   loaded collection data as well, otherwise the next save of the object names no
+   earlier review and the server rejects it as a conflict. */
+function startReview(obj) {
+  const detail = state.collectionData[obj.collection].objects.find(o => o.id === obj.id);
+  obj.review = detail.review = {};
+}
+
 /* The server drops the note on approval under a named reviewer; mirror that in
    the loaded data so the badge changes without a rebuild. */
 function clearReviewerUnrecorded(objectId, obj, reviewerName) {
@@ -1833,7 +1841,7 @@ function saveCurrentEdit() {
               return;
             }
             if (d.reviewed_at) {
-              if (!objData.review) objData.review = {};
+              if (!objData.review) startReview(objData);
               objData.review.reviewed_at = d.reviewed_at;
               objData.review.status = d.status || objData.review.status;
               objData.review.reviewed_by = reviewerName || objData.review.reviewed_by;
@@ -2692,7 +2700,7 @@ function toggleObjectApproval(objectId) {
           return;
         }
         if (d.reviewed_at) {
-          if (!obj.review) obj.review = {};
+          if (!obj.review) startReview(obj);
           obj.review.reviewed_at = d.reviewed_at;
           obj.review.status = d.status || 'approved';
           obj.review.reviewed_by = reviewerName;
@@ -2777,7 +2785,7 @@ function gtVerifyObject(objectId) {
         return;
       }
       if (d.reviewed_at) {
-        if (!obj.review) obj.review = {};
+        if (!obj.review) startReview(obj);
         obj.review.reviewed_at = d.reviewed_at;
         obj.review.status = 'gt_verified';
         obj.review.reviewed_by = reviewerName || 'Unbekannt';
