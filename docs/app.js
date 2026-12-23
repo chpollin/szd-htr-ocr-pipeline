@@ -3054,6 +3054,7 @@ function computeStatsData() {
     unrecordedCount: 0,
     agentCount: 0,
     llmOkCount: 0,
+    priorityCount: 0,
     // Confidence
     confDist: { high: 0, medium: 0, low: 0 },
     // Consensus
@@ -3090,7 +3091,8 @@ function computeStatsData() {
     else if (o.gtVerified || o.reviewStatus === 'gt_verified') d.gtVerifiedCount++;
     else if (o.reviewStatus === 'approved') d.approvedCount++;
     else if (o.reviewStatus === 'agent_verified') d.agentCount++;
-    else if (!o.needsReview) d.llmOkCount++;
+    else if (o.needsReview) d.priorityCount++;
+    else d.llmOkCount++;
 
     // Confidence
     const conf = o.confidence || '';
@@ -3255,7 +3257,7 @@ function renderReviewDonut(d) {
     { label: REVIEWER_UNRECORDED_LABEL, value: d.unrecordedCount, color: CHART_COLORS.gold },
     { label: 'Agent-geprüft', value: d.agentCount, color: CHART_COLORS.agentBlue },
     { label: 'Ungeprüft', value: d.llmOkCount, color: CHART_COLORS.muted },
-    { label: 'Zuerst sichten', value: d.needsReview, color: CHART_COLORS.warningOrange },
+    { label: 'Zuerst sichten', value: d.priorityCount, color: CHART_COLORS.warningOrange },
   ].filter(s => s.value > 0);
   const opts = donutOptions('bottom');
   opts.onClick = (_, elems) => {

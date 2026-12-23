@@ -1,0 +1,68 @@
+"""The public viewer in a real browser.
+
+docs/app.js and docs/app.css have no build step and no unit seam, and layout
+faults show only on a rendered page. Playwright stays optional: without it, or
+without an installed Chromium, these tests are skipped.
+"""
+
+import functools
+import http.server
+import threading
+
+import pytest
+
+sync_api = pytest.importorskip("playwright.sync_api")
+
+SUFFIX = "_gemini-3.1-flash-lite-preview"
+VALID = f"#view/o_szd.701{SUFFIX}/1"
+PHONE = {"width": 390, "height": 844}
+
+
+@pytest.fixture(scope="module")
+def site(repo_root):
+    handler = functools.partial(
+        http.server.SimpleHTTPRequestHandler, directory=str(repo_root / "docs")
+    )
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    # A foreign host name, because app.js takes localhost for the review tool.
+    yield f"http://viewer.example:{server.server_port}/"
+    server.shutdown()
+
+
+@pytest.fixture(scope="module")
+def browser():
+    with sync_api.sync_playwright() as p:
+        try:
+            chromium = p.chromium.launch(
+                args=["--host-resolver-rules=MAP viewer.example 127.0.0.1"]
+            )
+        except sync_api.Error as error:
+            pytest.skip(f"Chromium does not start: {error}")
+        yield chromium
+        chromium.close()
+
+
+@pytest.fixture
+def page(browser):
+    context = browser.new_context()
+    # No request leaves the machine; GAMS answers like a missing image.
+    context.route("https://**", lambda route: route.fulfill(status=404))
+    yield context.new_page()
+    context.close()
+
+
+def test_status_chart_counts_every_object_once(site, page):
+    page.goto(site + "#stats")
+    page.wait_for_selector("#chartReview")
+    parts, total, priority = page.evaluate(
+        """() => {
+            const chart = Chart.getChart('chartReview').data;
+            const first = chart.labels.findIndex(l => l.startsWith('Zuerst sichten'));
+            return [chart.datasets[0].data.reduce((a, b) => a + b, 0),
+                state.catalog.length, chart.datasets[0].data[first]];
+        }"""
+    )
+    assert parts == total
+    page.goto(site + "#catalog?review_status=priority")
+    sync_api.expect(page.locator("#resultCount")).to_contain_text(f"{priority} von")
