@@ -1620,20 +1620,26 @@ function renderViewerPage() {
     const imgUrl = (obj.images && obj.images[state.currentPage]) || '';
     img.classList.remove('zoomed');
     img.classList.add('is-hidden');
-    spinner.classList.remove('is-hidden');
+    spinner.textContent = 'Lade Bild…';
+    spinner.className = 'viewer__img-spinner';
 
-    if (imgUrl) {
+    // The scans behind /local-image/ are served by pipeline/serve.py only.
+    const localOnly = imgUrl.startsWith('/local-image/') && !state.isLocal;
+    if (imgUrl && !localOnly) {
       // imgViewApply() erst nach dem Laden erneut: die Fit-Skalierung einer
       // Drehung braucht die tatsaechlichen Wrapper-Masse.
       img.onload = () => { img.classList.remove('is-hidden'); spinner.classList.add('is-hidden'); applyFitMode(); imgViewApply(); syncLayoutOverlayPosition(); };
       img.onerror = () => {
-        spinner.textContent = 'Bild konnte nicht geladen werden.';
+        spinner.textContent = 'Für diese Seite ist kein Faksimile verfügbar. Der Bildserver hat kein Bild geliefert.';
         spinner.className = 'viewer__img-error';
       };
       img.src = imgUrl;
       img.alt = `${obj.titleClean || obj.label} — Seite ${state.currentPage + 1}`;
     } else {
-      spinner.textContent = 'Kein Bild verfügbar.';
+      // A scan still loading for the previous page must not appear here.
+      img.onload = img.onerror = null;
+      img.removeAttribute('src');
+      spinner.textContent = 'Für diese Seite ist kein öffentliches Faksimile verfügbar.';
       spinner.className = 'viewer__img-error';
     }
   }

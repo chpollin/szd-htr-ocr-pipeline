@@ -15,7 +15,7 @@ template:
 status: active
 language: de
 created: 2026-03-30
-updated: 2026-12-22
+updated: 2026-12-23
 authors: [Christopher Pollin]
 related:
   - "[[plan]]"
@@ -31,6 +31,14 @@ related:
 - Katalogredaktion. Bei 878, 883 und 1757 die abweichenden Verweise auf den Aufbewahrungsort anhand von `authority-check-v2.json` und SZDSTA.1 prüfen. Für die Bildpositionen gilt die Bildlektüre ab candidate-v7. Die Zuordnung von SZDAUT bleibt offen. Die gemeinsame Edition braucht noch das verbindliche Projektprofil und eine fachliche Prüfung der einzelnen Stücke.
 
 ## Einträge
+
+### 2026-12-23 Vier Anzeigefehler der öffentlichen Ansicht behoben
+
+- Anlass. Eine Evaluation der veröffentlichten Seite.
+- Befund. Auf einem Telefon lagen vier der sechs Bildwerkzeuge ganz oder teilweise außerhalb des Bildschirms. Das Statusdiagramm zählte Objekte mit Qualitätssignalen unter „Zuerst sichten“ auch dann, wenn sie schon geprüft oder freigegeben waren, und kam so auf mehr Teile als Objekte. Eine unbekannte Objektadresse ersetzte die Leseflächen durch die Fehlermeldung, sodass der Titel des vorigen Objekts stehen blieb und danach bis zum Neuladen kein Objekt mehr angezeigt wurde.
+- Befund. `o:szd.99001` bis `o:szd.99005` verweisen auf `/local-image/`, und zu `o:szd.3034` antwortet GAMS mit 404. Die Daten sind unverändert.
+- Geändert. `docs/app.js` und `docs/app.css`. „Zuerst sichten“ zählt im Diagramm wie der Filter im Katalog. Die Bildwerkzeuge stehen auf schmalen Bildschirmen in einer eigenen Zeile. Die Regel für fehlende Objekte und Faksimiles steht in [[specification]], Viewer und Bearbeitung.
+- Beleg. `tests/test_viewer_browser.py` schlägt mit dem vorigen Stand in allen vier Fällen fehl. Geprüft in Chromium bei 1440, 1280, 390 und 360 px Breite. Der Test braucht Playwright mit Chromium und wird sonst übersprungen.
 
 ### 2026-12-22 Freigaben ohne festgehaltene Prüfende gekennzeichnet
 

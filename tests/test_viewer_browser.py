@@ -92,3 +92,11 @@ def test_unknown_object_address_leaves_a_usable_viewer(site, page):
     # The message used to replace the panels, so no later object could be shown.
     page.goto(site + VALID)
     sync_api.expect(page.locator("#transcription")).to_contain_text("Geehrter Herr")
+
+
+def test_missing_facsimile_is_named(site, page):
+    page.goto(site + f"#view/o_szd.99001{SUFFIX}/1")
+    panel = page.locator("#imgPanel")
+    sync_api.expect(panel).to_contain_text("kein öffentliches Faksimile verfügbar")
+    page.goto(site + f"#view/o_szd.3034{SUFFIX}/1")
+    sync_api.expect(panel).to_contain_text("kein Faksimile verfügbar")

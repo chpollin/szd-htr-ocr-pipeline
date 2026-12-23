@@ -101,7 +101,7 @@ pip install -r requirements-dev.txt
 python -m pytest tests/ pipeline/
 ```
 
-`tests/` checks Page-JSON against `schemas/page-json-v0.2.json`, the trust-tier transitions of `serve.py`, the salvage logic and the aliases of the knowledge documents. `pipeline/test_*.py` are older regression tests that also run standalone.
+`tests/` checks Page-JSON against `schemas/page-json-v0.2.json`, the trust-tier transitions of `serve.py`, the salvage logic, the aliases of the knowledge documents and, where Playwright with Chromium is installed, the public viewer in a browser. `pipeline/test_*.py` are older regression tests that also run standalone.
 
 ### Conventions
 

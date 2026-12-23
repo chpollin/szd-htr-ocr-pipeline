@@ -15,7 +15,7 @@ template:
 status: active
 language: de
 created: 2026-10-28
-updated: 2026-10-28
+updated: 2026-12-23
 authors: [Christopher Pollin]
 knowledge-sources:
   standards:
@@ -274,7 +274,7 @@ szd-htr/
 ├── .github/ISSUE_TEMPLATE/          ← Evaluationshaken zum Antrag (Label `antrag-eval`)
 ├── paper/                           ← eingefrorenes Forschungsmanuskript vom Juli 2026
 ├── reports/                         ← datierte Mess-, Prüf- und Befundberichte
-├── tests/                           ← pytest: Schema, Trust tiers, Salvage, Wissens-Aliase
+├── tests/                           ← pytest: Schema, Trust tiers, Salvage, Wissens-Aliase, Viewer im Browser (nur mit Playwright)
 ├── schemas/                         ← JSON-Schemas für Page-JSON und Layout
 ├── pipeline/                        ← Skripte und Prompts, Details in pipeline/README.md
 │   └── prompts/                     ← System-, Gruppen-, Layout- und Objekt-Prompts

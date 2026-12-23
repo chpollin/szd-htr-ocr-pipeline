@@ -15,7 +15,7 @@ template:
 status: active
 language: de
 created: 2026-10-28
-updated: 2026-12-17
+updated: 2026-12-23
 authors: [Christopher Pollin]
 related:
   - "[[project]]"
@@ -125,6 +125,8 @@ Zweck. Faksimile und Transkription Seite für Seite vergleichen, lokal korrigier
 Datengrundlage. `docs/data/{collection}.json`, Bilder von GAMS.
 
 Interaktion. Objekt- und Seitennavigation getrennt, Layout-Overlay (Taste L), Diff gegen die Modellfassung, Richtlinien-Panel (Taste G) mit §3 von [[transcription-guidelines]] und im Bearbeitungsmodus eine Markup-Leiste, die die Marker regelkonform setzt.
+
+Fehlende Inhalte. Eine unbekannte Objektadresse zeigt nur den Hinweis „Objekt nicht gefunden“ mit Link zum Katalog. Scans unter `/local-image/` liefert allein `serve.py`. Die öffentliche Ansicht lädt sie nicht und nennt stattdessen, dass kein öffentliches Faksimile verfügbar ist. Liefert GAMS für eine Seite kein Bild, steht das ebenfalls an der Stelle des Faksimiles.
 
 Grenzen. Speichern und Freigeben nur im lokalen Betrieb.
 
