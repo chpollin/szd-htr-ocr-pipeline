@@ -128,6 +128,8 @@ Interaktion. Objekt- und Seitennavigation getrennt, Layout-Overlay (Taste L), Di
 
 Fehlende Inhalte. Eine unbekannte Objektadresse zeigt nur den Hinweis „Objekt nicht gefunden“ mit Link zum Katalog. Scans unter `/local-image/` liefert allein `serve.py`. Die öffentliche Ansicht lädt sie weder im Viewer noch als Vorschaubild im Katalog. Der Viewer nennt stattdessen, dass kein öffentliches Faksimile verfügbar ist. Lädt ein Bild von GAMS nicht, steht an seiner Stelle, dass es auf dem Server fehlt oder der Server nicht erreichbar ist.
 
+Lokaler Prüfstand. Neben `serve.py` übernimmt der Viewer beim Öffnen eines Objekts Text und Prüfstand aus `results/`. Hat inzwischen jemand anderes das Objekt geändert, wird eine Korrektur abgelehnt, auch nach einem Neuladen.
+
 Grenzen. Speichern und Freigeben nur im lokalen Betrieb.
 
 ### Statistik-Dashboard

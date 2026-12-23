@@ -29,9 +29,16 @@ related:
 
 - Fachredaktion. Bei der Volpone-Notiz die Zuordnung zur Zeile „Okt 37“ und die Lesung der Währungszeichen an Bild 1 prüfen. Bild 3 zeigt dieselbe Seite mit Farbkarte. Die Katalogbeziehung zwischen 1338 und 1475 bleibt bis zur Prüfung der Ingest-Geschichte offen. Belege in [[transcription-verification]] §9.8.
 - Katalogredaktion. Bei 878, 883 und 1757 die abweichenden Verweise auf den Aufbewahrungsort anhand von `authority-check-v2.json` und SZDSTA.1 prüfen. Für die Bildpositionen gilt die Bildlektüre ab candidate-v7. Die Zuordnung von SZDAUT bleibt offen. Die gemeinsame Edition braucht noch das verbindliche Projektprofil und eine fachliche Prüfung der einzelnen Stücke.
-- Prüfwerkzeug. Nach einem Neuladen der Seite lehnt `serve.py` weitere Korrekturen an einem schon bearbeiteten Objekt als Konflikt (409) ab, bis `build_viewer_data.py` gelaufen ist, weil der Viewer den Prüfzeitpunkt nur aus den gebauten Daten kennt. Die Meldung empfiehlt das Neuladen, das hier nicht hilft. Zu entscheiden ist, ob der Server den aktuellen Stand je Objekt ausliefert.
 
 ## Einträge
+
+### 2026-12-23 Weiterkorrigieren nach dem Neuladen ohne neuen Aufbau
+
+- Anlass. Entscheidung der Projektleitung zu einem Befund des vorigen Eintrags. Nach einem Neuladen lehnte `serve.py` weitere Korrekturen an einem schon bearbeiteten Objekt ab, bis `build_viewer_data.py` gelaufen war, weil der Viewer den Prüfzeitpunkt nur aus den gebauten Daten kannte.
+- Geändert. `serve.py` liefert unter `/api/object` Text und Prüfstand eines Objekts aus `results/`. Der Viewer übernimmt beides beim Öffnen, wenn er lokal läuft. Die öffentliche Ansicht stellt diese Anfrage nicht.
+- Entschieden. Eine nicht gespeicherte Fassung im Browser behält den Prüfzeitpunkt, zu dem sie entstand. Sonst würde sie nach dem Neuladen eine fremde Änderung überschreiben. Sie bleibt abgelehnt, bis sie mit „Seite“ zurückgesetzt ist.
+- Korrigiert. Wer eine gespeicherte Korrektur auf den zuerst geladenen Text zurücksetzte, sah sie zurückgesetzt, gespeichert wurde das nicht. Eine Suche, die während des Ladens getippt wurde, ging verloren.
+- Beleg. `tests/test_viewer_browser.py` prüft Korrigieren, Neuladen und erneutes Korrigieren sowie die Ablehnung nach einer fremden Änderung.
 
 ### 2026-12-23 Prüflücken bei Seitenzuordnung, Freigabestatus und Prüfwerkzeug geschlossen
 

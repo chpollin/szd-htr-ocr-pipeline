@@ -125,6 +125,8 @@ def test_catalogue_asks_for_no_local_scan(site, page):
 
 def test_viewer_shows_the_scan_of_the_text(site, page, repo_root):
     """A colour chart stands before the last text of this object."""
+    asked = []
+    page.on("request", lambda request: asked.append(request.url))
     result = json.loads(
         (repo_root / f"results/autographen/{CHART}.json").read_text(encoding="utf-8")
     )
@@ -134,6 +136,8 @@ def test_viewer_shows_the_scan_of_the_text(site, page, repo_root):
         sync_api.expect(page.locator("#transcription")).to_contain_text(" ".join(first_words))
         image = result["metadata"]["images"][position - 1]
         sync_api.expect(page.locator("#faksimile")).to_have_attribute("src", image)
+    # The review API exists only beside pipeline/serve.py.
+    assert [url for url in asked if "/api/" in url] == []
 
 
 def test_search_finds_a_shelfmark(site, page):
@@ -142,6 +146,16 @@ def test_search_finds_a_shelfmark(site, page):
     page.fill("#searchInput", "sz-aal/b1.124")
     sync_api.expect(page.locator("#resultCount")).to_contain_text("1 von")
     sync_api.expect(page.locator("#catalogBody")).to_contain_text("SZ-AAL/B1.124")
+
+
+def test_search_typed_while_the_catalogue_loads_is_kept(site, page):
+    held = []
+    page.route("**/catalog.json", lambda route: held.append(route))
+    page.goto(site)
+    page.fill("#searchInput", "sz-aal/b1.124")
+    held[0].continue_()
+    sync_api.expect(page.locator("#resultCount")).to_contain_text("1 von")
+    sync_api.expect(page.locator("#searchInput")).to_have_value("sz-aal/b1.124")
 
 
 def test_only_approvals_with_a_recorded_reviewer_count_as_human_checked(site, page, repo_root):
@@ -222,6 +236,66 @@ def test_corrections_reach_their_pages(review):
     expected[120:122] = ["erste Korrektur", "zweite Korrektur"]
     assert [p["transcription"] for p in result["result"]["pages"]] == expected
     assert result["review"]["reviewed_by"] == "test-reviewer"
+
+
+def test_correction_is_shown_after_a_reload_and_can_be_corrected_again(review):
+    """No rebuild in between, so docs/data still holds the first text."""
+    page, texts = review.page, []
+    original = review.load(CHART)["result"]["pages"][5]["transcription"]
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    for text in ("erste Korrektur", original, "zweite Korrektur"):
+        assert _save(page, text).ok
+        texts.append(review.load(CHART)["result"]["pages"][5]["transcription"])
+    assert texts == ["erste Korrektur", original, "zweite Korrektur"]
+
+    page.evaluate("localStorage.removeItem('szd-htr-edits')")
+    page.reload()
+    sync_api.expect(page.locator("#transcription")).to_have_text("zweite Korrektur")
+    page.click("#editBtn")
+    assert _save(page, "dritte Korrektur").ok
+    stored = review.load(CHART)["result"]["pages"][5]
+    assert stored["transcription"] == "dritte Korrektur"
+    assert [e["original_transcription"] for e in stored["edit_history"]] == [original, *texts]
+
+
+def test_change_made_elsewhere_is_never_overwritten(review):
+    page = review.page
+
+    def change_elsewhere(text: str) -> None:
+        assert serve.handle_edit(
+            {
+                "object_id": "o_szd.3049",
+                "collection": "autographen",
+                "reviewed_by": "other",
+                "pages": [{"page_position": 6, "transcription": text}],
+            }
+        ).get("ok")
+
+    def stored() -> str:
+        return review.load(CHART)["result"]["pages"][5]["transcription"]
+
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    assert _save(page, "eigene Fassung").ok
+    change_elsewhere("fremde Fassung")
+    assert _save(page, "eigene zweite").status == 409
+    # The refused text comes back after a reload and is still refused.
+    page.reload()
+    sync_api.expect(page.locator("#transcription")).to_have_text("eigene zweite")
+    page.click("#editBtn")
+    assert _save(page, "eigene dritte").status == 409
+    assert stored() == "fremde Fassung"
+
+    page.click("#editUndoPageBtn")
+    sync_api.expect(page.locator("#transcriptionEdit")).to_have_value("fremde Fassung")
+    assert _save(page, "abgeglichen").ok
+    assert stored() == "abgeglichen"
+
+    # A saved text of this browser gives way to a newer one.
+    change_elsewhere("wieder fremd")
+    page.reload()
+    sync_api.expect(page.locator("#transcription")).to_have_text("wieder fremd")
 
 
 def test_approval_records_the_reviewer_and_leaves_the_text(review):

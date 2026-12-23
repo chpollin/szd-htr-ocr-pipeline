@@ -9,6 +9,7 @@ Usage:
 API-Endpunkte (nur lokal):
   POST /api/approve     — Objekt als geprueft markieren
   POST /api/edit        — Editierte Seiten speichern + approve
+  GET  /api/object      — Aktueller Text und Pruefstand eines Objekts
   GET  /api/status      — Server-Status + vorgeschlagener Reviewer-Name
   GET  /api/git-status  — Uncommitted-Aenderungen unter results/
 
@@ -25,6 +26,7 @@ import sys
 from datetime import datetime, timezone
 from http.server import HTTPServer, SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qsl, urlsplit
 
 # Pipeline imports
 sys.path.insert(0, str(Path(__file__).parent))
@@ -132,6 +134,28 @@ def resolve_target_page(
     if not matches:
         return None, None
     return matches[0], None
+
+
+def read_object(object_id: str, collection: str) -> dict:
+    """Current page texts and review block of one object.
+
+    The files in docs/data are as old as their last build, so the viewer would
+    otherwise answer for a review state that a correction has already replaced.
+    """
+    if err := _validate_ids(object_id, collection):
+        return {"error": err}
+    result_path = find_result_file(object_id, collection)
+    if not result_path:
+        return {"error": f"Ergebnis-Datei nicht gefunden: {object_id} in {collection}", "status_code": 404}
+    result = json.loads(result_path.read_text(encoding="utf-8"))
+    pages = result.get("result", {}).get("pages") or []
+    return {
+        "review": result.get("review"),
+        "pages": [
+            {"transcription": p.get("transcription", ""), "notes": p.get("notes", "")}
+            for p in pages
+        ],
+    }
 
 
 def handle_approve(data: dict) -> dict:
@@ -381,6 +405,11 @@ class SZDHandler(SimpleHTTPRequestHandler):
                 "server": "szd-htr-serve",
                 "reviewer": default_reviewer(),
             })
+        elif self.path.startswith("/api/object?"):
+            query = dict(parse_qsl(urlsplit(self.path).query))
+            result = read_object(query.get("object_id", ""), query.get("collection", ""))
+            status = result.get("status_code") or (400 if "error" in result else 200)
+            self._json_response(result, status=status)
         elif self.path == "/api/git-status":
             self._json_response(git_status_results())
         elif self.path.startswith("/local-image/"):

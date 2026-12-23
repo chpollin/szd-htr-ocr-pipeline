@@ -737,6 +737,48 @@ async function loadCollectionData(collection) {
   return data;
 }
 
+/* The built files are as old as their last build. With the review server present,
+   take over text and review state from results/ when an object is opened. */
+async function refreshFromResults(catalogObj) {
+  const detail = state.collectionData[catalogObj.collection].objects.find(o => o.id === catalogObj.id);
+  if (!state.isLocal || !detail) return;
+  const query = new URLSearchParams({
+    object_id: catalogObj.pid.replace('o:', 'o_'), collection: catalogObj.collection,
+  });
+  let current;
+  try {
+    const resp = await fetch(`/api/object?${query}`, { cache: 'no-store' });
+    if (!resp.ok) return;
+    current = await resp.json();
+  } catch {
+    return; // local without the review server: the built data stay
+  }
+  detail.review = current.review;
+  catalogObj.reviewStatus = current.review?.status ?? null;
+  if (current.review?.reviewer_recorded === false) catalogObj.reviewerRecorded = false;
+  else delete catalogObj.reviewerRecorded;
+  detail.pages.forEach((page, i) => {
+    const stored = current.pages[page.page_position - 1];
+    if (!stored) return;
+    page.transcription = stored.transcription;
+    page.notes = stored.notes;
+    // A saved edit is part of the results now, or was replaced there since.
+    const key = editKey(catalogObj.id, i);
+    const edit = state.editedTranscriptions.get(key);
+    if (edit && (edit.saved || edit.transcription === stored.transcription)) {
+      state.editedTranscriptions.delete(key);
+    }
+  });
+  saveEditsToStorage();
+}
+
+/* An unsaved edit belongs to the review state it was typed against. Sending the
+   current state for it would overwrite what someone else has saved since. */
+function expectedReviewedAt(obj, edit) {
+  if (edit && !edit.saved) return edit.base ?? null;
+  return obj.review?.reviewed_at ?? null;
+}
+
 function getViewerObject(objectId) {
   const catalogObj = state.catalog.find(o => o.id === objectId);
   if (!catalogObj) return null;
@@ -898,6 +940,9 @@ async function showViewer(objectId, page) {
     }
     document.getElementById('viewerPanels').classList.remove('loading-data');
   }
+
+  await refreshFromResults(catalogObj);
+  if (state.currentObjectId !== objectId) return;
 
   // Skip blank/color_chart pages at start — jump to first content page
   if (state.currentPage === 0) {
@@ -1798,11 +1843,12 @@ function saveCurrentEdit() {
 
   const key = editKey(state.currentObjectId, state.currentPage);
 
-  if (newTranscription !== origTranscription || newNotes !== origNotes) {
-    state.editedTranscriptions.set(key, {
-      transcription: newTranscription,
-      notes: newNotes,
-    });
+  const previous = state.editedTranscriptions.get(key);
+  // A saved edit changed back to the loaded text has to be saved as well.
+  if (newTranscription !== origTranscription || newNotes !== origNotes || previous?.saved) {
+    const expected = expectedReviewedAt(obj, previous);
+    const edit = { transcription: newTranscription, notes: newNotes, base: expected };
+    state.editedTranscriptions.set(key, edit);
     // Persist edit to server API (write into pipeline JSON)
     if (state.isLocal) {
       const objData = getViewerObject(state.currentObjectId);
@@ -1826,21 +1872,27 @@ function saveCurrentEdit() {
             object_id: objData.pid?.replace('o:', 'o_') || state.currentObjectId.split('_gemini')[0],
             collection: objData.collection,
             reviewed_by: reviewerName,
-            expected_reviewed_at: objData.review?.reviewed_at ?? null,
+            expected_reviewed_at: expected,
             pages: [pagePayload],
           }),
         })
           .then(async resp => {
             const d = await resp.json().catch(() => ({}));
             if (resp.status === 409 || d.conflict) {
-              showToast('Konflikt (409): Objekt wurde inzwischen ge\u00e4ndert \u2014 bitte Seite neu laden!', 8000);
+              showToast('Konflikt (409): Objekt wurde inzwischen ge\u00e4ndert, deine Fassung ist nicht gespeichert. Seite neu laden und im Edit-Modus \u201e\u21b6 Seite\u201c w\u00e4hlen, dann steht dort der aktuelle Text.', 12000);
               return;
             }
             if (!resp.ok || !d.ok) {
               showToast('Speichern fehlgeschlagen: ' + (d.error || `HTTP ${resp.status}`), 6000);
               return;
             }
+            edit.saved = true;
             if (d.reviewed_at) {
+              // Own unsaved edits of other pages move on with the own save.
+              for (const [k, other] of state.editedTranscriptions) {
+                if (k.startsWith(objData.id + ':') && !other.saved && (other.base ?? null) === expected) other.base = d.reviewed_at;
+              }
+              saveEditsToStorage();
               if (!objData.review) startReview(objData);
               objData.review.reviewed_at = d.reviewed_at;
               objData.review.status = d.status || objData.review.status;
@@ -2749,7 +2801,8 @@ function gtVerifyObject(objectId) {
 
   const oid = obj.pid?.replace('o:', 'o_') || objectId.split('_gemini')[0];
   const reviewerName = ensureReviewer();
-  const expectedReviewedAt = obj.review?.reviewed_at ?? null;
+  const unsaved = pages.map((_, i) => state.editedTranscriptions.get(editKey(objectId, i))).find(e => e && !e.saved);
+  const expected = expectedReviewedAt(obj, unsaved);
 
   const endpoint = editedPages.length > 0 ? '/api/edit' : '/api/approve';
   const payload = editedPages.length > 0
@@ -2758,7 +2811,7 @@ function gtVerifyObject(objectId) {
         collection: obj.collection,
         status: 'gt_verified',
         reviewed_by: reviewerName,
-        expected_reviewed_at: expectedReviewedAt,
+        expected_reviewed_at: expected,
         pages: editedPages,
       }
     : {
@@ -2766,7 +2819,7 @@ function gtVerifyObject(objectId) {
         collection: obj.collection,
         status: 'gt_verified',
         reviewed_by: reviewerName,
-        expected_reviewed_at: expectedReviewedAt,
+        expected_reviewed_at: expected,
       };
 
   fetch(endpoint, {
@@ -3696,6 +3749,7 @@ async function init() {
   renderStats();
   applyFilters();
   initEvents();
+  state.searchQuery = document.getElementById('searchInput').value.trim(); // typed while loading
   route();
   applyWorkspacePanel();
   initWorkspaceActions();

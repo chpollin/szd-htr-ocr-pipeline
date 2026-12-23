@@ -164,6 +164,7 @@ The next GitHub Pages deploy carries the curated edits into the public proto-edi
 
 - `POST /api/edit` saves an edited transcription for a page and sets `reviewStatus=approved`
 - `POST /api/approve` marks an object as reviewed (`approved`, `agent_verified`, or `gt_verified`)
+- `GET  /api/object` returns the current page texts and review state of one object from `results/`; the viewer takes them over when it opens an object locally
 - `GET  /api/status` is the frontend probe; it is absent on GitHub Pages, so edit buttons stay hidden
 - `GET  /api/git-status` returns count and filenames of uncommitted changes under `results/`
 

@@ -135,7 +135,7 @@ Diagnose- und Einmalskripte (`diagnose_truncation.py`, `fraktur_postprocess.py`,
         │               ▼                    │
         │       export_page_json.py          ▼
         │       → *_page.json          serve.py (lokal)
-        │               │              POST /api/approve, /api/edit
+        │               │              POST /api/approve, /api/edit, GET /api/object
         │                              → review, edit_history
         │       export_pagexml.py (aus OCR und Layout)
         │       → *_page/page_NNN.xml
