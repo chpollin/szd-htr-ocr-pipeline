@@ -272,9 +272,10 @@ szd-htr/
 ├── requirements-dev.txt             ← pytest, jsonschema (nur Tests)
 ├── .env                             ← API-Keys (nicht committet)
 ├── .github/ISSUE_TEMPLATE/          ← Evaluationshaken zum Antrag (Label `antrag-eval`)
+├── .github/workflows/tests.yml      ← Tests bei jedem Push, ohne Deployment
 ├── paper/                           ← eingefrorenes Forschungsmanuskript vom Juli 2026
 ├── reports/                         ← datierte Mess-, Prüf- und Befundberichte
-├── tests/                           ← pytest: Schema, Trust tiers, Salvage, Wissens-Aliase, Viewer im Browser (nur mit Playwright)
+├── tests/                           ← pytest: Schema, Trust tiers, Salvage, Seitenzuordnung, Viewer-Daten gegen Ergebnisse, Viewer und Prüfwerkzeug im Browser (nur mit Playwright)
 ├── schemas/                         ← JSON-Schemas für Page-JSON und Layout
 ├── pipeline/                        ← Skripte und Prompts, Details in pipeline/README.md
 │   └── prompts/                     ← System-, Gruppen-, Layout- und Objekt-Prompts
@@ -298,4 +299,4 @@ szd-htr/
 
 ## Build und Deployment
 
-Lokale Entwicklung läuft über `python pipeline/serve.py` (Port 8000, `--port`, `--rebuild`), der den Viewer ausliefert und die Review-API bereitstellt. `python pipeline/build_viewer_data.py` baut Katalog, Sammlungsdaten und Projektseite neu; `build_about()` allein erneuert nur `docs/data/about.json`. GitHub Pages liefert `docs/` bei jedem Push auf `main` aus. Tests laufen mit `python -m pytest tests/ pipeline/` ohne API-Key und ohne Bild-Backup.
+Lokale Entwicklung läuft über `python pipeline/serve.py` (Port 8000, `--port`, `--rebuild`), der den Viewer ausliefert und die Review-API bereitstellt. `python pipeline/build_viewer_data.py` baut Katalog, Sammlungsdaten und Projektseite neu; `build_about()` allein erneuert nur `docs/data/about.json`. GitHub Pages liefert `docs/` bei jedem Push auf `main` aus. Tests laufen mit `python -m pytest tests/ pipeline/` ohne API-Key und ohne Bild-Backup, bei jedem Push auch als GitHub-Workflow. Dort entfällt `tests/test_tei_corpus_review.py`, weil die Belege dafür nur lokal liegen.

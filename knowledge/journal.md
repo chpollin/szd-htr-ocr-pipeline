@@ -29,8 +29,19 @@ related:
 
 - Fachredaktion. Bei der Volpone-Notiz die Zuordnung zur Zeile „Okt 37“ und die Lesung der Währungszeichen an Bild 1 prüfen. Bild 3 zeigt dieselbe Seite mit Farbkarte. Die Katalogbeziehung zwischen 1338 und 1475 bleibt bis zur Prüfung der Ingest-Geschichte offen. Belege in [[transcription-verification]] §9.8.
 - Katalogredaktion. Bei 878, 883 und 1757 die abweichenden Verweise auf den Aufbewahrungsort anhand von `authority-check-v2.json` und SZDSTA.1 prüfen. Für die Bildpositionen gilt die Bildlektüre ab candidate-v7. Die Zuordnung von SZDAUT bleibt offen. Die gemeinsame Edition braucht noch das verbindliche Projektprofil und eine fachliche Prüfung der einzelnen Stücke.
+- Prüfwerkzeug. Nach einem Neuladen der Seite lehnt `serve.py` weitere Korrekturen an einem schon bearbeiteten Objekt als Konflikt (409) ab, bis `build_viewer_data.py` gelaufen ist, weil der Viewer den Prüfzeitpunkt nur aus den gebauten Daten kennt. Die Meldung empfiehlt das Neuladen, das hier nicht hilft. Zu entscheiden ist, ob der Server den aktuellen Stand je Objekt ausliefert.
 
 ## Einträge
+
+### 2026-12-23 Prüflücken bei Seitenzuordnung, Freigabestatus und Prüfwerkzeug geschlossen
+
+- Anlass. Eine unabhängige Prüfung setzte 15 Fehler in den Code. Der Pflichtlauf bemerkte zwei davon verlässlich.
+- Befund. Die Tests verglichen die Viewer-Daten nicht mit den Ergebnissen und bedienten das Prüfwerkzeug nicht. Vier Testdateien unter `pipeline/` enthielten keine pytest-Funktion und liefen im Pflichtlauf nicht mit.
+- Befund. Der Test zu den lokalen Scans tippte die Suche ein, bevor der Katalog geladen war. `docs/app.js` setzt das Suchfeld danach zurück, deshalb schlug der Test unter Last fehl.
+- Korrigiert. `import_reviews.py` ordnete Korrekturen über die Seitennummer zu und schrieb bei doppelter Nummer in die letzte Seite. Es verwendet jetzt die Zuordnung von `serve.py` und lehnt mehrdeutige Exporte ab.
+- Korrigiert. Nach der ersten Korrektur an einem Objekt ohne `review` merkte sich der Viewer den neuen Zeitstempel nicht. Jede weitere Korrektur in derselben Sitzung wurde als Konflikt (409) abgewiesen und nicht gespeichert.
+- Geändert. Neu sind `tests/test_viewer_data.py`, `tests/test_page_assignment.py`, weitere Fälle in `tests/test_viewer_browser.py` und `.github/workflows/tests.yml`. Transkriptionen, Freigaben und Viewer-Daten sind unverändert.
+- Belege. Jeder gesetzte Fehler und beide Korrekturen lassen ohne den richtigen Code einen Test fehlschlagen. Ein neuer Aufbau der Viewer-Daten stimmt mit den veröffentlichten überein.
 
 ### 2026-12-23 Vier Anzeigefehler der öffentlichen Ansicht behoben
 

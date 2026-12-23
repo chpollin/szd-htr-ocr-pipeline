@@ -101,7 +101,7 @@ pip install -r requirements-dev.txt
 python -m pytest tests/ pipeline/
 ```
 
-`tests/` checks Page-JSON against `schemas/page-json-v0.2.json`, the trust-tier transitions of `serve.py`, the salvage logic, the aliases of the knowledge documents and, where Playwright with Chromium is installed, the public viewer in a browser. `pipeline/test_*.py` are older regression tests that also run standalone.
+`tests/` checks Page-JSON against `schemas/page-json-v0.2.json`, the trust-tier transitions of `serve.py`, the salvage logic, the assignment of text, scan and page, the viewer data against the results and, where Playwright with Chromium is installed, the viewer in a browser, public and with the review server. A change under `results/` therefore needs rebuilt viewer data before the tests pass. `pipeline/test_*.py` are older regression tests that also run standalone. `.github/workflows/tests.yml` runs the same command on every push.
 
 ### Conventions
 
