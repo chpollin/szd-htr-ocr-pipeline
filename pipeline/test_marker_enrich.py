@@ -143,5 +143,9 @@ def main() -> int:
     return 0
 
 
+def test_marker_enrich() -> None:
+    assert main() == 0
+
+
 if __name__ == "__main__":
     sys.exit(main())

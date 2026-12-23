@@ -112,7 +112,7 @@ Pruefwege:
   identisch ⇒ erbt die bereits bewiesene Engine-Abnahme.
 - `teiCrafter/test/tools/roundtrip_sweep.mjs` (Engine-Tokenizer-Round-Trip).
 - Ladbarkeits-Sweep (analog `hersch_loadability.mjs`) ueber das ganze Korpus.
-- `pipeline/test_marker_enrich.py` (eigenstaendig, ohne pytest): 30 Faelle, sichert den
+- `pipeline/test_marker_enrich.py` (auch einzeln aufrufbar): 30 Faelle, sichert den
   Fail-safe-Kontrakt + Invariante „jede Ausgabe ist wohlgeformtes XML". Ergaenzt durch
   `pipeline/test_canonical_collection.py` (Dedup, 6 Checks) und `pipeline/test_export_tei.py`
   (jsround + build_tei-Wohlgeformtheit, 12 Checks).
