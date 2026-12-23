@@ -78,3 +78,17 @@ def test_status_chart_counts_every_object_once(site, page):
     assert parts == total
     page.goto(site + "#catalog?review_status=priority")
     sync_api.expect(page.locator("#resultCount")).to_contain_text(f"{priority} von")
+
+
+def test_unknown_object_address_leaves_a_usable_viewer(site, page):
+    page.goto(site + VALID)
+    sync_api.expect(page.locator("#viewerMeta")).to_contain_text("Reichner")
+    page.goto(site + "#view/nonexistent/1")
+    viewer = page.locator("#viewer")
+    sync_api.expect(viewer).to_contain_text("Objekt nicht gefunden")
+    assert "Reichner" not in viewer.inner_text()
+    assert "Reichner" not in page.title()
+    assert page.locator("#viewer .loading:visible").count() == 0
+    # The message used to replace the panels, so no later object could be shown.
+    page.goto(site + VALID)
+    sync_api.expect(page.locator("#transcription")).to_contain_text("Geehrter Herr")

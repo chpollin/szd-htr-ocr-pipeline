@@ -867,8 +867,12 @@ async function showViewer(objectId, page) {
 
   const catalogObj = state.catalog.find(o => o.id === objectId);
   if (!catalogObj) {
-    document.getElementById('viewerPanels').innerHTML =
-      '<div class="loading" style="grid-column:1/-1">Objekt nicht gefunden.</div>';
+    // The class hides the parts of the previous object. The panels stay in the
+    // document, because the next object is rendered into them.
+    document.body.classList.add('view-viewer--unknown');
+    document.title = 'SZD-HTR — Objekt nicht gefunden';
+    document.getElementById('viewerMeta').innerHTML =
+      '<p>Objekt nicht gefunden. Unter dieser Adresse steht kein Objekt im <a class="viewer__meta-link" href="#catalog">Katalog</a>.</p>';
     return;
   }
 

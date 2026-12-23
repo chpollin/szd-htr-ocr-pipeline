@@ -328,6 +328,11 @@ body.view-viewer #about,
 body.view-viewer #help,
 body.view-viewer #stats { display: none; }
 
+body.view-viewer--unknown .viewer__nav,
+body.view-viewer--unknown .viewer__edit-status,
+body.view-viewer--unknown .viewer__panels,
+body.view-viewer--unknown .viewer__context { display: none; }
+
 body.view-about #catalog,
 body.view-about #viewer,
 body.view-about #help,
