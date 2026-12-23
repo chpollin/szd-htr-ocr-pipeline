@@ -92,7 +92,7 @@ def _check_expected_reviewed_at(data: dict, result: dict) -> dict | None:
     return None
 
 
-def _resolve_target_page(
+def resolve_target_page(
     export_page: dict, result_pages: list[dict]
 ) -> tuple[dict | None, dict | None]:
     """Resolve an edit payload entry to its page dict in result_pages.
@@ -228,7 +228,7 @@ def handle_edit(data: dict) -> dict:
     # Resolve all target pages before mutating so an invalid/ambiguous entry leaves disk untouched
     resolved: list[tuple[dict, dict]] = []
     for export_page in pages:
-        rp, err = _resolve_target_page(export_page, result_pages)
+        rp, err = resolve_target_page(export_page, result_pages)
         if err:
             return err
         if rp is not None:

@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-data"
 status: active
 created: 2026-03-30
-updated: 2026-12-10
+updated: 2026-12-23
 authors: [Christopher Pollin]
 type: analysis
 related:
@@ -41,7 +41,7 @@ Lokales Backup unter `SZD_BACKUP_ROOT` (Default `~/Documents/PROJECTS/szd-backup
 | Briefkonvolute (SZ-AAL) | `autographen/` | 379 | 1.599 | 2,0 GB | 3 | 15 |
 | **Gesamt** | | **2.486** | **20.318** | **~25,6 GB** | | |
 
-**Speicherrisiko im HTR-Viewer.** Bei 351 stehen an den Listenpositionen 121 und 122 unterschiedliche Texte mit derselben Seitennummer 121. Beim Speichern bildet `pipeline/serve.py` ein Wörterbuch nach Seitennummer. Für 121 bleibt darin nur der zweite Eintrag. Eine Bearbeitung des ersten Texts könnte daher den zweiten verändern. Die isolierte TEI-Zuordnung in [[transcription-verification]] ändert den Speicherpfad des Viewers nicht.
+**Doppelte Seitennummern beim Speichern.** Bei 351 stehen an den Listenpositionen 121 und 122 unterschiedliche Texte mit derselben Seitennummer 121. `pipeline/serve.py` und `pipeline/import_reviews.py` ordnen eine Korrektur deshalb über `page_position` zu und lehnen eine mehrdeutige Seitennummer ohne diese Angabe ab. Die isolierte TEI-Zuordnung in [[transcription-verification]] ändert den Speicherpfad des Viewers nicht.
 
 **Cross-Listing/Deduplizierung:** 34 lebensdokumente-Objekte (o_szd.71, 75–93, 159, 161, 168–181) liegen im Backup zusaetzlich physisch unter `korrespondenzen/` — die Doppelung stammt aus GAMS selbst, nicht aus einem Download-Fehler. Die Spalte **Objekte** zaehlt physische Verzeichnisse (inkl. Doppelungen); die Pipeline (`discover_objects` → `_canonical_collection`, `pipeline/transcribe.py`) dedupliziert TEI-kanonisch, sodass jedes Objekt genau einmal transkribiert wird. Fuenf der 34 (o_szd.76/77/175/176/179) stehen in keiner TEI; der Backup-Tie-Break (`COLLECTIONS`-Reihenfolge, lebensdokumente vor korrespondenzen) ordnet sie lebensdokumente zu — belegt durch Signatur-Kontinuitaet innerhalb der durchweg lebensdokumente-Serien SZ-AAP/L und SZ-AP2/L (SZD-seitige Katalog-Luecke, keine Pipeline-Ambiguitaet). Reihenfolge in `config.py` daher nicht aendern. Regressionstest: `pipeline/test_canonical_collection.py`.
 

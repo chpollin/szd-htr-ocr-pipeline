@@ -18,6 +18,7 @@ from pathlib import Path
 
 from config import COLLECTIONS, RESULTS_BASE
 from reviewer import UNKNOWN_REVIEWER, default_reviewer, reviewer_recorded
+from serve import resolve_target_page
 
 GT_DIR = RESULTS_BASE / "groundtruth"
 
@@ -130,18 +131,16 @@ def import_regular_edit(data: dict, *, reviewer: str, dry_run: bool) -> None:
     result = json.loads(result_path.read_text(encoding="utf-8"))
     result_pages = result.get("result", {}).get("pages", [])
 
-    # Build lookup by page number
-    result_page_map = {}
-    for rp in result_pages:
-        result_page_map[rp.get("page")] = rp
-
     edited_pages = []
     for export_page in data.get("pages", []):
         if not export_page.get("edited"):
             continue
         page_num = export_page.get("page")
-        rp = result_page_map.get(page_num)
-        if not rp:
+        rp, err = resolve_target_page(export_page, result_pages)
+        if err:
+            # Raised before anything is written, so the result file stays untouched.
+            raise ValueError(err["error"])
+        if rp is None:
             print(f"  WARNUNG: Seite {page_num} nicht im Ergebnis-JSON gefunden, uebersprungen.")
             continue
 
