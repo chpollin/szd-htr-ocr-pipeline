@@ -1205,7 +1205,7 @@ function renderCatalog() {
         ? `<span class="badge-ingest" data-tooltip="${escapeHtml(ingestTip)}" style="display:inline-block;margin-right:.4em;padding:.05em .45em;border-radius:.6em;background:#7a1f3d;color:#fff;font-size:.68em;font-weight:600;vertical-align:middle;letter-spacing:.02em;">${escapeHtml(obj.ingestLabel)}</span>`
         : '';
       html += `<tr data-id="${escapeHtml(obj.id)}" tabindex="0">
-        <td class="col-thumb"><img src="${escapeHtml(obj.thumbnail || '')}" loading="lazy" alt=""></td>
+        <td class="col-thumb">${obj.thumbnail && (state.isLocal || !obj.thumbnail.startsWith('/local-image/')) ? `<img src="${escapeHtml(obj.thumbnail)}" loading="lazy" alt="">` : ''}</td>
         <td class="col-title" data-tooltip="${escapeHtml(obj.title)}">${ingestBadge}${titleFull}</td>
         <td class="col-sig">${escapeHtml(obj.signature)}</td>
         <td class="col-pid">${escapeHtml(obj.pid)}</td>
@@ -1630,7 +1630,7 @@ function renderViewerPage() {
       // Drehung braucht die tatsaechlichen Wrapper-Masse.
       img.onload = () => { img.classList.remove('is-hidden'); spinner.classList.add('is-hidden'); applyFitMode(); imgViewApply(); syncLayoutOverlayPosition(); };
       img.onerror = () => {
-        spinner.textContent = 'Für diese Seite ist kein Faksimile verfügbar. Der Bildserver hat kein Bild geliefert.';
+        spinner.textContent = 'Das Faksimile dieser Seite konnte nicht geladen werden. Es fehlt auf dem Bildserver, oder der Server ist nicht erreichbar.';
         spinner.className = 'viewer__img-error';
       };
       img.src = imgUrl;
@@ -3266,12 +3266,12 @@ function renderReviewDonut(d) {
     { label: 'Mensch-geprüft', value: d.gtVerifiedCount + d.approvedCount, color: CHART_COLORS.success },
     { label: REVIEWER_UNRECORDED_LABEL, value: d.unrecordedCount, color: CHART_COLORS.gold },
     { label: 'Agent-geprüft', value: d.agentCount, color: CHART_COLORS.agentBlue },
-    { label: 'Ungeprüft', value: d.llmOkCount, color: CHART_COLORS.muted },
-    { label: 'Zuerst sichten', value: d.priorityCount, color: CHART_COLORS.warningOrange },
+    { label: 'Ungeprüft, ohne Signal', value: d.llmOkCount, color: CHART_COLORS.muted },
+    { label: 'Ungeprüft, zuerst sichten', value: d.priorityCount, color: CHART_COLORS.warningOrange },
   ].filter(s => s.value > 0);
   const opts = donutOptions('bottom');
   opts.onClick = (_, elems) => {
-    if (elems.length > 0 && segments[elems[0].index].label === 'Zuerst sichten') navigate('catalog?review_status=priority');
+    if (elems.length > 0 && segments[elems[0].index].label === 'Ungeprüft, zuerst sichten') navigate('catalog?review_status=priority');
   };
   state.statsCharts.push(new Chart(ctx, {
     type: 'doughnut',

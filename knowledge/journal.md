@@ -38,7 +38,8 @@ related:
 - Befund. Auf einem Telefon lagen vier der sechs Bildwerkzeuge ganz oder teilweise außerhalb des Bildschirms. Das Statusdiagramm zählte Objekte mit Qualitätssignalen unter „Zuerst sichten“ auch dann, wenn sie schon geprüft oder freigegeben waren, und kam so auf mehr Teile als Objekte. Eine unbekannte Objektadresse ersetzte die Leseflächen durch die Fehlermeldung, sodass der Titel des vorigen Objekts stehen blieb und danach bis zum Neuladen kein Objekt mehr angezeigt wurde.
 - Befund. `o:szd.99001` bis `o:szd.99005` verweisen auf `/local-image/`, und zu `o:szd.3034` antwortet GAMS mit 404. Die Daten sind unverändert.
 - Geändert. `docs/app.js` und `docs/app.css`. „Zuerst sichten“ zählt im Diagramm wie der Filter im Katalog. Die Bildwerkzeuge stehen auf schmalen Bildschirmen in einer eigenen Zeile. Die Regel für fehlende Objekte und Faksimiles steht in [[specification]], Viewer und Bearbeitung.
-- Beleg. `tests/test_viewer_browser.py` schlägt mit dem vorigen Stand in allen vier Fällen fehl. Geprüft in Chromium bei 1440, 1280, 390 und 360 px Breite. Der Test braucht Playwright mit Chromium und wird sonst übersprungen.
+- Nachgebessert nach einer unabhängigen Gegenprüfung. Das Diagramm nennt seine beiden Teile „Ungeprüft, ohne Signal“ und „Ungeprüft, zuerst sichten“, weil „Ungeprüft“ im Katalog beide umfasst. Der Hinweis bei einem nicht geladenen Bild behauptet nicht mehr, dass es kein Faksimile gibt. Der Katalog fragt lokale Scans öffentlich nicht mehr an.
+- Beleg. `tests/test_viewer_browser.py` schlägt mit dem vorigen Stand in allen Fällen fehl. Geprüft in Chromium bei 1440, 1280, 390 und 360 px Breite. Der Test braucht Playwright mit Chromium und wird sonst übersprungen.
 
 ### 2026-12-22 Freigaben ohne festgehaltene Prüfende gekennzeichnet
 

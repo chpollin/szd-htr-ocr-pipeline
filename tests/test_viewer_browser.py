@@ -47,7 +47,7 @@ def browser():
 def page(browser):
     context = browser.new_context()
     # No request leaves the machine; GAMS answers like a missing image.
-    context.route("https://**", lambda route: route.fulfill(status=404))
+    context.route("https://**/*", lambda route: route.fulfill(status=404))
     yield context.new_page()
     context.close()
 
@@ -70,7 +70,7 @@ def test_status_chart_counts_every_object_once(site, page):
     parts, total, priority = page.evaluate(
         """() => {
             const chart = Chart.getChart('chartReview').data;
-            const first = chart.labels.findIndex(l => l.startsWith('Zuerst sichten'));
+            const first = chart.labels.findIndex(l => l.startsWith('Ungeprüft, zuerst sichten'));
             return [chart.datasets[0].data.reduce((a, b) => a + b, 0),
                 state.catalog.length, chart.datasets[0].data[first]];
         }"""
@@ -99,4 +99,14 @@ def test_missing_facsimile_is_named(site, page):
     panel = page.locator("#imgPanel")
     sync_api.expect(panel).to_contain_text("kein öffentliches Faksimile verfügbar")
     page.goto(site + f"#view/o_szd.3034{SUFFIX}/1")
-    sync_api.expect(panel).to_contain_text("kein Faksimile verfügbar")
+    sync_api.expect(panel).to_contain_text("konnte nicht geladen werden")
+
+
+def test_catalogue_asks_for_no_local_scan(site, page):
+    asked = []
+    page.on("request", lambda request: asked.append(request.url))
+    page.goto(site + "#catalog?search=99001")
+    page.fill("#searchInput", "99001")
+    sync_api.expect(page.locator("#catalogBody")).to_contain_text("99001")
+    page.wait_for_timeout(500)
+    assert [url for url in asked if "/local-image/" in url] == []

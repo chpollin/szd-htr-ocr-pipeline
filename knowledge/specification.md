@@ -126,7 +126,7 @@ Datengrundlage. `docs/data/{collection}.json`, Bilder von GAMS.
 
 Interaktion. Objekt- und Seitennavigation getrennt, Layout-Overlay (Taste L), Diff gegen die Modellfassung, Richtlinien-Panel (Taste G) mit §3 von [[transcription-guidelines]] und im Bearbeitungsmodus eine Markup-Leiste, die die Marker regelkonform setzt.
 
-Fehlende Inhalte. Eine unbekannte Objektadresse zeigt nur den Hinweis „Objekt nicht gefunden“ mit Link zum Katalog. Scans unter `/local-image/` liefert allein `serve.py`. Die öffentliche Ansicht lädt sie nicht und nennt stattdessen, dass kein öffentliches Faksimile verfügbar ist. Liefert GAMS für eine Seite kein Bild, steht das ebenfalls an der Stelle des Faksimiles.
+Fehlende Inhalte. Eine unbekannte Objektadresse zeigt nur den Hinweis „Objekt nicht gefunden“ mit Link zum Katalog. Scans unter `/local-image/` liefert allein `serve.py`. Die öffentliche Ansicht lädt sie weder im Viewer noch als Vorschaubild im Katalog. Der Viewer nennt stattdessen, dass kein öffentliches Faksimile verfügbar ist. Lädt ein Bild von GAMS nicht, steht an seiner Stelle, dass es auf dem Server fehlt oder der Server nicht erreichbar ist.
 
 Grenzen. Speichern und Freigeben nur im lokalen Betrieb.
 
@@ -138,7 +138,7 @@ Datengrundlage. Client-seitige Aggregation aus `catalog.json` in einem Durchlauf
 
 Interaktion. Drei Sektionen mit erklärendem Kopf und Quellenangabe, Karten zweispaltig im Grid. Die narrativen Sektionen erklären den jeweiligen Argumentationsschritt; Drill-down läuft über Hash-Navigation in den Katalog. Donuts nutzen eine eigene `donutOptions()` ohne Achsen, getrennt von `chartOptions()`, die Heatmap liegt in einem scrollbaren Container für schmale Viewports.
 
-1. Verifikation. Ein Donut zeigt Mensch-geprüft (grün), Agent-geprüft (blau), Ungeprüft (grau) und „Zuerst sichten" (amber als Triage-Akzent), nur Segmente größer null; ein Klick auf „Zuerst sichten" führt zu `#catalog?review_status=priority`. Ein horizontaler Balken zeigt die Anzahl je Review-Grund mit Signal-Precision im Untertitel, ein Klick führt zum gefilterten Katalog.
+1. Verifikation. Ein Donut zeigt Mensch-geprüft (grün), Agent-geprüft (blau), „Ungeprüft, ohne Signal" (grau) und „Ungeprüft, zuerst sichten" (amber als Triage-Akzent), nur Segmente größer null; ein Klick auf „Ungeprüft, zuerst sichten" führt zu `#catalog?review_status=priority`. Ein horizontaler Balken zeigt die Anzahl je Review-Grund mit Signal-Precision im Untertitel, ein Klick führt zum gefilterten Katalog.
 2. Textcharakteristik. Median der Zeichen je Inhaltsseite nach Dokumenttyp als horizontaler Balken. Er zeigt die strukturelle Spannweite von Registerblättern mit Stichwortnotizen bis zu dichten Zeitungsausschnitten. Quelle `chars_per_page` → `verification.avgCharsPerPage`.
 3. Signalanalyse. Heatmap als HTML-Tabelle mit dem Anteil der Objekte je Gruppe, die ein Signal auslösen; Gruppenname und Zellen verlinken auf den gefilterten Katalog. Quelle `needs_review_reasons` → `needsReviewReasons`.
 
