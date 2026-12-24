@@ -15,14 +15,19 @@ API-Endpunkte (nur lokal):
 
 Reviewer-Zuschreibung: das Frontend sendet `reviewed_by` mit; fehlt der Wert,
 greift `reviewer.default_reviewer()` (SZD_REVIEWER -> git config user.name).
+
+POST verlangt `Content-Type: application/json` und, wenn ein Origin mitkommt,
+die eigene Adresse. Sonst koennte jede offene Webseite Ergebnisse aendern.
 """
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
+import threading
 from datetime import datetime, timezone
 from http.server import HTTPServer, SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -40,6 +45,11 @@ _VALID_COLLECTION = frozenset(COLLECTIONS.keys())
 _LOCAL_IMAGE_RE = re.compile(
     r"^/local-image/([a-z]+)/(o_szd\.[0-9a-zA-Z._-]+)/(IMG_\d+\.(?:jpg|jpeg))$"
 )
+
+# Held from reading a result file to replacing it, so that of two saves based on
+# the same state the second sees the first and is refused. GET /api/object takes
+# it too: Windows refuses to replace a file that is open for reading.
+_RESULTS_LOCK = threading.Lock()
 
 
 def _validate_ids(object_id: str, collection: str) -> str | None:
@@ -94,6 +104,24 @@ def _check_expected_reviewed_at(data: dict, result: dict) -> dict | None:
     return None
 
 
+def _write_result(path: Path, result: dict) -> dict | None:
+    """Back up and replace a result file, or return an error payload.
+
+    A write that breaks off reaches only the temporary file.
+    """
+    temporary = path.with_suffix(".json.tmp")
+    try:
+        shutil.copy2(path, path.with_suffix(".json.bak"))
+        temporary.write_text(
+            json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        os.replace(temporary, path)
+    except (OSError, UnicodeError) as e:
+        temporary.unlink(missing_ok=True)
+        return {"error": f"Schreibfehler: {e}"}
+    return None
+
+
 def resolve_target_page(
     export_page: dict, result_pages: list[dict]
 ) -> tuple[dict | None, dict | None]:
@@ -101,7 +129,8 @@ def resolve_target_page(
 
     Prefers 1-based page_position (knowledge/data.md §9). Falls back to page
     number only when unique in result_pages; returns an error dict on invalid
-    page_position (400) or ambiguous page number (409).
+    page_position (400), on a page number that contradicts it (409) or on an
+    ambiguous page number (409).
     """
     page_pos = export_page.get("page_position")
     if page_pos is not None:
@@ -114,7 +143,17 @@ def resolve_target_page(
                 "error": f"Ungueltige page_position: {page_pos} (erlaubt: 1..{len(result_pages)})",
                 "status_code": 400,
             }
-        return result_pages[page_pos - 1], None
+        target = result_pages[page_pos - 1]
+        page_num, stored_num = export_page.get("page"), target.get("page")
+        if page_num is not None and stored_num is not None and page_num != stored_num:
+            return None, {
+                "error": (
+                    f"Seitennummer {page_num} widerspricht page_position {page_pos} "
+                    f"(dort steht Seite {stored_num})."
+                ),
+                "status_code": 409,
+            }
+        return target, None
 
     page_num = export_page.get("page")
     if page_num is None:
@@ -203,14 +242,8 @@ def handle_approve(data: dict) -> dict:
 
     result["review"] = review
 
-    try:
-        backup_path = result_path.with_suffix(".json.bak")
-        shutil.copy2(result_path, backup_path)
-        result_path.write_text(
-            json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
-    except OSError as e:
-        return {"error": f"Schreibfehler: {e}"}
+    if err := _write_result(result_path, result):
+        return err
 
     print(f"  {status.upper()}: {result_path.name} (by {reviewer})")
     return {
@@ -311,14 +344,8 @@ def handle_edit(data: dict) -> dict:
     record_reviewer(review, data.get("reviewed_by"))
     result["review"] = review
 
-    try:
-        backup_path = result_path.with_suffix(".json.bak")
-        shutil.copy2(result_path, backup_path)
-        result_path.write_text(
-            json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
-    except OSError as e:
-        return {"error": f"Schreibfehler: {e}"}
+    if err := _write_result(result_path, result):
+        return err
 
     print(f"  {status.upper()}: {result_path.name} -- {len(edited_page_nums)} Seite(n) (by {reviewer})")
     return {
@@ -407,7 +434,8 @@ class SZDHandler(SimpleHTTPRequestHandler):
             })
         elif self.path.startswith("/api/object?"):
             query = dict(parse_qsl(urlsplit(self.path).query))
-            result = read_object(query.get("object_id", ""), query.get("collection", ""))
+            with _RESULTS_LOCK:
+                result = read_object(query.get("object_id", ""), query.get("collection", ""))
             status = result.get("status_code") or (400 if "error" in result else 200)
             self._json_response(result, status=status)
         elif self.path == "/api/git-status":
@@ -458,6 +486,15 @@ class SZDHandler(SimpleHTTPRequestHandler):
         # Read body
         length = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(length)
+        # Checked after reading: Windows drops a connection answered before that.
+        if "Origin" in self.headers and not self._cors_origin():
+            self._json_response({"error": "Fremder Origin"}, status=403)
+            return
+        if self.headers.get_content_type() != "application/json":
+            self._json_response(
+                {"error": "Content-Type application/json erforderlich"}, status=415
+            )
+            return
         try:
             data = json.loads(body) if body else {}
         except json.JSONDecodeError:
@@ -465,26 +502,24 @@ class SZDHandler(SimpleHTTPRequestHandler):
             return
 
         # Route
-        if self.path == "/api/approve":
-            result = handle_approve(data)
-        elif self.path == "/api/edit":
-            result = handle_edit(data)
-        elif self.path == "/api/rebuild":
-            result = rebuild_viewer_data()
-        else:
-            self._json_response({"error": f"Unbekannter Endpunkt: {self.path}"}, status=404)
-            return
+        with _RESULTS_LOCK:
+            if self.path == "/api/approve":
+                result = handle_approve(data)
+            elif self.path == "/api/edit":
+                result = handle_edit(data)
+            elif self.path == "/api/rebuild":
+                result = rebuild_viewer_data()
+            else:
+                result = {"error": f"Unbekannter Endpunkt: {self.path}", "status_code": 404}
 
         status = result.get("status_code") or (400 if "error" in result else 200)
         self._json_response(result, status=status)
 
     def _cors_origin(self) -> str:
-        """Return the allowed CORS origin based on the request."""
+        """Return the Origin if it is this server's own address, else ""."""
         origin = self.headers.get("Origin", "")
-        # Only allow localhost origins
-        if origin.startswith("http://127.0.0.1:") or origin.startswith("http://localhost:"):
-            return origin
-        return ""
+        # _check_host() has limited the Host header to localhost and 127.0.0.1.
+        return origin if origin == f"http://{self.headers.get('Host')}" else ""
 
     def _json_response(self, data: dict, status: int = 200):
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")

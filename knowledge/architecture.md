@@ -15,7 +15,7 @@ template:
 status: active
 language: de
 created: 2026-10-28
-updated: 2026-12-23
+updated: 2026-12-24
 authors: [Christopher Pollin]
 knowledge-sources:
   standards:
@@ -252,11 +252,11 @@ Die Anwendung hat zwei Betriebskontexte mit unterschiedlicher Angriffsfläche.
 | Authentifizierung | entfällt | keine |
 | Daten | `catalog.json`, `data/*.json` einschließlich `about.json`, committed und öffentlich | dieselben plus die Pipeline-JSONs in `results/` |
 | Bearbeitung | in der Oberfläche deaktiviert über die `isLocal`-Prüfung | aktiv |
-| CORS | entfällt (GitHub setzt eigene Header) | beschränkt auf localhost-Origins |
+| CORS | entfällt (GitHub setzt eigene Header) | nur die eigene Adresse des Servers |
 
 Alle Daten sind öffentliche Archivmaterialien, die bereits auf GAMS publiziert sind. Die ausgelieferten Dateien enthalten keine Nutzerdaten und keine Credentials; API-Keys liegen nur in `.env`, die gitignored ist und nie committet wurde.
 
-Die Maßnahmen an den Vertrauensgrenzen sind eine Content-Security-Policy als Meta-Tag in `docs/index.html`, `escapeHtml()` für jede interpolierte Zeichenkette einschließlich einfacher Anführungszeichen, eine Regex-Whitelist für `object_id` und eine Sammlungs-Whitelist in `_validate_ids()` von `serve.py`, CORS auf localhost-Origins mit Prüfung des Host-Headers (`_check_host()`) und exakt gepinnte Abhängigkeiten. Akzeptierte Restrisiken sind fehlende Schema-Validierung beim CLI-Import von Reviews, eine mögliche Race Condition beim Datei-Backup im Einzelnutzerbetrieb und der `SimpleHTTPRequestHandler` als Dev-Server. Befunde, Prioritäten, Fix-Stand und Prüfmethode der Sicherheitsanalyse vom 2. April 2026 stehen in `reports/security-review-2026-04-02.md`.
+Die Maßnahmen an den Vertrauensgrenzen sind eine Content-Security-Policy als Meta-Tag in `docs/index.html`, `escapeHtml()` für jede interpolierte Zeichenkette einschließlich einfacher Anführungszeichen, eine Regex-Whitelist für `object_id` und eine Sammlungs-Whitelist in `_validate_ids()` von `serve.py`, CORS nur für die eigene Adresse mit Prüfung des Host-Headers (`_check_host()`) und exakt gepinnte Abhängigkeiten. `POST` verlangt den Content-Type `application/json` und lehnt einen fremden Origin ab. Skripte ohne Origin-Header sind zugelassen, müssen den Content-Type aber setzen. Akzeptierte Restrisiken sind fehlende Schema-Validierung beim CLI-Import von Reviews und der `SimpleHTTPRequestHandler` als Dev-Server. `serve.py` bearbeitet Schreibzugriffe nacheinander und ersetzt eine Ergebnisdatei erst, wenn die neue Fassung vollständig in einer temporären Datei steht. Die Sperre gilt innerhalb des Servers, nicht gegenüber `import_reviews.py` und anderen Skripten. Befunde, Prioritäten, Fix-Stand und Prüfmethode der Sicherheitsanalyse vom 2. April 2026 stehen in `reports/security-review-2026-04-02.md`.
 
 ## Barrierefreiheit
 
