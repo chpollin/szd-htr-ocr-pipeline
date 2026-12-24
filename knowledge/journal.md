@@ -15,7 +15,7 @@ template:
 status: active
 language: de
 created: 2026-03-30
-updated: 2026-12-23
+updated: 2026-12-24
 authors: [Christopher Pollin]
 related:
   - "[[plan]]"
@@ -30,7 +30,17 @@ related:
 - Fachredaktion. Bei der Volpone-Notiz die Zuordnung zur Zeile „Okt 37“ und die Lesung der Währungszeichen an Bild 1 prüfen. Bild 3 zeigt dieselbe Seite mit Farbkarte. Die Katalogbeziehung zwischen 1338 und 1475 bleibt bis zur Prüfung der Ingest-Geschichte offen. Belege in [[transcription-verification]] §9.8.
 - Katalogredaktion. Bei 878, 883 und 1757 die abweichenden Verweise auf den Aufbewahrungsort anhand von `authority-check-v2.json` und SZDSTA.1 prüfen. Für die Bildpositionen gilt die Bildlektüre ab candidate-v7. Die Zuordnung von SZDAUT bleibt offen. Die gemeinsame Edition braucht noch das verbindliche Projektprofil und eine fachliche Prüfung der einzelnen Stücke.
 
+- Projektleitung. Die README nennt unter „API endpoints“ noch nicht, dass `POST` den Content-Type `application/json` verlangt. Eine Änderung der README erfordert einen neuen Aufbau von `docs/data/about.json`. Der Sachstand steht in [[architecture]], Sicherheit.
+
 ## Einträge
+
+### 2026-12-24 Textverlust beim Speichern im Viewer behoben
+
+- Anlass. Drei nachgestellte Fehler. Von zwei Fenstern verlor eines seinen Text, eine Freigabe nach einer abgelehnten Speicherung verlor oder überschrieb Text, und die zweite von zwei schnellen Speicherungen wurde abgelehnt.
+- Befund. Jedes Fenster schrieb seine ganze Liste nicht gespeicherter Texte über die der anderen. Jede Speicherung ging sofort ab und nannte den Prüfstand vor der Antwort auf die vorige. GT Verify prüfte nur den ersten nicht gespeicherten Text auf seinen Stand. Approve prüfte keinen, und beide ließen getippten Text aus. In `serve.py` lag zwischen Prüfung und Schreiben keine Sperre, und ein abgebrochener Schreibvorgang hinterließ eine unvollständige Ergebnisdatei.
+- Entschieden. Der Entwurf aus `ed206a7` gilt. Eine abgelehnte Korrektur wird auch dann nicht automatisch übernommen, wenn die fremde Änderung eine andere Seite betraf.
+- Geändert. `docs/app.js` führt je Objekt eine Warteschlange und hält im Browser nur nicht gespeicherte Texte. „Gespeichert“ erscheint erst nach der Antwort des Servers, und ein Seitenwechsel speichert einen unveränderten Text nicht noch einmal. Wer die Ansicht über die Adresse verlässt, verliert getippten Text nicht mehr. `serve.py` sperrt, schreibt über eine temporäre Datei, prüft Origin und Content-Type und lehnt eine Seitennummer ab, die `page_position` widerspricht. Regeln in [[specification]], Viewer und Bearbeitung, und [[architecture]], Sicherheit.
+- Beleg. `tests/test_save_path.py` und `tests/test_viewer_browser.py`. Die Fälle zu den drei Fehlern, zu fremden Anfragen, zu widersprüchlichen Seiten und zum abgebrochenen Schreiben schlagen mit dem Code von `ae8ea7b` fehl. Ergebnisdateien und Viewer-Daten sind unverändert.
 
 ### 2026-12-23 Dokumentation am Code geprüft
 
