@@ -31,8 +31,17 @@ related:
 - Katalogredaktion. Bei 878, 883 und 1757 die abweichenden Verweise auf den Aufbewahrungsort anhand von `authority-check-v2.json` und SZDSTA.1 prüfen. Für die Bildpositionen gilt die Bildlektüre ab candidate-v7. Die Zuordnung von SZDAUT bleibt offen. Die gemeinsame Edition braucht noch das verbindliche Projektprofil und eine fachliche Prüfung der einzelnen Stücke.
 
 - Projektleitung. Die README nennt unter „API endpoints“ noch nicht, dass `POST` den Content-Type `application/json` verlangt. Eine Änderung der README erfordert einen neuen Aufbau von `docs/data/about.json`. Der Sachstand steht in [[architecture]], Sicherheit.
+- Projektleitung. `handle_edit()` in `serve.py` setzt mit jeder Korrektur einer Seite das ganze Objekt auf `approved`. Ein ungeprüftes Objekt gilt danach als freigegeben, und `gt_verified` wird zurückgestuft. Zu entscheiden ist, welchen Status eine Seitenkorrektur setzt.
+- Speicherschutz. Den Konflikt erkennt `serve.py` nur an `review.reviewed_at`. Ändert ein Skript den Text einer Ergebnisdatei, ohne diesen Zeitpunkt zu erneuern, bleibt die Änderung unbemerkt und kann überschrieben werden.
 
 ## Einträge
+
+### 2026-12-24 Freigabe an den gesehenen Stand gebunden
+
+- Anlass. Eine unabhängige Prüfung des Umbaus im folgenden Eintrag.
+- Befund. Durch die Warteschlange galt eine Freigabe für den Prüfstand beim Ausführen statt beim Klick. Ein Doppelklick auf Approve gab so eine fremde, nicht gesehene Fassung frei. Beim Objektwechsel wirkten die Knöpfe schon auf das neue Objekt, während das alte noch zu sehen war. Seitensprung, Neuladen und Schließen verwarfen getippten Text. Bei vollem Browserspeicher behauptete die Meldung, der Text bleibe erhalten.
+- Geändert. `docs/app.js` merkt sich den Prüfstand beim Klick und lässt ihn nur durch eigene Speicherungen fortschreiben. Regeln in [[specification]], Viewer und Bearbeitung. `serve.py` verbietet das Einbetten ([[architecture]], Sicherheit). Approve auf ein in diesem Browser schon freigegebenes Objekt speichert einen offenen Text und gibt erneut frei, statt nur die Markierung zu entfernen.
+- Beleg. `tests/test_viewer_browser.py` und `tests/test_save_path.py`. Die Fälle zu den Befunden schlagen mit `d850d79` fehl.
 
 ### 2026-12-24 Textverlust beim Speichern im Viewer behoben
 
