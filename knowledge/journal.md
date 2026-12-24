@@ -36,6 +36,13 @@ related:
 
 ## Einträge
 
+### 2026-12-24 Nachfrage nach fremder Änderung
+
+- Anlass. Nachprüfung von `18f42df`.
+- Befund. Bei einem Doppelklick mit üblichem Abstand waren Konflikt und Neuladen schon vor dem zweiten Klick fertig. Der neue Stand galt damit als gesehen, und der zweite Klick gab ihn frei.
+- Geändert. Der Viewer merkt sich je Objekt eine fremde Änderung, die er beim Konflikt oder beim erneuten Öffnen bemerkt, und fragt vor der nächsten Freigabe nach. Der Merker gilt je Fenster bis zum Neuladen der Seite. Antwortet `/api/object` nicht, endet das Warten nach zehn Sekunden mit dem zuletzt geladenen Stand. Ein Text, den ein anderes Fenster schon gespeichert hat, löst beim Schließen keine Warnung mehr aus.
+- Beleg. `tests/test_viewer_browser.py`, Fälle mit 40, 150 und 400 ms Abstand sowie die Gegenprobe mit Bestätigung.
+
 ### 2026-12-24 Freigabe an den gesehenen Stand gebunden
 
 - Anlass. Eine unabhängige Prüfung des Umbaus im folgenden Eintrag.
