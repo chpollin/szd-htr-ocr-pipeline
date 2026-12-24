@@ -46,7 +46,7 @@ Die Pipeline und ihr Viewer sollen den Nachlass diplomatisch transkribieren, den
 
 - NFR-01: Diplomatische Transkription ohne Normalisierung und ohne Korrektur. Maßstab: Markup nach [[transcription-guidelines]].
 - NFR-02: Tests und Exporte laufen ohne API-Key und ohne lokales Bild-Backup. Maßstab: `python -m pytest tests/ pipeline/`.
-- NFR-03: Der Viewer kommt ohne Laufzeit-CDN und ohne Build-Schritt aus. Maßstab: Chart.js vendored unter `docs/lib/`, Wissensdokumente zur Build-Zeit in HTML gerendert.
+- NFR-03: Der Viewer kommt ohne Laufzeit-CDN und ohne Build-Schritt aus. Maßstab: Chart.js vendored unter `docs/lib/`, `README.md` zur Build-Zeit in HTML gerendert.
 - NFR-04: Bilder werden direkt von GAMS geladen, das Repository hält keinen Bildspeicher. Maßstab: `<img src>` auf GAMS-URLs.
 - NFR-05: Eingaben an Vertrauensgrenzen werden validiert und Ausgaben escaped. Maßstab: Bedrohungsmodell in [[architecture]] §Sicherheit.
 
@@ -186,7 +186,7 @@ Jedes Ergebnis liegt unter `results/{collection}/{object_id}_{model}.json`:
     "confidence": "high | medium | low"
   },
   "quality_signals": { "version": "...", "needs_review": false, "..." : "..." },
-  "review": { "status": "approved | agent_verified", "..." : "..." }
+  "review": { "status": "gt_verified | approved | agent_verified", "..." : "..." }
 }
 ```
 

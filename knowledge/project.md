@@ -14,7 +14,7 @@ template:
 status: active
 language: de
 created: 2026-10-28
-updated: 2026-10-28
+updated: 2026-12-23
 authors: [Christopher Pollin]
 knowledge-sources:
   institutions:
@@ -71,7 +71,7 @@ Das Projekt ist ein Promptotyping-Projekt. Code, Pipeline-Architektur, Frontend 
 
 ## Funktionsumfang
 
-Die Anwendung erschließt Faksimile und Transkription nebeneinander, mit Katalog, Filter nach Sammlung, Gruppe und Prüfstatus, einer Statistikseite zu den Qualitätssignalen und dem Wissensbestand dieses Ordners. Im lokalen Betrieb aktiviert derselbe Client Bearbeitung und Freigabe, die direkt in die Ergebnisdateien schreiben. Anforderungen, Ansichten und Entscheidungen stehen in [[specification]].
+Die Anwendung erschließt Faksimile und Transkription nebeneinander, mit Katalog, Filter nach Sammlung, Gruppe und Prüfstatus, einer Statistikseite zu den Qualitätssignalen und einer Projektseite, die auf diese Wissensbasis bei GitHub verlinkt. Im lokalen Betrieb aktiviert derselbe Client Bearbeitung und Freigabe, die direkt in die Ergebnisdateien schreiben. Anforderungen, Ansichten und Entscheidungen stehen in [[specification]].
 
 Die Datenabdeckung ist ungleich. Der weitaus größte Teil des Bestands ist ungeprüfte Modelltranskription, ein kleiner Teil agentisch oder menschlich geprüft. Der Viewer zeigt diesen Status je Objekt und hält unvollständige oder fehlgeschlagene Transkriptionen als solche kenntlich. Aktuelle Zahlen liefert `docs/catalog.json`.
 

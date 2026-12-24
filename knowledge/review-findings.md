@@ -51,7 +51,7 @@ Status-Werte: `offen` · `in Klaerung` · `entschieden` · `umgesetzt` · `verwo
 | [B-01](#b-01--gruppenzuordnung-registerblaetter-landen-in-handschrift-statt-tabellarisch) | Gruppenzuordnung: Registerblaetter → Handschrift statt Tabellarisch | **[J]** | offen |
 | [B-02](#b-02--gruppenzuweisung-im-review-aenderbar-machen) | Gruppenzuweisung im Review aenderbar / vorschlagbar machen | **[J]** | offen |
 | [B-03](#b-03--lesereihenfolge-der-transkription-ist-nicht-geregelt) | Lesereihenfolge der Transkription ist nicht geregelt | **[J]** | offen |
-| [B-04](#b-04--streichungen--was-machen-reviewerinnen-damit) | Streichungen — was machen Reviewer:innen damit? | **[J]** | in Klaerung |
+| [B-04](#b-04--streichungen-was-machen-reviewerinnen-damit) | Streichungen — was machen Reviewer:innen damit? | **[J]** | in Klaerung |
 | [B-05](#b-05--vordrucke-auf-briefpapier-werden-willkuerlich-erfasst) | Vordrucke auf Briefpapier werden willkuerlich erfasst | **[J]** | offen |
 | [B-06](#b-06--ueberkorrektur-akzente-die-im-faksimile-nicht-stehen) | Ueberkorrektur: Akzente, die im Faksimile nicht stehen | **[J]** | offen |
 | [B-07](#b-07--bug-im-filter-bild-text-mismatch-lassen-sich-keine-bilder-aufrufen) | **Bug:** im Filter "Bild-Text-Mismatch" laesst sich kein Faksimile aufrufen | **[J]** | Bildliste im Generator korrigiert, Textprüfung offen |

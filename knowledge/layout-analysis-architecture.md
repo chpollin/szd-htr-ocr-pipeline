@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-architecture"
 status: active
 created: 2026-04-02
-updated: 2026-04-04
+updated: 2026-12-23
 authors: [Christopher Pollin]
 type: spec
 ---
@@ -99,9 +99,9 @@ Das Ensemble kombiniert: CV-Tools liefern die Koordinaten (Wo?), das VLM liefert
   4. Lesereihenfolge und Labels vergeben
 - **Output:** Finale `regions[]` mit `source`-Feld (docling/surya/merged/vlm_added)
 
-### Stufe 3: VLM Verifikation
+### Stufe 3: VLM Verifikation (seit Session 24 im selben Aufruf wie Stufe 2)
 
-- **Prompt:** `prompts/layout_verify.md`
+- **Prompt:** Teil von `prompts/layout_ensemble.md`, siehe §10 Phase 4
 - **Bewertet:** Abdeckung, Position, Typen, Lesereihenfolge
 - **Output:** `layout_quality` mit `overall` (good/acceptable/needs_correction)
 
@@ -180,7 +180,7 @@ Das `source`-Feld dokumentiert die Herkunft jeder Region:
 | `pipeline/layout_analysis.py` | Ensemble-Pipeline (Docling + Surya + VLM) |
 | `pipeline/export_pagexml.py` | Deterministischer PAGE XML Export |
 | `pipeline/prompts/layout_ensemble.md` | Prompt fuer VLM-Merger (Stufe 2) |
-| `pipeline/prompts/layout_verify.md` | Prompt fuer VLM-Verifikation (Stufe 3) |
+| `pipeline/prompts/layout_verify.md` | Früherer Prompt der getrennten VLM-Verifikation, nur noch von der ungenutzten Funktion `_verify_layout()` verwendet |
 | `pipeline/prompts/layout_group_*.md` | 9 gruppenspezifische Layout-Prompts |
 
 ### CLI
@@ -322,7 +322,7 @@ Bisher nur qualitative Bewertung (visuell). Fuer methodische Absicherung:
 - Kombinierter Prompt in `prompts/layout_ensemble.md`: Output-Format enthaelt `regions[]` + `quality{}`
 - `_merge_and_classify()` gibt jetzt `tuple[list[dict], dict | None]` zurueck (Regionen + Quality)
 - `_verify_layout()` bleibt als Legacy-Funktion, wird nicht mehr aufgerufen
-- `prompts/layout_verify.md` bleibt als Referenz, wird nicht mehr geladen
+- `prompts/layout_verify.md` bleibt als Referenz. Das Skript liest die Datei beim Start noch ein, verwendet sie aber in keinem Aufruf
 - Getestet auf o_szd.148: 5 Regionen + `good` Quality in einem Call
 
 ### Pipeline-Stufen nach Session 24

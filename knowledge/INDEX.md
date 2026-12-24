@@ -16,7 +16,7 @@ status: active
 language: de
 version: 0.3
 created: 2026-04-01
-updated: 2026-12-17
+updated: 2026-12-23
 authors: [Christopher Pollin]
 related: [project, data, specification, architecture, governance, journal]
 ---
@@ -107,7 +107,7 @@ Die Wissensbasis wurde am 2026-10-28 nach den Promptotyping-Vorlagen vereinheitl
 
 ## Lesepfade
 
-- Sessionstart: [[INDEX]] → [[journal]] (`## Open`) → [[project]] → aufgabenrelevantes Dokument.
+- Sessionstart: [[INDEX]] → [[journal]] (`## Open`) → [[plan]] → aufgabenrelevantes Dokument, wie in `CLAUDE.md`. Beim ersten Einstieg zusätzlich [[project]].
 - Ergebnisdatei verstehen: [[specification]] (Ausgabeformate) → [[page-json-architecture]] → `results/README.md`.
 - Prüfstatus und Provenienz prüfen: [[governance]] → [[transcription-verification]] → `README.md` (Trust tiers) → `pipeline/serve.py`.
 - Archivexport nachvollziehen: [[architecture]] → [[page-json-architecture]] → [[teicrafter-integration]].
@@ -136,7 +136,7 @@ Verwendet in [[transcription-verification]], [[specification]].
 
 ### CER
 
-The correction reports divide summed page-level Levenshtein distances by the total normalized reference length. See [[transcription-verification]] for the procedure, [[evaluation-results]] for the reference populations and [[tei-working-edition]] for the offline base TEI export.
+Zeichenfehlerrate (Character Error Rate). Die Berichte teilen die über alle Seiten summierte Levenshtein-Distanz durch die Zeichenzahl der normalisierten Referenz. Das Verfahren steht in [[transcription-verification]], die Referenzbestände in [[evaluation-results]].
 
 Verwendet in [[transcription-verification]], [[editorial-methodology]].
 

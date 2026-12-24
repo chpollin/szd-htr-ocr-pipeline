@@ -48,14 +48,14 @@ Die Pipeline ist eine Folge flacher Python-Skripte, die Faksimiles mit TEI-Konte
 | Viewer | Single-Page-App aus `index.html`, `app.js`, `app.css` ohne Build-Schritt | statisch auf GitHub Pages auslieferbar |
 | Diagramme | Chart.js, vendored unter `docs/lib/` | genügt für Balken und Donut, kein Laufzeit-CDN |
 | Schriften | Source Sans 3, Source Serif 4 und JetBrains Mono als WOFF2 unter `docs/lib/fonts/` | keine Anfrage an einen Schriftdienst, Herkunft und Lizenzen in `docs/lib/fonts/README.md` |
-| Wissensdokumente | `markdown` und `pyyaml` zur Build-Zeit | keine Laufzeit-Dependencies im Viewer |
+| Projektseite | `markdown` rendert `README.md` zur Build-Zeit nach `docs/data/about.json` | keine Laufzeit-Dependencies im Viewer |
 
-In `requirements.txt` sind `google-genai`, `python-dotenv`, `markdown` und `pyyaml` exakt gepinnt, `pyspellchecker`, `docling` und `surya-ocr` tragen nur eine Untergrenze. Testabhängigkeiten stehen in `requirements-dev.txt`. Konfiguration über `.env`:
+In `requirements.txt` sind `google-genai`, `python-dotenv`, `markdown` und `pyyaml` exakt gepinnt. `pyyaml` importiert derzeit kein Skript. `pyspellchecker`, `docling` und `surya-ocr` tragen nur eine Untergrenze. Testabhängigkeiten stehen in `requirements-dev.txt`. Konfiguration über `.env`:
 
 | Variable | Pflicht | Default | Beschreibung |
 |---|---|---|---|
 | `GOOGLE_API_KEY` | Ja | | Gemini-API-Key |
-| `HTR_MODEL` | Nein | `gemini-3.1-flash-lite-preview` | Modell-ID der Transkription |
+| `HTR_MODEL` | Nein | `gemini-3.1-flash-lite-preview` | Modell-ID der Transkription. Der Anbieter hat das voreingestellte Modell abgeschaltet, ein neuer Lauf braucht hier einen anderen Wert ([[plan]] 4b) |
 | `HTR_LAYOUT_MODEL` | Nein | `gemini-3-flash-preview` | Modell-ID des Layout-Mergers |
 | `SZD_BACKUP_ROOT` | Nein | `~/Documents/PROJECTS/szd-backup/data` | Pfad zum lokalen Backup |
 | `HTR_BATCH_DELAY` | Nein | `2.0` | Sekunden zwischen API-Calls |
@@ -79,7 +79,7 @@ In `requirements.txt` sind `google-genai`, `python-dotenv`, `markdown` und `pyya
 | `build_viewer_data.py` | `catalog.json`, `data/{collection}.json`, `about.json` | CLI, `build()` und `build_about()` |
 | `serve.py` | lokaler Dev-Server mit Review-API | HTTP auf 127.0.0.1 |
 | `import_reviews.py` | Review-Import aus Frontend-Exporten | CLI |
-| `docs/app.js` | Routing, Katalog, Viewer, Bearbeitung, Diff, Statistik, Research Vault | Browser |
+| `docs/app.js` | Routing, Katalog, Viewer, Bearbeitung, Diff, Statistik, Projektseite | Browser |
 
 Diagnose- und Einmalskripte (`diagnose_truncation.py`, `fraktur_postprocess.py`, `quality_report.py`, `backfill_*.py`, `salvage_raw_results.py`, `run_sample_batch.py`) beschreibt `pipeline/README.md`.
 
@@ -260,7 +260,7 @@ Die Maßnahmen an den Vertrauensgrenzen sind eine Content-Security-Policy als Me
 
 ## Barrierefreiheit
 
-Der Viewer setzt sichtbare Fokuszustände über `:focus-visible` für Suche, Filter, Tabellenzeilen, Navigation und Bearbeitungsfelder, einen Skip-Link und ARIA-Attribute in `docs/index.html`, wo native Semantik nicht ausreicht. Die Heatmap des Statistik-Dashboards ist eine HTML-Tabelle statt eines Canvas und bleibt damit für Screenreader lesbar. Zentrale Aktionen haben Tastenkürzel (L für das Layout-Overlay, G für das Richtlinien-Panel, Escape für die Rückkehr aus den Wissensansichten). Eine formale Prüfung gegen eine WCAG-Stufe ist nicht dokumentiert.
+Der Viewer setzt sichtbare Fokuszustände über `:focus-visible` für Suche, Filter, Tabellenzeilen, Navigation und Bearbeitungsfelder, einen Skip-Link und ARIA-Attribute in `docs/index.html`, wo native Semantik nicht ausreicht. Die Heatmap des Statistik-Dashboards ist eine HTML-Tabelle statt eines Canvas und bleibt damit für Screenreader lesbar. Zentrale Aktionen haben Tastenkürzel (L für das Layout-Overlay, G für das Richtlinien-Panel, Escape für die Rückkehr aus Projektseite und Hilfe). Eine formale Prüfung gegen eine WCAG-Stufe ist nicht dokumentiert.
 
 ## Repository-Struktur
 

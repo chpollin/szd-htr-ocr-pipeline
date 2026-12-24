@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-architecture"
 status: draft
 created: 2026-04-01
-updated: 2026-06-10
+updated: 2026-12-23
 authors: [Christopher Pollin]
 type: spec
 related:
@@ -268,7 +268,7 @@ Schema-Version. Aktuell `"0.2"`.
 
 ### 4.6 `quality` und `evaluation` (optional)
 
-Wie im bisherigen Format. `quality` enthaelt automatisch berechnete Signale (needs_review, language_mismatch, page_length_anomaly, page_image_mismatch etc.; DWR und marker_density seit v1.5 nur informativ). `evaluation` enthaelt CER/WER-Metriken gegen Ground Truth. Beide sind pipeline-abhaengig und nicht Teil des Kernformats.
+Wie im bisherigen Format. `quality` enthaelt automatisch berechnete Signale (needs_review, language_mismatch, page_length_anomaly, page_image_mismatch etc.; marker_density seit v1.5 nur informativ, DWR entfernt). `evaluation` enthaelt CER/WER-Metriken gegen Ground Truth. Beide sind pipeline-abhaengig und nicht Teil des Kernformats.
 
 ### 4.7 `document_type` — Kontrolliertes Vokabular
 
@@ -326,7 +326,7 @@ Die ausführbare Richtung steht in `pipeline/export_pagexml.py`.
 
 ### 6.2 PAGE XML → Page-JSON
 
-Vorgesehene Rückrichtung für einen Import aus Transkribus oder eScriptorium
+Vorgesehene, noch nicht umgesetzte Rückrichtung für einen Import aus Transkribus oder eScriptorium:
 
 | PAGE XML | Page-JSON |
 |---|---|
@@ -338,7 +338,7 @@ Vorgesehene Rückrichtung für einen Import aus Transkribus oder eScriptorium
 
 ### 6.3 Pipeline-Format → Page-JSON
 
-Die folgende Zuordnung beschreibt die angestrebte Übernahme. Beim Prüfstatus gibt es eine Abweichung. Das Schema v0.2 kennt den Primärstatus `gt_verified` nicht.
+Die folgende Zuordnung beschreibt die angestrebte Übernahme. Beim Prüfstatus gibt es eine Abweichung. Das Schema v0.2 lässt den Status `gt_verified` nicht zu, den die Ergebnisdateien verwenden ([[plan]]).
 
 | Pipeline-JSON | Page-JSON |
 |---|---|
@@ -378,7 +378,7 @@ Die Konvertierung kann als Export-Schritt (`export_page_json.py`) oder als schri
 | Warum nicht ALTO? | ALTO erfordert Wort-Koordinaten. Dasselbe Grundproblem wie PAGE XML. |
 | Verhaeltnis zu METS/MODS? | Page-JSON = internes Arbeitsformat (Pipeline, Viewer). METS/MODS + PAGE XML = Archiv- und Austauschformat (GAMS, Transkribus, OCR-D). METS/MODS kann auf separat erzeugte PAGE-Dateien verweisen. Siehe [[architecture]]. |
 | Kann man PAGE XML exportieren? | Ja. `export_pagexml.py` liest OCR und Layout (§6.1). |
-| Kann man PAGE XML importieren? | Ja. Die Umkehrkonvertierung (§6.2) ermoeglicht Import von extern erzeugtem PAGE XML. |
+| Kann man PAGE XML importieren? | Noch nicht. Die Umkehrkonvertierung ist vorgesehen (§6.2), ein Importskript gibt es nicht. |
 
 ---
 

@@ -32,6 +32,16 @@ related:
 
 ## Einträge
 
+### 2026-12-23 Dokumentation am Code geprüft
+
+- Anlass. Kuratierung von README, Anweisungsdatei und Wissensbasis gegen den Stand von Code und Daten.
+- Befund. Die README beschrieb eine frühere Oberfläche und eine Serverprüfung, die der Viewer nicht vornimmt. Das Review-Modell stand in zwei Dokumenten, eines ohne den Vermerk `reviewer_recorded`. Der Plan führte `gt_verified` als unbelegt, zwei Objekte haben den Status.
+- Befund. Das Schema `page-json-v0.2.json` lässt `gt_verified` nicht zu, ein neuer Export dieser Objekte fiele durch die Schemaprüfung ([[plan]]).
+- Entschieden. Das Review-Modell steht nur in [[specification]], [[transcription-verification]] nennt die Folgen für die Verfahren.
+- Korrigiert. README und [[architecture]] nennen, dass das voreingestellte Transkriptionsmodell abgeschaltet ist. Der PAGE-XML-Import in [[page-json-architecture]] ist als nicht umgesetzt bezeichnet, die Layout-Verifikation in [[layout-analysis-architecture]] als Teil des kombinierten Aufrufs.
+- Geändert. `pipeline/README.md` nennt alle Skripte und verweist für die TEI-Arbeitsfassung auf [[tei-working-edition]]. `docs/data/about.json` ist aus der README neu gebaut.
+- Beleg. `docs/app.js`, `pipeline/serve.py`, `pipeline/layout_analysis.py`, `docs/catalog.json`, `tests/test_about_page.py`.
+
 ### 2026-12-23 Weiterkorrigieren nach dem Neuladen ohne neuen Aufbau
 
 - Anlass. Entscheidung der Projektleitung zu einem Befund des vorigen Eintrags. Nach einem Neuladen lehnte `serve.py` weitere Korrekturen an einem schon bearbeiteten Objekt ab, bis `build_viewer_data.py` gelaufen war, weil der Viewer den Prüfzeitpunkt nur aus den gebauten Daten kannte.

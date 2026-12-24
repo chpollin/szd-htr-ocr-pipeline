@@ -10,7 +10,7 @@ VLM-based handwritten text recognition (HTR) and OCR for the Stefan Zweig estate
 
 ## Purpose
 
-The pipeline produces machine-readable text from the digitised facsimiles of the estate (manuscripts, correspondence, typescripts, personal documents) using Google's Gemini 3.1 Flash Lite (preview, configurable through `HTR_MODEL`). The project is also a methodological experiment in how far AI-assisted Promptotyping carries a complete Digital Humanities pipeline, see [How this was built](#how-this-was-built).
+The pipeline produces machine-readable text from the digitised facsimiles of the estate (manuscripts, correspondence, typescripts, personal documents) using a Gemini vision language model. The stored results come from `gemini-3.1-flash-lite-preview`, which is still the default in `pipeline/config.py`. The provider has since switched this model off, so a new transcription needs another model in `HTR_MODEL` (see [`knowledge/plan.md`](knowledge/plan.md)). The project is also a methodological experiment in how far AI-assisted Promptotyping carries a complete Digital Humanities pipeline, see [How this was built](#how-this-was-built).
 
 A July 2026 research synthesis is retained in [`paper/PAPER.md`](paper/PAPER.md), with its evidence base in [`paper/PAPER-FINDINGS.md`](paper/PAPER-FINDINGS.md). The manuscript is a historical research artefact and has no active submission target. The maintained conceptual account lives in [`knowledge/editorial-methodology.md`](knowledge/editorial-methodology.md).
 
@@ -88,7 +88,7 @@ pip install -r requirements-dev.txt
 python -m pytest tests/ pipeline/
 ```
 
-`tests/` holds the schema check of the exported Page-JSON against `schemas/page-json-v0.2.json`, the trust-tier transitions of the review API, the salvage logic and the aliases of the knowledge documents. `pipeline/test_*.py` holds the older regression checks for the TEI export, the marker converter, the canonical collection assignment, the quality signals, and the unit derivation; each of those also runs standalone as `python pipeline/test_<name>.py`.
+`tests/` covers the schema of the exported Page-JSON, the trust-tier transitions of the review API, the assignment of text, scan and page, the viewer data against the results, the salvage logic, the error rate from corrections and the published project page. Where Playwright with Chromium is installed, it also opens the viewer in a browser, public and with the review server. `pipeline/test_*.py` holds the older regression checks, among them those for the TEI export, the marker converter, the collection assignment and the quality signals. `.github/workflows/tests.yml` runs the same command on every push.
 
 ### Pipeline
 
@@ -112,7 +112,7 @@ python pipeline/build_viewer_data.py
 python pipeline/serve.py
 ```
 
-Results are stored as JSON in `results/{collection}/`. Two export formats exist, Page-JSON v0.2 (internal working format with descriptive metadata) and METS/MODS + PAGE XML (archival exchange format, compatible with GAMS, Transkribus, eScriptorium, OCR-D). Pipeline script documentation: [`pipeline/README.md`](pipeline/README.md). Result file documentation: [`results/README.md`](results/README.md).
+Results are stored as JSON in `results/{collection}/`. Exports exist as Page-JSON v0.2 (internal working format with descriptive metadata), METS/MODS + PAGE XML (archival exchange format, compatible with GAMS, Transkribus, eScriptorium, OCR-D) and TEI for the edition ([`knowledge/teicrafter-integration.md`](knowledge/teicrafter-integration.md)). Pipeline script documentation: [`pipeline/README.md`](pipeline/README.md). Result file documentation: [`results/README.md`](results/README.md).
 
 ### Publication
 
@@ -128,15 +128,15 @@ python pipeline/serve.py              # serves at http://localhost:8000
 python pipeline/serve.py --port 5501  # alternative port
 ```
 
-Opening `http://localhost:8000` shows a terminal-style Editorial Workspace banner above the header (`szd@editorial:~/results $`) and an additional Editorial Workspace dashboard above the catalogue. Both are hidden on GitHub Pages. Edits made in this mode are written directly to the pipeline JSONs in `results/{collection}/`, not to browser `localStorage`.
+Opening `http://localhost:8000` shows an Editorial Workspace panel above the catalogue, which is hidden on GitHub Pages. It is collapsed to one line with the uncommitted changes, the last commit and the name under which reviews are saved. Edits made in this mode are written directly to the pipeline JSONs in `results/{collection}/`, not to browser `localStorage`.
 
-The Editorial Workspace dashboard (local only) makes the Git-based workflow visible in three cells:
+Expanded, the panel makes the Git-based workflow visible in three cells:
 
 - Recent Activity lists the latest commits touching `results/`, fetched live from the GitHub API, and links each row to the commit on GitHub.
 - Uncommitted counts modified files under `results/`. It turns amber when edits are pending and green when the working tree is clean, backed by `GET /api/git-status`.
 - Quick Actions offers copy-to-clipboard commands for the standard loop: commit edits, rebuild viewer data, export METS/MODS, pull latest.
 
-The Project Transparency panel (public and local) sits below the catalogue statistics and makes the project's methodological decisions and evidence inspectable:
+The project page (public and local) renders this README and closes with the section Verifiable artefacts, which makes the project's methodological decisions and evidence inspectable:
 
 - Knowledge base links to the index and the main documents in `knowledge/` on GitHub.
 - Research Journal links to `knowledge/journal.md`.
@@ -147,7 +147,7 @@ The Project Transparency panel (public and local) sits below the catalogue stati
 1. Open an object in the viewer.
 2. Click Edit to correct transcription errors page by page.
 3. Use Approve for expert review or GT Verify for a checked reference. Agent verification is a recorded status. The viewer has no Agent Verify button. Before editing, check that each page number is unique in the source JSON. See [the duplicate at 351](knowledge/data.md).
-4. Check the Curation Progress bar on the catalog page, whose counts shift as reviews accumulate.
+4. Check the Editorial Progress bar on the catalog page, whose counts shift as reviews accumulate.
 5. Commit and push the changed JSONs:
 
 ```bash
@@ -156,19 +156,20 @@ git commit -m "Correct the transcription of <object-id>"
 git push
 ```
 
-The next GitHub Pages deploy carries the curated edits into the public proto-edition. The Curation Progress bar renders the tiers described under [Trust tiers](#trust-tiers-and-verification-provenance) as a stacked bar, from the outer ring (machine transcription) on the left to the inner ring (expert-verified critical edition) on the right. This follows Vogeler's concentric edition model (2025): one artefact, multiple editorial states, curation that deepens incrementally.
+The next GitHub Pages deploy carries the curated edits into the public proto-edition. The Editorial Progress bar groups the tiers described under [Trust tiers](#trust-tiers-and-verification-provenance) into the displayed states, from unchecked machine transcription on the left through agent-checked to human-checked on the right, with approvals whose reviewer was not recorded as a segment of their own. This follows Vogeler's concentric edition model (2025): one artefact, multiple editorial states, curation that deepens incrementally.
 
 #### API endpoints (local only)
 
-`pipeline/serve.py` exposes four endpoints that the frontend calls automatically when `location.hostname` is `localhost` or `127.0.0.1`:
+`pipeline/serve.py` exposes these endpoints. The viewer treats itself as local, and calls them, when the host is `localhost` or `127.0.0.1` or the page is opened as a file:
 
 - `POST /api/edit` saves an edited transcription for a page and sets `reviewStatus=approved`
 - `POST /api/approve` marks an object as reviewed (`approved`, `agent_verified`, or `gt_verified`)
 - `GET  /api/object` returns the current page texts and review state of one object from `results/`; the viewer takes them over when it opens an object locally
-- `GET  /api/status` is the frontend probe; it is absent on GitHub Pages, so edit buttons stay hidden
+- `GET  /api/status` suggests the reviewer name from the Git configuration
+- `POST /api/rebuild` rebuilds the viewer data; the viewer does not call it
 - `GET  /api/git-status` returns count and filenames of uncommitted changes under `results/`
 
-Edits on the public site fall back to `localStorage` (single browser, not persistent across machines). The same UI, code base and URL serve both roles, and only the presence of a server switches the role from proto-edition to editorial workspace.
+On the public site editing and approval are disabled. The same interface and code base serve both roles, and the address under which the viewer runs decides which one is active. A check that the review server answers is an open requirement (FR-08 in [`knowledge/specification.md`](knowledge/specification.md)).
 
 ## How this was built
 

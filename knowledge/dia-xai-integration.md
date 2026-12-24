@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-integration"
 status: active
 created: 2026-04-01
-updated: 2026-12-17
+updated: 2026-12-23
 authors: [Christopher Pollin]
 type: concept
 related:
@@ -55,7 +55,7 @@ Der Zustand eines Objekts steht im Block `review` der Ergebnisdatei. Vier Stufen
 
 ### 3.2 Verweigerte Verdichtung
 
-Die Pipeline fuehrt zwei weitere Bewertungen, die bewusst nicht mit der Vertrauensstufe verrechnet werden. `result.confidence` ist die kategoriale Selbsteinschaetzung des Modells (`high`, `medium`, `low`), `quality_signals.needs_review` das Ergebnis von sieben regelbasierten Signalen. Beide bleiben eigene Felder, im Datenmodell wie in den Filtern des Viewers. Es gibt keinen Ort im Code, an dem Pruefstatus, Modellkonfidenz und Signallage zu einer Zahl zusammengezogen werden. Die Begruendung steht in [[transcription-verification]] und geht auf eine fruehe Projektentscheidung zurueck, kategoriale statt numerischer Konfidenz zu verwenden, weil LLMs ihre eigene Qualitaet numerisch nicht verlaesslich einschaetzen.
+Die Pipeline fuehrt zwei weitere Bewertungen, die bewusst nicht mit der Vertrauensstufe verrechnet werden. `result.confidence` ist die kategoriale Selbsteinschaetzung des Modells (`high`, `medium`, `low`), `quality_signals.needs_review` das Ergebnis der aktiven regelbasierten Signale ([[transcription-verification]] §2.2). Beide bleiben eigene Felder, im Datenmodell wie in den Filtern des Viewers. Es gibt keinen Ort im Code, an dem Pruefstatus, Modellkonfidenz und Signallage zu einer Zahl zusammengezogen werden. Die Begruendung steht in [[transcription-verification]] und geht auf eine fruehe Projektentscheidung zurueck, kategoriale statt numerischer Konfidenz zu verwenden, weil LLMs ihre eigene Qualitaet numerisch nicht verlaesslich einschaetzen.
 
 ### 3.3 Erhaltung des Maschinenzustands
 

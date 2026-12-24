@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-domain-knowledge"
 status: active
 created: 2026-04-01
-updated: 2026-12-22
+updated: 2026-12-23
 authors: [Christopher Pollin]
 type: protocol
 related:
@@ -314,7 +314,7 @@ Wenn Annotationen in verschiedenen Farben verschiedene Bearbeitungsschichten dar
 
 Die folgenden Normalisierungsschritte werden auf **beide** Texte (Referenz und Pipeline-Output) angewendet, **bevor** die CER berechnet wird. Sie stellen sicher, dass die CER Lesegenauigkeit misst, nicht Formatierungsdifferenzen.
 
-### 5.1 Basis-Normalisierung (aus transcription-verification.md 1.7)
+### 5.1 Basis-Normalisierung (aus transcription-verification.md 1.5)
 
 1. Unicode-Normalisierung (NFC)
 2. Whitespace: Mehrfache Leerzeichen → ein Leerzeichen
@@ -380,7 +380,7 @@ Reihenfolge der Anwendung:
 
 ### 5.5 Markup-CER (separat)
 
-Fuer die Bewertung der Markup-Qualitaet (vgl. transcription-verification.md 1.6, Markup-Praezision/Recall) wird der Text **mit** Markup verglichen. Hierbei gelten nur die Schritte 5.1-5.3, nicht 5.4.
+Fuer die Bewertung der Markup-Qualitaet (vgl. transcription-verification.md 1.4, Markup-Praezision/Recall) wird der Text **mit** Markup verglichen. Hierbei gelten nur die Schritte 5.1-5.3, nicht 5.4.
 
 ---
 

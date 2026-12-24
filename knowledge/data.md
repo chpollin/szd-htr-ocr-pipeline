@@ -45,7 +45,7 @@ Lokales Backup unter `SZD_BACKUP_ROOT` (Default `~/Documents/PROJECTS/szd-backup
 
 **Cross-Listing/Deduplizierung:** 34 lebensdokumente-Objekte (o_szd.71, 75–93, 159, 161, 168–181) liegen im Backup zusaetzlich physisch unter `korrespondenzen/` — die Doppelung stammt aus GAMS selbst, nicht aus einem Download-Fehler. Die Spalte **Objekte** zaehlt physische Verzeichnisse (inkl. Doppelungen); die Pipeline (`discover_objects` → `_canonical_collection`, `pipeline/transcribe.py`) dedupliziert TEI-kanonisch, sodass jedes Objekt genau einmal transkribiert wird. Fuenf der 34 (o_szd.76/77/175/176/179) stehen in keiner TEI; der Backup-Tie-Break (`COLLECTIONS`-Reihenfolge, lebensdokumente vor korrespondenzen) ordnet sie lebensdokumente zu — belegt durch Signatur-Kontinuitaet innerhalb der durchweg lebensdokumente-Serien SZ-AAP/L und SZ-AP2/L (SZD-seitige Katalog-Luecke, keine Pipeline-Ambiguitaet). Reihenfolge in `config.py` daher nicht aendern. Regressionstest: `pipeline/test_canonical_collection.py`.
 
-**Kanonische Zahlen** (`python pipeline/transcribe.py --all --dry-run`, Stand 2026-06-10): lebensdokumente 127, werke 169, aufsatzablage 625, korrespondenzen 1.157, autographen 379 = **2.457 Objekte**. Davon transkribiert: 2.451 (`docs/catalog.json`); Restanten: 4 aufsatzablage, 2 autographen (ohne Faksimiles, B3-Re-Export ausstehend).
+**Kanonische Zahlen** (`python pipeline/transcribe.py --all --dry-run`, Stand 2026-06-10): lebensdokumente 127, werke 169, aufsatzablage 625, korrespondenzen 1.157, autographen 379 = **2.457 Objekte**. Damals transkribiert: 2.451; Restanten: 4 aufsatzablage, 2 autographen (ohne Faksimiles, B3-Re-Export ausstehend). Den aktuellen Stand gibt `docs/catalog.json`.
 
 **Bildformat:** JPEG, Median 4800 x 7234 px, ca. 1,3 MB/Bild.
 

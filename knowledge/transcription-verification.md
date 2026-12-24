@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-verification"
 status: active
 created: 2026-04-01
-updated: 2026-12-17
+updated: 2026-12-23
 authors: [Christopher Pollin]
 type: concept
 related:
@@ -34,21 +34,16 @@ Wie misst und sichert das Projekt die Qualitaet von VLM-Transkriptionen ohne vor
 
 ## Review-Modell: drei Status (Operator-Entscheidung 2026-06-10)
 
-Das frueher hier beschriebene 4-Tier-Modell (GT ✓ / Geprueft / Agent ✓ / Review noetig) ist zu einem Drei-Status-Modell zusammengefasst:
+Das frueher hier beschriebene 4-Tier-Modell (GT ✓ / Geprueft / Agent ✓ / Review noetig) ist zu drei angezeigten Status zusammengefasst, Mensch-geprueft, Agent-geprueft und Ungeprueft. Status, gespeicherte Werte und der Vermerk für Freigaben ohne festgehaltene Prüfende stehen in [[specification]] unter „Review-Modell“.
 
-| Status (Anzeige) | `review.status` im JSON | Bedeutung |
-|---|---|---|
-| **Mensch-geprueft** | `gt_verified` oder `approved` | Ein Mensch hat jede Seite am Faksimile gegengelesen und bei Bedarf korrigiert. Gilt im Projekt als verifiziert UND als Ground Truth fuer die CER-Berechnung. Approve heisst verbindlich: gegengelesen, nicht ueberflogen. |
-| **Agent-geprueft** | `agent_verified` | Claude-Vision-Agent hat Bild und Transkript verglichen (§8). Kann stimmen, ersetzt keine menschliche Pruefung. |
-| **Ungeprueft** | kein `review`-Block | Nur Pipeline-Selbsteinschaetzung. |
+Für die Verfahren in diesem Dokument folgt daraus:
 
-Wesentliche Punkte:
+- Menschlich geprüfte Texte sind die Referenz der CER-Berechnung. Freigaben mit `reviewer_recorded: false` gehören nicht dazu.
+- `needs_review` ist ein Triage-Hinweis ("zuerst sichten") innerhalb von Ungeprueft, gespeist aus den Qualitaetssignalen (§2).
+- Die Agentenprüfung (§8) ersetzt keine menschliche Prüfung.
+- Beim Editieren bleibt das LLM-Original je Seite erhalten (§8.5).
 
-- **`needs_review` ist kein Status mehr**, sondern ein Triage-Hinweis ("zuerst sichten") innerhalb von Ungeprueft, gespeist aus den Qualitaetssignalen (§2).
-- Die gespeicherten `review.status`-Werte sind **unveraendert** (`gt_verified`, `approved`, `agent_verified` existieren weiter); die Zusammenfassung passiert in der Anzeige-Schicht (`docs/app.js`, `isHumanChecked()`/`isAgentChecked()`).
-- Beim Editieren bleibt das LLM-Original je Seite in `edit_history` erhalten (`serve.py`, §8.6).
-
-Der Korpus umfasst inzwischen fuenf Sammlungen; neu ist `autographen` (SZ-AAL, 379 Objekte, davon 377 transkribiert; reine Briefkonvolute → Prompt-Gruppe I; Anzeige-Label "Briefkonvolute (SZ-AAL)").
+Umfang und Transkriptionsstand der Sammlungen stehen in [[data]].
 
 ---
 
@@ -61,7 +56,7 @@ Daraus ergaben sich drei Probleme:
 2. Kein funktionierender Mechanismus, um problematische Transkriptionen fuer menschliche Pruefung zu markieren.
 3. Unbekannt, ob die Gruppen-Prompts die Qualitaet tatsaechlich verbessern.
 
-Die quality_signals wurden iterativ kalibriert: v1.0 flaggte 63% der Objekte (Session 8, unbrauchbar fuer Triage), v1.4 ~41%, v1.5 ~25–27% (Stand 2026-04-03, 330/1328 Objekte). Parallel entstanden Modellkonsensus-Validierung (§4.7), GT-Pipeline (§7.1) und Agent-Verifikation (§8), die das manuelle GT-Sample (§1) weitgehend ersetzt haben.
+Die quality_signals wurden iterativ kalibriert: v1.0 flaggte 63% der Objekte (Session 8, unbrauchbar fuer Triage), v1.4 ~41%, v1.5 ~25–27% (Stand 2026-04-03, 330/1328 Objekte). Parallel entstanden Modellkonsensus-Validierung (§4.3), GT-Pipeline (Stand der Forschung, „Empirische Umsetzung“) und Agent-Verifikation (§8), die das manuelle GT-Sample (§1) weitgehend ersetzt haben.
 
 ---
 
@@ -77,7 +72,7 @@ Ohne Basislinie sind Optimierungen (Prompt-Tuning, Bildgroesse) nicht messbar. *
 
 ### 1.2 Sample-Design (historische Planung)
 
-Das urspruenglich geplante manuelle 30-Objekt-Sample (~100–150 Textseiten, alle 9 Prompt-Gruppen mit je 2–3 Objekten, Schwierigkeitsspektrum leicht/mittel/schwer, Sprachen DE/FR/EN) wurde nicht als eigener Arbeitsgang ausgefuehrt. Begruendung der Dimensionierung (bleibt gueltig): CER/WER haengen von der Zeichenmenge ab, nicht von der Objektzahl; der Engpass ist die manuelle Referenztranskription (15–45 Min/Seite). Ersetzt wurde das Design durch Modellkonsensus-Validierung (§4.7) plus 3-Modell-GT-Pipeline (§7.1) plus Expert-Review im Viewer — manuelle Arbeit konzentriert sich seither auf Divergenz-Faelle statt auf Volltranskription.
+Das urspruenglich geplante manuelle 30-Objekt-Sample (~100–150 Textseiten, alle 9 Prompt-Gruppen mit je 2–3 Objekten, Schwierigkeitsspektrum leicht/mittel/schwer, Sprachen DE/FR/EN) wurde nicht als eigener Arbeitsgang ausgefuehrt. Begruendung der Dimensionierung (bleibt gueltig): CER/WER haengen von der Zeichenmenge ab, nicht von der Objektzahl; der Engpass ist die manuelle Referenztranskription (15–45 Min/Seite). Ersetzt wurde das Design durch Modellkonsensus-Validierung (§4.3) plus 3-Modell-GT-Pipeline („Empirische Umsetzung“) plus Expert-Review im Viewer — manuelle Arbeit konzentriert sich seither auf Divergenz-Faelle statt auf Volltranskription.
 
 ### 1.3 Fehlertypen
 
@@ -190,11 +185,11 @@ CRO25 und DIE25: Auf modernen Handschriften schlagen VLMs Transkribus (1.7% vs. 
 - **RCO26:** Accept/Abstain-Framework — Cross-View-Stabilitaet als auditierbarer Deployment-Vertrag.
 - **BEY26:** Unsupervised Evaluation fuer historische Digitalisate (Semantic Coherence, Region Entropy Divergence, Textual Redundancy).
 
-**Implikation (Stand 2026-10-28):** Die Literatur stuetzt Multi-VLM-Konsensus als Triage-Signal, das Divergenz-Faelle in den manuellen Review lenkt. Hohes Agreement zeigt, dass die Modelle konsistent lesen. Ob sie richtig lesen, zeigt es nicht, weil Modelle denselben Fehler teilen koennen (§2.4, §4.2). Das Projekt fuehrt Modellkonsensus deshalb als selektives Diagnosewerkzeug. Er setzt keine Vertrauensstufe, und das Statistik-Dashboard zeigt ihn seit Session 23 (2026-04-03) nicht mehr ([[journal]]). Die GT-Pipeline (§7.1) liefert Entwuerfe fuer die menschliche Pruefung, keine Ground Truth.
+**Implikation (Stand 2026-10-28):** Die Literatur stuetzt Multi-VLM-Konsensus als Triage-Signal, das Divergenz-Faelle in den manuellen Review lenkt. Hohes Agreement zeigt, dass die Modelle konsistent lesen. Ob sie richtig lesen, zeigt es nicht, weil Modelle denselben Fehler teilen koennen (§2.4, §4.2). Das Projekt fuehrt Modellkonsensus deshalb als selektives Diagnosewerkzeug. Er setzt keine Vertrauensstufe, und das Statistik-Dashboard zeigt ihn seit Session 23 (2026-04-03) nicht mehr ([[journal]]). Die GT-Pipeline („Empirische Umsetzung“ unten) liefert Entwuerfe fuer die menschliche Pruefung, keine Ground Truth.
 
-Fruehere Fassung (April 2026). Hier stand, dass eine Transkription bei hohem Agreement als automatisch generiertes GT akzeptiert werden koenne (Ensemble Agreement Error Rate ~2–6 % laut LLM-Generated-GT-Literatur) und dass diese Behauptung am eigenen Korpus validiert sei. Eine solche Validierung gegen menschlich gepruefte Texte hat nicht stattgefunden. §7.1 misst die Uebereinstimmung der drei Modelle untereinander, und das Expert-Review der GT-Entwuerfe ist unvollstaendig ([[plan]], Phase 4a).
+Fruehere Fassung (April 2026). Hier stand, dass eine Transkription bei hohem Agreement als automatisch generiertes GT akzeptiert werden koenne (Ensemble Agreement Error Rate ~2–6 % laut LLM-Generated-GT-Literatur) und dass diese Behauptung am eigenen Korpus validiert sei. Eine solche Validierung gegen menschlich gepruefte Texte hat nicht stattgefunden. Der folgende Abschnitt misst die Uebereinstimmung der drei Modelle untereinander, und das Expert-Review der GT-Entwuerfe ist unvollstaendig ([[plan]], Phase 4a).
 
-### 7.1 Empirische Umsetzung: GT-Pipeline (Session 14)
+### Empirische Umsetzung: GT-Pipeline (Session 14)
 
 Implementiert in `pipeline/generate_gt.py`:
 - Modell A: Gemini 3.1 Flash Lite (existierende Transkription)
@@ -376,7 +371,7 @@ Der Judge folgt dem LLM-as-a-Judge-Paradigma (Gu et al. 2025, arXiv:2411.15594).
 - **Judge ist nicht neutral:** Claude hat eigene Biases; der Judge-Prompt muss Abweichungen begruenden lassen, nicht "das bessere" auswaehlen.
 - **Kosten sind real:** 3 Modelle ≈ 3x Basiskosten — gerechtfertigt, weil manuelle GT-Erstellung bei tausenden Objekten teurer waere.
 
-Die Validierung (27 Objekte, §4.3) und die GT-Pipeline (18 Objekte, §7.1 im Forschungsteil) sind durchgefuehrt; Modellkonsensus laeuft seither selektiv als Pruefwerkzeug, nicht als Pflichtstufe fuer jeden Batch.
+Die Validierung (27 Objekte, §4.3) und die GT-Pipeline (18 Objekte, „Empirische Umsetzung“ im Forschungsteil) sind durchgefuehrt; Modellkonsensus laeuft seither selektiv als Pruefwerkzeug, nicht als Pflichtstufe fuer jeden Batch.
 
 ---
 
@@ -482,7 +477,7 @@ Dieser Abschnitt ist ein Vorschlag und im Code nicht umgesetzt. Er stand bis zum
 
 - `evaluate.normalize_text` normalisiert nach [[transcription-guidelines]] §5, also Unicode NFC, Whitespace, Zusammenfügen der Silbentrennung, Zeilenumbrüche und Entfernung des Markups. Langes s, Ligaturen und kombinierende Diakritika behandelt die Funktion nicht eigens, und die Berichte nennen keine Version der Normalisierung.
 - `pipeline/report_cer_confirmed.py` misst die Levenshtein-Distanz nach `normalize_text` und teilt die über alle Seiten summierte Distanz durch die Zeichenzahl des bestätigten Textes, also ein zeichengewichtetes Mittel.
-- `pipeline/report_cer_from_edits.py` applies the same normalization and Levenshtein distance to edited pages only, grouped by correction source. Both reports count insertions on pages with an empty reference. A zero denominator leaves the rate undefined. The comparison measures changes to an existing transcription. It cannot establish independent recognition accuracy.
+- `pipeline/report_cer_from_edits.py` wendet dieselbe Normalisierung und Levenshtein-Distanz nur auf bearbeitete Seiten an, getrennt nach Korrekturquelle. Beide Berichte zählen Einfügungen auf Seiten mit leerer Referenz. Ist der Nenner null, bleibt die Rate undefiniert. Der Vergleich misst Änderungen an einer vorhandenen Transkription und belegt keine unabhängige Erkennungsgenauigkeit.
 - Die ursprüngliche Modellhypothese bleibt je Seite erhalten, weil `transcription_llm` beim ersten Eingriff gesetzt und danach nicht überschrieben wird (Snapshot-first, [[specification]] FR-05). Der zeichengenaue Vergleich liegt damit je Seite in `transcription_llm` und `edit_history` vor.
 
 ### Vorgeschlagenes Normalisierungsprofil

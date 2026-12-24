@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-integration"
 status: active
 created: 2026-06-08
-updated: 2026-12-17
+updated: 2026-12-23
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 4.8)
 type: spec
@@ -50,7 +50,7 @@ wird nur deterministisch umgeformt.
 ```bash
 python pipeline/export_tei.py o_szd.1079 -c korrespondenzen   # ein Objekt
 python pipeline/export_tei.py -c korrespondenzen              # ganze Sammlung
-python pipeline/export_tei.py --all                           # alle ~2103
+python pipeline/export_tei.py --all                           # alle vorhandenen Page-JSON
 python pipeline/export_tei.py --all --dry-run                 # nur zaehlen
 python pipeline/export_tei.py --all --enrich-markers          # opt-in Marker-Anreicherung (§4)
 python pipeline/export_tei.py --all --enrich-markers --carry-notes  # zusaetzlich Seiten-Notizen (§5)
@@ -112,10 +112,10 @@ Pruefwege:
   identisch ⇒ erbt die bereits bewiesene Engine-Abnahme.
 - `teiCrafter/test/tools/roundtrip_sweep.mjs` (Engine-Tokenizer-Round-Trip).
 - Ladbarkeits-Sweep (analog `hersch_loadability.mjs`) ueber das ganze Korpus.
-- `pipeline/test_marker_enrich.py` (auch einzeln aufrufbar): 30 Faelle, sichert den
+- `pipeline/test_marker_enrich.py` (auch einzeln aufrufbar) sichert den
   Fail-safe-Kontrakt + Invariante „jede Ausgabe ist wohlgeformtes XML". Ergaenzt durch
-  `pipeline/test_canonical_collection.py` (Dedup, 6 Checks) und `pipeline/test_export_tei.py`
-  (jsround + build_tei-Wohlgeformtheit, 12 Checks).
+  `pipeline/test_canonical_collection.py` (Dedup) und `pipeline/test_export_tei.py`
+  (jsround + build_tei-Wohlgeformtheit).
 
 ### Drei Byte-Identitaets-Fallen im Port (geloest)
 - **`Math.round` ≠ Python `round()`**: JS rundet `.5` immer auf, Python macht
@@ -150,6 +150,7 @@ kann ein mehrzeiliger Span nie falsch zerschnitten werden.
 | `[Stempel: X]` | Stempel | `<note type="stamp">X</note>` | ganze Zeile |
 | `[Poststempel: X]` | Postmark | `<note type="postmark">X</note>` | ganze Zeile (Postmark ≠ Stempel) |
 | `[Marginalie: X]` | Randnotiz | `<note type="marginal">X</note>` | ganze Zeile (Protokoll §3.5) |
+| `[quer: X]`, `[kopf: X]` | gedrehter Text | `<seg rend="rotate(90)">X</seg>`, `<seg rend="rotate(180)">X</seg>` | ganze Zeile (Protokoll §3.7) |
 | `WORT[?]` | unsicher (lesbar) | `<unclear cert="low">WORT</unclear>` | direkt am Wort; **kein** `reason="illegible"` (das hiesse unleserlich = `[...]`); Satzzeichen bleibt aussen |
 | `[...N...]` | gezaehlte Luecke | `<gap reason="illegible" quantity="N" unit="chars"/>` | nicht allein auf der Zeile |
 | `[...]` | Luecke | `<gap reason="illegible"/>` | nicht allein auf der Zeile |
@@ -171,7 +172,7 @@ nach einem Tag, `[?3?]`, `{eingefügt}`-Platzhalter.
 identisch zum Standard. Erzeugt: **888 `<unclear>`, 26.971 `<del>`, 3.013 `<add>`,
 731 `<gap>`** (44 plain) · **18 `<note>`** (13 stamp, 5 postmark). Der konservative
 `{}`-Filter entfernte ~12.900 zweifelhafte `<add>` (vorher 15.872) — nur die ~19 %
-plausiblen Einfuegungen bleiben. Regressionstest: `pipeline/test_marker_enrich.py` (30 Faelle).
+plausiblen Einfuegungen bleiben. Regressionstest: `pipeline/test_marker_enrich.py`.
 
 > Zwei adversarische Pruefungen haben das Mapping geformt: die erste verwarf einen
 > „per-Marker, ganze Seite"-Entwurf (Mehrzeilen-Spans, unbalancierte Marker) zugunsten

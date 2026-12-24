@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-verification"
 status: active
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-23
 authors: [Christopher Pollin]
 type: concept
 related:
@@ -100,7 +100,6 @@ VLM normalisiert gelegentlich Grossschreibung weg, besonders bei Handschrift und
 | Fehler | Transkription | Korrekt | Objekt |
 |---|---|---|---|
 | Fehlendes Wort | bloß angefuehlt | **nicht** bloß angefuehlt | o_szd.1888 |
-
 | Fehlende Anfuehrung | ADEPTS IN SELF | **"**ADEPTS IN SELF | o_szd.102 |
 
 ### 9.6 Fremdsprachliche Fehler (Schweregrad: mittel)

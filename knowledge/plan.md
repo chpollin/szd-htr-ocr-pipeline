@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-plan"
 status: active
 created: 2026-03-30
-updated: 2026-12-22
+updated: 2026-12-23
 language: de
 authors: [Christopher Pollin]
 type: plan
@@ -150,7 +150,8 @@ Befund vom 2026-07-23 und Umsetzungsstand in `reports/fair4rs-verification-2026-
 Diese Punkte standen bis zur Verdichtung vom 2026-10-28 nur im Journal. Ihr Datum nennt den Eintrag, ob sie inzwischen erledigt sind, ist ungeprüft.
 
 - [ ] `import_reviews.py` kann `status: "reviewed"` schreiben, einen Wert außerhalb der Vertrauensstufen. Einordnen oder entfernen (2026-07-30).
-- [ ] `gt_verified` ist implementiert, aber von keinem Objekt belegt. In der Praxis belegen oder die Beschreibung anpassen (2026-07-30).
+- [x] `gt_verified` ist implementiert, aber von keinem Objekt belegt (2026-07-30). Erledigt, `o_szd.2220` und `o_szd.3202` haben den Status.
+- [ ] `schemas/page-json-v0.2.json` lässt bei `review.status` nur `approved` und `agent_verified` zu. Ein neuer Page-JSON-Export eines Objekts mit `gt_verified` würde die Schemaprüfung nicht bestehen. Vor dem Neuexport das Schema ergänzen oder den Status abbilden (2026-12-23).
 - [ ] Ablage von `SETUP-REVIEW.md` und `SETUP-REVIEW-KURZ.md` im Root, Entscheidung der Projektleitung (2026-07-30).
 - [ ] Sprachfeld der AAL-Objekte in GAMS und Cirilo fachlich klären, weil Cirilo pauschal „Deutsch“ setzt (2026-06-10). Die übrigen AAL-Restpunkte stehen in `reports/aal-ingest-restliste.md`.
 - [ ] RelaxNG-Validierung der TEI-Ausgabe gegen das offizielle TEI-Schema (2026-04-03).
