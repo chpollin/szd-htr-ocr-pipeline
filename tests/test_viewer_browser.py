@@ -8,6 +8,7 @@ without an installed Chromium, these tests are skipped.
 import functools
 import http.server
 import json
+import re
 import shutil
 import threading
 from types import SimpleNamespace
@@ -226,10 +227,7 @@ def test_corrections_reach_their_pages(review):
     review.show(DUPLICATE, 121)
     review.page.click("#editBtn")
     assert _save(review.page, "erste Korrektur").ok
-    # Turning the page saves once more, so the second correction waits for that answer.
-    with review.page.expect_response("**/api/edit") as response:
-        review.page.click("#nextPageBtn")
-    assert response.value.ok
+    review.page.click("#nextPageBtn")
     assert _save(review.page, "zweite Korrektur").ok
 
     result = review.load(DUPLICATE)
@@ -263,14 +261,7 @@ def test_change_made_elsewhere_is_never_overwritten(review):
     page = review.page
 
     def change_elsewhere(text: str) -> None:
-        assert serve.handle_edit(
-            {
-                "object_id": "o_szd.3049",
-                "collection": "autographen",
-                "reviewed_by": "other",
-                "pages": [{"page_position": 6, "transcription": text}],
-            }
-        ).get("ok")
+        _change_elsewhere(6, text)
 
     def stored() -> str:
         return review.load(CHART)["result"]["pages"][5]["transcription"]
@@ -296,6 +287,195 @@ def test_change_made_elsewhere_is_never_overwritten(review):
     change_elsewhere("wieder fremd")
     page.reload()
     sync_api.expect(page.locator("#transcription")).to_have_text("wieder fremd")
+
+
+def _change_elsewhere(position: int, text: str) -> None:
+    """Another user or a script changes the file of CHART without this window."""
+    assert serve.handle_edit(
+        {
+            "object_id": "o_szd.3049",
+            "collection": "autographen",
+            "reviewed_by": "other",
+            "pages": [{"page_position": position, "transcription": text}],
+        }
+    ).get("ok")
+
+
+def _stored(review) -> list[str]:
+    return [p["transcription"] for p in review.load(CHART)["result"]["pages"]]
+
+
+def test_two_windows_keep_both_texts(review):
+    """Positions 3 and 6 of one object, each corrected in its own window."""
+    first, second = review.page, review.page.context.new_page()
+    review.show(CHART, 5)
+    second.goto(first.url.replace("/5", "/3"))
+    sync_api.expect(second.locator("#pageInfo")).to_contain_text("3 /")
+    first.click("#editBtn")
+    second.click("#editBtn")
+    assert _save(first, "Fenster eins").ok
+    assert _save(second, "Fenster zwei").status == 409
+    sync_api.expect(second.locator("#toast")).to_contain_text("409")
+    message = second.locator("#toast").inner_text()
+    assert _save(first, "Fenster eins, zweite Fassung").ok
+    assert _stored(review)[5] == "Fenster eins, zweite Fassung"
+
+    # The first window has stored its own state since. The refused text is still there.
+    second.reload()
+    sync_api.expect(second.locator("#transcription")).to_have_text("Fenster zwei")
+    assert "bleibt aber in diesem Browser" in message
+
+
+def test_two_unsaved_texts_of_one_page_are_both_kept(review):
+    first, second = review.page, review.page.context.new_page()
+    review.show(CHART, 5)
+    second.goto(first.url)
+    for window in (first, second):
+        sync_api.expect(window.locator("#pageInfo")).to_contain_text("5 /")
+        window.click("#editBtn")
+    _change_elsewhere(6, "fremde Fassung")
+    assert _save(first, "Fenster eins").status == 409
+    assert _save(second, "Fenster zwei").status == 409
+    kept = first.evaluate("localStorage.getItem('szd-htr-edits')")
+    assert "Fenster eins" in kept
+    assert "Fenster zwei" in kept
+
+
+@pytest.mark.parametrize("button", ["#approveBtn", "#gtVerifyBtn"])
+def test_approval_after_a_refused_save_keeps_the_text(review, button):
+    page = review.page
+    page.on("dialog", lambda dialog: dialog.accept())
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    _change_elsewhere(6, "fremde Fassung")
+    assert _save(page, "eigene Fassung").status == 409
+    page.fill("#transcriptionEdit", "eigene Fassung, weitergeschrieben")
+    page.click(button)
+    sync_api.expect(page.locator("#toast")).to_contain_text(
+        re.compile("Nicht freigegeben|bitte Seite neu laden!")
+    )
+    message = page.locator("#toast").inner_text()
+    assert _stored(review)[5] == "fremde Fassung"
+    assert review.load(CHART)["review"]["reviewed_by"] == "other"
+    page.reload()
+    sync_api.expect(page.locator("#transcription")).to_have_text(
+        "eigene Fassung, weitergeschrieben"
+    )
+    assert message.startswith("Nicht freigegeben: Auf Seite 5")
+
+
+@pytest.mark.parametrize("button", ["#approveBtn", "#gtVerifyBtn"])
+def test_approval_never_sends_an_outdated_text_with_a_current_one(review, button):
+    """Page 3 has a current unsaved text, page 5 one from before a foreign change."""
+    page = review.page
+    page.on("dialog", lambda dialog: dialog.accept())
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    _change_elsewhere(6, "fremde Fassung")
+    assert _save(page, "veraltete Fassung").status == 409
+    page.reload()
+    review.show(CHART, 3)
+    page.route("**/api/edit", lambda route: route.abort())
+    page.click("#editBtn")
+    page.fill("#transcriptionEdit", "aktuelle Fassung")
+    page.click("#editSaveBtn")
+    sync_api.expect(page.locator("#toast")).to_contain_text("nicht erreichbar")
+    page.unroute("**/api/edit")
+    page.click(button)
+    sync_api.expect(page.locator("#toast")).to_contain_text(
+        re.compile("Nicht freigegeben|markiert|Verified")
+    )
+    assert _stored(review)[5] == "fremde Fassung"
+    assert review.load(CHART)["review"]["reviewed_by"] == "other"
+    sync_api.expect(page.locator("#toast")).to_contain_text("Auf Seite 5")
+
+
+@pytest.mark.parametrize(
+    "button, status", [("#approveBtn", "approved"), ("#gtVerifyBtn", "gt_verified")]
+)
+def test_approval_stores_the_text_on_the_screen(review, button, status):
+    page = review.page
+    page.on("dialog", lambda dialog: dialog.accept())
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    page.fill("#transcriptionEdit", "getippt, nicht gespeichert")
+    page.click(button)
+    sync_api.expect(page.locator(button)).to_have_class(re.compile(r"\bapproved\b"))
+    assert _stored(review)[5] == "getippt, nicht gespeichert"
+    assert review.load(CHART)["review"]["status"] == status
+
+
+def test_two_quick_saves_store_the_second_text(review):
+    page, held, hold, answers = review.page, [], [True], []
+    page.on("response", lambda r: answers.append(r) if "/api/edit" in r.url else None)
+    page.route(
+        "**/api/edit", lambda route: held.append(route) if hold else route.continue_()
+    )
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    page.fill("#transcriptionEdit", "erste Fassung")
+    page.click("#editSaveBtn")
+    page.fill("#transcriptionEdit", "zweite Fassung")
+    page.click("#editSaveBtn")
+    page.wait_for_timeout(300)
+    hold.clear()
+    for route in held:
+        route.continue_()
+        page.wait_for_timeout(300)
+    while len(answers) < 2:
+        page.wait_for_timeout(100)
+    page.wait_for_timeout(300)
+    assert _stored(review)[5] == "zweite Fassung"
+    assert page.evaluate("localStorage.getItem('szd-htr-edits')") == "[]"
+
+
+def test_typing_goes_on_while_a_save_is_under_way(review):
+    page, held = review.page, []
+    page.route("**/api/edit", lambda route: held.append(route))
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    page.fill("#transcriptionEdit", "gespeichert")
+    page.keyboard.press("Control+s")
+    page.keyboard.type(", weiter")
+    page.wait_for_timeout(200)
+    with page.expect_response("**/api/edit"):
+        held.pop().continue_()
+    page.wait_for_timeout(200)
+    page.keyboard.type("getippt")
+    sync_api.expect(page.locator("#transcriptionEdit")).to_have_value(
+        "gespeichert, weitergetippt"
+    )
+    assert _stored(review)[5] == "gespeichert"
+    page.unroute("**/api/edit")
+    with page.expect_response("**/api/edit") as response:
+        page.click("#editBtn")
+    assert response.value.ok
+    assert _stored(review)[5] == "gespeichert, weitergetippt"
+
+
+def test_typed_text_survives_leaving_the_page_by_address(review):
+    page = review.page
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    page.fill("#transcriptionEdit", "getippt")
+    with page.expect_response("**/api/edit") as response:
+        page.evaluate("location.hash = '#catalog'")
+    assert response.value.ok
+    assert _stored(review)[5] == "getippt"
+
+
+def test_saved_text_can_be_reset(review):
+    page = review.page
+    original = _stored(review)[5]
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    assert _save(page, "Versehen").ok
+    page.click("#editUndoPageBtn")
+    sync_api.expect(page.locator("#transcriptionEdit")).to_have_value(original)
+    with page.expect_response("**/api/edit") as response:
+        page.click("#editSaveBtn")
+    assert response.value.ok
+    assert _stored(review)[5] == original
 
 
 def test_approval_records_the_reviewer_and_leaves_the_text(review):

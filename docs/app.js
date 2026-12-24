@@ -155,14 +155,6 @@ function isUnchecked(o) {
   return !isHumanChecked(o) && !isAgentChecked(o) && !isReviewerUnrecorded(o);
 }
 
-/* getViewerObject() returns a merged copy. A first review has to be stored in the
-   loaded collection data as well, otherwise the next save of the object names no
-   earlier review and the server rejects it as a conflict. */
-function startReview(obj) {
-  const detail = state.collectionData[obj.collection].objects.find(o => o.id === obj.id);
-  obj.review = detail.review = {};
-}
-
 /* The server drops the note on approval under a named reviewer; mirror that in
    the loaded data so the badge changes without a rebuild. */
 function clearReviewerUnrecorded(objectId, obj, reviewerName) {
@@ -236,7 +228,8 @@ const state = {
   gtReviewMode: false,
   hasReviewData: false,
   hasConsensusData: false,
-  editedTranscriptions: new Map(),
+  editedTranscriptions: new Map(), // editKey → { transcription, base }, only while not stored in results/
+  editing: null,             // { objectId, page, text, base } as the textarea was opened
   gtReviews: new Map(),       // objectId:page → { transcription, approved, source }
   gtData: null,               // loaded from groundtruth.json
   aboutHtml: null,             // loaded from about.json
@@ -690,31 +683,40 @@ function toggleFitMode() {
 
 /* ===== localStorage ===== */
 
+function readStoredEdits() {
+  try {
+    // Older versions kept stored texts as well, marked as saved.
+    return JSON.parse(localStorage.getItem(LS_KEY) || '[]').filter(([, edit]) => !edit.saved);
+  } catch { return []; }
+}
+
 function loadEditsFromStorage() {
-  if (!state.isLocal) return;
-  try {
-    const raw = localStorage.getItem(LS_KEY);
-    if (raw) {
-      const entries = JSON.parse(raw);
-      state.editedTranscriptions = new Map(entries);
-    }
-  } catch { /* ignore */ }
+  if (state.isLocal) state.editedTranscriptions = new Map(readStoredEdits());
 }
 
-function saveEditsToStorage() {
-  if (!state.isLocal) return;
-  try {
-    const entries = [...state.editedTranscriptions.entries()];
-    localStorage.setItem(LS_KEY, JSON.stringify(entries));
-  } catch { /* ignore */ }
+/* Every window of the browser writes to the same list. Only the own previous
+   entry leaves it, so two windows can each keep a text, even of the same page.
+   Without next the entry is removed. */
+function setEdit(key, next) {
+  const previous = JSON.stringify([key, state.editedTranscriptions.get(key)]);
+  if (next) state.editedTranscriptions.set(key, next);
+  else state.editedTranscriptions.delete(key);
+  const entries = readStoredEdits().filter(entry => JSON.stringify(entry) !== previous);
+  if (next) entries.push([key, next]);
+  try { localStorage.setItem(LS_KEY, JSON.stringify(entries)); } catch { /* ignore */ }
 }
 
-function getEditCount(objectId) {
-  let count = 0;
-  for (const key of state.editedTranscriptions.keys()) {
-    if (key.startsWith(objectId + ':')) count++;
-  }
-  return count;
+/* Indices of the pages of an object whose text is not stored yet. */
+function unsavedPages(objectId) {
+  return [...state.editedTranscriptions.keys()]
+    .filter(key => key.startsWith(objectId + ':'))
+    .map(key => Number(key.slice(objectId.length + 1)))
+    .sort((a, b) => a - b);
+}
+
+/* Corrected since the object was loaded, stored or not. */
+function isPageEdited(obj, i) {
+  return state.editedTranscriptions.has(editKey(obj.id, i)) || obj.pages?.[i]?.original !== undefined;
 }
 
 /* ===== Data Loading ===== */
@@ -740,7 +742,7 @@ async function loadCollectionData(collection) {
 /* The built files are as old as their last build. With the review server present,
    take over text and review state from results/ when an object is opened. */
 async function refreshFromResults(catalogObj) {
-  const detail = state.collectionData[catalogObj.collection].objects.find(o => o.id === catalogObj.id);
+  const detail = getObjectDetail(catalogObj);
   if (!state.isLocal || !detail) return;
   const query = new URLSearchParams({
     object_id: catalogObj.pid.replace('o:', 'o_'), collection: catalogObj.collection,
@@ -760,31 +762,34 @@ async function refreshFromResults(catalogObj) {
   detail.pages.forEach((page, i) => {
     const stored = current.pages[page.page_position - 1];
     if (!stored) return;
+    if (page.transcription !== stored.transcription) delete page.original;
     page.transcription = stored.transcription;
     page.notes = stored.notes;
-    // A saved edit is part of the results now, or was replaced there since.
     const key = editKey(catalogObj.id, i);
-    const edit = state.editedTranscriptions.get(key);
-    if (edit && (edit.saved || edit.transcription === stored.transcription)) {
-      state.editedTranscriptions.delete(key);
-    }
+    if (state.editedTranscriptions.get(key)?.transcription === stored.transcription) setEdit(key, null);
   });
-  saveEditsToStorage();
 }
 
-/* An unsaved edit belongs to the review state it was typed against. Sending the
-   current state for it would overwrite what someone else has saved since. */
-function expectedReviewedAt(obj, edit) {
-  if (edit && !edit.saved) return edit.base ?? null;
-  return obj.review?.reviewed_at ?? null;
+/* Everything that reads or changes the stored state of an object runs one after
+   the other. A second save sent before the answer to the first would name an
+   outdated review state and be refused. */
+const objectQueues = new Map();
+
+function enqueue(objectId, task) {
+  const run = (objectQueues.get(objectId) || Promise.resolve()).then(task);
+  objectQueues.set(objectId, run.catch(() => {}));
+  return run;
+}
+
+/* The loaded entry itself; getViewerObject() returns a merged copy. */
+function getObjectDetail(catalogObj) {
+  return state.collectionData[catalogObj.collection]?.objects.find(o => o.id === catalogObj.id);
 }
 
 function getViewerObject(objectId) {
   const catalogObj = state.catalog.find(o => o.id === objectId);
   if (!catalogObj) return null;
-  const colData = state.collectionData[catalogObj.collection];
-  if (!colData) return null;
-  const detail = colData.objects.find(o => o.id === objectId);
+  const detail = getObjectDetail(catalogObj);
   if (!detail) return null;
   return { ...catalogObj, ...detail };
 }
@@ -861,6 +866,7 @@ function updateCatalogURL() {
 }
 
 function route() {
+  saveCurrentEdit(); // the address can change while a text is being typed
   const r = parseHash();
   if (r.view === 'viewer' && r.objectId) {
     showViewer(r.objectId, r.page);
@@ -941,7 +947,7 @@ async function showViewer(objectId, page) {
     document.getElementById('viewerPanels').classList.remove('loading-data');
   }
 
-  await refreshFromResults(catalogObj);
+  await enqueue(objectId, () => refreshFromResults(catalogObj));
   if (state.currentObjectId !== objectId) return;
 
   // Skip blank/color_chart pages at start — jump to first content page
@@ -1647,9 +1653,6 @@ function renderViewerPage() {
   const obj = getViewerObject(state.currentObjectId);
   if (!obj) return;
 
-  const pages = obj.pages || [];
-  const page = pages[state.currentPage];
-
   // Bildansicht nur bei einem echten Seiten- oder Objektwechsel zuruecksetzen.
   // renderViewerPage() laeuft auch beim Umschalten Lese-/Edit-Modus und nach
   // jedem Undo — ein Reset an dieser Stelle warf eine eingestellte Drehung weg,
@@ -1697,16 +1700,7 @@ function renderViewerPage() {
     }
   }
 
-  // Transcription
-  const key = editKey(state.currentObjectId, state.currentPage);
-  const edited = state.editedTranscriptions.get(key);
-  const transcriptionText = edited ? edited.transcription : (page ? page.transcription : '');
-
-  if (state.editMode && state.isLocal) {
-    renderEditMode(transcriptionText);
-  } else {
-    renderReadMode(transcriptionText, null, !!edited);
-  }
+  renderPageText(obj);
 
   // Context bar below panels
   renderViewerContext(obj);
@@ -1720,6 +1714,37 @@ function renderViewerPage() {
 
   // Layout overlay
   renderLayoutOverlay();
+}
+
+function renderPageText(obj) {
+  const page = (obj.pages || [])[state.currentPage];
+  const edited = state.editedTranscriptions.get(editKey(obj.id, state.currentPage));
+  const text = (edited ? edited.transcription : page?.transcription) || '';
+
+  if (state.editMode && state.isLocal) {
+    // A late answer of the server must neither replace what is being typed nor
+    // move the cursor.
+    const open = isOpenInTextarea(obj.id, state.currentPage);
+    if (open && hasTypedText()) return;
+    if (!open || state.editing.text !== text) renderEditMode(text);
+    state.editing = {
+      objectId: obj.id,
+      page: state.currentPage,
+      text,
+      base: edited ? edited.base ?? null : obj.review?.reviewed_at ?? null,
+    };
+  } else {
+    renderReadMode(text, null, isPageEdited(obj, state.currentPage));
+  }
+}
+
+function isOpenInTextarea(objectId, page) {
+  return !!document.getElementById('transcriptionEdit')
+    && state.editing?.objectId === objectId && state.editing.page === page;
+}
+
+function hasTypedText() {
+  return document.getElementById('transcriptionEdit').value !== state.editing.text;
 }
 
 function renderReadMode(transcription, notes, isEdited) {
@@ -1826,92 +1851,122 @@ function hasTranscribedPages(obj) {
   return pages.some(p => p.page_position != null || !/^Nicht transkribiert: Modellantwort ohne verwertbare Seiten\./.test(p.notes || ''));
 }
 
-function saveCurrentEdit() {
-  if (!state.editMode || !state.isLocal) return;
+/* Takes the text of the textarea over as unsaved text. */
+function keepTypedText() {
+  const { editing } = state;
   const textarea = document.getElementById('transcriptionEdit');
-  if (!textarea) return;
+  if (!state.editMode || !state.isLocal || !textarea || !editing) return;
+  if (!hasTypedText() || !hasTranscribedPages(getViewerObject(editing.objectId))) return;
+  setEdit(editKey(editing.objectId, editing.page), { transcription: textarea.value, base: editing.base });
+  editing.text = textarea.value;
+}
 
-  const obj = getViewerObject(state.currentObjectId);
-  if (!obj || !hasTranscribedPages(obj)) return;
-  const page = (obj.pages || [])[state.currentPage];
-  if (!page) return;
-  const origTranscription = page.transcription || '';
-  const origNotes = page.notes || '';
-
-  const newTranscription = textarea.value;
-  const newNotes = origNotes;
-
-  const key = editKey(state.currentObjectId, state.currentPage);
-
-  const previous = state.editedTranscriptions.get(key);
-  // A saved edit changed back to the loaded text has to be saved as well.
-  if (newTranscription !== origTranscription || newNotes !== origNotes || previous?.saved) {
-    const expected = expectedReviewedAt(obj, previous);
-    const edit = { transcription: newTranscription, notes: newNotes, base: expected };
-    state.editedTranscriptions.set(key, edit);
-    // Persist edit to server API (write into pipeline JSON)
-    if (state.isLocal) {
-      const objData = getViewerObject(state.currentObjectId);
-      if (objData) {
-        const reviewerName = ensureReviewer();
-        const pagePayload = {
-          page: page.page ?? (state.currentPage + 1),
-          transcription: newTranscription,
-          edited: true,
-        };
-        if (page.page_position != null) {
-          pagePayload.page_position = page.page_position;
-        }
-        if (newNotes !== origNotes) {
-          pagePayload.notes = newNotes;
-        }
-        fetch('/api/edit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            object_id: objData.pid?.replace('o:', 'o_') || state.currentObjectId.split('_gemini')[0],
-            collection: objData.collection,
-            reviewed_by: reviewerName,
-            expected_reviewed_at: expected,
-            pages: [pagePayload],
-          }),
-        })
-          .then(async resp => {
-            const d = await resp.json().catch(() => ({}));
-            if (resp.status === 409 || d.conflict) {
-              showToast('Konflikt (409): Objekt wurde inzwischen ge\u00e4ndert, deine Fassung ist nicht gespeichert. Seite neu laden und im Edit-Modus \u201e\u21b6 Seite\u201c w\u00e4hlen, dann steht dort der aktuelle Text.', 12000);
-              return;
-            }
-            if (!resp.ok || !d.ok) {
-              showToast('Speichern fehlgeschlagen: ' + (d.error || `HTTP ${resp.status}`), 6000);
-              return;
-            }
-            edit.saved = true;
-            if (d.reviewed_at) {
-              // Own unsaved edits of other pages move on with the own save.
-              for (const [k, other] of state.editedTranscriptions) {
-                if (k.startsWith(objData.id + ':') && !other.saved && (other.base ?? null) === expected) other.base = d.reviewed_at;
-              }
-              saveEditsToStorage();
-              if (!objData.review) startReview(objData);
-              objData.review.reviewed_at = d.reviewed_at;
-              objData.review.status = d.status || objData.review.status;
-              objData.review.reviewed_by = reviewerName || objData.review.reviewed_by;
-              clearReviewerUnrecorded(objData.id, objData, reviewerName);
-              if (Array.isArray(d.edited_pages)) objData.review.edited_pages = d.edited_pages;
-            }
-          })
-          .catch(() => {
-            showToast('Speichern fehlgeschlagen: Server nicht erreichbar', 6000);
-          });
-      }
+/* Stores the page open in the textarea. Resolves to true once nothing of it is unsaved. */
+async function saveCurrentEdit() {
+  if (!state.editMode || !state.isLocal || !state.editing) return false;
+  keepTypedText();
+  const { objectId, page } = state.editing;
+  if (!state.editedTranscriptions.has(editKey(objectId, page))) return true;
+  const reviewerName = ensureReviewer();
+  return enqueue(objectId, async () => {
+    const edit = state.editedTranscriptions.get(editKey(objectId, page));
+    if (!edit) return false; // stored by an earlier task of the queue, or discarded
+    if (edit.transcription === getViewerObject(objectId).pages[page].transcription) {
+      setEdit(editKey(objectId, page), null); // typed back to the stored text
+      showStoredState(objectId);
+      return true;
     }
-  } else {
-    // If reverted to original, remove the edit
-    state.editedTranscriptions.delete(key);
+    return !!await sendReview(objectId, [page], reviewerName);
+  });
+}
+
+function saveAndReport() {
+  saveCurrentEdit().then(stored => { if (stored) showToast('Gespeichert (JSON)'); });
+  updateEditButtons();
+}
+
+/* Sends the unsaved texts of the given pages, or the bare status without any.
+   Runs inside the queue of the object. Returns the answer, or null after telling
+   the user what went wrong; the texts then stay unsaved. */
+async function sendReview(objectId, pageIndices, reviewerName, status) {
+  const catalogObj = state.catalog.find(o => o.id === objectId);
+  const detail = getObjectDetail(catalogObj);
+  const edits = pageIndices.map(i => [i, state.editedTranscriptions.get(editKey(objectId, i))]);
+  // The state the texts were typed against. The current one would overwrite
+  // what someone else has saved since.
+  const expected = (edits.length ? edits[0][1].base : detail.review?.reviewed_at) ?? null;
+  const payload = {
+    object_id: catalogObj.pid.replace('o:', 'o_'),
+    collection: catalogObj.collection,
+    reviewed_by: reviewerName,
+    expected_reviewed_at: expected,
+  };
+  if (status) payload.status = status;
+  if (edits.length) {
+    payload.pages = edits.map(([i, edit]) => ({
+      page: detail.pages[i].page ?? (i + 1),
+      page_position: detail.pages[i].page_position,
+      transcription: edit.transcription,
+    }));
   }
 
-  saveEditsToStorage();
+  let resp;
+  try {
+    resp = await fetch(edits.length ? '/api/edit' : '/api/approve', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    showToast('Speichern fehlgeschlagen: Server nicht erreichbar', 6000);
+    return null;
+  }
+  const answer = await resp.json().catch(() => ({}));
+  if (answer.conflict) {
+    await refreshFromResults(catalogObj);
+    showStoredState(objectId);
+    showToast(edits.length
+      ? 'Konflikt (409): Das Objekt wurde inzwischen geändert. Dein Text ist nicht gespeichert, bleibt aber in diesem Browser. Um ihn zu übernehmen, kopieren, im Edit-Modus „↶ Seite“ wählen und in den aktuellen Text einarbeiten.'
+      : 'Konflikt (409): Das Objekt wurde inzwischen geändert und ist jetzt neu geladen. Bitte vor der Freigabe erneut prüfen.', 12000);
+    return null;
+  }
+  if (!resp.ok || !answer.ok) {
+    showToast('Speichern fehlgeschlagen: ' + (answer.error || `HTTP ${resp.status}`), 6000);
+    return null;
+  }
+
+  for (const [i, edit] of edits) {
+    const page = detail.pages[i];
+    if (page.transcription !== edit.transcription) page.original ??= page.transcription;
+    page.transcription = edit.transcription;
+    if (page.original === page.transcription) delete page.original;
+    // A text typed on during the request is an entry of its own and stays unsaved.
+    if (state.editedTranscriptions.get(editKey(objectId, i)) === edit) setEdit(editKey(objectId, i), null);
+  }
+  // Own texts typed against the same state move on with the own save.
+  for (const i of unsavedPages(objectId)) {
+    const edit = state.editedTranscriptions.get(editKey(objectId, i));
+    if ((edit.base ?? null) === expected) setEdit(editKey(objectId, i), { ...edit, base: answer.reviewed_at });
+  }
+  if (state.editing?.objectId === objectId && state.editing.base === expected) state.editing.base = answer.reviewed_at;
+
+  detail.review ??= {};
+  Object.assign(detail.review, {
+    reviewed_at: answer.reviewed_at,
+    status: answer.status,
+    reviewed_by: reviewerName || detail.review.reviewed_by,
+    edited_pages: answer.edited_pages ?? detail.review.edited_pages,
+  });
+  clearReviewerUnrecorded(objectId, detail, reviewerName);
+  showStoredState(objectId);
+  return answer;
+}
+
+/* The object on the screen after its stored state has changed. */
+function showStoredState(objectId) {
+  if (state.currentObjectId !== objectId) return;
+  renderPageText(getViewerObject(objectId));
+  updateEditButtons();
 }
 
 function updateEditButtons() {
@@ -1923,13 +1978,10 @@ function updateEditButtons() {
   const indicator = document.getElementById('editIndicator');
   const statusBar = document.getElementById('editStatus');
 
-  const objCount = state.currentObjectId ? getEditCount(state.currentObjectId) : 0;
-  const totalCount = state.editedTranscriptions.size;
-  const hasPageEdit = state.currentObjectId
-    ? state.editedTranscriptions.has(editKey(state.currentObjectId, state.currentPage))
-    : false;
-
   const currentObj = state.currentObjectId ? getViewerObject(state.currentObjectId) : null;
+  const objCount = (currentObj?.pages || []).filter((_, i) => isPageEdited(currentObj, i)).length;
+  const unsavedCount = currentObj ? unsavedPages(currentObj.id).length : 0;
+  const hasPageEdit = !!currentObj && isPageEdited(currentObj, state.currentPage);
   const canTranscribeEdit = hasTranscribedPages(currentObj);
 
   if (!state.isLocal) {
@@ -1955,7 +2007,7 @@ function updateEditButtons() {
   // Show save/undo only in edit mode
   editSaveBtn.classList.toggle('is-hidden', !state.editMode);
   undoPageBtn.classList.toggle('is-hidden', !(state.editMode && hasPageEdit));
-  discardBtn.classList.toggle('is-hidden', !(objCount > 0 && state.isLocal));
+  discardBtn.classList.toggle('is-hidden', !(unsavedCount > 0 && state.isLocal));
 
   // Markup-Leiste nur im Edit-Modus — sie schreibt in die Textarea
   document.getElementById('markupBar')
@@ -1968,9 +2020,9 @@ function updateEditButtons() {
       statusBar.innerHTML = `
         <span class="viewer__edit-status-icon">&#9998;</span>
         <span class="viewer__edit-status-text">
-          <strong>${objCount} ${pageLabel}</strong> bearbeitet an diesem Objekt${totalCount > objCount ? ` (${totalCount} gesamt)` : ''}
+          <strong>${objCount} ${pageLabel}</strong> bearbeitet an diesem Objekt${unsavedCount ? `, davon ${unsavedCount} nicht gespeichert` : ''}
         </span>
-        <span class="viewer__edit-status-storage">${state.isLocal ? 'JSON · results/' : 'localStorage · bleibt im Browser'}</span>`;
+        <span class="viewer__edit-status-storage">JSON · results/</span>`;
       statusBar.classList.remove('is-hidden');
     } else {
       statusBar.classList.add('is-hidden');
@@ -2045,8 +2097,8 @@ function buildExportJson(objectId) {
     const entry = {
       page: page.page || i + 1,
       transcription: edited ? edited.transcription : page.transcription,
-      notes: edited ? edited.notes : page.notes,
-      edited: !!edited,
+      notes: page.notes,
+      edited: isPageEdited(fullObj, i),
     };
     if (page.page_position != null) {
       entry.page_position = page.page_position;
@@ -2708,64 +2760,7 @@ function toggleObjectApproval(objectId) {
     return;
   }
 
-  const reviewerName = ensureReviewer() || 'Unbekannt';
-  const prevApproval = state.approvals.get(objectId);
-  state.approvals.set(objectId, {
-    approved: true,
-    reviewed_by: reviewerName,
-    reviewed_at: new Date().toISOString(),
-  });
-  saveApprovalsToStorage();
-  updateEditButtons();
-  renderViewerNav();
-
-  // Persist to server API (write into pipeline JSON)
-  if (state.isLocal && obj) {
-    fetch('/api/approve', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        object_id: obj.pid?.replace('o:', 'o_') || objectId.split('_gemini')[0],
-        collection: obj.collection,
-        reviewed_by: state.reviewer,
-        expected_reviewed_at: obj.review?.reviewed_at ?? null,
-      }),
-    })
-      .then(async resp => {
-        const d = await resp.json().catch(() => ({}));
-        if (resp.status === 409 || d.conflict) {
-          if (prevApproval) state.approvals.set(objectId, prevApproval);
-          else state.approvals.delete(objectId);
-          saveApprovalsToStorage();
-          updateEditButtons();
-          renderViewerNav();
-          showToast('Konflikt (409): Objekt wurde inzwischen ge\u00e4ndert \u2014 bitte Seite neu laden!', 8000);
-          return;
-        }
-        if (!resp.ok || !d.ok) {
-          if (prevApproval) state.approvals.set(objectId, prevApproval);
-          else state.approvals.delete(objectId);
-          saveApprovalsToStorage();
-          updateEditButtons();
-          renderViewerNav();
-          showToast('Approval fehlgeschlagen: ' + (d.error || `HTTP ${resp.status}`), 6000);
-          return;
-        }
-        if (d.reviewed_at) {
-          if (!obj.review) startReview(obj);
-          obj.review.reviewed_at = d.reviewed_at;
-          obj.review.status = d.status || 'approved';
-          obj.review.reviewed_by = reviewerName;
-          clearReviewerUnrecorded(objectId, obj, state.reviewer);
-        }
-        showToast('Objekt als gepr\u00fcft markiert \u2713');
-      })
-      .catch(() => {
-        showToast('Approval fehlgeschlagen: Server nicht erreichbar', 6000);
-      });
-  } else {
-    showToast('Objekt als gepr\u00fcft markiert \u2713');
-  }
+  approveObject(objectId, 'approved');
 }
 
 function gtVerifyObject(objectId) {
@@ -2775,92 +2770,37 @@ function gtVerifyObject(objectId) {
     showToast('Objekt hat keine transkribierten Seiten und kann nicht verifiziert werden.', 5000);
     return;
   }
-  const pages = obj.pages || [];
-  const contentPages = pages.filter(p => p.type === 'content');
+  const contentPages = obj.pages.filter(p => p.type === 'content');
   if (!confirm(`GT Verify: ${contentPages.length} Content-Seiten als Ground Truth verifizieren?\n\nDas setzt den hoechsten Review-Status (gt_verified).\nNur verwenden, wenn ALLE Seiten zeichengenau gegen das Faksimile geprueft wurden.`)) return;
+  approveObject(objectId, 'gt_verified');
+}
 
-  // Collect any pending edits using 1-based page_position (knowledge/data.md §9)
-  const editedPages = [];
-  pages.forEach((page, i) => {
-    const key = editKey(objectId, i);
-    const edited = state.editedTranscriptions.get(key);
-    if (edited) {
-      const entry = {
-        page: page.page ?? (i + 1),
-        transcription: edited.transcription,
-      };
-      if (page.page_position != null) {
-        entry.page_position = page.page_position;
-      }
-      if (edited.notes !== undefined && edited.notes !== (page.notes || '')) {
-        entry.notes = edited.notes;
-      }
-      editedPages.push(entry);
-    }
-  });
-
-  const oid = obj.pid?.replace('o:', 'o_') || objectId.split('_gemini')[0];
+/* Approval covers the text on the screen, so unsaved texts go along. */
+function approveObject(objectId, status) {
+  keepTypedText();
   const reviewerName = ensureReviewer();
-  const unsaved = pages.map((_, i) => state.editedTranscriptions.get(editKey(objectId, i))).find(e => e && !e.saved);
-  const expected = expectedReviewedAt(obj, unsaved);
-
-  const endpoint = editedPages.length > 0 ? '/api/edit' : '/api/approve';
-  const payload = editedPages.length > 0
-    ? {
-        object_id: oid,
-        collection: obj.collection,
-        status: 'gt_verified',
-        reviewed_by: reviewerName,
-        expected_reviewed_at: expected,
-        pages: editedPages,
-      }
-    : {
-        object_id: oid,
-        collection: obj.collection,
-        status: 'gt_verified',
-        reviewed_by: reviewerName,
-        expected_reviewed_at: expected,
-      };
-
-  fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  })
-    .then(async resp => {
-      const d = await resp.json().catch(() => ({}));
-      if (resp.status === 409 || d.conflict) {
-        showToast('Konflikt (409): Objekt wurde inzwischen ge\u00e4ndert \u2014 bitte Seite neu laden!', 8000);
-        return;
-      }
-      if (!resp.ok || !d.ok) {
-        showToast('Fehler: ' + (d.error || `HTTP ${resp.status}`), 6000);
-        return;
-      }
-      if (d.reviewed_at) {
-        if (!obj.review) startReview(obj);
-        obj.review.reviewed_at = d.reviewed_at;
-        obj.review.status = 'gt_verified';
-        obj.review.reviewed_by = reviewerName || 'Unbekannt';
-        clearReviewerUnrecorded(objectId, obj, reviewerName);
-        if (Array.isArray(d.edited_pages)) obj.review.edited_pages = d.edited_pages;
-      }
-      state.approvals.set(objectId, {
-        approved: true,
-        gt_verified: true,
-        reviewed_by: reviewerName || 'Unbekannt',
-        reviewed_at: d.reviewed_at || new Date().toISOString(),
-      });
-      saveApprovalsToStorage();
+  return enqueue(objectId, async () => {
+    const unsaved = unsavedPages(objectId);
+    const current = getViewerObject(objectId).review?.reviewed_at ?? null;
+    const outdated = unsaved.filter(i => (state.editedTranscriptions.get(editKey(objectId, i)).base ?? null) !== current);
+    if (outdated.length) {
+      showToast(`Nicht freigegeben: Auf Seite ${outdated.map(i => i + 1).join(', ')} steht ein nicht gespeicherter Text zu einem älteren Stand des Objekts. Er bleibt in diesem Browser. Bitte dort zuerst mit dem aktuellen Text abgleichen.`, 12000);
       updateEditButtons();
-      renderViewerNav();
-      showToast(
-        editedPages.length > 0
-          ? `GT Verified: ${oid} (${editedPages.length} Seiten editiert)`
-          : `GT Verified: ${oid}`
-      );
-    })
-    .catch(() => showToast('Server-Fehler: Speichern fehlgeschlagen', 6000));
+      return;
+    }
+    const answer = await sendReview(objectId, unsaved, reviewerName, status);
+    if (!answer) return;
+    state.approvals.set(objectId, {
+      approved: true,
+      ...(status === 'gt_verified' && { gt_verified: true }),
+      reviewed_by: reviewerName || 'Unbekannt',
+      reviewed_at: answer.reviewed_at,
+    });
+    saveApprovalsToStorage();
+    updateEditButtons();
+    renderViewerNav();
+    showToast(status === 'gt_verified' ? 'Objekt als Ground Truth verifiziert \u2713' : 'Objekt als gepr\u00fcft markiert \u2713');
+  });
 }
 
 function toggleGtReview() {
@@ -3577,21 +3517,26 @@ function initEvents() {
   // Viewer: explicit save (in edit mode)
   document.getElementById('editSaveBtn').addEventListener('click', () => {
     if (!state.editMode || !state.isLocal) return;
-    saveCurrentEdit();
-    showToast(state.isLocal ? 'Gespeichert (JSON)' : 'Gespeichert (localStorage)');
-    updateEditButtons();
+    saveAndReport();
   });
 
   // Viewer: undo current page
   document.getElementById('editUndoPageBtn').addEventListener('click', () => {
-    if (!state.currentObjectId) return;
-    const key = editKey(state.currentObjectId, state.currentPage);
-    if (state.editedTranscriptions.has(key)) {
-      state.editedTranscriptions.delete(key);
-      saveEditsToStorage();
-      renderViewerPage();
-      showToast(`Seite ${state.currentPage + 1} zurückgesetzt`);
-    }
+    const { currentObjectId: objectId, currentPage: i } = state;
+    if (!objectId) return;
+    // Queued, because a save still under way would store its text after the reset.
+    enqueue(objectId, () => {
+      const { original } = getViewerObject(objectId).pages[i];
+      const hadUnsaved = state.editedTranscriptions.has(editKey(objectId, i));
+      setEdit(editKey(objectId, i), null);
+      if (state.currentObjectId !== objectId || state.currentPage !== i) return;
+      state.editing = null;
+      showStoredState(objectId);
+      // Differs from the stored text and is therefore stored like a typed one.
+      const textarea = document.getElementById('transcriptionEdit');
+      if (textarea && !hadUnsaved && original !== undefined) textarea.value = original;
+      showToast(`Seite ${i + 1} zurückgesetzt`);
+    });
   });
 
   // Viewer: JSON download
@@ -3609,18 +3554,16 @@ function initEvents() {
 
   // Viewer: discard all edits for this object
   document.getElementById('discardBtn').addEventListener('click', () => {
-    if (!state.currentObjectId) return;
-    const count = getEditCount(state.currentObjectId);
-    if (count === 0) return;
-    for (const key of [...state.editedTranscriptions.keys()]) {
-      if (key.startsWith(state.currentObjectId + ':')) {
-        state.editedTranscriptions.delete(key);
-      }
-    }
-    saveEditsToStorage();
-    state.editMode = false;
-    renderViewerPage();
-    showToast(`${count} Seite(n) zurückgesetzt`);
+    const objectId = state.currentObjectId;
+    if (!objectId) return;
+    enqueue(objectId, () => {
+      const unsaved = unsavedPages(objectId);
+      for (const i of unsaved) setEdit(editKey(objectId, i), null);
+      if (state.currentObjectId !== objectId) return;
+      state.editMode = false;
+      renderViewerPage();
+      showToast(`${unsaved.length} nicht gespeicherte Seite(n) verworfen`);
+    });
   });
 
   // Keyboard
@@ -3629,9 +3572,7 @@ function initEvents() {
     if ((e.ctrlKey || e.metaKey) && e.key === 's') {
       e.preventDefault();
       if (state.editMode && state.isLocal) {
-        saveCurrentEdit();
-        showToast(state.isLocal ? 'Gespeichert (JSON)' : 'Gespeichert (localStorage)');
-        updateEditButtons();
+        saveAndReport();
       }
       return;
     }

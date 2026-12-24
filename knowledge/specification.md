@@ -15,7 +15,7 @@ template:
 status: active
 language: de
 created: 2026-10-28
-updated: 2026-12-23
+updated: 2026-12-24
 authors: [Christopher Pollin]
 related:
   - "[[project]]"
@@ -129,6 +129,8 @@ Interaktion. Objekt- und Seitennavigation getrennt, Layout-Overlay (Taste L), Di
 Fehlende Inhalte. Eine unbekannte Objektadresse zeigt nur den Hinweis „Objekt nicht gefunden“ mit Link zum Katalog. Scans unter `/local-image/` liefert allein `serve.py`. Die öffentliche Ansicht lädt sie weder im Viewer noch als Vorschaubild im Katalog. Der Viewer nennt stattdessen, dass kein öffentliches Faksimile verfügbar ist. Lädt ein Bild von GAMS nicht, steht an seiner Stelle, dass es auf dem Server fehlt oder der Server nicht erreichbar ist.
 
 Lokaler Prüfstand. Neben `serve.py` übernimmt der Viewer beim Öffnen eines Objekts Text und Prüfstand aus `results/`. Hat inzwischen jemand anderes das Objekt geändert, wird eine Korrektur abgelehnt, auch nach einem Neuladen.
+
+Nicht gespeicherte Texte. Ein Text liegt nur so lange im Browser, bis `serve.py` ihn gespeichert hat. Ein abgelehnter Text bleibt dort erhalten, auch wenn mehrere Fenster an demselben Objekt oder derselben Seite arbeiten. Haben zwei Fenster je einen Text zu derselben Seite, zeigt der Viewer nach dem Neuladen den zuletzt geschriebenen, der andere erscheint, sobald dieser gespeichert oder verworfen und die Seite neu geladen ist. Speichern, Zurücksetzen und Freigeben laufen je Objekt nacheinander. Approve und GT Verify speichern nicht gespeicherte Texte des Objekts mit. Gehört einer davon zu einem älteren Stand, wird nicht freigegeben. „↶ Seite“ verwirft zuerst einen nicht gespeicherten Text und holt danach den Text vor der ersten Korrektur seit dem Laden zurück, der wie eine Korrektur zu speichern ist. „Alles verwerfen“ betrifft nur nicht gespeicherte Texte.
 
 Grenzen. Speichern und Freigeben nur im lokalen Betrieb.
 
