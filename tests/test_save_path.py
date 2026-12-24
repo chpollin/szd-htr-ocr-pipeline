@@ -9,6 +9,7 @@ import http.server
 import json
 import os
 import shutil
+import subprocess
 import threading
 import time
 from types import SimpleNamespace
@@ -122,6 +123,24 @@ def test_page_number_that_contradicts_the_position_is_refused(server):
     assert "page_position" in answer["error"]
     assert server.path.read_bytes() == before
     assert server.post("richtige Seite", {"page": pages[5]["page"]})[0] == 200
+
+
+def test_viewer_cannot_be_embedded_in_another_page(server):
+    """An embedded viewer would send clicks with the own Origin."""
+    connection = http.client.HTTPConnection("127.0.0.1", server.port, timeout=20)
+    for path in ("/index.html", "/api/status"):
+        connection.request("GET", path)
+        response = connection.getresponse()
+        response.read()
+        assert response.getheader("X-Frame-Options") == "DENY"
+        assert response.getheader("Content-Security-Policy") == "frame-ancestors 'none'"
+    connection.close()
+
+
+def test_left_over_temporary_files_stay_out_of_git(repo_root):
+    name = f"results/{COLLECTION}/{NAME}.tmp"
+    ignored = subprocess.run(["git", "check-ignore", "-q", name], cwd=repo_root, check=False)
+    assert ignored.returncode == 0
 
 
 def test_text_that_breaks_the_write_leaves_the_old_file(server):

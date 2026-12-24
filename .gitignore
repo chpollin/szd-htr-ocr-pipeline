@@ -12,6 +12,7 @@ __pycache__/
 
 # Backup files (created by serve.py and import_reviews.py)
 *.bak
+*.json.tmp
 
 # IDE
 .vscode/

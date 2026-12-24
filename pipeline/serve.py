@@ -413,6 +413,12 @@ class SZDHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(DOCS_DIR), **kwargs)
 
+    def end_headers(self):
+        # An embedded viewer would send clicks with the own Origin.
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Content-Security-Policy", "frame-ancestors 'none'")
+        super().end_headers()
+
     def _check_host(self) -> bool:
         """Reject requests with unexpected Host header (DNS rebinding protection)."""
         host = (self.headers.get("Host") or "").split(":")[0]
