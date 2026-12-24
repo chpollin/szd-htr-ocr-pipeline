@@ -703,18 +703,17 @@ function setEdit(key, next) {
   else state.editedTranscriptions.delete(key);
   const entries = readStoredEdits().filter(entry => JSON.stringify(entry) !== previous);
   if (next) entries.push([key, next]);
-  try { localStorage.setItem(LS_KEY, JSON.stringify(entries)); } catch { /* ignore */ }
+  notKept.delete(key);
+  try { localStorage.setItem(LS_KEY, JSON.stringify(entries)); } catch { if (next) notKept.add(key); }
 }
 
-/* False when the storage is full or blocked, and when another window has
-   settled a text both had loaded. */
-function isKeptInBrowser() {
-  const stored = new Set(readStoredEdits().map(entry => JSON.stringify(entry)));
-  return [...state.editedTranscriptions].every(entry => stored.has(JSON.stringify(entry)));
-}
+/* Keys of unsaved texts that a full or blocked storage did not take. */
+const notKept = new Set();
 
 function whereTextIsKept() {
-  return isKeptInBrowser()
+  // Once more, because another window may have settled a text both had loaded.
+  for (const [key, edit] of state.editedTranscriptions) setEdit(key, edit);
+  return !notKept.size
     ? 'Dein Text ist nicht gespeichert, bleibt aber in diesem Browser.'
     : 'Dein Text ist nicht gespeichert und steht nur in diesem Fenster, weil der Browser ihn nicht ablegen konnte. Bitte kopieren, bevor du das Fenster schließt oder neu lädst.';
 }
@@ -762,12 +761,16 @@ async function refreshFromResults(catalogObj) {
   });
   let current;
   try {
-    const resp = await fetch(`/api/object?${query}`, { cache: 'no-store' });
+    // The viewer is blocked while it waits.
+    const resp = await fetch(`/api/object?${query}`, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
     if (!resp.ok) return;
     current = await resp.json();
   } catch {
     return; // local without the review server: the built data stay
   }
+  // Seen in this window before, and changed since by someone else.
+  if (detail.seen && (detail.review?.reviewed_at ?? null) !== (current.review?.reviewed_at ?? null)) markUnseenChange(detail);
+  detail.seen = true;
   detail.review = current.review;
   catalogObj.reviewStatus = current.review?.status ?? null;
   if (current.review?.reviewer_recorded === false) catalogObj.reviewerRecorded = false;
@@ -775,12 +778,28 @@ async function refreshFromResults(catalogObj) {
   detail.pages.forEach((page, i) => {
     const stored = current.pages[page.page_position - 1];
     if (!stored) return;
-    if (page.transcription !== stored.transcription) delete page.original;
+    if (page.transcription !== stored.transcription) {
+      delete page.original;
+      detail.unseenPages?.add(i + 1);
+    }
     page.transcription = stored.transcription;
     page.notes = stored.notes;
     const key = editKey(catalogObj.id, i);
     if (state.editedTranscriptions.get(key)?.transcription === stored.transcription) setEdit(key, null);
   });
+}
+
+/* A change by someone else that no approval in this window has covered yet. The
+   message about it is easily missed, for instance between the two clicks of a
+   double click, so the next approval asks. Only an approval removes the mark. */
+function markUnseenChange(detail) {
+  detail.unseenPages ??= new Set();
+}
+
+function confirmUnseenChange({ unseenPages }) {
+  if (!unseenPages) return true;
+  const pages = [...unseenPages].sort((a, b) => a - b).join(', ');
+  return confirm(`Das Objekt wurde inzwischen geändert${pages ? `, der Text auf Seite ${pages}` : ''}.\n\nHast du den aktuellen Stand geprüft und willst ihn freigeben?`);
 }
 
 /* Everything that reads or changes the stored state of an object runs one after
@@ -959,6 +978,16 @@ async function showViewer(objectId, page) {
     return;
   }
 
+  try {
+    await openObject(catalogObj);
+  } finally {
+    // Another object may be loading by now.
+    if (state.currentObjectId === objectId) viewer.inert = false;
+  }
+}
+
+async function openObject(catalogObj) {
+  const objectId = catalogObj.id;
   document.title = `SZD-HTR — ${catalogObj.titleClean || catalogObj.label}`;
 
   // Load collection data if needed
@@ -968,7 +997,6 @@ async function showViewer(objectId, page) {
       await loadCollectionData(catalogObj.collection);
     } catch {
       document.getElementById('viewerPanels').classList.remove('loading-data');
-      viewer.inert = false;
       renderReadMode('Fehler beim Laden der Daten.', null, false);
       return;
     }
@@ -994,7 +1022,6 @@ async function showViewer(objectId, page) {
   renderViewerNav();
   renderViewerPage();
   updateEditButtons();
-  viewer.inert = false;
   requestAnimationFrame(() => document.getElementById('viewerMeta')?.focus());
 }
 
@@ -1950,8 +1977,13 @@ async function sendReview(objectId, pageIndices, reviewerName, status) {
   }
   const answer = await resp.json().catch(() => ({}));
   if (answer.conflict) {
+    markUnseenChange(detail);
     await refreshFromResults(catalogObj);
     showStoredState(objectId);
+    if (edits.length && !edits.some(([i]) => state.editedTranscriptions.has(editKey(objectId, i)))) {
+      showToast('Dein Text ist bereits gespeichert. Das Objekt wurde inzwischen geändert und ist jetzt neu geladen.', 12000);
+      return null;
+    }
     showToast(edits.length
       ? `Konflikt (409): Das Objekt wurde inzwischen geändert. ${whereTextIsKept()} Um ihn zu übernehmen, kopieren, im Edit-Modus „↶ Seite“ wählen und in den aktuellen Text einarbeiten.`
       : CHANGED_SINCE_CLICK, 12000);
@@ -2807,7 +2839,9 @@ function gtVerifyObject(objectId) {
 /* Approval covers the text on the screen, so unsaved texts go along. */
 function approveObject(objectId, status) {
   keepTypedText();
-  const seen = getViewerObject(objectId).review?.reviewed_at ?? null;
+  const obj = getViewerObject(objectId);
+  if (!confirmUnseenChange(obj)) return;
+  const seen = obj.review?.reviewed_at ?? null;
   const reviewerName = ensureReviewer();
   return enqueue(objectId, async () => {
     const unsaved = unsavedPages(objectId);
@@ -2824,6 +2858,7 @@ function approveObject(objectId, status) {
     }
     const answer = await sendReview(objectId, unsaved, reviewerName, status);
     if (!answer) return;
+    delete getObjectDetail(state.catalog.find(o => o.id === objectId)).unseenPages;
     state.approvals.set(objectId, {
       approved: true,
       ...(status === 'gt_verified' && { gt_verified: true }),
@@ -3674,7 +3709,7 @@ function initEvents() {
   // Reloading or closing: typed text is kept in the browser, or the browser asks.
   window.addEventListener('beforeunload', e => {
     keepTypedText();
-    if (state.isLocal && !isKeptInBrowser()) e.preventDefault();
+    if (notKept.size) e.preventDefault();
   });
 
 }

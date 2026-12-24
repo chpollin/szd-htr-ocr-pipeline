@@ -492,6 +492,128 @@ def test_approval_covers_only_the_state_seen_at_the_click(review, clicks):
     assert review.load(CHART)["review"]["reviewed_by"] == "other"
 
 
+@pytest.mark.parametrize("pause", [40, 150, 400])
+@pytest.mark.parametrize("button", ["#approveBtn", "#gtVerifyBtn"])
+def test_second_click_does_not_approve_an_unseen_change(review, button, pause):
+    """Conflict and reload can be over before the second click of a double click."""
+    page, questions = review.page, []
+
+    def answer(dialog):
+        if "inzwischen geändert" in dialog.message:
+            questions.append(dialog.message)
+            dialog.dismiss()
+        else:
+            dialog.accept()
+
+    page.on("dialog", answer)
+    review.show(CHART, 5)
+    _change_elsewhere(3, UNSEEN)
+    page.click(button)
+    page.wait_for_timeout(pause)
+    page.click(button)
+    page.wait_for_timeout(500)
+    assert review.load(CHART)["review"]["reviewed_by"] == "other"
+    page.click(button)
+    page.wait_for_timeout(300)
+    assert review.load(CHART)["review"]["reviewed_by"] == "other"
+    assert "Seite 3" in questions[-1]
+
+
+@pytest.mark.parametrize("button", ["#approveBtn", "#gtVerifyBtn"])
+@pytest.mark.parametrize("way", ["save", "undo", "address"])
+def test_unseen_change_is_approved_only_after_confirmation(review, button, way):
+    page, accept, questions = review.page, [], []
+
+    def answer(dialog):
+        if "inzwischen geändert" not in dialog.message:
+            dialog.accept()
+            return
+        questions.append(dialog.message)
+        if accept:
+            dialog.accept()
+        else:
+            dialog.dismiss()
+
+    page.on("dialog", answer)
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    _change_elsewhere(3, UNSEEN)
+    if way == "address":
+        page.evaluate("location.hash = location.hash.replace('/5', '/6')")
+        sync_api.expect(page.locator("#pageInfo")).to_contain_text("6 /")
+    else:
+        assert _save(page, "eigen").status == 409
+        page.click("#editUndoPageBtn")
+        sync_api.expect(page.locator("#toast")).to_contain_text("zurückgesetzt")
+    if way == "save":  # an own save afterwards does not count as having seen page 3
+        assert _save(page, "eigen, eingearbeitet").ok
+    before = review.load(CHART)
+    page.click(button)
+    page.wait_for_timeout(300)
+    assert len(questions) == 1
+    assert review.load(CHART) == before
+
+    accept.append(True)
+    page.click(button)
+    sync_api.expect(page.locator(button)).to_have_class(re.compile(r"\bapproved\b"))
+    assert review.load(CHART)["review"]["reviewed_by"] == "test-reviewer"
+    assert len(questions) == 2
+
+
+def test_viewer_is_usable_after_a_failed_load(review):
+    page = review.page
+    page.route("**/data/lebensdokumente.json", lambda route: route.abort())
+    page.evaluate(f"location.hash = '#view/{UNRECORDED}/1'")
+    sync_api.expect(page.locator("#transcription")).to_contain_text("Fehler beim Laden")
+    assert page.evaluate("document.getElementById('viewer').inert") is False
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    assert _save(page, "eigen").ok
+
+
+def test_viewer_is_usable_when_the_server_does_not_answer(review):
+    page = review.page
+    review.show(CHART, 5)
+    page.route("**/api/object*", lambda route: None)
+    page.evaluate(f"location.hash = '#view/{UNRECORDED}/1'")
+    sync_api.expect(page.locator("#viewerMeta")).not_to_contain_text("Altmann", timeout=15000)
+    page.click("#editBtn", timeout=5000)
+
+
+def test_text_stored_by_another_window_causes_no_warning(review):
+    """Both windows have loaded the same unsaved text."""
+    first, dialogs = review.page, []
+    entry = [f"{CHART}:4", {"transcription": "offen", "base": None}]
+    first.evaluate("e => localStorage.setItem('szd-htr-edits', JSON.stringify([e]))", entry)
+    first.reload()
+    review.show(CHART, 5)
+    second = first.context.new_page()
+    second.on("dialog", lambda dialog: (dialogs.append(dialog.type), dialog.accept()))
+    second.goto(first.url)
+    for window in (first, second):
+        sync_api.expect(window.locator("#transcription")).to_have_text("offen")
+        window.click("#editBtn")
+    with first.expect_response("**/api/edit") as response:
+        first.click("#editSaveBtn")
+    assert response.value.ok
+    sync_api.expect(first.locator("#toast")).to_contain_text("Gespeichert")
+    second.locator("#transcriptionEdit").press("End")
+    second.reload()
+    assert dialogs == []
+
+    # A window that still holds the text learns on saving that it is stored.
+    first.evaluate("e => localStorage.setItem('szd-htr-edits', JSON.stringify([e]))", entry)
+    second.route("**/api/object*", lambda route: route.abort())
+    second.reload()
+    sync_api.expect(second.locator("#transcription")).to_have_text("offen")
+    second.unroute("**/api/object*")
+    second.click("#editBtn")
+    with second.expect_response("**/api/edit") as response:
+        second.click("#editSaveBtn")
+    assert response.value.status == 409
+    sync_api.expect(second.locator("#toast")).to_contain_text("bereits gespeichert")
+
+
 def test_approval_after_an_own_save_under_way_is_accepted(review):
     page = review.page
     review.show(CHART, 5)
@@ -600,8 +722,9 @@ def test_full_browser_storage_is_named_and_warned_about(review):
     sync_api.expect(toast).to_contain_text("Nicht freigegeben")
     sync_api.expect(toast).to_contain_text("nur in diesem Fenster")
     sync_api.expect(page.locator("#transcriptionEdit")).to_have_value("eigene Fassung")
+    assert dialogs == ["confirm"]  # the approval asks about the foreign change
     page.reload()
-    assert dialogs == ["beforeunload"]
+    assert dialogs == ["confirm", "beforeunload"]
 
 
 def test_discarding_asks_first(review):
