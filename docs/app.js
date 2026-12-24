@@ -706,6 +706,19 @@ function setEdit(key, next) {
   try { localStorage.setItem(LS_KEY, JSON.stringify(entries)); } catch { /* ignore */ }
 }
 
+/* False when the storage is full or blocked, and when another window has
+   settled a text both had loaded. */
+function isKeptInBrowser() {
+  const stored = new Set(readStoredEdits().map(entry => JSON.stringify(entry)));
+  return [...state.editedTranscriptions].every(entry => stored.has(JSON.stringify(entry)));
+}
+
+function whereTextIsKept() {
+  return isKeptInBrowser()
+    ? 'Dein Text ist nicht gespeichert, bleibt aber in diesem Browser.'
+    : 'Dein Text ist nicht gespeichert und steht nur in diesem Fenster, weil der Browser ihn nicht ablegen konnte. Bitte kopieren, bevor du das Fenster schließt oder neu lädst.';
+}
+
 /* Indices of the pages of an object whose text is not stored yet. */
 function unsavedPages(objectId) {
   return [...state.editedTranscriptions.keys()]
@@ -779,6 +792,16 @@ function enqueue(objectId, task) {
   const run = (objectQueues.get(objectId) || Promise.resolve()).then(task);
   objectQueues.set(objectId, run.catch(() => {}));
   return run;
+}
+
+/* Review state before an own save → state after it. A click counts for the state
+   on the screen at that moment; only own saves may carry it further. */
+const ownSaves = new Map();
+
+function afterOwnSaves(objectId, reviewedAt) {
+  let current = reviewedAt;
+  while (ownSaves.has(`${objectId}|${current}`)) current = ownSaves.get(`${objectId}|${current}`);
+  return current;
 }
 
 /* The loaded entry itself; getViewerObject() returns a merged copy. */
@@ -921,7 +944,11 @@ async function showViewer(objectId, page) {
   state.editMode = false;
   resetDiffMode();
 
+  const viewer = document.getElementById('viewer');
   const catalogObj = state.catalog.find(o => o.id === objectId);
+  // Until the object is loaded the previous one is on the screen, while the
+  // buttons and the address already mean the new one.
+  viewer.inert = state.isLocal && !!catalogObj;
   if (!catalogObj) {
     // The class hides the parts of the previous object. The panels stay in the
     // document, because the next object is rendered into them.
@@ -941,7 +968,8 @@ async function showViewer(objectId, page) {
       await loadCollectionData(catalogObj.collection);
     } catch {
       document.getElementById('viewerPanels').classList.remove('loading-data');
-      document.getElementById('transcription').textContent = 'Fehler beim Laden der Daten.';
+      viewer.inert = false;
+      renderReadMode('Fehler beim Laden der Daten.', null, false);
       return;
     }
     document.getElementById('viewerPanels').classList.remove('loading-data');
@@ -966,6 +994,7 @@ async function showViewer(objectId, page) {
   renderViewerNav();
   renderViewerPage();
   updateEditButtons();
+  viewer.inert = false;
   requestAnimationFrame(() => document.getElementById('viewerMeta')?.focus());
 }
 
@@ -1635,11 +1664,7 @@ function activatePageJumpInput() {
       ac.abort();
       const val = parseInt(input.value, 10);
       if (val >= 1 && val <= total && val - 1 !== state.currentPage) {
-        state.currentPage = val - 1;
-        history.replaceState(null, '', `#view/${state.currentObjectId}/${val}`);
-        renderViewerPage();
-        document.getElementById('imgPanel')?.scrollTo(0, 0);
-        document.querySelector('.viewer__transcription-wrap')?.scrollTo(0, 0);
+        changeViewerPage(val - 1 - state.currentPage);
       } else {
         renderViewerNav();
       }
@@ -1885,6 +1910,8 @@ function saveAndReport() {
   updateEditButtons();
 }
 
+const CHANGED_SINCE_CLICK = 'Nicht freigegeben: Das Objekt wurde inzwischen geändert und ist jetzt neu geladen. Bitte vor der Freigabe erneut prüfen.';
+
 /* Sends the unsaved texts of the given pages, or the bare status without any.
    Runs inside the queue of the object. Returns the answer, or null after telling
    the user what went wrong; the texts then stay unsaved. */
@@ -1918,7 +1945,7 @@ async function sendReview(objectId, pageIndices, reviewerName, status) {
       body: JSON.stringify(payload),
     });
   } catch {
-    showToast('Speichern fehlgeschlagen: Server nicht erreichbar', 6000);
+    showToast(`Speichern fehlgeschlagen: Server nicht erreichbar. ${edits.length ? whereTextIsKept() : ''}`, 12000);
     return null;
   }
   const answer = await resp.json().catch(() => ({}));
@@ -1926,15 +1953,16 @@ async function sendReview(objectId, pageIndices, reviewerName, status) {
     await refreshFromResults(catalogObj);
     showStoredState(objectId);
     showToast(edits.length
-      ? 'Konflikt (409): Das Objekt wurde inzwischen geändert. Dein Text ist nicht gespeichert, bleibt aber in diesem Browser. Um ihn zu übernehmen, kopieren, im Edit-Modus „↶ Seite“ wählen und in den aktuellen Text einarbeiten.'
-      : 'Konflikt (409): Das Objekt wurde inzwischen geändert und ist jetzt neu geladen. Bitte vor der Freigabe erneut prüfen.', 12000);
+      ? `Konflikt (409): Das Objekt wurde inzwischen geändert. ${whereTextIsKept()} Um ihn zu übernehmen, kopieren, im Edit-Modus „↶ Seite“ wählen und in den aktuellen Text einarbeiten.`
+      : CHANGED_SINCE_CLICK, 12000);
     return null;
   }
   if (!resp.ok || !answer.ok) {
-    showToast('Speichern fehlgeschlagen: ' + (answer.error || `HTTP ${resp.status}`), 6000);
+    showToast(`Speichern fehlgeschlagen: ${answer.error || `HTTP ${resp.status}`} ${edits.length ? whereTextIsKept() : ''}`, 12000);
     return null;
   }
 
+  ownSaves.set(`${objectId}|${expected}`, answer.reviewed_at);
   for (const [i, edit] of edits) {
     const page = detail.pages[i];
     if (page.transcription !== edit.transcription) page.original ??= page.transcription;
@@ -2066,7 +2094,7 @@ function updateEditButtons() {
     approveBtn.dataset.tooltip = !canTranscribeEdit
       ? 'Nicht freigebbar: Objekt hat keine transkribierten Seiten'
       : approved
-        ? 'Klick um Approval zu entfernen'
+        ? 'Klick um Approval zu entfernen. Mit nicht gespeichertem Text: speichern und erneut freigeben'
         : 'Objekt als korrekt transkribiert markieren';
   }
 
@@ -2746,7 +2774,8 @@ function isObjectApproved(objectId) {
 
 function toggleObjectApproval(objectId) {
   const obj = getViewerObject(objectId);
-  const isRemoving = state.approvals.has(objectId);
+  keepTypedText();
+  const isRemoving = state.approvals.has(objectId) && !unsavedPages(objectId).length;
   if (!isRemoving && !hasTranscribedPages(obj)) {
     showToast('Objekt hat keine transkribierten Seiten und kann nicht freigegeben werden.', 5000);
     return;
@@ -2778,14 +2807,19 @@ function gtVerifyObject(objectId) {
 /* Approval covers the text on the screen, so unsaved texts go along. */
 function approveObject(objectId, status) {
   keepTypedText();
+  const seen = getViewerObject(objectId).review?.reviewed_at ?? null;
   const reviewerName = ensureReviewer();
   return enqueue(objectId, async () => {
     const unsaved = unsavedPages(objectId);
     const current = getViewerObject(objectId).review?.reviewed_at ?? null;
     const outdated = unsaved.filter(i => (state.editedTranscriptions.get(editKey(objectId, i)).base ?? null) !== current);
     if (outdated.length) {
-      showToast(`Nicht freigegeben: Auf Seite ${outdated.map(i => i + 1).join(', ')} steht ein nicht gespeicherter Text zu einem älteren Stand des Objekts. Er bleibt in diesem Browser. Bitte dort zuerst mit dem aktuellen Text abgleichen.`, 12000);
+      showToast(`Nicht freigegeben: Auf Seite ${outdated.map(i => i + 1).join(', ')} steht ein Text zu einem älteren Stand des Objekts. ${whereTextIsKept()} Bitte dort zuerst mit dem aktuellen Text abgleichen.`, 12000);
       updateEditButtons();
+      return;
+    }
+    if (seen !== current && afterOwnSaves(objectId, seen) !== current) {
+      showToast(CHANGED_SINCE_CLICK, 12000);
       return;
     }
     const answer = await sendReview(objectId, unsaved, reviewerName, status);
@@ -3555,7 +3589,7 @@ function initEvents() {
   // Viewer: discard all edits for this object
   document.getElementById('discardBtn').addEventListener('click', () => {
     const objectId = state.currentObjectId;
-    if (!objectId) return;
+    if (!objectId || !confirm('Alle nicht gespeicherten Texte dieses Objekts verwerfen?')) return;
     enqueue(objectId, () => {
       const unsaved = unsavedPages(objectId);
       for (const i of unsaved) setEdit(editKey(objectId, i), null);
@@ -3636,6 +3670,12 @@ function initEvents() {
 
   // Hash change
   window.addEventListener('hashchange', route);
+
+  // Reloading or closing: typed text is kept in the browser, or the browser asks.
+  window.addEventListener('beforeunload', e => {
+    keepTypedText();
+    if (state.isLocal && !isKeptInBrowser()) e.preventDefault();
+  });
 
 }
 

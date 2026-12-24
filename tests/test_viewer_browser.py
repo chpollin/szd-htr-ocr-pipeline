@@ -453,6 +453,234 @@ def test_typing_goes_on_while_a_save_is_under_way(review):
     assert _stored(review)[5] == "gespeichert, weitergetippt"
 
 
+def _hold(page, pattern: str) -> list:
+    """The first request that matches waits in the returned list."""
+    held = []
+    page.route(
+        pattern, lambda route: route.continue_() if held else held.append(route)
+    )
+    return held
+
+
+def _wait_for(page, held: list) -> None:
+    while not held:
+        page.wait_for_timeout(50)
+
+
+UNSEEN = "fremd und ungesehen"
+
+
+@pytest.mark.parametrize("clicks", [["#approveBtn"], ["#editUndoPageBtn", "#approveBtn"]])
+def test_approval_covers_only_the_state_seen_at_the_click(review, clicks):
+    """The answer to the first click brings a foreign text the user has not seen."""
+    page = review.page
+    review.show(CHART, 5)
+    held = _hold(page, re.compile("/api/(edit|approve)"))
+    _change_elsewhere(3, UNSEEN)
+    if len(clicks) == 1:
+        page.click("#approveBtn")
+    else:
+        page.click("#editBtn")
+        page.fill("#transcriptionEdit", "eigen")
+        page.click("#editSaveBtn")
+    _wait_for(page, held)
+    for selector in clicks:
+        page.click(selector)
+    held[0].continue_()
+    sync_api.expect(page.locator("#toast")).to_contain_text("erneut prüfen")
+    page.wait_for_timeout(500)
+    assert review.load(CHART)["review"]["reviewed_by"] == "other"
+
+
+def test_approval_after_an_own_save_under_way_is_accepted(review):
+    page = review.page
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    held = _hold(page, "**/api/edit")
+    page.fill("#transcriptionEdit", "eigen")
+    page.click("#editSaveBtn")
+    _wait_for(page, held)
+    page.click("#approveBtn")
+    held[0].continue_()
+    sync_api.expect(page.locator("#approveBtn")).to_have_class(re.compile(r"\bapproved\b"))
+    assert _stored(review)[5] == "eigen"
+
+
+def _try_click(page, selector: str) -> None:
+    """A user's click at the place of the button, whether it reacts or not."""
+    box = page.locator(selector).bounding_box()
+    page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+
+
+def test_approval_while_a_page_is_loading_covers_no_unseen_text(review):
+    page = review.page
+    review.show(CHART, 5)
+    _change_elsewhere(3, UNSEEN)
+    held = _hold(page, "**/api/object*")
+    page.evaluate("location.hash = location.hash.replace('/5', '/3')")
+    _wait_for(page, held)
+    _try_click(page, "#approveBtn")
+    held[0].continue_()
+    sync_api.expect(page.locator("#transcription")).to_have_text(UNSEEN)
+    page.wait_for_timeout(500)
+    assert review.load(CHART)["review"]["reviewed_by"] == "other"
+
+
+def test_buttons_do_not_reach_an_object_that_is_not_shown_yet(review):
+    page = review.page
+    review.show(UNRECORDED, 1)
+    review.show(CHART, 5)
+    sync_api.expect(page.locator("#viewerMeta")).to_contain_text("Altmann")
+    before = review.load(UNRECORDED)
+    held = _hold(page, "**/api/object*")
+    page.evaluate(f"location.hash = '#view/{UNRECORDED}/1'")
+    _wait_for(page, held)
+    _try_click(page, "#approveBtn")
+    held[0].continue_()
+    sync_api.expect(page.locator("#viewerMeta")).not_to_contain_text("Altmann")
+    page.wait_for_timeout(500)
+    assert review.load(UNRECORDED) == before
+    # The viewer is usable again.
+    page.click("#approveBtn")
+    sync_api.expect(page.locator("#approveBtn")).to_have_class(re.compile(r"\bapproved\b"))
+
+
+def test_no_typing_into_the_field_of_the_previous_object(review):
+    page = review.page
+    review.show(UNRECORDED, 1)
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    page.fill("#transcriptionEdit", "getippt")
+    held = _hold(page, "**/api/object*")
+    page.evaluate(f"location.hash = '#view/{UNRECORDED}/1'")
+    _wait_for(page, held)
+    page.keyboard.type(" und verloren")
+    field = page.evaluate("document.getElementById('transcriptionEdit')?.value ?? 'getippt'")
+    assert field == "getippt"
+    assert _stored(review)[5] == "getippt"
+    held[0].continue_()
+
+
+def test_typed_text_survives_a_page_jump(review):
+    page = review.page
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    page.fill("#transcriptionEdit", "getippt")
+    page.click("#pageInfo")
+    page.fill("#pageJumpInput", "3")
+    page.keyboard.press("Enter")
+    sync_api.expect(page.locator("#pageInfo")).to_contain_text("3 /")
+    review.show(CHART, 5)
+    sync_api.expect(page.locator("#transcription")).to_have_text("getippt")
+    assert _stored(review)[5] == "getippt"
+
+
+def test_typed_text_survives_a_reload(review):
+    page, dialogs = review.page, []
+    page.on("dialog", lambda dialog: (dialogs.append(dialog.type), dialog.accept()))
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    page.fill("#transcriptionEdit", "getippt")
+    page.reload()
+    sync_api.expect(page.locator("#transcription")).to_have_text("getippt")
+    assert dialogs == []
+
+
+def test_full_browser_storage_is_named_and_warned_about(review):
+    page, dialogs = review.page, []
+    page.on("dialog", lambda dialog: (dialogs.append(dialog.type), dialog.accept()))
+    review.show(CHART, 5)
+    page.evaluate("() => { Storage.prototype.setItem = () => { throw new DOMException('full'); }; }")
+    page.click("#editBtn")
+    _change_elsewhere(6, "fremde Fassung")
+    assert _save(page, "eigene Fassung").status == 409
+    toast = page.locator("#toast")
+    sync_api.expect(toast).to_contain_text("nur in diesem Fenster")
+    page.click("#approveBtn")
+    sync_api.expect(toast).to_contain_text("Nicht freigegeben")
+    sync_api.expect(toast).to_contain_text("nur in diesem Fenster")
+    sync_api.expect(page.locator("#transcriptionEdit")).to_have_value("eigene Fassung")
+    page.reload()
+    assert dialogs == ["beforeunload"]
+
+
+def test_discarding_asks_first(review):
+    page, answers = review.page, [False, True]
+    page.on("dialog", lambda d: d.accept() if answers.pop(0) else d.dismiss())
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    _change_elsewhere(6, "fremde Fassung")
+    assert _save(page, "eigene Fassung").status == 409
+    page.click("#discardBtn")
+    page.wait_for_timeout(200)
+    sync_api.expect(page.locator("#transcriptionEdit")).to_have_value("eigene Fassung")
+    page.click("#discardBtn")
+    sync_api.expect(page.locator("#transcription")).to_have_text("fremde Fassung")
+    assert answers == []
+
+
+def test_approving_again_stores_the_text_typed_since(review):
+    page, button = review.page, review.page.locator("#approveBtn")
+    review.show(CHART, 5)
+    button.click()
+    sync_api.expect(button).to_have_class(re.compile(r"\bapproved\b"))
+    page.click("#editBtn")
+    page.fill("#transcriptionEdit", "nach der Freigabe")
+    button.click()
+    page.wait_for_timeout(500)
+    assert _stored(review)[5] == "nach der Freigabe"
+    sync_api.expect(button).to_have_class(re.compile(r"\bapproved\b"))
+
+
+def test_late_conflict_leaves_the_typed_text(review):
+    page = review.page
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    _change_elsewhere(6, "fremde Fassung")
+    held = _hold(page, "**/api/approve")
+    page.click("#approveBtn")
+    _wait_for(page, held)
+    page.fill("#transcriptionEdit", "weitergetippt")
+    held[0].continue_()
+    sync_api.expect(page.locator("#toast")).to_contain_text("erneut prüfen")
+    sync_api.expect(page.locator("#transcriptionEdit")).to_have_value("weitergetippt")
+    assert _save(page, "weitergetippt").status == 409
+
+
+def test_stored_texts_of_an_older_version_are_not_shown_as_unsaved(review):
+    page = review.page
+    entry = {"transcription": "damals gespeichert", "notes": "", "base": None, "saved": True}
+    page.evaluate(
+        "entries => localStorage.setItem('szd-htr-edits', JSON.stringify(entries))",
+        [[f"{CHART}:4", entry]],
+    )
+    _change_elsewhere(6, "fremde Fassung")
+    page.reload()
+    review.show(CHART, 5)
+    sync_api.expect(page.locator("#transcription")).to_have_text("fremde Fassung")
+
+
+def test_reset_waits_for_a_save_under_way(review):
+    page = review.page
+    original = _stored(review)[5]
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    held = _hold(page, "**/api/edit")
+    page.fill("#transcriptionEdit", "Versehen")
+    page.click("#editSaveBtn")
+    _wait_for(page, held)
+    page.click("#editUndoPageBtn")
+    page.wait_for_timeout(200)
+    with page.expect_response("**/api/edit"):
+        held[0].continue_()
+    page.wait_for_timeout(300)
+    sync_api.expect(page.locator("#transcriptionEdit")).to_have_value(original)
+    with page.expect_response("**/api/edit") as response:
+        page.click("#editSaveBtn")
+    assert response.value.ok
+    assert _stored(review)[5] == original
+
+
 def test_typed_text_survives_leaving_the_page_by_address(review):
     page = review.page
     review.show(CHART, 5)
