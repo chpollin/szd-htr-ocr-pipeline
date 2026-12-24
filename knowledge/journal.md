@@ -33,6 +33,12 @@ related:
 - Projektleitung. Die README nennt unter „API endpoints“ noch nicht, dass `POST` den Content-Type `application/json` verlangt. Eine Änderung der README erfordert einen neuen Aufbau von `docs/data/about.json`. Der Sachstand steht in [[architecture]], Sicherheit.
 - Projektleitung. `handle_edit()` in `serve.py` setzt mit jeder Korrektur einer Seite das ganze Objekt auf `approved`. Ein ungeprüftes Objekt gilt danach als freigegeben, und `gt_verified` wird zurückgestuft. Zu entscheiden ist, welchen Status eine Seitenkorrektur setzt.
 - Speicherschutz. Den Konflikt erkennt `serve.py` nur an `review.reviewed_at`. Ändert ein Skript den Text einer Ergebnisdatei, ohne diesen Zeitpunkt zu erneuern, bleibt die Änderung unbemerkt und kann überschrieben werden.
+- [ ] Unabhängige Prüfung des Speicherwegs (Agent, 2026-12-24, Stand 79dc1d3), Restpunkte ohne Textverlust im Viewer:
+  - Eine gehaltene Eingabetaste auf „Approve“ oder „GT Verify“ löst den Knopf wiederholt aus. Ob sie auch die Nachfrage bestätigt, ist ungeprüft. Tastenwiederholungen auf den beiden Knöpfen ignorieren.
+  - Scheitert das erste Laden eines Objekts, fehlt die Nachfrage, wenn der später geladene Stand vom zuerst gezeigten abweicht.
+  - `/api/edit` und `/api/approve` haben im Viewer kein Zeitlimit, eine hängende Speicherung sperrt ihr Objekt.
+  - Ein in einem Fenster verworfener Text kann aus einem anderen Fenster als offener Eintrag zurückkehren.
+  - Scheitert nach einem Konflikt auch das Neuladen, sagt die Meldung trotzdem, das Objekt sei neu geladen.
 
 ## Einträge
 
