@@ -107,6 +107,8 @@ def test_every_object_shows_text_scan_and_status_of_its_result(viewer_dir, resul
 def test_no_check_covers_a_text_corrected_on_another_computer(results):
     """publish.py marks these after git has joined both."""
     assert [key for key, data in results.items() if mark_merged_correction(copy.deepcopy(data))] == []
+    reviews = {key: data.get("review") or {} for key, data in results.items()}
+    assert [k for k, r in reviews.items() if r.get("status") == "gt_verified" and "corrected_at" in r] == []
 
 
 def test_layout_and_model_comparison_stand_on_their_pages(viewer_dir, results, repo_root):

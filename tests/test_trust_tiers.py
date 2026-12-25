@@ -237,6 +237,21 @@ def test_check_and_correction_joined_by_git_are_not_taken_for_a_checked_text(res
     assert not mark_merged_correction(merged)
 
 
+def test_ground_truth_beside_the_mark_of_a_correction_lapses(result_file):
+    """Agent check and approval came first, so git takes the status from one side and the mark from the other."""
+    approve({**REQUEST, "status": "agent_verified", "agent_model": "m"})
+    approve({**REQUEST, "status": "approved"})
+    start = result_file.read_bytes()
+    edit({**REQUEST, **FIRST_PAGE})
+    corrected = load(result_file)
+    result_file.write_bytes(start)
+    approve({**REQUEST, "status": "gt_verified"})
+    merged = {**corrected, "review": {**corrected["review"], **load(result_file)["review"]}}
+    assert mark_merged_correction(merged)
+    assert (merged["review"]["status"], merged["review"]["previous_status"]) == ("approved", "gt_verified")
+    assert not mark_merged_correction(merged)
+
+
 def test_suggested_name_keeps_its_umlauts(monkeypatch, tmp_path):
     """git writes UTF-8, Windows would read it as cp1252."""
     monkeypatch.setenv("GIT_CONFIG_COUNT", "1")

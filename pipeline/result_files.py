@@ -138,15 +138,20 @@ def mark_merged_correction(result: dict) -> bool:
     """
     review = result.get("review") or {}
     covered = review.get("text_fingerprint")
-    if not covered or review.get("corrected_at") or covered == text_fingerprint(result):
+    other_text = bool(covered) and covered != text_fingerprint(result)
+    # The status of one side beside the mark of the other.
+    lapsed = review.get("status") == "gt_verified" and "corrected_at" in review
+    if not other_text and not lapsed:
         return False
+    before = dict(review)
     edits = [
         (p.get("page") or i, e.get("edited_at") or "")
         for i, p in enumerate(result["result"]["pages"], 1) for e in p.get("edit_history") or []
     ]
-    last = max((time for _, time in edits), default="") or review.get("reviewed_at")
-    mark_corrected(review, [page for page, _ in edits], last)
-    return True
+    # A correction made before the check counts from the check on, which did not see it.
+    last = max([time for _, time in edits] + [review.get("reviewed_at") or ""])
+    mark_corrected(review, [page for page, _ in edits], review.get("corrected_at") or last)
+    return review != before
 
 
 def open_queries(result: dict) -> int:
