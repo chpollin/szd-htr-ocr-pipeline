@@ -78,6 +78,12 @@ Ein Modellaufruf liefert keinen lesbaren internen Entscheidungsweg, den Forschen
 | Korrektur | Rohfassung, aktuelle Fassung, `edit_history` und `review` | Aenderung und Urheberschaft rekonstruierbar |
 | Export | Page-JSON, PAGE XML, METS/MODS und deterministische Exportskripte | Struktur durch Schema und Tests pruefbar |
 
+### Regeln an mehreren Orten
+
+Eine editorische Regel steht in diesem Projekt im Annotationsprotokoll, in den Prompts, in der Anzeige, in der Normalisierung vor der CER und im TEI-Export. Die Orte liefen unbemerkt auseinander. Drei Gruppen-Prompts schickten Stempel oder Randnotizen in die Notizen, zwei verlangten aufgelöste Abkürzungen, und die im Protokoll vorgeschriebene Form `[Marginalie:] Text` erkannte der Export nicht. Kein Qualitätssignal zeigte das, gefunden haben es das Gegenlesen am Bild und der Abgleich der Prompts mit dem Protokoll. Eine neue Regel gilt deshalb erst als umgesetzt, wenn alle fünf Orte ihr folgen und ein Test mit einem Beispiel aus dem Bestand sie prüft.
+
+Wo eine Regel fehlte, erfand das Modell eigene Formen. In manchen steckt Text vom Blatt. Ein automatisches Ersetzen hätte ihn mit entfernt.
+
 ## Erkenntnisgrenzen der Qualitaetsmessung
 
 Regelbasierte Qualitaetssignale messen Auffaelligkeit. Cross-Model-Konsensus misst Uebereinstimmung. Beide Verfahren koennen plausible gemeinsame Fehllektuerungen uebersehen. Eine Agentenpruefung erhoeht die Evidenz, erreicht aber nicht den Status einer menschlichen Pruefung.

@@ -18,7 +18,7 @@ Korrespondenz (Brief, Postkarte oder Telegramm).
 ## Hinweise
 
 - Briefstruktur beibehalten: Datum, Anrede und Grußformel auf eigenen Zeilen.
-- Häufige Briefabkürzungen wo sicher auflösen, sonst mit [?] markieren.
+- Abkürzungen nicht auflösen, sondern so wiedergeben, wie sie auf dem Blatt stehen.
 - Bei Postkarten: Nachrichtenseite und Adressseite als getrennte Bereiche transkribieren.
 - Adressseiten: NUR transkribieren, was tatsächlich geschrieben steht. Kein "An" vor dem Empfängernamen ergänzen, auch wenn es grammatikalisch üblich wäre — viele Postkarten beginnen direkt mit dem Namen.
 - Poststempel als [Poststempel: Text] auf einer eigenen Zeile. Briefmarken nur in den Notizen erwähnen.

@@ -353,3 +353,4 @@ Diese Festlegungen gelten seit dem Aufbau der Pipeline; ihr Datum ist im Einzeln
 | 2026-12-25 | Fünf Editionsregeln zu Abbildungen, Bildrand, Stempeln und Randnotizen, Marginalienform und Umstellungen (Projektleitung) | Protokoll und Prompts widersprachen sich, das Modell erfand eigene Klammern; Wortlaut in [[transcription-guidelines]] |
 | 2026-12-25 | Bestehende Klammern werden nicht automatisch ersetzt | In manchen steckt gedruckter Text vom Blatt |
 | 2026-12-25 | Seiten mit offener Rückfrage zählen nicht für die CER | Eine ungeklärte Lesung ist keine Referenz |
+| 2026-12-25 | Prompts der Gruppen A und I lösen keine Abkürzungen mehr auf | Das Annotationsprotokoll verbietet es (§2.2); wirkt erst bei einem Neulauf |

@@ -40,6 +40,15 @@ Die Übergaben mit Beispielen und Empfehlung stehen in `reports/uebergabe-2026-1
 
 Ältere Einträge sind zu Meilensteinen verdichtet, ihr voller Wortlaut steht in [[journal-archive]].
 
+### 2026-12-25 Prompts gegen das Annotationsprotokoll abgeglichen
+
+- Anlass. Auftrag, den gemeldeten Widerspruch bei Abkürzungen zu prüfen und die Wissensbasis abzuschließen.
+- Befund. Das Protokoll verbietet das Auflösen eindeutig ([[transcription-guidelines]] §2.2). Neben dem Prompt der Gruppe I verlangte auch der Prompt der Gruppe A das Auflösen, dort bei Eigennamen.
+- Geändert. Beide Prompts folgen dem Protokoll, `tests/test_prompts.py` prüft das. Die Änderung wirkt erst bei einem Neulauf.
+- Korrigiert. Im Protokoll war die Nummer 4.5 doppelt vergeben und ein Absatz zu Farbkarten verschoben. Mehrere Hände steht jetzt in §4.6, farbige Annotationen in §4.7. [[governance]] nannte die Labels noch ungeregelt.
+- Offen. Leere Felder und Tabellen sind in den Prompts der Gruppen C und E anders geregelt als im Protokoll ([[plan]] 4a).
+- Belege. `tests/test_prompts.py`, [[editorial-methodology]], Abschnitt Regeln an mehreren Orten.
+
 ### 2026-12-25 Fünf Editionsregeln entschieden und umgesetzt
 
 - Anlass. Auftrag, die Issues 1 und 2 zu lösen. Dafür fehlten Regeln zu den Befunden 2, 3, 5 und 6.

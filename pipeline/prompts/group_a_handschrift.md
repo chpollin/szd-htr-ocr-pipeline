@@ -17,7 +17,7 @@ Handschriftliches Dokument aus dem Nachlass Stefan Zweigs.
 ## Hinweise
 
 - Bei Kurrentbuchstaben: beachte besonders die Verwechslungsgefahr bei e/n, s/f, u/n, d/l.
-- Eigennamen nach Möglichkeit vollständig auflösen, aber als unsicher markieren wenn nötig.
+- Abkürzungen nicht auflösen, auch bei Eigennamen ("R." bleibt "R."). Unsichere Lesungen von Eigennamen mit [?] markieren.
 - Tagebucheinträge beginnen oft mit einem Datum.
 ```
 

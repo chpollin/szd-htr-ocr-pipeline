@@ -1,5 +1,7 @@
 # Beispiel: Vollständiger Prompt für Theaterkarte (o:szd.161)
 
+Stand der ersten Tests. Der geltende Wortlaut steht in `system.md` und `group_d_kurztext.md`.
+
 Zusammengesetzt aus System (Schicht 1) + Gruppe D (Schicht 2) + Objekt-Kontext (Schicht 3).
 
 ## System-Prompt

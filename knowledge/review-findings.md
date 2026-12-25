@@ -236,7 +236,7 @@ Dass diese Antwort trotzdem gefehlt hat, ist selbst der Befund: Das Protokoll li
 Drei Faelle beantwortet §3.3 nicht, und alle drei kommen in den Daten vor:
 
 1. **Ersetzung (Streichung + Einfuegung).** Zweig streicht ein Wort und schreibt das neue darueber. Das Protokoll kennt beide Marker einzeln, aber nicht ihr Verhaeltnis. Belegt: `o_szd.2268` — `das ~~verleugnete~~ {idealistische} Bekenntnis`. TEI haette dafuer `<subst><del/><add/></subst>`; `marker_enrich.py` erzeugt heute zwei unverbundene Elemente. **421 Seiten** zeigen dieses Muster.
-2. **Fremde Hand.** Eine Streichung von spaeterer Hand (Lektorat, Archiv) ist etwas anderes als eine Autorkorrektur. Das Protokoll §4.5 verzichtet bewusst auf Haende-Zuweisung — fuer Streichungen ist das eine inhaltliche Aussage, die dadurch verloren geht.
+2. **Fremde Hand.** Eine Streichung von spaeterer Hand (Lektorat, Archiv) ist etwas anderes als eine Autorkorrektur. Das Protokoll §4.6 verzichtet bewusst auf Haende-Zuweisung — fuer Streichungen ist das eine inhaltliche Aussage, die dadurch verloren geht.
 3. **Ganzseitige Tilgung.** Ein Diagonalstrich ueber die ganze Seite ist keine Wortstreichung. Weder Marker noch `page.type` bilden das ab.
 
 ### Auszaehlung **[C]**

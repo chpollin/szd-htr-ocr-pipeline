@@ -118,7 +118,7 @@ Transkribiere genau, was du siehst. Keine Normalisierung, keine Korrektur, keine
 | Sept. | Sept. | September |
 | Jerem. | Jerem. | Jeremias |
 
-**Begruendung:** Abkuerzungsaufloesung ist eine editorische Entscheidung, keine Transkription. Die Pipeline loest manchmal auf und manchmal nicht — genau diese Inkonsistenz soll die CER erfassen.
+**Begruendung:** Abkuerzungsaufloesung ist eine editorische Entscheidung, keine Transkription. Die Pipeline loest manchmal auf und manchmal nicht — genau diese Inkonsistenz soll die CER erfassen. Bis zum 2026-12-25 verlangten die Prompts der Gruppen A und I das Aufloesen. Sie folgen jetzt dieser Regel, gespeicherte Texte stammen noch aus der Zeit davor.
 
 ### 2.3 Gross- und Kleinschreibung
 
@@ -185,7 +185,7 @@ Die Referenztranskription verwendet dasselbe Markup wie die Pipeline:
 | `[Abbildung]` | Abbildung an dieser Stelle (§4.5) | `[Abbildung]` |
 | `[Unterschrift]` | Unlesbare Unterschrift (§4.5) | `[Unterschrift]` |
 
-Andere Klammern mit einer Beschreibung gibt es nicht. Beobachtungen gehoeren in die Notiz der Seite. Eckige Klammern, die auf dem Blatt stehen, werden wie jeder andere Text transkribiert.
+Andere Klammern mit einer Beschreibung sind nicht vereinbart und werden nicht gesetzt. Beobachtungen gehoeren in die Notiz der Seite. Eckige Klammern, die auf dem Blatt stehen, werden wie jeder andere Text transkribiert.
 
 ### 3.2 Schwelle: Unsicher [?] vs. Unleserlich [...]
 
@@ -327,6 +327,8 @@ Bei tabellarischen Formularen: Die Tabellenstruktur als linearen Text wiedergebe
 
 Wenn ein Bild nur eine Farbkarte/Rueckseite ohne Text zeigt: Leere Transkription fuer diese Seite.
 
+Die Pipeline transkribiert Farbkarten teilweise (vgl. o_szd.160, Seite 3: "Grauskala #13 C Y M B.I.G. ..."). Das ist ein Pipeline-Fehler, der in der CER sichtbar wird — die Referenz hat hier eine leere Seite, die Pipeline hat Text.
+
 ### 4.5 Abbildungen und Unterschriften
 
 **Entscheidung (2026-12-25):** An der Stelle einer Abbildung steht `[Abbildung]` allein auf einer Zeile. Eine gedruckte Bildunterschrift folgt als normaler Text. Was das Bild zeigt, gehoert in die Notiz der Seite. Beispiel `o:szd.2538`, Seite 3:
@@ -340,15 +342,13 @@ Eine lesbare Unterschrift wird transkribiert, eine unsichere mit `[?]`. Nur eine
 
 Im Bestand stehen noch Klammern, die das Modell selbst erfunden hat. In manchen steckt gedruckter Text, etwa in `[Bildunterschrift: Albert Welti - Züricher Legende]` (`o:szd.2286`). Sie werden deshalb nicht automatisch ersetzt. Der Katalog zeigt sie mit dem Hinweis „Klammern prüfen“, geaendert wird am Bild.
 
-Die Pipeline transkribiert Farbkarten teilweise (vgl. o_szd.160, Seite 3: "Grauskala #13 C Y M B.I.G. ..."). Das ist ein Pipeline-Fehler, der in der CER sichtbar wird — die Referenz hat hier eine leere Seite, die Pipeline hat Text.
-
-### 4.5 Mehrere Haende
+### 4.6 Mehrere Haende
 
 **Entscheidung:** In der Basisreferenz nicht markieren. Der Text wird unabhaengig vom Schreiber transkribiert.
 
 Begruendung: Haende-Zuweisung erfordert palaographische Expertise und ist subjektiv. Sie ist fuer die CER-Berechnung irrelevant (CER misst Zeichengenauigkeit, nicht Schreiber-Erkennung). Haende-Annotation koennte als separates Layer ergaenzt werden, blockiert aber nicht die Ground-Truth-Erstellung.
 
-### 4.6 Farbige Annotationen (Buntstifte, verschiedene Tinten)
+### 4.7 Farbige Annotationen (Buntstifte, verschiedene Tinten)
 
 **Entscheidung:** Den Text transkribieren, unabhaengig von Farbe oder Instrument. Keine Farbkodierung in der Referenz.
 

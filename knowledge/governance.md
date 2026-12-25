@@ -94,7 +94,7 @@ python -c "import json,collections; o=json.load(open('docs/catalog.json',encodin
 python -c "import json,re,collections,pathlib; pat=re.compile(r'\[([A-Za-zÄÖÜäöü][^:\]\n]{0,24}):'); c=collections.Counter(m.group(1).strip() for p in pathlib.Path('results').rglob('*.json') if not p.name.endswith(('_layout.json','_page.json')) for pg in (json.loads(p.read_text(encoding='utf-8')).get('result') or {}).get('pages') or [] for m in pat.finditer(pg.get('transcription') or '')); print(sum(c.values()), len(c), c.most_common(15))"
 ```
 
-Das ist kein Modellfehler, sondern eine **unbesetzte Rolle**: Niemand hat entschieden, welche Label-Vokabeln gelten. Das Modell fuellt die Luecke mit Improvisation, und der Export laesst 93 % davon als unausgezeichneten Text stehen.
+Die Ursache war eine **unbesetzte Rolle**: Bis zum 2026-12-25 hatte niemand entschieden, welche Labels gelten, das Modell füllte die Lücke mit Improvisation. Seither sind Abbildung, Unterschrift, Stempel und Randnotiz geregelt, und der System-Prompt verbietet andere Klammern ([[transcription-guidelines]] §3.1, §3.5, §4.2, §4.5). Der Bestand ist noch nicht angepasst.
 
 ---
 
@@ -106,7 +106,7 @@ Das ist kein Modellfehler, sondern eine **unbesetzte Rolle**: Niemand hat entsch
 
 **Prosopographie braucht eine eigene Runde.** Personennamen sind weder vom Modell noch von der Transkriptionspruefung abgedeckt: Wer "Gieser" liest, kann zeichengenau richtig liegen und trotzdem eine Person meinen, die es nicht gibt. Diese Pruefung ist von der Transkription **entkoppelt** und laesst sich sinnvoll erst nach der Zeichenpruefung ansetzen — sie gehoert eher in die nachgelagerte TEI-Annotation (teiCrafter) als in diesen Viewer.
 
-**Das Label-Vokabular ist zu entscheiden, nicht zu erraten.** Siehe §4: solange kein geschlossenes Vokabular festliegt, produziert jede Transkription neuen Wildwuchs. Das ist die kleinste und billigste der vier offenen Rollen.
+**Ein Label braucht eine Entscheidung, bevor das Modell es setzt.** Ohne sie erzeugt jeder Lauf neue Formen (§4). Offen sind noch Labels für Briefkopf und Adressseite.
 
 ---
 
@@ -116,4 +116,4 @@ Das ist kein Modellfehler, sondern eine **unbesetzte Rolle**: Niemand hat entsch
    **[C]** Teilantwort 2026-12-17: Nach dem [Issue zur Expertenrueckfrage](https://github.com/chpollin/szd-htr-ocr-pipeline/issues/2) kennen zwei Personen im Umfeld Zweigs Hand. Einzelne Stellen lassen sich seit dem 2026-12-25 im Viewer als Rueckfrage markieren ([[specification]], Rückfragen). Kapazitaet fuer eine eigene Transkription besteht nach Auskunft der Projektleitung nicht. Die Projekt-Reviewer:in kennt die Hand aus ihren Pruefungen und fragt nur bei einzelnen Stellen nach. Die noetige Kompetenz ist dort die Vertrautheit mit Zweigs Hand, allgemeine Kurrent-Kenntnis deckt sie nicht ab. Befunde in [[evaluation-results]], Abschnitt „Reichweite der menschlichen Pruefungen".
 2. Ist ein zweistufiges Approve sinnvoll (Transkription geprueft / Sachverhalt geprueft) oder ueberfrachtet das den Workflow?
 3. Kann die Agent-Verifikation ([[transcription-verification]] §8) palaeographisch schwierige Seiten wenigstens *vorsortieren*, damit die knappe Kurrent-Zeit nicht auf einfache Seiten faellt?
-4. Wer entscheidet das Label-Vokabular — und wird es geschlossen (nur definierte Labels erlaubt) oder offen mit Konvertierungsliste?
+4. Welche Labels kommen zu den am 2026-12-25 entschiedenen hinzu, etwa für Briefkopf und Adressseite, oder bleibt die Liste geschlossen?
