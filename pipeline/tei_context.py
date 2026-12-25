@@ -237,7 +237,9 @@ def list_tei_objects(tei_file: Path) -> dict[str, dict]:
         pid = pid_el.text.strip()
         if not pid.startswith("o:szd.") or not pid.split(".")[-1].isdigit():
             continue
-        result[pid] = _extract_bibl_metadata(bibl)
+        # A few PIDs occur twice; the first entry counts, as in parse_tei_for_object().
+        if pid not in result:
+            result[pid] = _extract_bibl_metadata(bibl)
     return result
 
 

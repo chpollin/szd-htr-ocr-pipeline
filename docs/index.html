@@ -162,6 +162,8 @@
       <option value="agent_verified">Agent-gepr&uuml;ft</option>
       <option value="unchecked">Ungepr&uuml;ft</option>
       <option value="priority">Zuerst sichten</option>
+      <option value="corrected">Nach der Freigabe korrigiert</option>
+      <option value="consult">R&uuml;ckfrage offen</option>
     </select>
     <label for="filterReviewReason" class="sr-only">Qualit&auml;tssignal filtern</label>
     <select class="catalog__filter is-hidden" id="filterReviewReason" data-tooltip="Nur Objekte mit einem bestimmten Qualit&auml;tssignal zeigen">
@@ -176,7 +178,8 @@
     <div class="catalog__active-filters" id="activeFilters"></div>
   </div>
 
-  <div class="catalog__table-wrap">
+  <p class="catalog__unsaved is-hidden" id="unsavedNotice" role="status"></p>
+    <div class="catalog__table-wrap">
     <table class="catalog__table">
       <thead>
         <tr>
@@ -263,17 +266,13 @@
               data-tooltip="Alle nicht gespeicherten Texte dieses Objekts verwerfen">
         Alles verwerfen
       </button>
-      <button type="button" class="viewer__action-btn" id="saveBtn"
-              data-tooltip="Korrekturen als JSON herunterladen">
-        &#8595; JSON
-      </button>
       <button type="button" class="viewer__action-btn" id="diffBtn"
               data-tooltip="Modellkonsensus: Transkriptionen zweier VLMs vergleichen">
         &#8700; Diff
       </button>
-      <button type="button" class="viewer__action-btn is-hidden" id="reviewGtBtn"
-              data-tooltip="Ground Truth: 3 VLM-Transkriptionen vergleichen und pr&uuml;fen">
-        &#9733; GT Review
+      <button type="button" class="viewer__action-btn is-hidden" id="queryBtn"
+              data-tooltip="Eine Stelle dieser Seite f&uuml;r jemanden markieren, der die Handschrift kennt">
+        ? R&uuml;ckfrage
       </button>
       <button type="button" class="viewer__action-btn is-hidden" id="approveBtn"
               data-tooltip="Approve (Tier 1): Transkription als korrekt markieren">
@@ -282,6 +281,10 @@
       <button type="button" class="viewer__action-btn is-hidden" id="gtVerifyBtn"
               data-tooltip="GT Verify (Tier 0): Jede Seite zeichengenau gegen Faksimile geprüft. Höchster Status — zählt als Ground Truth für CER.">
         &#9733; GT Verify
+      </button>
+      <button type="button" class="viewer__action-btn is-hidden" id="withdrawBtn"
+              data-tooltip="Eine versehentliche oder nicht mehr gültige Freigabe zurücknehmen">
+        Freigabe zurücknehmen
       </button>
     </div>
   </div>
@@ -426,6 +429,7 @@
   </div>
 
   <div class="viewer__context" id="viewerContext"></div>
+  <section class="viewer__queries is-hidden" id="viewerQueries"></section>
 </main>
 
 <!-- ===== About / Project ===== -->
@@ -644,6 +648,19 @@
     Impressum: <a href="https://dhcraft.org/imprint/">https://dhcraft.org/imprint/</a>
   </span>
 </footer>
+
+<dialog class="query-dialog" id="queryDialog" aria-labelledby="queryTitle">
+  <form id="queryForm">
+    <h2 id="queryTitle"></h2>
+    <p id="queryHint"></p>
+    <label for="queryText">Text</label>
+    <textarea id="queryText" rows="4" maxlength="2000" required></textarea>
+    <div class="query-dialog__buttons">
+      <button type="button" class="viewer__action-btn" id="queryCancelBtn">Abbrechen</button>
+      <button type="submit" class="viewer__action-btn" id="querySubmitBtn">Speichern</button>
+    </div>
+  </form>
+</dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="lib/chart.umd.min.js"></script>

@@ -6,8 +6,6 @@
 const ITEMS_PER_PAGE = 50;
 const GAMS_BASE = 'https://gams.uni-graz.at/';
 const SEARCH_DEBOUNCE_MS = 150;
-const MACHINE_ICON = '';
-const HUMAN_ICON = '';
 
 /* Catalog filter registry: one definition per filter. State, URL params,
    dropdown options, visibility, chips and listeners are wired generically
@@ -146,26 +144,29 @@ function isReviewerUnrecorded(o) {
   return o.reviewerRecorded === false;
 }
 
+/* The status comes from the review block of the result file and from nowhere
+   else. Everything that shows, counts or filters it goes through these four. */
 function isHumanChecked(o) {
-  if (isReviewerUnrecorded(o)) return false;
-  return !!o.gtVerified || o.reviewStatus === 'gt_verified' || o.reviewStatus === 'approved' || isObjectApproved(o.id);
+  return !isReviewerUnrecorded(o) && (o.reviewStatus === 'gt_verified' || o.reviewStatus === 'approved');
+}
+
+function isAgentChecked(o) {
+  return o.reviewStatus === 'agent_verified';
 }
 
 function isUnchecked(o) {
   return !isHumanChecked(o) && !isAgentChecked(o) && !isReviewerUnrecorded(o);
 }
 
-/* The server drops the note on approval under a named reviewer; mirror that in
-   the loaded data so the badge changes without a rebuild. */
-function clearReviewerUnrecorded(objectId, obj, reviewerName) {
-  if (!reviewerName) return;
-  if (obj?.review) delete obj.review.reviewer_recorded;
-  const catalogObj = state.catalog.find(o => o.id === objectId);
-  if (catalogObj) delete catalogObj.reviewerRecorded;
-}
-
-function isAgentChecked(o) {
-  return !isHumanChecked(o) && o.reviewStatus === 'agent_verified';
+/* Takes the review block and the open queries of the result file over into the
+   catalogue entry, on which status and filters rest. */
+function setCatalogReview(catalogObj, review, openConsult) {
+  catalogObj.reviewStatus = review?.status ?? null;
+  catalogObj.correctedSinceApproval = !!review?.corrected_at;
+  catalogObj.groundTruthLapsed = review?.previous_status === 'gt_verified';
+  catalogObj.openConsult = openConsult;
+  if (review?.reviewer_recorded === false) catalogObj.reviewerRecorded = false;
+  else delete catalogObj.reviewerRecorded;
 }
 
 function reviewStatusPredicate(o, v) {
@@ -174,15 +175,16 @@ function reviewStatusPredicate(o, v) {
   if (v === 'reviewer_unrecorded') return isReviewerUnrecorded(o);
   if (v === 'unchecked') return isUnchecked(o);
   if (v === 'priority') return isUnchecked(o) && !!o.needsReview;
+  if (v === 'consult') return !!o.openConsult;
+  if (v === 'corrected') return !!o.correctedSinceApproval;
   return true;
 }
 
 
 
+const SAVE_TIMEOUT_MS = 30000;
 const LS_KEY = 'szd-htr-edits';
-const LS_GT_KEY = 'szd-htr-gt-reviews';
 const LS_FIT_KEY = 'szd-htr-fit-mode';
-const LS_APPROVE_KEY = 'szd-htr-approvals';
 const LS_REVIEWER_KEY = 'szd-htr-reviewer';
 
 const PROMPT_INFO = {
@@ -225,19 +227,16 @@ const state = {
   editMode: false,
   diffMode: false,
   diffTab: 'consensus',
-  gtReviewMode: false,
   hasReviewData: false,
   hasConsensusData: false,
   editedTranscriptions: new Map(), // editKey → { transcription, base }, only while not stored in results/
   editing: null,             // { objectId, page, text, base } as the textarea was opened
-  gtReviews: new Map(),       // objectId:page → { transcription, approved, source }
-  gtData: null,               // loaded from groundtruth.json
   aboutHtml: null,             // loaded from about.json
-  isLocal: false,
+  isLocal: false,             // the review server has answered
   fitMode: 'height',         // 'height' or 'width'
   layoutVisible: false,      // layout region overlay on/off
-  approvals: new Map(),      // objectId → { approved, reviewed_by, reviewed_at }
   reviewer: '',              // Name, unter dem Reviews gespeichert werden
+  suggestedReviewer: '',     // git config user.name, from /api/status
   reviewerAsked: false,      // Nachfrage schon abgelehnt? (nicht erneut nerven)
   statsCharts: [],           // Chart.js instances for stats page (destroyed on re-render)
 };
@@ -360,6 +359,8 @@ function editKey(objectId, page) {
 function showToast(message, durationMs = 2000) {
   const el = document.getElementById('toast');
   if (!el) return;
+  // An open dialog covers everything outside it.
+  (document.querySelector('dialog[open]') || document.body).append(el);
   el.textContent = message;
   el.classList.add('visible');
   clearTimeout(el._timer);
@@ -368,9 +369,16 @@ function showToast(message, durationMs = 2000) {
 
 /* ===== Local Detection ===== */
 
-function detectLocal() {
-  const h = location.hostname;
-  state.isLocal = h === 'localhost' || h === '127.0.0.1' || h === '' || location.protocol === 'file:';
+/* Editing needs the review server, not only a local address. Any other local
+   server would show the buttons and then refuse every save. */
+async function detectLocal() {
+  if (!['localhost', '127.0.0.1'].includes(location.hostname)) return;
+  try {
+    const resp = await fetch('/api/status', { signal: AbortSignal.timeout(5000) });
+    const answer = await resp.json();
+    state.isLocal = answer.server === 'szd-htr-serve';
+    if (answer.reviewer !== 'Unbekannt') state.suggestedReviewer = answer.reviewer || '';
+  } catch { /* no review server: the viewer stays read-only */ }
 }
 
 /* ===== Reviewer-Identitaet =====
@@ -381,10 +389,9 @@ function detectLocal() {
 
    Quelle in dieser Reihenfolge:
      1. localStorage (in diesem Browser gesetzt, per Klick aenderbar)
-     2. Vorschlag des lokalen Servers aus git config user.name (/api/status)
-     3. Nachfrage beim ersten Schreibzugriff
-   Bleibt alles leer, faellt der Server auf seinen eigenen Default zurueck —
-   nie auf einen fremden Personennamen. */
+     2. Nachfrage beim ersten Schreibzugriff, vorbelegt mit dem Vorschlag des
+        lokalen Servers (SZD_REVIEWER, sonst git config user.name)
+   Ohne Namen wird nichts freigegeben. */
 
 function setReviewer(name) {
   const clean = (name || '').trim().replace(/\s+/g, ' ').slice(0, 80);
@@ -397,27 +404,22 @@ function setReviewer(name) {
   return clean;
 }
 
-async function initReviewer() {
+function initReviewer() {
   try { state.reviewer = localStorage.getItem(LS_REVIEWER_KEY) || ''; } catch { state.reviewer = ''; }
-  if (state.isLocal && !state.reviewer) {
-    try {
-      const resp = await fetch('/api/status');
-      const data = await resp.json();
-      if (data && data.reviewer && data.reviewer !== 'Unbekannt') setReviewer(data.reviewer);
-    } catch { /* Server nicht erreichbar — dann fragen wir beim ersten Schreiben */ }
-  }
   renderReviewerChip();
 }
 
-/** Name fuer einen Schreibzugriff; fragt einmalig nach, wenn noch keiner gesetzt ist. */
-function ensureReviewer() {
+/* Name for a write access. The suggestion of the server only fills the question:
+   a name nobody has confirmed says nothing about who checked. An approval asks
+   until there is a name; a correction asks once and is stored without one. */
+function ensureReviewer(needed = false) {
   if (state.reviewer) return state.reviewer;
-  if (state.reviewerAsked) return '';
+  if (state.reviewerAsked && !needed) return '';
   state.reviewerAsked = true;
   const input = prompt(
-    'Unter welchem Namen sollen deine Reviews gespeichert werden?\n\n' +
-    'Der Name steht in jedem bearbeiteten Objekt und laesst sich spaeter nicht automatisch korrigieren.',
-    ''
+    'Unter welchem Namen arbeitest du in diesem Browser?\n\n' +
+    'Der Name steht bei jeder Korrektur und Freigabe und wird mit den Ergebnissen veröffentlicht.',
+    state.suggestedReviewer
   );
   if (input === null) return '';
   return setReviewer(input);
@@ -710,6 +712,22 @@ function setEdit(key, next) {
 /* Keys of unsaved texts that a full or blocked storage did not take. */
 const notKept = new Set();
 
+/* Another window has stored or discarded a text that both had loaded. Kept here,
+   it would come back as unsaved. The text of a page may also go on with a newer
+   state in the other window; then this window keeps its own entry. */
+function dropSettledEdits({ key, oldValue, newValue }) {
+  if (key !== LS_KEY || !oldValue || !newValue) return;
+  const before = new Set(JSON.parse(oldValue).map(entry => JSON.stringify(entry)));
+  const left = JSON.parse(newValue).map(([k, edit]) => JSON.stringify([k, edit.transcription]));
+  const pages = new Set();
+  for (const [k, edit] of [...state.editedTranscriptions]) {
+    if (!before.has(JSON.stringify([k, edit])) || left.includes(JSON.stringify([k, edit.transcription]))) continue;
+    state.editedTranscriptions.delete(k);
+    pages.add(k.slice(0, k.lastIndexOf(':')));
+  }
+  if (pages.has(state.currentObjectId)) showStoredState(state.currentObjectId);
+}
+
 function whereTextIsKept() {
   // Once more, because another window may have settled a text both had loaded.
   for (const [key, edit] of state.editedTranscriptions) setEdit(key, edit);
@@ -751,11 +769,30 @@ async function loadCollectionData(collection) {
   return data;
 }
 
+/* The catalogue is as old as its last build. The review server knows the
+   review blocks of all result files. */
+async function refreshCatalogStates() {
+  if (!state.isLocal) return;
+  try {
+    const resp = await fetch('/api/states', { cache: 'no-store', signal: AbortSignal.timeout(60000) });
+    const answer = await resp.json();
+    if (!answer.ok) throw new Error(answer.error);
+    for (const o of state.catalog) {
+      const stored = answer.objects[o.id];
+      setCatalogReview(o, stored?.review, stored?.openConsult || 0);
+    }
+  } catch {
+    showToast('Der Prüfstand aus results/ konnte nicht geladen werden. Der Katalog zeigt den Stand seines letzten Aufbaus.', 12000);
+  }
+}
+
 /* The built files are as old as their last build. With the review server present,
-   take over text and review state from results/ when an object is opened. */
+   take over text and review state from results/ when an object is opened.
+   Returns whether that worked; without it the object cannot be edited, because
+   nobody knows which state a correction would start from. */
 async function refreshFromResults(catalogObj) {
   const detail = getObjectDetail(catalogObj);
-  if (!state.isLocal || !detail) return;
+  if (!state.isLocal || !detail) return false;
   const query = new URLSearchParams({
     object_id: catalogObj.pid.replace('o:', 'o_'), collection: catalogObj.collection,
   });
@@ -763,18 +800,22 @@ async function refreshFromResults(catalogObj) {
   try {
     // The viewer is blocked while it waits.
     const resp = await fetch(`/api/object?${query}`, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
-    if (!resp.ok) return;
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     current = await resp.json();
   } catch {
-    return; // local without the review server: the built data stay
+    detail.live = false;
+    return false;
+  }
+  const shown = current.pages.map((p, i) => i + 1).filter(n => current.pages[n - 1].type !== 'color_chart');
+  if (shown.join() !== detail.pages.map(p => p.page_position ?? '').join() && detail.hasTranscribedPages) {
+    detail.live = false;
+    detail.outdatedPages = true;
+    return false;
   }
   // Seen in this window before, and changed since by someone else.
-  if (detail.seen && (detail.review?.reviewed_at ?? null) !== (current.review?.reviewed_at ?? null)) markUnseenChange(detail);
-  detail.seen = true;
-  detail.review = current.review;
-  catalogObj.reviewStatus = current.review?.status ?? null;
-  if (current.review?.reviewer_recorded === false) catalogObj.reviewerRecorded = false;
-  else delete catalogObj.reviewerRecorded;
+  if (detail.revision && detail.revision !== current.revision) markUnseenChange(detail);
+  detail.live = true;
+  takeOverState(catalogObj, detail, current);
   detail.pages.forEach((page, i) => {
     const stored = current.pages[page.page_position - 1];
     if (!stored) return;
@@ -787,6 +828,15 @@ async function refreshFromResults(catalogObj) {
     const key = editKey(catalogObj.id, i);
     if (state.editedTranscriptions.get(key)?.transcription === stored.transcription) setEdit(key, null);
   });
+  return true;
+}
+
+/* Review state as the server has just answered it. */
+function takeOverState(catalogObj, detail, answer) {
+  detail.revision = answer.revision;
+  detail.review = answer.review;
+  detail.consult = answer.consult;
+  setCatalogReview(catalogObj, answer.review, answer.consult.filter(q => !q.resolved_at).length);
 }
 
 /* A change by someone else that no approval in this window has covered yet. The
@@ -813,12 +863,12 @@ function enqueue(objectId, task) {
   return run;
 }
 
-/* Review state before an own save → state after it. A click counts for the state
+/* Revision before an own save → revision after it. A click counts for the state
    on the screen at that moment; only own saves may carry it further. */
 const ownSaves = new Map();
 
-function afterOwnSaves(objectId, reviewedAt) {
-  let current = reviewedAt;
+function afterOwnSaves(objectId, revision) {
+  let current = revision;
   while (ownSaves.has(`${objectId}|${current}`)) current = ownSaves.get(`${objectId}|${current}`);
   return current;
 }
@@ -948,6 +998,7 @@ function resetDiffMode() {
 }
 
 function showCatalog() {
+  renderStats(); // approvals since the last visit
   document.body.className = 'view-catalog';
   document.title = 'SZD-HTR — Katalog';
   state.currentObjectId = null;
@@ -1051,7 +1102,13 @@ async function showAbout() {
 /* ===== Review / Quality Signals ===== */
 
 function renderReviewCell(obj) {
-  return reviewBadge(obj) + reasonChips(obj);
+  return reviewBadge(obj) + consultBadge(obj) + reasonChips(obj);
+}
+
+function consultBadge(obj) {
+  if (!obj.openConsult) return '';
+  const label = obj.openConsult === 1 ? 'Rückfrage offen' : `${Number(obj.openConsult)} Rückfragen offen`;
+  return ` <span class="badge-review badge-consult" data-tooltip="Eine Stelle wartet auf jemanden, der die Handschrift kennt. Der Prüfstatus des Objekts gilt unabhängig davon">${label}</span>`;
 }
 
 function reviewBadge(obj) {
@@ -1059,16 +1116,21 @@ function reviewBadge(obj) {
     return `<span class="badge-review badge-review-unrecorded" data-tooltip="${escapeHtml(REVIEWER_UNRECORDED_TIP)}">${escapeHtml(REVIEWER_UNRECORDED_LABEL)}</span>`;
   }
   if (isHumanChecked(obj)) {
-    return `<span class="badge-review badge-review-approved" data-tooltip="Von einem Menschen am Faksimile gegengelesen und bei Bedarf korrigiert — gilt als verifiziert (Ground-Truth-fähig)">Mensch-geprüft${HUMAN_ICON}</span>`;
+    const badge = obj.reviewStatus === 'gt_verified'
+      ? '<span class="badge-review badge-review-verified" data-tooltip="Zeichengenau gegen das Faksimile geprüft, Referenz für die Fehlerrate">Mensch-geprüft, Ground Truth</span>'
+      : '<span class="badge-review badge-review-approved" data-tooltip="Von einem Menschen am Faksimile gegengelesen und bei Bedarf korrigiert">Mensch-geprüft</span>';
+    if (!obj.correctedSinceApproval) return badge;
+    const lapsed = obj.groundTruthLapsed ? ' Die Bestätigung als Ground Truth gilt nicht mehr und braucht ein neues GT Verify.' : '';
+    return `${badge} <span class="badge-review badge-review-corrected" data-tooltip="Nach der Freigabe wurde Text korrigiert. Die Freigabe bleibt, für den neuen Text steht sie noch aus.${lapsed}">danach korrigiert</span>`;
   }
   if (isAgentChecked(obj)) {
-    return `<span class="badge-review badge-review-auto" data-tooltip="Bild-Text-Vergleich durch einen Claude-Vision-Agenten — kann stimmen, ersetzt aber keine menschliche Prüfung">Agent-geprüft${MACHINE_ICON}</span>`;
+    return `<span class="badge-review badge-review-auto" data-tooltip="Bild-Text-Vergleich durch einen Claude-Vision-Agenten — kann stimmen, ersetzt aber keine menschliche Prüfung">Agent-geprüft</span>`;
   }
   if (obj.needsReview === undefined) return '';
   if (obj.needsReview) {
     return `<span class="badge-review badge-review-unchecked" data-tooltip="Ungeprüft, zuerst sichten — von den Qualitätssignalen zur Sichtung priorisiert">Ungeprüft <span class="status-flag">⚠</span></span>`;
   }
-  return `<span class="badge-review badge-review-unchecked" data-tooltip="Nur Pipeline-Selbsteinschätzung, noch von niemandem geprüft">Ungeprüft${MACHINE_ICON}</span>`;
+  return `<span class="badge-review badge-review-unchecked" data-tooltip="Nur Pipeline-Selbsteinschätzung, noch von niemandem geprüft">Ungeprüft</span>`;
 }
 
 /* Quality signals as visible chips, not just a tooltip: the triage list has to
@@ -1289,7 +1351,20 @@ function applyFilters() {
   state.filteredObjects = list;
 }
 
+/* Texts the server has not taken yet are easily forgotten once their object is left. */
+function renderUnsavedNotice() {
+  const ids = new Set([...state.editedTranscriptions.keys()].map(key => key.slice(0, key.lastIndexOf(':'))));
+  const el = document.getElementById('unsavedNotice');
+  el.classList.toggle('is-hidden', !state.isLocal || !ids.size);
+  el.innerHTML = `Nicht gespeicherte Texte in diesem Browser: ${[...ids].map(id => {
+    const obj = state.catalog.find(o => o.id === id);
+    const page = unsavedPages(id)[0] + 1;
+    return obj ? `<a href="#view/${escapeHtml(id)}/${page}">${escapeHtml(obj.titleClean || obj.label)}</a>` : escapeHtml(id);
+  }).join(', ')}`;
+}
+
 function renderCatalog() {
+  renderUnsavedNotice();
   applyFilters();
 
   const total = state.filteredObjects.length;
@@ -1375,7 +1450,7 @@ function renderCatalog() {
 /* Three statuses (operator decision 2026-06-10): human-checked counts as
    verified and ground-truth-capable; "priority" is a triage hint within
    unchecked, not a status. Stored review.status values stay unchanged. */
-const REVIEW_STATUS_LABELS = { human_verified: 'Mensch-gepr\u00fcft', reviewer_unrecorded: REVIEWER_UNRECORDED_LABEL, agent_verified: 'Agent-gepr\u00fcft', unchecked: 'Ungepr\u00fcft', priority: 'Zuerst sichten' };
+const REVIEW_STATUS_LABELS = { human_verified: 'Mensch-gepr\u00fcft', reviewer_unrecorded: REVIEWER_UNRECORDED_LABEL, agent_verified: 'Agent-gepr\u00fcft', unchecked: 'Ungepr\u00fcft', priority: 'Zuerst sichten', corrected: 'Nach der Freigabe korrigiert', consult: 'R\u00fcckfrage offen' };
 
 /* Trefferzahl ueber der Tabelle. Ungefiltert nur die Gesamtzahl, gefiltert
    zusaetzlich der Bezug darauf ("340 von 2.486 Objekten") — ohne den Bezug
@@ -1525,21 +1600,7 @@ function renderViewerContext(obj) {
   const illegible = v.illegibleCount || 0;
   const qualItems = [];
 
-  // Review status
-  const approved = obj.reviewStatus === 'approved' || isObjectApproved(obj.id);
-  if (isReviewerUnrecorded(obj)) {
-    qualItems.push(`<span class="badge-review badge-review-unrecorded" data-tooltip="${escapeHtml(REVIEWER_UNRECORDED_TIP)}">${escapeHtml(REVIEWER_UNRECORDED_LABEL)}</span>`);
-  } else if (obj.gtVerified || obj.reviewStatus === 'gt_verified') {
-    qualItems.push(`<span class="badge-review badge-review-verified">Verifiziert${HUMAN_ICON}</span>`);
-  } else if (approved) {
-    qualItems.push(`<span class="badge-review badge-review-approved">Gepr\u00fcft${HUMAN_ICON}</span>`);
-  } else if (obj.reviewStatus === 'agent_verified') {
-    qualItems.push(`<span class="badge-review badge-review-auto">Auto-gepr\u00fcft${MACHINE_ICON}</span>`);
-  } else if (obj.needsReview) {
-    qualItems.push(`<span class="badge-review badge-review-flagged">Review n\u00f6tig${MACHINE_ICON}</span>`);
-  } else if (obj.needsReview === false) {
-    qualItems.push(`<span class="badge-review badge-review-unchecked">Ungepr\u00fcft${MACHINE_ICON}</span>`);
-  }
+  qualItems.push(reviewBadge(obj) + consultBadge(obj));
 
   // Markers
   if (uncertain > 0 || illegible > 0) {
@@ -1548,13 +1609,6 @@ function renderViewerContext(obj) {
     if (illegible > 0) parts.push(`${illegible}\u00d7[...]`);
     const cls = (uncertain + illegible) >= 3 ? 'badge-markers-many' : 'badge-markers-some';
     qualItems.push(`<span class="badge badge-markers ${cls}">${parts.join(', ')}</span>`);
-  }
-
-  // DWR
-  if (qs?.dwr_score > 0) {
-    const pct = Math.round(qs.dwr_score * 100);
-    const cls = pct >= 30 ? 'badge-dwr-good' : pct >= 15 ? 'badge-dwr-moderate' : 'badge-dwr-low';
-    qualItems.push(`<span class="badge ${cls}" data-tooltip="Anteil der W\u00f6rter aus der Transkription, die im W\u00f6rterbuch stehen. Niedrig bei Eigennamen, Fremdsprachen, Abk\u00fcrzungen.">DWR ${pct}%${MACHINE_ICON}</span>`);
   }
 
   // Volume
@@ -1567,6 +1621,11 @@ function renderViewerContext(obj) {
     qualItems.push(`<span class="viewer__ctx-dim">Leer ${qs.blank_pages} / ${(qs.content_pages || 0) + qs.blank_pages}</span>`);
   }
 
+  if (obj.hiddenTextPages) {
+    const n = obj.hiddenTextPages.length;
+    qualItems.push(`<span class="viewer__ctx-dim">${n === 1 ? 'Aufnahme' : 'Aufnahmen'} ${obj.hiddenTextPages.join(', ')} mit Farbkarte und Text ausgeblendet</span>`);
+  }
+
   // Consensus
   let consHtml = '';
   if (obj.consensus) {
@@ -1574,26 +1633,27 @@ function renderViewerContext(obj) {
     const catLabel = CONSENSUS_LABELS[cat] || cat.replace('consensus_', '');
     const cerPct = ((obj.consensus.effective_cer || 0) * 100).toFixed(1);
     const cls = 'badge-consensus-' + cat.replace('consensus_', '');
-    consHtml = `<span class="badge badge-consensus ${cls}" data-tooltip="${CONSENSUS_TOOLTIPS[cat] || ''}">Modellkonsensus: ${catLabel} \u00b7 ${cerPct}%${MACHINE_ICON}</span>`;
+    consHtml = `<span class="badge badge-consensus ${cls}" data-tooltip="${CONSENSUS_TOOLTIPS[cat] || ''}">Modellkonsensus: ${catLabel} \u00b7 ${cerPct}%</span>`;
   }
 
   // Review info
   let reviewHtml = '';
   // The stored name of an unrecorded review was set by the tool, so the badge
   // above is the whole statement and no name is shown.
-  if (obj.review && !isReviewerUnrecorded(obj)) {
-    reviewHtml = `<span class="viewer__ctx-dim">Gepr\u00fcft von ${escapeHtml(obj.review.reviewed_by || '?')}${obj.review.reviewed_at ? ', ' + new Date(obj.review.reviewed_at).toLocaleDateString('de-AT') : ''}</span>`;
+  if (obj.review?.status && !isReviewerUnrecorded(obj)) {
+    reviewHtml = `<span class="viewer__ctx-dim">${isAgentChecked(obj) ? 'Agent-Pr\u00fcfung' : 'Freigegeben von'} ${escapeHtml(obj.review.reviewed_by || '?')}${obj.review.reviewed_at ? ', ' + new Date(obj.review.reviewed_at).toLocaleDateString('de-AT') : ''}</span>`;
   }
 
   // Build notes section
   let notesHtml = '';
   if (pageNotes || confNotes) {
     const parts = [];
-    if (pageNotes) parts.push(`<span data-tooltip="VLM-generierte Seitenbeschreibung">${escapeHtml(pageNotes)}${MACHINE_ICON}</span>`);
-    if (confNotes && confNotes !== pageNotes) parts.push(`<span data-tooltip="VLM-generierte Konfidenzeinsch\u00e4tzung">${escapeHtml(confNotes)}${MACHINE_ICON}</span>`);
+    if (pageNotes) parts.push(`<span data-tooltip="VLM-generierte Seitenbeschreibung">${escapeHtml(pageNotes)}</span>`);
+    if (confNotes && confNotes !== pageNotes) parts.push(`<span data-tooltip="VLM-generierte Konfidenzeinsch\u00e4tzung">${escapeHtml(confNotes)}</span>`);
     notesHtml = `<div class="viewer__ctx-notes">${parts.join(' \u2014 ')}</div>`;
   }
 
+  renderQueries(obj);
   ctx.innerHTML = `
     ${notesHtml}
     <div class="viewer__ctx-row">
@@ -1760,9 +1820,8 @@ function renderViewerPage() {
   renderViewerNav();
   updateEditButtons();
 
-  // Update diff or GT review if active
+  // Update diff if active
   if (state.diffMode) renderDiffView();
-  if (state.gtReviewMode) renderGtReview();
 
   // Layout overlay
   renderLayoutOverlay();
@@ -1783,7 +1842,7 @@ function renderPageText(obj) {
       objectId: obj.id,
       page: state.currentPage,
       text,
-      base: edited ? edited.base ?? null : obj.review?.reviewed_at ?? null,
+      base: edited ? edited.base : obj.revision,
     };
   } else {
     renderReadMode(text, null, isPageEdited(obj, state.currentPage));
@@ -1806,11 +1865,21 @@ function renderReadMode(transcription, notes, isEdited) {
   wrap.innerHTML = `${label}<div class="viewer__transcription" id="transcription">${renderTranscription(transcription)}</div>`;
 }
 
+let keepTimer;
+
 function renderEditMode(transcription) {
   const wrap = document.querySelector('.viewer__transcription-wrap');
   if (!wrap) return;
   wrap.innerHTML = '<textarea class="viewer__transcription-edit" id="transcriptionEdit"></textarea>';
-  document.getElementById('transcriptionEdit').value = transcription || '';
+  const textarea = document.getElementById('transcriptionEdit');
+  textarea.value = transcription || '';
+  // An approval no longer covers the text once somebody types.
+  textarea.addEventListener('input', () => {
+    updateEditButtons();
+    // Kept in the browser as well, because a crash fires no beforeunload.
+    clearTimeout(keepTimer);
+    keepTimer = setTimeout(() => { keepTypedText(); updateEditButtons(); }, 800);
+  });
 }
 
 /* ----- Editorisches Markup (Annotationsprotokoll §3) -----
@@ -1937,24 +2006,59 @@ function saveAndReport() {
   updateEditButtons();
 }
 
-const CHANGED_SINCE_CLICK = 'Nicht freigegeben: Das Objekt wurde inzwischen geändert und ist jetzt neu geladen. Bitte vor der Freigabe erneut prüfen.';
-
-/* Sends the unsaved texts of the given pages, or the bare status without any.
+/* Sends one change to the review server and takes over the state it answers with.
    Runs inside the queue of the object. Returns the answer, or null after telling
-   the user what went wrong; the texts then stay unsaved. */
-async function sendReview(objectId, pageIndices, reviewerName, status) {
+   the user what went wrong. unsavedNote says what happens to the texts sent along. */
+async function postChange(objectId, endpoint, payload, { unsavedNote = () => '', onConflict } = {}) {
   const catalogObj = state.catalog.find(o => o.id === objectId);
   const detail = getObjectDetail(catalogObj);
+  let resp, answer;
+  try {
+    // Without a limit a request that hangs would block the object for good.
+    resp = await fetch(`/api/${endpoint}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        object_id: catalogObj.pid.replace('o:', 'o_'),
+        collection: catalogObj.collection,
+        ...payload,
+      }),
+      signal: AbortSignal.timeout(SAVE_TIMEOUT_MS),
+    });
+    answer = await resp.json();
+  } catch {
+    // The change may have arrived even though the answer did not.
+    const reloaded = await refreshFromResults(catalogObj);
+    showStoredState(objectId);
+    showToast(reloaded
+      ? `Keine Antwort auf das Speichern. Das Objekt ist neu geladen und zeigt, was gespeichert ist. ${unsavedNote()}`
+      : `Speichern fehlgeschlagen: Server nicht erreichbar. ${unsavedNote()}`, 12000);
+    return null;
+  }
+  if (answer.conflict) {
+    markUnseenChange(detail);
+    const reloaded = await refreshFromResults(catalogObj);
+    showStoredState(objectId);
+    showToast(onConflict(reloaded), 12000);
+    return null;
+  }
+  if (!resp.ok || !answer.ok) {
+    showToast(`Speichern fehlgeschlagen: ${answer.error || `HTTP ${resp.status}`} ${unsavedNote()}`, 12000);
+    return null;
+  }
+  takeOverState(catalogObj, detail, answer);
+  return answer;
+}
+
+/* Sends the unsaved texts of the given pages, with a status if it is an
+   approval. The texts stay unsaved until the server has stored them. */
+async function sendReview(objectId, pageIndices, reviewerName, status) {
+  const detail = getObjectDetail(state.catalog.find(o => o.id === objectId));
   const edits = pageIndices.map(i => [i, state.editedTranscriptions.get(editKey(objectId, i))]);
   // The state the texts were typed against. The current one would overwrite
   // what someone else has saved since.
-  const expected = (edits.length ? edits[0][1].base : detail.review?.reviewed_at) ?? null;
-  const payload = {
-    object_id: catalogObj.pid.replace('o:', 'o_'),
-    collection: catalogObj.collection,
-    reviewed_by: reviewerName,
-    expected_reviewed_at: expected,
-  };
+  const expected = edits.length ? edits[0][1].base : detail.revision;
+  const payload = { reviewed_by: reviewerName, expected_revision: expected };
   if (status) payload.status = status;
   if (edits.length) {
     payload.pages = edits.map(([i, edit]) => ({
@@ -1963,38 +2067,21 @@ async function sendReview(objectId, pageIndices, reviewerName, status) {
       transcription: edit.transcription,
     }));
   }
+  const stillUnsaved = () => edits.some(([i]) => state.editedTranscriptions.has(editKey(objectId, i)));
+  const answer = await postChange(objectId, status ? 'approve' : 'edit', payload, {
+    unsavedNote: () => (stillUnsaved() ? whereTextIsKept() : ''),
+    onConflict: reloaded => {
+      const now = reloaded
+        ? 'Das Objekt wurde inzwischen geändert und ist jetzt neu geladen.'
+        : 'Das Objekt wurde inzwischen geändert, der neue Stand ließ sich aber nicht laden. Bitte die Seite neu laden.';
+      if (!edits.length) return `Nicht freigegeben: ${now} Bitte vor der Freigabe erneut prüfen.`;
+      if (!stillUnsaved()) return `Dein Text ist bereits gespeichert. ${now}`;
+      return `Konflikt (409): ${now} ${whereTextIsKept()} Um ihn zu übernehmen, kopieren, im Edit-Modus „↶ Seite“ wählen und in den aktuellen Text einarbeiten.`;
+    },
+  });
+  if (!answer) return null;
 
-  let resp;
-  try {
-    resp = await fetch(edits.length ? '/api/edit' : '/api/approve', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-  } catch {
-    showToast(`Speichern fehlgeschlagen: Server nicht erreichbar. ${edits.length ? whereTextIsKept() : ''}`, 12000);
-    return null;
-  }
-  const answer = await resp.json().catch(() => ({}));
-  if (answer.conflict) {
-    markUnseenChange(detail);
-    await refreshFromResults(catalogObj);
-    showStoredState(objectId);
-    if (edits.length && !edits.some(([i]) => state.editedTranscriptions.has(editKey(objectId, i)))) {
-      showToast('Dein Text ist bereits gespeichert. Das Objekt wurde inzwischen geändert und ist jetzt neu geladen.', 12000);
-      return null;
-    }
-    showToast(edits.length
-      ? `Konflikt (409): Das Objekt wurde inzwischen geändert. ${whereTextIsKept()} Um ihn zu übernehmen, kopieren, im Edit-Modus „↶ Seite“ wählen und in den aktuellen Text einarbeiten.`
-      : CHANGED_SINCE_CLICK, 12000);
-    return null;
-  }
-  if (!resp.ok || !answer.ok) {
-    showToast(`Speichern fehlgeschlagen: ${answer.error || `HTTP ${resp.status}`} ${edits.length ? whereTextIsKept() : ''}`, 12000);
-    return null;
-  }
-
-  ownSaves.set(`${objectId}|${expected}`, answer.reviewed_at);
+  ownSaves.set(`${objectId}|${expected}`, answer.revision);
   for (const [i, edit] of edits) {
     const page = detail.pages[i];
     if (page.transcription !== edit.transcription) page.original ??= page.transcription;
@@ -2003,35 +2090,31 @@ async function sendReview(objectId, pageIndices, reviewerName, status) {
     // A text typed on during the request is an entry of its own and stays unsaved.
     if (state.editedTranscriptions.get(editKey(objectId, i)) === edit) setEdit(editKey(objectId, i), null);
   }
-  // Own texts typed against the same state move on with the own save.
-  for (const i of unsavedPages(objectId)) {
-    const edit = state.editedTranscriptions.get(editKey(objectId, i));
-    if ((edit.base ?? null) === expected) setEdit(editKey(objectId, i), { ...edit, base: answer.reviewed_at });
-  }
-  if (state.editing?.objectId === objectId && state.editing.base === expected) state.editing.base = answer.reviewed_at;
-
-  detail.review ??= {};
-  Object.assign(detail.review, {
-    reviewed_at: answer.reviewed_at,
-    status: answer.status,
-    reviewed_by: reviewerName || detail.review.reviewed_by,
-    edited_pages: answer.edited_pages ?? detail.review.edited_pages,
-  });
-  clearReviewerUnrecorded(objectId, detail, reviewerName);
+  moveOwnTextsOn(objectId, expected, answer.revision);
   showStoredState(objectId);
   return answer;
+}
+
+/* Own texts typed against the same state move on with the own save. */
+function moveOwnTextsOn(objectId, from, to) {
+  for (const i of unsavedPages(objectId)) {
+    const edit = state.editedTranscriptions.get(editKey(objectId, i));
+    if (edit.base === from) setEdit(editKey(objectId, i), { ...edit, base: to });
+  }
+  if (state.editing?.objectId === objectId && state.editing.base === from) state.editing.base = to;
 }
 
 /* The object on the screen after its stored state has changed. */
 function showStoredState(objectId) {
   if (state.currentObjectId !== objectId) return;
-  renderPageText(getViewerObject(objectId));
+  const obj = getViewerObject(objectId);
+  renderPageText(obj);
+  renderViewerContext(obj);
   updateEditButtons();
 }
 
 function updateEditButtons() {
   const editBtn = document.getElementById('editBtn');
-  const jsonBtn = document.getElementById('saveBtn');
   const editSaveBtn = document.getElementById('editSaveBtn');
   const undoPageBtn = document.getElementById('editUndoPageBtn');
   const discardBtn = document.getElementById('discardBtn');
@@ -2042,24 +2125,12 @@ function updateEditButtons() {
   const objCount = (currentObj?.pages || []).filter((_, i) => isPageEdited(currentObj, i)).length;
   const unsavedCount = currentObj ? unsavedPages(currentObj.id).length : 0;
   const hasPageEdit = !!currentObj && isPageEdited(currentObj, state.currentPage);
-  const canTranscribeEdit = hasTranscribedPages(currentObj);
 
-  if (!state.isLocal) {
-    editBtn.disabled = true;
-    editBtn.dataset.tooltip = 'Lokal starten für Edit-Modus: python -m http.server 8000';
-    jsonBtn.disabled = true;
-    jsonBtn.dataset.tooltip = 'Lokal starten für Export: python -m http.server 8000';
-  } else if (!canTranscribeEdit) {
-    editBtn.disabled = true;
-    editBtn.dataset.tooltip = 'Nicht bearbeitbar: Objekt hat keine transkribierten Seiten';
-    jsonBtn.disabled = false;
-    jsonBtn.dataset.tooltip = 'Korrekturen als JSON herunterladen';
-  } else {
-    editBtn.disabled = false;
-    editBtn.dataset.tooltip = state.editMode ? 'Zurück zur Leseansicht' : 'Transkription bearbeiten';
-    jsonBtn.disabled = false;
-    jsonBtn.dataset.tooltip = 'Korrekturen als JSON herunterladen';
-  }
+  // Correcting needs the review server and stays out of the public view.
+  editBtn.classList.toggle('is-hidden', !state.isLocal);
+  editBtn.disabled = !canEdit(currentObj);
+  editBtn.dataset.tooltip = editBlockedReason(currentObj)
+    || (state.editMode ? 'Zurück zur Leseansicht. Der Text wird gespeichert' : 'Transkription bearbeiten');
 
   editBtn.classList.toggle('active', state.editMode);
   indicator.classList.toggle('visible', objCount > 0);
@@ -2107,94 +2178,103 @@ function updateEditButtons() {
     }
   }
 
-  // GT Review button: show only when GT data exists and running locally
-  const gtBtn = document.getElementById('reviewGtBtn');
-  if (gtBtn) {
-    const gt = state.currentObjectId ? getGtDraft(state.currentObjectId) : null;
-    gtBtn.classList.toggle('is-hidden', !(gt && state.isLocal));
-    gtBtn.classList.toggle('gt-active', state.gtReviewMode);
-  }
-
-  // Approve button: show when local, disable when object has no transcribed pages
+  // Approval: the buttons show the stored status and are idle while it covers the text.
+  const editable = canEdit(currentObj);
+  const unsettled = unsavedCount > 0 || hasOpenTypedText();
+  const human = !!currentObj && isHumanChecked(currentObj) && !currentObj.correctedSinceApproval && !unsettled;
+  const why = editBlockedReason(currentObj);
   const approveBtn = document.getElementById('approveBtn');
-  if (approveBtn) {
-    approveBtn.classList.toggle('is-hidden', !state.isLocal);
-    const approved = state.currentObjectId && isObjectApproved(state.currentObjectId);
-    approveBtn.disabled = !canTranscribeEdit;
-    approveBtn.classList.toggle('approved', approved);
-    approveBtn.innerHTML = approved ? '&#10003; Gepr\u00fcft' : '&#10003; Approve';
-    approveBtn.dataset.tooltip = !canTranscribeEdit
-      ? 'Nicht freigebbar: Objekt hat keine transkribierten Seiten'
-      : approved
-        ? 'Klick um Approval zu entfernen. Mit nicht gespeichertem Text: speichern und erneut freigeben'
-        : 'Objekt als korrekt transkribiert markieren';
-  }
+  approveBtn.classList.toggle('is-hidden', !state.isLocal);
+  approveBtn.disabled = !editable || human;
+  approveBtn.classList.toggle('approved', human);
+  approveBtn.innerHTML = human ? '&#10003; Freigegeben' : '&#10003; Approve';
+  approveBtn.dataset.tooltip = why || (human
+    ? 'Dieser Text ist freigegeben. Nach einer Korrektur ist eine neue Freigabe möglich'
+    : 'Objekt freigeben: alle Seiten am Faksimile gegengelesen. Speichert offene Texte mit');
 
-  // GT Verify button: show when local, disable when object has no transcribed pages
   const gtVerifyBtn = document.getElementById('gtVerifyBtn');
-  if (gtVerifyBtn) {
-    gtVerifyBtn.classList.toggle('is-hidden', !state.isLocal);
-    const gtv = state.currentObjectId && state.approvals.get(state.currentObjectId)?.gt_verified;
-    gtVerifyBtn.disabled = !canTranscribeEdit;
-    gtVerifyBtn.classList.toggle('approved', !!gtv);
-    gtVerifyBtn.innerHTML = gtv ? '&#9733; GT Verified' : '&#9733; GT Verify';
-    if (!canTranscribeEdit) {
-      gtVerifyBtn.dataset.tooltip = 'Nicht freigebbar: Objekt hat keine transkribierten Seiten';
-    }
-  }
+  const groundTruth = human && currentObj.reviewStatus === 'gt_verified';
+  gtVerifyBtn.classList.toggle('is-hidden', !state.isLocal);
+  gtVerifyBtn.disabled = !editable || groundTruth;
+  gtVerifyBtn.classList.toggle('approved', groundTruth);
+  gtVerifyBtn.innerHTML = groundTruth ? '&#9733; GT Verified' : '&#9733; GT Verify';
+  gtVerifyBtn.dataset.tooltip = why || 'Als Ground Truth bestätigen: jede Seite zeichengenau gegen das Faksimile geprüft. Zählt als Referenz für die Fehlerrate';
+
+  const queryBtn = document.getElementById('queryBtn');
+  queryBtn.classList.toggle('is-hidden', !state.isLocal);
+  queryBtn.disabled = !editable;
+
+  document.getElementById('withdrawBtn').classList.toggle('is-hidden',
+    !(state.isLocal && editable && ['approved', 'gt_verified'].includes(currentObj.reviewStatus)));
 }
 
-/* ===== Export ===== */
-
-function buildExportJson(objectId) {
-  const catalogObj = state.catalog.find(o => o.id === objectId);
-  const fullObj = getViewerObject(objectId);
-  if (!catalogObj || !fullObj) return null;
-
-  const pages = (fullObj.pages || []).map((page, i) => {
-    const key = editKey(objectId, i);
-    const edited = state.editedTranscriptions.get(key);
-    const entry = {
-      page: page.page || i + 1,
-      transcription: edited ? edited.transcription : page.transcription,
-      notes: page.notes,
-      edited: isPageEdited(fullObj, i),
-    };
-    if (page.page_position != null) {
-      entry.page_position = page.page_position;
-    }
-    return entry;
-  });
-
-  const approval = state.approvals.get(objectId);
-  return {
-    pid: catalogObj.pid,
-    object_id: catalogObj.id.replace(/_gemini.*$/, ''),
-    signature: catalogObj.signature,
-    collection: catalogObj.collection,
-    title: catalogObj.titleClean || catalogObj.title,
-    model: catalogObj.model,
-    pages,
-    reviewed: !!approval,
-    reviewed_by: approval?.reviewed_by || null,
-    reviewed_at: approval?.reviewed_at || null,
-    exported_at: new Date().toISOString(),
-    source: 'szd-htr-viewer',
-  };
+function hasOpenTypedText() {
+  return state.editMode && !!document.getElementById('transcriptionEdit') && !!state.editing && hasTypedText();
 }
 
-function downloadJson(objectId) {
-  const data = buildExportJson(objectId);
-  if (!data) return;
+/* Why the object on the screen cannot be corrected or approved, or ''. */
+function editBlockedReason(obj) {
+  if (!hasTranscribedPages(obj)) return 'Nicht bearbeitbar: Objekt hat keine transkribierten Seiten';
+  if (state.isLocal && obj.outdatedPages) return 'Nicht bearbeitbar: Die Ergebnisdatei hat andere Seiten als der Viewer. Bitte python pipeline/build_viewer_data.py ausführen und neu laden';
+  if (state.isLocal && !obj.live) return 'Nicht bearbeitbar: Der Prüfserver hat den aktuellen Stand nicht geliefert. Bitte die Seite neu laden';
+  return '';
+}
 
-  const filename = `${data.object_id}_${new Date().toISOString().slice(0, 16).replace(/[:.]/g, '-')}.json`;
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
+function canEdit(obj) {
+  return state.isLocal && !editBlockedReason(obj);
+}
+
+/* ===== Queries to an expert =====
+   A passage nobody here can read is marked for someone who knows the hand. The
+   query stands beside the review status, because the rest of the object can be
+   checked and approved in the meantime. */
+
+/* All queries of the object, with the way to the page and, locally, the answer. */
+function renderQueries(obj) {
+  const el = document.getElementById('viewerQueries');
+  const queries = obj.consult || [];
+  el.classList.toggle('is-hidden', !queries.length);
+  const day = iso => new Date(iso).toLocaleDateString('de-AT');
+  el.innerHTML = queries.length ? `<h2 class="viewer__queries-title">Rückfragen zur Handschrift</h2><ul>${queries.map(q => {
+    const i = obj.pages.findIndex(p => p.page_position === q.page_position);
+    const where = i < 0 ? '' : `<a href="#view/${escapeHtml(obj.id)}/${i + 1}">Seite ${i + 1}</a>: `;
+    const outcome = q.resolved_at
+      ? `<span class="viewer__query-answer">Erledigt am ${escapeHtml(day(q.resolved_at))}: ${escapeHtml(q.answer)}</span>`
+      : `<strong>offen</strong> seit ${escapeHtml(day(q.requested_at))}${canEdit(obj)
+        ? ` <button type="button" class="viewer__action-btn" data-resolve="${escapeHtml(q.requested_at)}">Erledigen</button>` : ''}`;
+    return `<li>${where}${escapeHtml(q.note)} ${outcome}</li>`;
+  }).join('')}</ul>` : '';
+}
+
+/* One dialog for both ends of a query. resolve names the query to be settled;
+   without it a new one is raised for the page on the screen. */
+function openQueryDialog(resolve) {
+  const obj = getViewerObject(state.currentObjectId);
+  if (!canEdit(obj)) return;
+  const query = obj.consult.find(q => q.requested_at === resolve);
+  const dialog = document.getElementById('queryDialog');
+  document.getElementById('queryTitle').textContent = query ? 'Rückfrage erledigen' : `Rückfrage zu Seite ${state.currentPage + 1}`;
+  document.getElementById('queryHint').textContent = query
+    ? `Frage: ${query.note}. Trage die Lesung zuerst im Text nach und antworte hier kurz.`
+    : 'Beschreibe die Stelle, die jemand mit Kenntnis der Handschrift ansehen soll. Notiz und Antwort werden mit den Ergebnissen veröffentlicht.';
+  document.getElementById('queryText').value = '';
+  dialog.dataset.objectId = obj.id;
+  dialog.dataset.resolve = resolve || '';
+  dialog.dataset.position = obj.pages[state.currentPage].page_position;
+  dialog.showModal();
+}
+
+async function submitQuery() {
+  const dialog = document.getElementById('queryDialog');
+  const { objectId, resolve, position } = dialog.dataset;
+  const text = document.getElementById('queryText').value.trim();
+  if (!text) return;
+  const payload = { reviewed_by: ensureReviewer(), ...(resolve ? { resolve, answer: text } : { page_position: Number(position), note: text }) };
+  const answer = await enqueue(objectId, () => postChange(objectId, 'consult', payload));
+  if (!answer) return; // the dialog stays open with the text
+  dialog.close();
+  showStoredState(objectId);
+  showToast(resolve ? 'Rückfrage erledigt' : 'Rückfrage gespeichert');
 }
 
 /* ===== Image Viewer (Zoom, Pan, Rotate) ===== */
@@ -2752,87 +2832,13 @@ function renderEditDiffView() {
     </div>`;
 }
 
-/* ===== GT Review Mode ===== */
-
-async function loadGtData() {
-  if (state.gtData) return state.gtData;
-  try {
-    const resp = await fetch('data/groundtruth.json');
-    if (!resp.ok) return null;
-    state.gtData = await resp.json();
-    return state.gtData;
-  } catch { return null; }
-}
-
-function getGtDraft(objectId) {
-  if (!state.gtData) return null;
-  return (state.gtData.objects || []).find(g => g.id === objectId);
-}
-
-function loadGtReviewsFromStorage() {
-  if (!state.isLocal) return;
-  try {
-    const raw = localStorage.getItem(LS_GT_KEY);
-    if (raw) {
-      const entries = JSON.parse(raw);
-      state.gtReviews = new Map(entries);
-    }
-  } catch { /* ignore */ }
-}
-
-function saveGtReviewsToStorage() {
-  if (!state.isLocal) return;
-  localStorage.setItem(LS_GT_KEY, JSON.stringify([...state.gtReviews]));
-}
-
 /* ===== Approvals ===== */
-
-function loadApprovalsFromStorage() {
-  try {
-    const raw = localStorage.getItem(LS_APPROVE_KEY);
-    if (raw) state.approvals = new Map(JSON.parse(raw));
-  } catch { /* ignore */ }
-}
-
-function saveApprovalsToStorage() {
-  try {
-    localStorage.setItem(LS_APPROVE_KEY, JSON.stringify([...state.approvals]));
-  } catch { /* ignore */ }
-}
-
-function isObjectApproved(objectId) {
-  return state.approvals.has(objectId);
-}
-
-function toggleObjectApproval(objectId) {
-  const obj = getViewerObject(objectId);
-  keepTypedText();
-  const isRemoving = state.approvals.has(objectId) && !unsavedPages(objectId).length;
-  if (!isRemoving && !hasTranscribedPages(obj)) {
-    showToast('Objekt hat keine transkribierten Seiten und kann nicht freigegeben werden.', 5000);
-    return;
-  }
-  if (isRemoving) {
-    state.approvals.delete(objectId);
-    showToast('Approval entfernt');
-    saveApprovalsToStorage();
-    updateEditButtons();
-    renderViewerNav();
-    return;
-  }
-
-  approveObject(objectId, 'approved');
-}
 
 function gtVerifyObject(objectId) {
   const obj = getViewerObject(objectId);
-  if (!obj) return;
-  if (!hasTranscribedPages(obj)) {
-    showToast('Objekt hat keine transkribierten Seiten und kann nicht verifiziert werden.', 5000);
-    return;
-  }
-  const contentPages = obj.pages.filter(p => p.type === 'content');
-  if (!confirm(`GT Verify: ${contentPages.length} Content-Seiten als Ground Truth verifizieren?\n\nDas setzt den hoechsten Review-Status (gt_verified).\nNur verwenden, wenn ALLE Seiten zeichengenau gegen das Faksimile geprueft wurden.`)) return;
+  const contentPages = obj.pages.filter(p => p.type === 'content').length;
+  const open = obj.openConsult ? `\n\nAchtung: ${obj.openConsult} Rückfrage(n) an diesem Objekt sind noch offen.` : '';
+  if (!confirm(`GT Verify: ${contentPages} Seiten mit Text als Ground Truth bestätigen?\n\nDas setzt den höchsten Prüfstatus (gt_verified). Nur verwenden, wenn alle Seiten zeichengenau gegen das Faksimile geprüft sind.${open}`)) return;
   approveObject(objectId, 'gt_verified');
 }
 
@@ -2841,215 +2847,46 @@ function approveObject(objectId, status) {
   keepTypedText();
   const obj = getViewerObject(objectId);
   if (!confirmUnseenChange(obj)) return;
-  const seen = obj.review?.reviewed_at ?? null;
-  const reviewerName = ensureReviewer();
+  const seen = obj.revision;
+  const reviewerName = ensureReviewer(true);
+  if (!reviewerName) {
+    showToast('Nicht freigegeben: Eine Freigabe braucht den Namen der prüfenden Person.', 6000);
+    return;
+  }
   return enqueue(objectId, async () => {
     const unsaved = unsavedPages(objectId);
-    const current = getViewerObject(objectId).review?.reviewed_at ?? null;
-    const outdated = unsaved.filter(i => (state.editedTranscriptions.get(editKey(objectId, i)).base ?? null) !== current);
+    const current = getViewerObject(objectId).revision;
+    const outdated = unsaved.filter(i => state.editedTranscriptions.get(editKey(objectId, i)).base !== current);
     if (outdated.length) {
       showToast(`Nicht freigegeben: Auf Seite ${outdated.map(i => i + 1).join(', ')} steht ein Text zu einem älteren Stand des Objekts. ${whereTextIsKept()} Bitte dort zuerst mit dem aktuellen Text abgleichen.`, 12000);
       updateEditButtons();
       return;
     }
     if (seen !== current && afterOwnSaves(objectId, seen) !== current) {
-      showToast(CHANGED_SINCE_CLICK, 12000);
+      showToast('Nicht freigegeben: Das Objekt wurde inzwischen geändert und ist jetzt neu geladen. Bitte vor der Freigabe erneut prüfen.', 12000);
       return;
     }
     const answer = await sendReview(objectId, unsaved, reviewerName, status);
     if (!answer) return;
     delete getObjectDetail(state.catalog.find(o => o.id === objectId)).unseenPages;
-    state.approvals.set(objectId, {
-      approved: true,
-      ...(status === 'gt_verified' && { gt_verified: true }),
-      reviewed_by: reviewerName || 'Unbekannt',
-      reviewed_at: answer.reviewed_at,
-    });
-    saveApprovalsToStorage();
-    updateEditButtons();
-    renderViewerNav();
-    showToast(status === 'gt_verified' ? 'Objekt als Ground Truth verifiziert \u2713' : 'Objekt als gepr\u00fcft markiert \u2713');
+    showToast(`${status === 'gt_verified' ? 'Objekt als Ground Truth bestätigt' : 'Objekt freigegeben'} \u2713 (${reviewerName})`, 4000);
   });
 }
 
-function toggleGtReview() {
-  if (state.editMode) { saveCurrentEdit(); state.editMode = false; }
-  if (state.diffMode) { resetDiffMode(); }
-
-  state.gtReviewMode = !state.gtReviewMode;
-  const btn = document.getElementById('reviewGtBtn');
-  btn.classList.toggle('gt-active', state.gtReviewMode);
-
-  if (state.gtReviewMode) {
-    document.getElementById('textPanel').classList.add('is-hidden');
-    document.getElementById('panelLabelRight').textContent = 'GT Review';
-    document.getElementById('diffPanel').classList.remove('is-hidden');
-    renderGtReview();
-  } else {
-    document.getElementById('textPanel').classList.remove('is-hidden');
-    document.getElementById('panelLabelRight').textContent = 'Transkription';
-    document.getElementById('diffPanel').classList.add('is-hidden');
-    renderViewerPage();
-  }
-}
-
-function renderGtReview() {
-  const diffContent = document.getElementById('diffContent');
-  const diffStats = document.getElementById('diffStats');
-  if (!diffContent) return;
-
-  const gt = getGtDraft(state.currentObjectId);
-  if (!gt) {
-    diffContent.innerHTML = '<p>Kein GT-Draft verfuegbar.</p>';
-    diffStats.innerHTML = '';
-    return;
-  }
-
-  const pageIdx = state.currentPage;
-  const gtPage = (gt.pages || [])[pageIdx];
-  if (!gtPage) {
-    diffContent.innerHTML = '<p>Keine Daten fuer diese Seite.</p>';
-    return;
-  }
-
-  const source = gtPage.source || 'unknown';
-  const variants = gtPage.variants || {};
-  const reviewKey = `${state.currentObjectId}:${pageIdx}`;
-  const existingReview = state.gtReviews.get(reviewKey);
-
-  // Source badge
-  const sourceClass = source === 'consensus_3of3' ? 'gt-source--consensus'
-    : source === 'majority_2of3' ? 'gt-source--majority'
-    : source === 'skipped' ? 'gt-source--skipped'
-    : 'gt-source--pro';
-  const sourceLabel = source === 'consensus_3of3' ? '3/3 Modellkonsensus'
-    : source === 'majority_2of3' ? '2/3 Mehrheit'
-    : source === 'skipped' ? 'Uebersprungen'
-    : 'Pro only';
-
-  // Stats
-  const stats = gt.merge_stats || {};
-  diffStats.innerHTML = `<span class="gt-review-panel__source ${sourceClass}">${sourceLabel}</span>
-    <span class="gt-review-panel__stats">
-      ${stats.consensus_3of3 || 0} Modellkonsensus \u00b7 ${stats.majority_2of3 || 0} Mehrheit \u00b7 ${stats.pro_only || 0} Pro \u00b7 ${stats.skipped || 0} Skip
-    </span>`;
-
-  if (source === 'skipped') {
-    diffContent.innerHTML = `<div class="gt-review-panel">
-      <p>Seite uebersprungen (${gtPage.type || 'blank'}): ${escapeHtml(gtPage.notes || '')}</p>
-    </div>`;
-    return;
-  }
-
-  // Current transcription (from review or from draft)
-  const currentText = existingReview ? existingReview.transcription : gtPage.transcription;
-  const isApproved = existingReview?.approved || false;
-
-  // Build variant panels
-  const variantEntries = [
-    { key: 'pro', label: 'C: Gemini Pro', text: variants.pro || '' },
-    { key: 'flash', label: 'B: Gemini Flash', text: variants.flash || '' },
-    { key: 'flash_lite', label: 'A: Flash Lite', text: variants.flash_lite || '' },
-  ];
-
-  let variantsHtml = '';
-  for (const v of variantEntries) {
-    const isSelected = v.text === currentText;
-    variantsHtml += `
-      <div class="gt-variant ${isSelected ? 'selected' : ''}" data-variant="${v.key}">
-        <div class="gt-variant__header">
-          <span>${v.label}</span>
-          <span>${v.text.length} Z.</span>
-        </div>
-        <div class="gt-variant__text">${escapeHtml(v.text || '(leer)')}</div>
-      </div>`;
-  }
-
-  const approveLabel = isApproved ? '&#10003; Approved' : 'Approve Page';
-  const approveClass = isApproved ? 'gt-approve-btn approved' : 'gt-approve-btn';
-
-  diffContent.innerHTML = `
-    <div class="gt-review-panel">
-      <div class="gt-review-panel__hint">
-        Klick auf eine Variante um sie als GT zu uebernehmen:
-      </div>
-      ${variantsHtml}
-      <button type="button" class="${approveClass}" id="gtApproveBtn">${approveLabel}</button>
-    </div>`;
-
-  // Click handlers for variant selection
-  diffContent.querySelectorAll('.gt-variant').forEach(el => {
-    el.addEventListener('click', () => {
-      const varKey = el.dataset.variant;
-      const varText = variants[varKey] || '';
-      // Save selection
-      state.gtReviews.set(reviewKey, {
-        transcription: varText,
-        source: varKey,
-        approved: false,
-      });
-      saveGtReviewsToStorage();
-      renderGtReview();
+/* Takes back a human approval, for instance after a click on the wrong object. */
+function withdrawApproval(objectId) {
+  const { review, revision } = getViewerObject(objectId);
+  if (!confirm(`Freigabe von ${review.reviewed_by || 'unbekannt'} zurücknehmen?\n\nDer Text bleibt, wie er ist. Das Objekt gilt danach wieder als nicht von einem Menschen geprüft.`)) return;
+  return enqueue(objectId, async () => {
+    const answer = await postChange(objectId, 'approve', { status: 'withdrawn', expected_revision: revision, reviewed_by: ensureReviewer() }, {
+      onConflict: () => 'Nicht zurückgenommen: Das Objekt wurde inzwischen geändert.',
     });
+    if (!answer) return;
+    ownSaves.set(`${objectId}|${revision}`, answer.revision);
+    moveOwnTextsOn(objectId, revision, answer.revision);
+    showStoredState(objectId);
+    showToast('Freigabe zurückgenommen');
   });
-
-  // Approve button
-  const approveBtn = document.getElementById('gtApproveBtn');
-  if (approveBtn) {
-    approveBtn.addEventListener('click', () => {
-      const review = state.gtReviews.get(reviewKey) || {
-        transcription: gtPage.transcription,
-        source: source,
-      };
-      review.approved = !review.approved;
-      state.gtReviews.set(reviewKey, review);
-      saveGtReviewsToStorage();
-      renderGtReview();
-      showToast(review.approved ? `Seite ${pageIdx + 1} approved` : `Seite ${pageIdx + 1} unapproved`);
-    });
-  }
-}
-
-function downloadGtReview(objectId) {
-  const gt = getGtDraft(objectId);
-  if (!gt) return;
-
-  const reviewedPages = [];
-  for (let i = 0; i < (gt.pages || []).length; i++) {
-    const key = `${objectId}:${i}`;
-    const review = state.gtReviews.get(key);
-    const gtPage = gt.pages[i];
-    reviewedPages.push({
-      page: i + 1,
-      transcription: review ? review.transcription : gtPage.transcription,
-      type: gtPage.type || 'content',
-      source: review ? review.source : gtPage.source,
-      approved: review ? review.approved : false,
-      expert_edited: !!review,
-    });
-  }
-
-  const allApproved = reviewedPages.filter(p => p.type === 'content').every(p => p.approved);
-
-  const output = {
-    object_id: gt.object_id,
-    collection: gt.collection,
-    group: gt.group,
-    title: gt.title,
-    models: gt.models,
-    pages: reviewedPages,
-    expert_verified: allApproved,
-    reviewed_by: ensureReviewer() || 'Unbekannt',
-    reviewed_at: new Date().toISOString(),
-  };
-
-  const blob = new Blob([JSON.stringify(output, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${gt.object_id}_gt.json`;
-  a.click();
-  URL.revokeObjectURL(url);
 }
 
 /* ===== Help View ===== */
@@ -3168,7 +3005,7 @@ function computeStatsData() {
 
     // Review tiers
     if (isReviewerUnrecorded(o)) d.unrecordedCount++;
-    else if (o.gtVerified || o.reviewStatus === 'gt_verified') d.gtVerifiedCount++;
+    else if (o.reviewStatus === 'gt_verified') d.gtVerifiedCount++;
     else if (o.reviewStatus === 'approved') d.approvedCount++;
     else if (o.reviewStatus === 'agent_verified') d.agentCount++;
     else if (o.needsReview) d.priorityCount++;
@@ -3559,13 +3396,10 @@ function initEvents() {
     btn.addEventListener('click', () => switchDiffTab(btn.dataset.diffTab));
   });
 
-  // Viewer: GT review
-  document.getElementById('reviewGtBtn').addEventListener('click', toggleGtReview);
-
   // Viewer: approve object
   document.getElementById('approveBtn').addEventListener('click', () => {
     if (!state.isLocal || !state.currentObjectId) return;
-    toggleObjectApproval(state.currentObjectId);
+    approveObject(state.currentObjectId, 'approved');
   });
 
   // Viewer: GT verify (highest tier — character-level verification against facsimile)
@@ -3574,9 +3408,25 @@ function initEvents() {
     gtVerifyObject(state.currentObjectId);
   });
 
+  document.getElementById('queryBtn').addEventListener('click', () => openQueryDialog());
+  document.getElementById('viewerQueries').addEventListener('click', e => {
+    const button = e.target.closest('[data-resolve]');
+    if (button) openQueryDialog(button.dataset.resolve);
+  });
+  document.getElementById('queryCancelBtn').addEventListener('click', () => document.getElementById('queryDialog').close());
+  document.getElementById('queryForm').addEventListener('submit', e => { e.preventDefault(); submitQuery(); });
+
+  document.getElementById('withdrawBtn').addEventListener('click', () => {
+    if (state.isLocal && state.currentObjectId) withdrawApproval(state.currentObjectId);
+  });
+  // A held key would click again and could also confirm the question that follows.
+  for (const id of ['approveBtn', 'gtVerifyBtn', 'withdrawBtn']) {
+    document.getElementById(id).addEventListener('keydown', e => { if (e.repeat) e.preventDefault(); });
+  }
+
   // Viewer: edit toggle
   document.getElementById('editBtn').addEventListener('click', () => {
-    if (!state.isLocal) return;
+    if (!canEdit(getViewerObject(state.currentObjectId))) return;
     if (state.diffMode) toggleDiffMode();
     if (state.editMode) saveCurrentEdit();
     state.editMode = !state.editMode;
@@ -3606,19 +3456,6 @@ function initEvents() {
       if (textarea && !hadUnsaved && original !== undefined) textarea.value = original;
       showToast(`Seite ${i + 1} zurückgesetzt`);
     });
-  });
-
-  // Viewer: JSON download
-  document.getElementById('saveBtn').addEventListener('click', () => {
-    if (!state.isLocal || !state.currentObjectId) return;
-    if (state.gtReviewMode) {
-      downloadGtReview(state.currentObjectId);
-      showToast('GT Review exportiert');
-      return;
-    }
-    if (state.editMode) saveCurrentEdit();
-    downloadJson(state.currentObjectId);
-    showToast('JSON exportiert');
   });
 
   // Viewer: discard all edits for this object
@@ -3705,6 +3542,7 @@ function initEvents() {
 
   // Hash change
   window.addEventListener('hashchange', route);
+  window.addEventListener('storage', dropSettledEdits);
 
   // Reloading or closing: typed text is kept in the browser, or the browser asks.
   window.addEventListener('beforeunload', e => {
@@ -3741,26 +3579,23 @@ function changeViewerObject(delta) {
 /* ===== Init ===== */
 
 async function init() {
-  detectLocal();
+  await detectLocal();
   loadFitMode();
   applyFitMode();
   loadEditsFromStorage();
-  loadGtReviewsFromStorage();
-  loadApprovalsFromStorage();
 
   try {
     await loadCatalog();
+    await refreshCatalogStates();
   } catch {
     document.getElementById('catalog').innerHTML =
       '<div class="loading" style="animation:none">Fehler beim Laden des Katalogs.</div>';
     return;
   }
 
-  // Load GT data in background
-  loadGtData();
-
   state.hasReviewData = state.catalog.some(o => o.needsReview !== undefined);
   state.hasConsensusData = state.catalog.some(o => o.consensusCategory);
+  initReviewer();
   initCatalogFilters();
   renderStats();
   applyFilters();
@@ -3769,7 +3604,6 @@ async function init() {
   route();
   applyWorkspacePanel();
   initWorkspaceActions();
-  initReviewer();
 }
 
 init();

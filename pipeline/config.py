@@ -24,7 +24,12 @@ BACKUP_ROOT = Path(os.environ.get(
 
 # --- API ---
 GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "")
-MODEL = os.environ.get("HTR_MODEL", "gemini-3.1-flash-lite-preview")
+# Without a default: the provider has switched off the model of the stored
+# results, so a new run has to name one that exists.
+MODEL = os.environ.get("HTR_MODEL", "")
+# Models of the stored transcriptions, newest first. After a run with another
+# model, add its id here so that machines without HTR_MODEL find the results.
+STORED_MODELS = ("gemini-3.1-flash-lite-preview",)
 LAYOUT_MODEL = os.environ.get("HTR_LAYOUT_MODEL", "gemini-3-flash-preview")
 
 # --- Sammlungen ---

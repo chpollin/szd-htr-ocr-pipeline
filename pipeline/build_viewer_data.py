@@ -7,10 +7,11 @@ import markdown
 
 from config import (
     COLLECTION_LABELS, COLLECTIONS, DATA_DIR as TEI_DIR, GROUP_LABELS,
-    INGEST_INFO, MODEL, PROJECT_ROOT, RESULTS_BASE, RESULTS_DIR, UNIT_TERMS,
+    INGEST_INFO, PROJECT_ROOT, RESULTS_BASE, UNIT_TERMS,
 )
+from result_files import list_result_files, open_queries, write_json
 from reviewer import reviewer_recorded
-from tei_context import parse_tei_for_object
+from tei_context import list_tei_objects
 
 DOCS_DIR = PROJECT_ROOT / "docs"
 CATALOG_PATH = DOCS_DIR / "catalog.json"
@@ -111,13 +112,15 @@ def build():
 
     # Scan collection result directories (skip groundtruth/)
     SKIP_DIRS = {"groundtruth"}
-    # Whitelist: only include primary model results (not Pro, Modellkonsensus, layout, etc.)
-    expected_suffix = f"_{MODEL}.json"
     result_files = []
     for subdir in sorted(RESULTS_BASE.iterdir()):
         if subdir.is_dir() and subdir.name not in SKIP_DIRS:
-            result_files.extend(sorted(subdir.glob(f"*{expected_suffix}")))
+            result_files.extend(list_result_files(subdir))
 
+    tei_objects = {
+        name: list_tei_objects(TEI_DIR / info["tei"])
+        for name, info in COLLECTIONS.items() if (TEI_DIR / info["tei"]).exists()
+    }
     for result_file in result_files:
 
         data = json.loads(result_file.read_text(encoding="utf-8"))
@@ -177,8 +180,7 @@ def build():
 
         # Get classification + objecttyp from TEI
         collection = data["collection"]
-        tei_file = TEI_DIR / COLLECTIONS[collection]["tei"]
-        tei_meta = parse_tei_for_object(tei_file, pid) or {}
+        tei_meta = tei_objects[collection].get(pid, {})
         classification = tei_meta.get("classification", "")
         objecttyp = tei_meta.get("objecttyp", "")
         # Fallback for Korrespondenzen (no TEI classification) — parse title
@@ -201,7 +203,7 @@ def build():
         # quality_signals from enriched JSON (added by transcribe.py or backfill)
         qs = data.get("quality_signals", {})
 
-        # Expert review status (added by import_reviews.py)
+        # Expert review status (set through serve.py)
         review = data.get("review")
 
         # Modellkonsensus data (from verify.py)
@@ -279,10 +281,20 @@ def build():
                 "needs_review_reasons": qs.get("needs_review_reasons", []),
             },
             "consensus": consensus,  # None if no consensus file exists
+            # Hidden colour charts can hold text, mostly of a second shot of a page.
+            "hiddenTextPages": [
+                i + 1 for i, p in enumerate(raw_pages)
+                if p.get("type") == "color_chart" and (p.get("transcription") or "").strip()
+            ],
             "review": review,  # None if not yet reviewed
+            "consult": data.get("consult") or [],
+            "openConsult": open_queries(data),
             "hasLayout": has_layout,
         }
         objects.append(obj)
+
+    if not objects:
+        raise SystemExit(f"Keine Ergebnisse unter {RESULTS_BASE}. Die vorhandenen Viewer-Daten bleiben.")
 
     # Sort: by collection, then by group
     objects.sort(key=lambda o: (o["collection"], o["group"]))
@@ -325,6 +337,12 @@ def build():
         })
         if not reviewer_recorded(obj.get("review")):
             catalog_objects[-1]["reviewerRecorded"] = False
+        review = obj.get("review") or {}
+        if review.get("corrected_at"):
+            catalog_objects[-1]["correctedSinceApproval"] = True
+            catalog_objects[-1]["groundTruthLapsed"] = review.get("previous_status") == "gt_verified"
+        if obj["openConsult"]:
+            catalog_objects[-1]["openConsult"] = obj["openConsult"]
 
     catalog = {
         "objects": catalog_objects,
@@ -336,9 +354,7 @@ def build():
             "collectionLabels": COLLECTION_LABELS,
         },
     }
-    CATALOG_PATH.write_text(
-        json.dumps(catalog, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    write_json(CATALOG_PATH, catalog)
     print(f"Katalog: {CATALOG_PATH} ({len(catalog_objects)} Objekte)")
 
     # --- data/{collection}.json: full objects with transcription text ---
@@ -359,64 +375,13 @@ def build():
                 "quality_signals": obj.get("quality_signals", {}),
                 "consensus": obj.get("consensus"),
                 "review": obj.get("review"),
+                **{k: obj[k] for k in ("consult", "hiddenTextPages") if obj[k]},
             })
         col_path = DATA_DIR / f"{col}.json"
-        col_path.write_text(
-            json.dumps({"objects": col_objects}, ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
+        write_json(col_path, {"objects": col_objects})
         print(f"  {col}: {col_path} ({len(col_objects)} Objekte)")
 
-    # --- groundtruth.json: GT drafts for expert review ---
-    gt_dir = RESULTS_BASE / "groundtruth"
-    gt_objects = []
-    if gt_dir.exists():
-        for gt_file in sorted(gt_dir.glob("*_gt_draft.json")):
-            gt_data = json.loads(gt_file.read_text(encoding="utf-8"))
-            oid = gt_data.get("object_id", "")
-            # Find the matching result ID
-            result_id = None
-            for obj in objects:
-                if obj["id"].startswith(oid + "_"):
-                    result_id = obj["id"]
-                    break
-            gt_objects.append({
-                "id": result_id or oid,
-                "object_id": oid,
-                "collection": gt_data.get("collection", ""),
-                "group": gt_data.get("group", ""),
-                "title": gt_data.get("title", ""),
-                "models": gt_data.get("models", {}),
-                "pages": gt_data.get("pages", []),
-                "merge_stats": gt_data.get("merge_stats", {}),
-                "expert_verified": gt_data.get("expert_verified", False),
-                "reviewed_by": gt_data.get("reviewed_by"),
-                "reviewed_at": gt_data.get("reviewed_at"),
-            })
-
-    if gt_objects:
-        gt_path = DATA_DIR / "groundtruth.json"
-        gt_path.write_text(
-            json.dumps({"objects": gt_objects}, ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
-        print(f"  Ground Truth: {gt_path} ({len(gt_objects)} Objekte)")
-
-        # Add GT status to catalog
-        gt_ids = {g["id"] for g in gt_objects}
-        gt_verified = {g["id"]: g.get("expert_verified", False) for g in gt_objects}
-        for cat_obj in catalog_objects:
-            cat_obj["hasGT"] = cat_obj["id"] in gt_ids
-            if cat_obj["id"] in gt_ids:
-                cat_obj["gtVerified"] = gt_verified.get(cat_obj["id"], False)
-
-        # Re-write catalog with GT flags
-        CATALOG_PATH.write_text(
-            json.dumps(catalog, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
-        print(f"  Katalog mit GT-Flags aktualisiert")
-
-    print(f"Gesamt: {len(objects)} Objekte, {len(collections)} Sammlungen, {len(gt_objects)} GT-Drafts")
+    print(f"Gesamt: {len(objects)} Objekte, {len(collections)} Sammlungen")
 
 
 def build_about(readme_path=None, out_path=None):

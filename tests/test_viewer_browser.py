@@ -18,6 +18,7 @@ import pytest
 import build_viewer_data
 import reviewer
 import serve
+from result_files import read_json, revision, write_json
 
 sync_api = pytest.importorskip("playwright.sync_api")
 
@@ -197,9 +198,10 @@ def review(repo_root, tmp_path, monkeypatch, browser):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     context = browser.new_context()
     context.route("https://**/*", lambda route: route.fulfill(status=404))
+    # Someone who has already given their name in this browser.
+    context.add_init_script("localStorage.setItem('szd-htr-reviewer', 'test-reviewer')")
     page = context.new_page()
     page.goto(f"http://127.0.0.1:{server.server_port}/")
-    # The name comes from the server; before it is there, saving opens a prompt.
     sync_api.expect(page.locator("#workspaceReviewer")).to_contain_text("test-reviewer")
 
     def show(name: str, viewer_page: int) -> None:
@@ -209,7 +211,14 @@ def review(repo_root, tmp_path, monkeypatch, browser):
     def load(name: str) -> dict:
         return json.loads(next(results.glob(f"*/{name}.json")).read_text(encoding="utf-8"))
 
-    yield SimpleNamespace(page=page, results=results, show=show, load=load)
+    yield SimpleNamespace(
+        page=page,
+        context=context,
+        address=f"http://127.0.0.1:{server.server_port}/",
+        results=results,
+        show=show,
+        load=load,
+    )
     context.close()
     server.shutdown()
 
@@ -233,7 +242,8 @@ def test_corrections_reach_their_pages(review):
     result = review.load(DUPLICATE)
     expected[120:122] = ["erste Korrektur", "zweite Korrektur"]
     assert [p["transcription"] for p in result["result"]["pages"]] == expected
-    assert result["review"]["reviewed_by"] == "test-reviewer"
+    assert "review" not in result
+    assert result["result"]["pages"][120]["edit_history"][0]["edited_by"] == "test-reviewer"
 
 
 def test_correction_is_shown_after_a_reload_and_can_be_corrected_again(review):
@@ -290,11 +300,13 @@ def test_change_made_elsewhere_is_never_overwritten(review):
 
 
 def _change_elsewhere(position: int, text: str) -> None:
-    """Another user or a script changes the file of CHART without this window."""
+    """Another user changes the file of CHART without this window."""
+    path = serve.RESULTS_BASE / "autographen" / f"{CHART}.json"
     assert serve.handle_edit(
         {
             "object_id": "o_szd.3049",
             "collection": "autographen",
+            "expected_revision": revision(read_json(path)),
             "reviewed_by": "other",
             "pages": [{"page_position": position, "transcription": text}],
         }
@@ -356,7 +368,7 @@ def test_approval_after_a_refused_save_keeps_the_text(review, button):
     )
     message = page.locator("#toast").inner_text()
     assert _stored(review)[5] == "fremde Fassung"
-    assert review.load(CHART)["review"]["reviewed_by"] == "other"
+    assert "review" not in review.load(CHART)
     page.reload()
     sync_api.expect(page.locator("#transcription")).to_have_text(
         "eigene Fassung, weitergeschrieben"
@@ -379,14 +391,14 @@ def test_approval_never_sends_an_outdated_text_with_a_current_one(review, button
     page.click("#editBtn")
     page.fill("#transcriptionEdit", "aktuelle Fassung")
     page.click("#editSaveBtn")
-    sync_api.expect(page.locator("#toast")).to_contain_text("nicht erreichbar")
+    sync_api.expect(page.locator("#toast")).to_contain_text("Keine Antwort auf das Speichern")
     page.unroute("**/api/edit")
     page.click(button)
     sync_api.expect(page.locator("#toast")).to_contain_text(
-        re.compile("Nicht freigegeben|markiert|Verified")
+        re.compile("Nicht freigegeben|freigegeben|bestätigt")
     )
     assert _stored(review)[5] == "fremde Fassung"
-    assert review.load(CHART)["review"]["reviewed_by"] == "other"
+    assert "review" not in review.load(CHART)
     sync_api.expect(page.locator("#toast")).to_contain_text("Auf Seite 5")
 
 
@@ -489,7 +501,7 @@ def test_approval_covers_only_the_state_seen_at_the_click(review, clicks):
     held[0].continue_()
     sync_api.expect(page.locator("#toast")).to_contain_text("erneut prüfen")
     page.wait_for_timeout(500)
-    assert review.load(CHART)["review"]["reviewed_by"] == "other"
+    assert "review" not in review.load(CHART)
 
 
 @pytest.mark.parametrize("pause", [40, 150, 400])
@@ -512,10 +524,10 @@ def test_second_click_does_not_approve_an_unseen_change(review, button, pause):
     page.wait_for_timeout(pause)
     page.click(button)
     page.wait_for_timeout(500)
-    assert review.load(CHART)["review"]["reviewed_by"] == "other"
+    assert "review" not in review.load(CHART)
     page.click(button)
     page.wait_for_timeout(300)
-    assert review.load(CHART)["review"]["reviewed_by"] == "other"
+    assert "review" not in review.load(CHART)
     assert "Seite 3" in questions[-1]
 
 
@@ -577,15 +589,24 @@ def test_viewer_is_usable_when_the_server_does_not_answer(review):
     page.route("**/api/object*", lambda route: None)
     page.evaluate(f"location.hash = '#view/{UNRECORDED}/1'")
     sync_api.expect(page.locator("#viewerMeta")).not_to_contain_text("Altmann", timeout=15000)
-    page.click("#editBtn", timeout=5000)
+    assert page.evaluate("document.getElementById('viewer').inert") is False
+    # Nobody knows the current state, so nothing can be corrected or approved.
+    for button in ("#editBtn", "#approveBtn", "#gtVerifyBtn"):
+        sync_api.expect(page.locator(button)).to_be_disabled()
+    page.unroute("**/api/object*")
+    page.reload()
+    sync_api.expect(page.locator("#editBtn")).to_be_enabled()
 
 
-def test_text_stored_by_another_window_causes_no_warning(review):
-    """Both windows have loaded the same unsaved text."""
+@pytest.mark.parametrize("button", ["#editSaveBtn", "#discardBtn"])
+def test_text_settled_in_another_window_does_not_come_back(review, button):
+    """Both windows have loaded the same unsaved text, one stores or discards it."""
     first, dialogs = review.page, []
-    entry = [f"{CHART}:4", {"transcription": "offen", "base": None}]
+    entry = [f"{CHART}:4", {"transcription": "offen", "base": revision(review.load(CHART))}]
+    stored = _stored(review)[5]
     first.evaluate("e => localStorage.setItem('szd-htr-edits', JSON.stringify([e]))", entry)
     first.reload()
+    first.on("dialog", lambda dialog: dialog.accept())
     review.show(CHART, 5)
     second = first.context.new_page()
     second.on("dialog", lambda dialog: (dialogs.append(dialog.type), dialog.accept()))
@@ -593,25 +614,17 @@ def test_text_stored_by_another_window_causes_no_warning(review):
     for window in (first, second):
         sync_api.expect(window.locator("#transcription")).to_have_text("offen")
         window.click("#editBtn")
-    with first.expect_response("**/api/edit") as response:
-        first.click("#editSaveBtn")
-    assert response.value.ok
-    sync_api.expect(first.locator("#toast")).to_contain_text("Gespeichert")
-    second.locator("#transcriptionEdit").press("End")
+    first.click(button)
+    sync_api.expect(first.locator("#toast")).to_contain_text(
+        "Gespeichert" if button == "#editSaveBtn" else "verworfen"
+    )
+    # The other window drops it without a reload and does not write it back.
+    sync_api.expect(second.locator("#transcriptionEdit")).to_have_value(stored)
+    second.click("#nextPageBtn")
     second.reload()
     assert dialogs == []
-
-    # A window that still holds the text learns on saving that it is stored.
-    first.evaluate("e => localStorage.setItem('szd-htr-edits', JSON.stringify([e]))", entry)
-    second.route("**/api/object*", lambda route: route.abort())
-    second.reload()
-    sync_api.expect(second.locator("#transcription")).to_have_text("offen")
-    second.unroute("**/api/object*")
-    second.click("#editBtn")
-    with second.expect_response("**/api/edit") as response:
-        second.click("#editSaveBtn")
-    assert response.value.status == 409
-    sync_api.expect(second.locator("#toast")).to_contain_text("bereits gespeichert")
+    assert second.evaluate("localStorage.getItem('szd-htr-edits')") == "[]"
+    assert _stored(review)[5] == ("offen" if button == "#editSaveBtn" else stored)
 
 
 def test_approval_after_an_own_save_under_way_is_accepted(review):
@@ -645,7 +658,7 @@ def test_approval_while_a_page_is_loading_covers_no_unseen_text(review):
     held[0].continue_()
     sync_api.expect(page.locator("#transcription")).to_have_text(UNSEEN)
     page.wait_for_timeout(500)
-    assert review.load(CHART)["review"]["reviewed_by"] == "other"
+    assert "review" not in review.load(CHART)
 
 
 def test_buttons_do_not_reach_an_object_that_is_not_shown_yet(review):
@@ -849,3 +862,211 @@ def test_failed_save_is_reported(review):
     (review.results / "autographen" / f"{CHART}.json").unlink()
     assert not _save(review.page, "Korrektur").ok
     sync_api.expect(review.page.locator("#toast")).to_contain_text("Speichern fehlgeschlagen")
+
+
+def _status(review, name: str = CHART) -> str | None:
+    return (review.load(name).get("review") or {}).get("status")
+
+
+def test_correction_does_not_approve(review):
+    page = review.page
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    assert _save(page, "nur korrigiert").ok
+    assert _status(review) is None
+    context = page.locator("#viewerContext")
+    sync_api.expect(context).to_contain_text("Ungeprüft")
+    page.click("#approveBtn")
+    sync_api.expect(context).to_contain_text("Mensch-geprüft")
+    assert _status(review) == "approved"
+
+
+def test_correction_of_a_ground_truth_needs_a_new_confirmation(review):
+    page = review.page
+    page.on("dialog", lambda dialog: dialog.accept())
+    review.show(CHART, 5)
+    page.click("#gtVerifyBtn")
+    context, button = page.locator("#viewerContext"), page.locator("#gtVerifyBtn")
+    sync_api.expect(context).to_contain_text("Ground Truth")
+    sync_api.expect(button).to_be_disabled()
+    page.click("#editBtn")
+    assert _save(page, "nachträglich korrigiert").ok
+    assert _status(review) == "approved"
+    sync_api.expect(context).to_contain_text("danach korrigiert")
+    sync_api.expect(context).not_to_contain_text("Ground Truth")
+    button.click()
+    sync_api.expect(context).to_contain_text("Ground Truth")
+    sync_api.expect(context).not_to_contain_text("danach korrigiert")
+    assert _status(review) == "gt_verified"
+
+
+def test_status_comes_from_the_result_file_not_from_the_browser(review):
+    """Approved here, then taken back in the file, for instance by git."""
+    page, path = review.page, serve.RESULTS_BASE / "autographen" / f"{CHART}.json"
+    before = path.read_bytes()
+    review.show(CHART, 5)
+    page.click("#approveBtn")
+    sync_api.expect(page.locator("#approveBtn")).to_be_disabled()
+    page.goto(page.url.split("#")[0] + "#catalog?review_status=human_verified")
+    page.reload()  # the catalogue of the last build does not know the approval
+    sync_api.expect(page.locator("#catalogBody")).to_contain_text("SZ-AAL/B1.124")
+    path.write_bytes(before)
+    page.reload()
+    sync_api.expect(page.locator("#resultCount")).to_contain_text("Keine Treffer")
+    review.show(CHART, 5)
+    sync_api.expect(page.locator("#approveBtn")).to_be_enabled()
+
+
+def test_approval_can_be_taken_back(review):
+    page = review.page
+    page.on("dialog", lambda dialog: dialog.accept())
+    before = review.load(CHART)
+    review.show(CHART, 5)
+    sync_api.expect(page.locator("#withdrawBtn")).to_be_hidden()
+    page.click("#approveBtn")
+    page.click("#withdrawBtn")
+    sync_api.expect(page.locator("#toast")).to_contain_text("zurückgenommen")
+    assert review.load(CHART) == before
+    sync_api.expect(page.locator("#viewerContext")).to_contain_text("Ungeprüft")
+
+
+def test_text_changed_by_a_script_is_not_overwritten(review):
+    """The script leaves review.reviewed_at alone."""
+    page, path = review.page, serve.RESULTS_BASE / "autographen" / f"{CHART}.json"
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    result = read_json(path)
+    result["result"]["pages"][5]["transcription"] = "vom Skript"
+    write_json(path, result)
+    assert _save(page, "eigene Fassung").status == 409
+    assert _stored(review)[5] == "vom Skript"
+
+
+@pytest.mark.parametrize("button", ["#approveBtn", "#gtVerifyBtn"])
+def test_held_key_does_not_click_again(review, button):
+    page = review.page
+    page.on("dialog", lambda dialog: dialog.dismiss())
+    review.show(CHART, 5)
+    allowed = page.evaluate(
+        """selector => [false, true].map(repeat => document.querySelector(selector).dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Enter', repeat, cancelable: true, bubbles: true })))""",
+        button,
+    )
+    assert allowed == [True, False]
+
+
+def test_hanging_save_ends_and_keeps_the_text(review):
+    page = review.page
+    page.evaluate("AbortSignal.timeout = (real => ms => real.call(AbortSignal, Math.min(ms, 800)))(AbortSignal.timeout)")
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    page.route("**/api/edit", lambda route: None)
+    page.fill("#transcriptionEdit", "hängt")
+    page.click("#editSaveBtn")
+    sync_api.expect(page.locator("#toast")).to_contain_text("Keine Antwort auf das Speichern")
+    sync_api.expect(page.locator("#transcriptionEdit")).to_have_value("hängt")
+    page.unroute("**/api/edit")
+    with page.expect_response("**/api/edit") as response:
+        page.click("#editSaveBtn")
+    assert response.value.ok
+    assert _stored(review)[5] == "hängt"
+
+
+def test_message_after_a_conflict_says_when_reloading_failed(review):
+    page = review.page
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    _change_elsewhere(6, "fremde Fassung")
+    page.route("**/api/object*", lambda route: route.abort())
+    assert _save(page, "eigene Fassung").status == 409
+    sync_api.expect(page.locator("#toast")).to_contain_text("ließ sich aber nicht laden")
+    sync_api.expect(page.locator("#toast")).to_contain_text("bleibt aber in diesem Browser")
+
+
+def test_local_server_without_the_review_api_offers_no_editing(site, page):
+    page.goto(site.replace("viewer.example", "127.0.0.1") + VALID)
+    sync_api.expect(page.locator("#transcription")).to_contain_text("Geehrter Herr")
+    for button in ("#editBtn", "#approveBtn", "#gtVerifyBtn", "#queryBtn"):
+        sync_api.expect(page.locator(button)).to_be_hidden()
+
+
+def test_query_to_an_expert_is_raised_found_and_settled(review):
+    page = review.page
+    review.show(CHART, 5)
+    page.click("#queryBtn")
+    page.fill("#queryText", "Zeile 3 <b>unleserlich</b>")
+    page.click("#querySubmitBtn")
+    queries = page.locator("#viewerQueries")
+    sync_api.expect(queries).to_contain_text("Seite 5: Zeile 3 <b>unleserlich</b>")
+    page.click("#approveBtn")
+    sync_api.expect(page.locator("#viewerContext")).to_contain_text("Mensch-geprüft")
+    sync_api.expect(page.locator("#viewerContext")).to_contain_text("Rückfrage offen")
+    assert _status(review) == "approved"
+    page.goto(page.url.split("#")[0] + "#catalog?review_status=consult")
+    page.reload()
+    sync_api.expect(page.locator("#catalogBody")).to_contain_text("SZ-AAL/B1.124")
+
+    review.show(CHART, 1)
+    queries.locator("a").click()
+    sync_api.expect(page.locator("#pageInfo")).to_contain_text("5 /")
+    queries.locator("button").click()
+    page.fill("#queryText", "lautet Salzburg")
+    page.click("#querySubmitBtn")
+    sync_api.expect(queries).to_contain_text("Erledigt")
+    sync_api.expect(page.locator("#viewerContext")).not_to_contain_text("Rückfrage offen")
+    [query] = review.load(CHART)["consult"]
+    assert query["page_position"] == 6
+    assert query["answer"] == "lautet Salzburg"
+    assert _status(review) == "approved"
+
+
+def test_approval_needs_a_confirmed_name(review):
+    """The suggestion of the server fills the question and is not taken over unasked."""
+    page, answers, asked = review.page, [None, "Vorname Nachname"], []
+
+    def answer(dialog):
+        asked.append(dialog.default_value)
+        name = answers.pop(0)
+        if name is None:
+            dialog.dismiss()
+        else:
+            dialog.accept(name)
+
+    page.on("dialog", answer)
+    review.show(UNRECORDED, 1)
+    page.click("#editBtn")
+    page.evaluate("setReviewer('')")
+    before = review.load(UNRECORDED)
+    page.click("#approveBtn")
+    sync_api.expect(page.locator("#toast")).to_contain_text("Nicht freigegeben")
+    assert review.load(UNRECORDED) == before
+    page.click("#approveBtn")
+    sync_api.expect(page.locator("#toast")).to_contain_text("(Vorname Nachname)")
+    assert review.load(UNRECORDED)["review"]["reviewed_by"] == "Vorname Nachname"
+    assert asked == ["test-reviewer", "test-reviewer"]
+
+
+def test_typed_text_is_kept_before_a_crash_and_named_in_the_catalogue(review):
+    page = review.page
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    page.fill("#transcriptionEdit", "getippt, dann Absturz")
+    while "getippt" not in (page.evaluate("localStorage.getItem('szd-htr-edits')") or ""):
+        page.wait_for_timeout(100)
+    page.close(run_before_unload=False)
+    page = review.context.new_page()
+    page.goto(review.address)
+    notice = page.locator("#unsavedNotice")
+    sync_api.expect(notice).to_contain_text("Nicht gespeicherte Texte")
+    notice.locator("a").click()
+    sync_api.expect(page.locator("#transcription")).to_have_text("getippt, dann Absturz")
+
+
+def test_object_with_other_pages_than_the_viewer_cannot_be_approved(review):
+    path = serve.RESULTS_BASE / "autographen" / f"{CHART}.json"
+    result = read_json(path)
+    result["result"]["pages"].append({"page": 99, "transcription": "neu", "type": "content"})
+    write_json(path, result)
+    review.show(CHART, 5)
+    sync_api.expect(review.page.locator("#approveBtn")).to_be_disabled()
+    assert "build_viewer_data.py" in review.page.locator("#approveBtn").get_attribute("data-tooltip")

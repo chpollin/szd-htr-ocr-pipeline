@@ -12,13 +12,12 @@ from pathlib import Path
 import pytest
 
 import build_viewer_data
-from config import MODEL
 
 
 @pytest.fixture(scope="module")
 def results(repo_root: Path) -> dict[str, dict]:
     found = {}
-    for path in (repo_root / "results").glob(f"*/*_{MODEL}.json"):
+    for path in (repo_root / "results").glob("*/o_szd.*_gemini-3.1-flash-lite-preview.json"):
         data = json.loads(path.read_text(encoding="utf-8"))
         if path.parent.name != "groundtruth" and "collection" in data:
             found[path.stem] = data
@@ -31,8 +30,6 @@ def viewer_dir(request, repo_root: Path, tmp_path: Path, monkeypatch) -> Path:
         return repo_root / "docs"
     monkeypatch.setattr(build_viewer_data, "CATALOG_PATH", tmp_path / "catalog.json")
     monkeypatch.setattr(build_viewer_data, "DATA_DIR", tmp_path / "data")
-    # Parsing the TEI once per object takes minutes and yields no compared field.
-    monkeypatch.setattr(build_viewer_data, "parse_tei_for_object", lambda *_: None)
     build_viewer_data.build()
     return tmp_path
 
@@ -84,3 +81,32 @@ def test_every_object_shows_text_scan_and_status_of_its_result(viewer_dir, resul
         ]
     ]
     assert wrong == []
+
+
+def test_another_model_neither_empties_the_catalogue_nor_hides_human_work(tmp_path, monkeypatch):
+    """HTR_MODEL names the model of the next run, not of the stored texts."""
+    import result_files
+
+    def write(number: int, model: str, page: dict, **more) -> None:
+        data = {"result": {"pages": [{"page": 1, **page}]}, **more}
+        (tmp_path / f"o_szd.{number}_{model}.json").write_text(json.dumps(data), encoding="utf-8")
+
+    old, new = result_files.STORED_MODELS[0], "new-model"
+    human = {"transcription": "b", "edit_history": [{"source": "human"}]}
+    for number, page in ((1, {"transcription": "a"}), (2, {"transcription": "a"}), (3, human)):
+        write(number, old, page)
+    write(2, new, {"transcription": "neu"})
+    write(3, new, {"transcription": "neu"})
+    write(4, "comparison-model", {"transcription": "c"})
+    monkeypatch.setattr(result_files, "MODEL", new)
+    assert [p.name for p in result_files.list_result_files(tmp_path)] == [
+        f"o_szd.1_{old}.json", f"o_szd.2_{new}.json", f"o_szd.3_{old}.json",
+    ]
+
+
+def test_empty_results_do_not_replace_the_catalogue(tmp_path, monkeypatch):
+    monkeypatch.setattr(build_viewer_data, "RESULTS_BASE", tmp_path)
+    monkeypatch.setattr(build_viewer_data, "CATALOG_PATH", tmp_path / "catalog.json")
+    with pytest.raises(SystemExit):
+        build_viewer_data.build()
+    assert not (tmp_path / "catalog.json").exists()

@@ -660,6 +660,13 @@ body.view-stats #help { display: none; }
 }
 
 /* Table */
+.catalog__unsaved {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--sz-review-flagged-bg);
+  font-size: 0.85rem;
+}
+
 .catalog__table-wrap {
   background: var(--sz-white);
   border: 1px solid var(--sz-border);
@@ -860,6 +867,13 @@ body.view-stats #help { display: none; }
   color: var(--sz-review-unrecorded);
   display: inline-block;
   white-space: normal;
+}
+
+/* Something is still to be done: a new approval, or an answer. */
+.badge-review-corrected,
+.badge-consult {
+  background: var(--sz-review-flagged-bg);
+  color: var(--sz-review-flagged);
 }
 
 .badge-review-auto {
@@ -2315,6 +2329,28 @@ body.view-stats #help { display: none; }
   line-height: 1.5;
 }
 
+.viewer__queries {
+  padding: 0.5rem 1rem;
+  border-top: 1px solid var(--sz-border);
+  font-size: 0.85rem;
+}
+
+.viewer__queries-title { font-size: 0.85rem; margin: 0 0 0.25rem; }
+.viewer__queries ul { margin: 0; padding-left: 1.1rem; }
+.viewer__query-answer { color: var(--sz-text-light); }
+
+.query-dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: 1.25rem;
+  border: 1px solid var(--sz-border);
+  border-radius: 4px;
+}
+
+.query-dialog h2 { margin-top: 0; font-size: 1.1rem; }
+.query-dialog textarea { width: 100%; box-sizing: border-box; font: inherit; }
+.query-dialog__buttons { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.75rem; }
+
 .viewer__ctx-row {
   display: flex;
   flex-wrap: wrap;
@@ -2869,104 +2905,6 @@ body.view-stats #help { display: none; }
   .catalog__table .col-lang { display: none; }
 
   .viewer__meta { padding: 0.4rem 0.75rem; font-size: 0.7rem; gap: 0.1rem 0.6rem; }
-}
-
-/* ===== 14. GT Review Mode ===== */
-
-.gt-review-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 0.75rem;
-  overflow-y: auto;
-  height: 100%;
-}
-
-.gt-review-panel__stats {
-  font-size: 0.72rem;
-  margin-left: 0.5rem;
-}
-
-.gt-review-panel__hint {
-  font-size: 0.75rem;
-  color: var(--sz-text-light);
-}
-
-.gt-review-panel__source {
-  display: inline-block;
-  padding: 0.15rem 0.5rem;
-  border-radius: 3px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-.gt-source--consensus { background: var(--sz-success); color: #fff; }
-.gt-source--majority  { background: var(--sz-gold); color: var(--sz-text); }
-.gt-source--pro       { background: var(--sz-burgundy); color: #fff; }
-.gt-source--skipped   { background: var(--sz-text-light); color: #fff; }
-
-.gt-variant {
-  border: 1px solid var(--sz-border);
-  border-radius: 4px;
-  padding: 0.5rem;
-  cursor: pointer;
-  transition: border-color 0.15s;
-}
-.gt-variant:hover { border-color: var(--sz-burgundy); }
-.gt-variant.selected { border-color: var(--sz-burgundy); border-width: 2px; background: rgba(99,26,52,0.04); }
-
-.gt-variant__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.3rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--sz-text-light);
-}
-
-.gt-variant__text {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  max-height: 12rem;
-  overflow-y: auto;
-  color: var(--sz-text);
-}
-
-.gt-approve-btn {
-  display: block;
-  width: 100%;
-  padding: 0.6rem;
-  margin-top: 0.5rem;
-  background: var(--sz-burgundy);
-  color: #fff;
-  border: none;
-  border-radius: 4px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 0.15s;
-}
-.gt-approve-btn:hover { opacity: 0.9; }
-.gt-approve-btn:focus-visible { outline: 2px solid var(--sz-burgundy); outline-offset: 2px; }
-.gt-approve-btn.approved { background: var(--sz-success); }
-
-.badge-gt {
-  display: inline-block;
-  padding: 0.1rem 0.35rem;
-  border-radius: 3px;
-  font-size: 0.68rem;
-  font-weight: 600;
-  background: var(--sz-gold);
-  color: var(--sz-text);
-}
-.badge-gt--verified { background: var(--sz-success); color: #fff; }
-
-.viewer__action-btn.gt-active {
-  background: var(--sz-gold);
-  color: var(--sz-text);
 }
 
 /* ===== 17. Markdown Content ===== */

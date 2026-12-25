@@ -210,7 +210,10 @@
         "notes": "Page 3: 'aufrichtigen' -> 'aufrichtiger' (dative ending), 'auch tief' -> 'nicht tief' (contextual misread). Page 4: 'Ihre' -> 'hier' (letter swap). Several other lines on page 3 remain uncertain (dense Kurrent) but no confident corrections possible.",
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T16:00:00Z"
-      }
+      },
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.1080_gemini-3.1-flash-lite-preview",
@@ -292,7 +295,10 @@
         "notes": "Page 2: 3 corrections. (1) 'bin Sie nicht bös' → 'Sein Sie nicht bös' — Kurrent S misread as b; 'Sein Sie' is standard Austrian formal imperative. (2) 'Bin Sie gegrüßt' → 'Sein Sie gegrüßt' — same error in closing formula. (3) 'brief' → 'Brief' — German noun capitalization. Page 1 address side correct. Page 3 is color_chart, skipped. Duplicate_pages flag is false positive (color chart re-photography).",
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T21:00:00Z"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1081_gemini-3.1-flash-lite-preview",
@@ -510,7 +516,10 @@
         "notes": "Page 1: 'Hud. inr.' -> 'Stud. iur.' (Studiosus iuris, confirmed by Staatsprüfung reference in o_szd.1079). Page 2: 'devin' -> 'darin' (Kurrent r misread as v, a as e). Foreign quoted words ('graciösa', 'fittae') remain uncertain but not corrected.",
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T16:00:00Z"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1083_gemini-3.1-flash-lite-preview",
@@ -826,7 +835,10 @@
         "notes": "Page 1: 'Ewi[g] H[?]' corrected to 'Ewig Dein' — standard epistolary closing, Kurrent 'D' misread as 'H'. Page 2: Removed hallucinated 'An' line (not visible in image) and 'in' before Leipzig.",
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T16:00:00Z"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1089_gemini-3.1-flash-lite-preview",
@@ -908,7 +920,10 @@
         "notes": "Page 2: 2 corrections. (1) 'Nachtcafe' → 'Nachtcafé' — accent on final e. (2) '[...15...]' → '[...]' — normalized to standard illegible marker (no character counts in diplomatic transcription). Uncertain readings nirum[?], kein[?], Drommel[?] retained — verse line is very hard to read, possibly humorous wordplay. Bottom lines (Nachtcafé, Bester Freund...) are written at angles in small hand, partially illegible. Page 1 address side correct. Page 3 color_chart skipped. Lower estimated_accuracy due to remaining [?] markers and [...] section.",
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T21:00:00Z"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1090_gemini-3.1-flash-lite-preview",
@@ -1000,7 +1015,10 @@
         "notes": "Page 1: Removed hallucinated 'An' line, removed incorrect '~~Herrn~~' strikethrough duplicate, added missing 'stud. phil.' line visible in image. Page 2: Major corrections — 'Langentour[?] Kantgewalt[?]' corrected to 'Laufenden[?]' (idiomatic 'auf dem Laufenden zu halten'); removed incorrect strikethrough on 'erschienen'; 'einen Brief zu frankierenden Brief' (doubled 'Brief', garbled) corrected to 'einen ordentlichen[?] frankierten Brief'; 'wie dies geht nur Gutes[?] es dein' corrected to 'wie es dir geht. Nur Gutes[?] wünscht dir dein' (standard closing formula). Several readings remain uncertain due to very hasty Kurrent.",
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T16:00:00Z"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1091_gemini-3.1-flash-lite-preview",
@@ -1062,7 +1080,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1092_gemini-3.1-flash-lite-preview",
@@ -1133,7 +1154,10 @@
         "notes": "Page 1: Printed poem and handwritten dedication correctly transcribed. Page 2: Publisher banner linearization is imperfect (layout reads left-center-right but transcription merges columns) — acceptable for diplomatic transcription. Series number '442' appears in a circled emblem. Page 3 correctly classified as color_chart. duplicate_pages flag is a false positive caused by color-chart re-photography of page 1.",
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T21:00:00Z"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1093_gemini-3.1-flash-lite-preview",
@@ -1224,7 +1248,10 @@
         ],
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T16:00:00Z"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1094_gemini-3.1-flash-lite-preview",
@@ -1306,7 +1333,10 @@
         "notes": "Page 1 (address side): Transcription captures main address elements but postal stamps obscure some text; pre-printed 'Correspondenz-Karte' header not transcribed — acceptable. Page 2: Three corrections made: (1) 'Mac' → 'Max' (addressee is Max Fleischer, Kurrent x misread as c), (2) 'nur' → 'Dir' (Kurrent n/D confusion, 'sende Dir' is grammatically correct), (3) 'Viele' → 'Dein' (closing formula 'Dein Stefan Zweig' is standard). Uncertain readings 'Pariser[?]' and 'Binder[?]' retained — both plausible but not confirmable from image alone. Page 3 correctly classified as color_chart. duplicate_pages flag is a false positive caused by color-chart re-photography of page 2.",
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T21:00:00Z"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1095_gemini-3.1-flash-lite-preview",
@@ -1404,7 +1434,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        7
+      ]
     },
     {
       "id": "o_szd.1096_gemini-3.1-flash-lite-preview",
@@ -1475,7 +1508,10 @@
         "notes": "Transcription of both content pages verified against faksimile images. Page 1 (address side): 'Correspondenz-Karte' header, addressee 'Max Fleischer, Komotau, Böhmen' all correct. Page 2 (text side): Handwritten message correctly transcribed, closing 'Stefan Zweig' matches signature. Page 3 correctly classified as color_chart. The duplicate_pages flag is expected — page 3 repeats page 2 text because it is the same card side photographed with color scale. needs_review flag can be cleared.",
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T16:00:00Z"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1097_gemini-3.1-flash-lite-preview",
@@ -1556,7 +1592,10 @@
         ],
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T16:00:00Z"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1099_gemini-3.1-flash-lite-preview",
@@ -1654,7 +1693,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        7
+      ]
     },
     {
       "id": "o_szd.1100_gemini-3.1-flash-lite-preview",
@@ -1736,7 +1778,10 @@
         "notes": "Page 1 (address side): Correctly transcribed — 'Postkarte', addressee 'Max Fleischer', 'Komotau in Böhmen', 'Villa Fleischer' all match image. Page 2 (text side): Two errors corrected in closing formula. (1) 'Ihr St.' was incorrectly placed at end of line 5 — 'Ihr' belongs on the final line as part of the closing formula. (2) 'Besten' corrected to 'Liebsten' based on letter shape (initial ascender loop consistent with Kurrent 'L', not 'B'). Corrected closing: 'Liebsten Gruß Ihr St. Zweig' (standard early-20th-c. closing formula). Page 3 correctly classified as color_chart.",
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T16:00:00Z"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1101_gemini-3.1-flash-lite-preview",
@@ -1807,7 +1852,10 @@
         "notes": "Page 1 (address side): Transcription matches visible printed form and handwritten address. Page 2 (text side): Extremely dense, rapid Kurrent handwriting by Stefan Zweig. Many proper nouns and specific terms (Cassill, Seebacher, Zander, Oblomow) could not be confidently verified at this resolution. The overall structure and recognizable words (Lieber Maximilian, Verlaine, Correcturboegen, Prager Tagblatt, Stefan) are correct. Estimated accuracy 75% due to very difficult handwriting — human review recommended for proper nouns. Page 3: Correctly classified as color_chart.",
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T21:00:00Z"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1102_gemini-3.1-flash-lite-preview",
@@ -1891,7 +1939,10 @@
         "notes": "Page 1 (picture side): Fixed 'Mein Adresse' to 'Meine Adresse'. Printed text and handwritten greeting verified against image. Page 2 (address side): Printed French header, handwritten address to Max Fleischer in Komotau verified. Page 3: Correctly classified as color_chart.",
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T21:00:00Z"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1103_gemini-3.1-flash-lite-preview",
@@ -1953,7 +2004,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1104_gemini-3.1-flash-lite-preview",
@@ -2126,7 +2180,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1106_gemini-3.1-flash-lite-preview",
@@ -2208,7 +2265,10 @@
         "notes": "Page 1: Fixed 'Komotan' -> 'Komotau' (real place name, Chomutov in Bohemia). Page 3 reclassified as color_chart. Page 2 handwriting is dense 1902 Kurrent — many readings are uncertain but left unchanged due to low confidence in alternatives. The transcription has several suspicious readings ('Camillo verlebter Brief', 'unterhaltslos', 'Helen' as signature) that may contain Kurrent misreadings but cannot be confidently corrected from the scan resolution.",
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T19:30:00Z"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1107_gemini-3.1-flash-lite-preview",
@@ -2270,7 +2330,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1108_gemini-3.1-flash-lite-preview",
@@ -2368,7 +2431,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        7
+      ]
     },
     {
       "id": "o_szd.1110_gemini-3.1-flash-lite-preview",
@@ -2520,7 +2586,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.1112_gemini-3.1-flash-lite-preview",
@@ -2582,7 +2651,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1113_gemini-3.1-flash-lite-preview",
@@ -2644,7 +2716,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1114_gemini-3.1-flash-lite-preview",
@@ -2706,7 +2781,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1115_gemini-3.1-flash-lite-preview",
@@ -2768,7 +2846,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1116_gemini-3.1-flash-lite-preview",
@@ -2830,7 +2911,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1117_gemini-3.1-flash-lite-preview",
@@ -3159,7 +3243,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1121_gemini-3.1-flash-lite-preview",
@@ -3221,7 +3308,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1122_gemini-3.1-flash-lite-preview",
@@ -3283,7 +3373,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1123_gemini-3.1-flash-lite-preview",
@@ -3460,7 +3553,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1125_gemini-3.1-flash-lite-preview",
@@ -3540,7 +3636,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.1126_gemini-3.1-flash-lite-preview",
@@ -3602,7 +3701,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1127_gemini-3.1-flash-lite-preview",
@@ -3788,7 +3890,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.1129_gemini-3.1-flash-lite-preview",
@@ -3850,7 +3955,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1130_gemini-3.1-flash-lite-preview",
@@ -3948,7 +4056,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        7
+      ]
     },
     {
       "id": "o_szd.1131_gemini-3.1-flash-lite-preview",
@@ -6448,7 +6559,10 @@
         "reviewed_by": "Christopher Pollin",
         "reviewed_at": "2026-04-02T15:02:45.811244+00:00",
         "reviewer_recorded": false
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1170_gemini-3.1-flash-lite-preview",
@@ -6510,7 +6624,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1171_gemini-3.1-flash-lite-preview",
@@ -6592,7 +6709,10 @@
         "notes": "Page 1 (address side) correct. Page 2: removed non-standard [c] marker in 'ma[c]he' — letter is clearly legible, corrected to 'mache'. Page 3 skipped (color_chart). duplicate_pages flag is a known false-positive (color chart copy of page 2).",
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T21:30:00Z"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1172_gemini-3.1-flash-lite-preview",
@@ -6746,7 +6866,10 @@
         "notes": "Page 1: (1) marked 'mit der gleichen Post' as insertion {..} — written above the line; (2) added missing word 'es' in 'wie rührend es im'; (3) normalized hyphens to en-dashes where appropriate. Page 2: (1) corrected house number '219' to '29'; (2) normalized hyphens to en-dashes. Page 3 skipped (color_chart). duplicate_pages flag is a known false-positive (color chart copy of page 2).",
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T21:30:00Z"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1174_gemini-3.1-flash-lite-preview",
@@ -6814,7 +6937,10 @@
         "reviewed_by": "Christopher Pollin",
         "reviewed_at": "2026-04-02T15:03:42.995364+00:00",
         "reviewer_recorded": false
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1175_gemini-3.1-flash-lite-preview",
@@ -7135,7 +7261,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1180_gemini-3.1-flash-lite-preview",
@@ -10313,7 +10442,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.1231_gemini-3.1-flash-lite-preview",
@@ -10384,7 +10516,10 @@
         "notes": "Typewritten letter on Zweig letterhead. All text verified against faksimile: header, body, and handwritten signature 'Stefan' all match. Double 'mit' in line 9 is present in the original typescript. Page 2 is blank (verso with faint archive number), page 3 is color chart duplicate — both skipped per protocol.",
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T12:00:00Z"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1232_gemini-3.1-flash-lite-preview",
@@ -10446,7 +10581,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1233_gemini-3.1-flash-lite-preview",
@@ -10508,7 +10646,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1234_gemini-3.1-flash-lite-preview",
@@ -10570,7 +10711,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1235_gemini-3.1-flash-lite-preview",
@@ -10650,7 +10794,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.1236_gemini-3.1-flash-lite-preview",
@@ -10712,7 +10859,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1237_gemini-3.1-flash-lite-preview",
@@ -10792,7 +10942,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.1238_gemini-3.1-flash-lite-preview",
@@ -11081,7 +11234,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        7
+      ]
     },
     {
       "id": "o_szd.1241_gemini-3.1-flash-lite-preview",
@@ -11143,7 +11299,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1242_gemini-3.1-flash-lite-preview",
@@ -11311,7 +11470,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        7
+      ]
     },
     {
       "id": "o_szd.1244_gemini-3.1-flash-lite-preview",
@@ -11479,7 +11641,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        7
+      ]
     },
     {
       "id": "o_szd.1246_gemini-3.1-flash-lite-preview",
@@ -11577,7 +11742,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        7
+      ]
     },
     {
       "id": "o_szd.1247_gemini-3.1-flash-lite-preview",
@@ -11675,7 +11843,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        7
+      ]
     },
     {
       "id": "o_szd.1248_gemini-3.1-flash-lite-preview",
@@ -11755,7 +11926,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.1249_gemini-3.1-flash-lite-preview",
@@ -11817,7 +11991,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1250_gemini-3.1-flash-lite-preview",
@@ -11949,7 +12126,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1252_gemini-3.1-flash-lite-preview",
@@ -12029,7 +12209,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.1253_gemini-3.1-flash-lite-preview",
@@ -12109,7 +12292,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.1254_gemini-3.1-flash-lite-preview",
@@ -12171,7 +12357,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1255_gemini-3.1-flash-lite-preview",
@@ -12233,7 +12422,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1256_gemini-3.1-flash-lite-preview",
@@ -12303,7 +12495,10 @@
         "edited_pages": [],
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T13:13:01.990976+00:00"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1257_gemini-3.1-flash-lite-preview",
@@ -12435,7 +12630,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1259_gemini-3.1-flash-lite-preview",
@@ -12497,7 +12695,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        1
+      ]
     },
     {
       "id": "o_szd.1260_gemini-3.1-flash-lite-preview",
@@ -12737,7 +12938,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.1263_gemini-3.1-flash-lite-preview",
@@ -12883,7 +13087,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1265_gemini-3.1-flash-lite-preview",
@@ -13077,7 +13284,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1268_gemini-3.1-flash-lite-preview",
@@ -13202,7 +13412,10 @@
         ],
         "reviewed_by": "Julia Hintersteiner",
         "reviewed_at": "2026-08-07T11:46:00.434401+00:00"
-      }
+      },
+      "hiddenTextPages": [
+        7
+      ]
     },
     {
       "id": "o_szd.1269_gemini-3.1-flash-lite-preview",
@@ -13307,7 +13520,10 @@
         "edited_pages": [],
         "reviewed_by": "Julia Hintersteiner",
         "reviewed_at": "2026-08-07T11:48:11.280225+00:00"
-      }
+      },
+      "hiddenTextPages": [
+        7
+      ]
     },
     {
       "id": "o_szd.1270_gemini-3.1-flash-lite-preview",
@@ -14447,7 +14663,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1298_gemini-3.1-flash-lite-preview",
@@ -14509,7 +14728,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1299_gemini-3.1-flash-lite-preview",
@@ -14589,7 +14811,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.1300_gemini-3.1-flash-lite-preview",
@@ -14651,7 +14876,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1301_gemini-3.1-flash-lite-preview",
@@ -14735,7 +14963,10 @@
         ]
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.1302_gemini-3.1-flash-lite-preview",
@@ -14797,7 +15028,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1303_gemini-3.1-flash-lite-preview",
@@ -14859,7 +15093,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1305_gemini-3.1-flash-lite-preview",
@@ -15019,7 +15256,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.1308_gemini-3.1-flash-lite-preview",
@@ -15712,7 +15952,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1355_gemini-3.1-flash-lite-preview",
@@ -15774,7 +16017,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1356_gemini-3.1-flash-lite-preview",
@@ -15898,7 +16144,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1361_gemini-3.1-flash-lite-preview",
@@ -16022,7 +16271,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1363_gemini-3.1-flash-lite-preview",
@@ -16076,7 +16328,11 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        1,
+        3
+      ]
     },
     {
       "id": "o_szd.1364_gemini-3.1-flash-lite-preview",
@@ -16138,7 +16394,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1366_gemini-3.1-flash-lite-preview",
@@ -16337,7 +16596,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        1
+      ]
     },
     {
       "id": "o_szd.1369_gemini-3.1-flash-lite-preview",
@@ -16399,7 +16661,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1371_gemini-3.1-flash-lite-preview",
@@ -16461,7 +16726,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1372_gemini-3.1-flash-lite-preview",
@@ -16523,7 +16791,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1373_gemini-3.1-flash-lite-preview",
@@ -16585,7 +16856,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1374_gemini-3.1-flash-lite-preview",
@@ -16717,7 +16991,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1382_gemini-3.1-flash-lite-preview",
@@ -16799,7 +17076,10 @@
         "notes": "Handwritten letter by Stefan Zweig in violet ink. One correction: 'erwarmt' -> 'erwärmt' (missing umlaut, inconsistent with other umlauts in text like 'wünsche', 'möge'). Closing formula 'Tausend Dank Eures auf völlig ergebenen' is unusual (standard would be 'aufrichtig ergebenen') but kept as-is — not confident enough to change v->r in Zweig's handwriting. Double 'uns' in lines 8-9 confirmed present in original. Page 2 blank, page 3 color chart — both skipped.",
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T12:00:00Z"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1383_gemini-3.1-flash-lite-preview",
@@ -16944,7 +17224,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1385_gemini-3.1-flash-lite-preview",
@@ -17006,7 +17289,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1386_gemini-3.1-flash-lite-preview",
@@ -17068,7 +17354,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1387_gemini-3.1-flash-lite-preview",
@@ -17130,7 +17419,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1388_gemini-3.1-flash-lite-preview",
@@ -17192,7 +17484,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1389_gemini-3.1-flash-lite-preview",
@@ -17329,7 +17624,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1391_gemini-3.1-flash-lite-preview",
@@ -17391,7 +17689,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1392_gemini-3.1-flash-lite-preview",
@@ -17453,7 +17754,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1393_gemini-3.1-flash-lite-preview",
@@ -17515,7 +17819,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1394_gemini-3.1-flash-lite-preview",
@@ -17581,7 +17888,10 @@
         ]
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1395_gemini-3.1-flash-lite-preview",
@@ -17643,7 +17953,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1396_gemini-3.1-flash-lite-preview",
@@ -17705,7 +18018,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1399_gemini-3.1-flash-lite-preview",
@@ -17767,7 +18083,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1400_gemini-3.1-flash-lite-preview",
@@ -17829,7 +18148,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1401_gemini-3.1-flash-lite-preview",
@@ -18243,7 +18565,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1409_gemini-3.1-flash-lite-preview",
@@ -18367,7 +18692,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1411_gemini-3.1-flash-lite-preview",
@@ -18620,7 +18948,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        9
+      ]
     },
     {
       "id": "o_szd.1414_gemini-3.1-flash-lite-preview",
@@ -18915,7 +19246,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.1420_gemini-3.1-flash-lite-preview",
@@ -18995,7 +19329,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.1422_gemini-3.1-flash-lite-preview",
@@ -19057,7 +19394,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1423_gemini-3.1-flash-lite-preview",
@@ -19128,7 +19468,10 @@
         "notes": "Typewritten letter with handwritten correction (Fork→York) and signature. All text accurately transcribed. Page 2 blank (faint pencil mark 'ZWEIG' correctly noted). Page 3 confirmed color chart. Duplicate_pages flag is expected (color chart re-photograph).",
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T20:00:00Z"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1427_gemini-3.1-flash-lite-preview",
@@ -19190,7 +19533,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1428_gemini-3.1-flash-lite-preview",
@@ -19252,7 +19598,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1429_gemini-3.1-flash-lite-preview",
@@ -19456,7 +19805,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1432_gemini-3.1-flash-lite-preview",
@@ -19603,7 +19955,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1434_gemini-3.1-flash-lite-preview",
@@ -19665,7 +20020,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1435_gemini-3.1-flash-lite-preview",
@@ -20085,7 +20443,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        25
+      ]
     },
     {
       "id": "o_szd.1438_gemini-3.1-flash-lite-preview",
@@ -20384,7 +20745,10 @@
         "notes": "Typewritten letter with handwritten annotations. Page 1: corrected 'geschenmdass' → 'geschehn,dass' (misread 'h' as 'm', missing comma). Handwritten marginal note '{Menschen von res}' is difficult but left as-is (not confident enough to correct). Top archival annotations (undatiert, Brasilien, (Rio?) 1941) correctly captured. Page 2 blank (reverse shows bleed-through). Page 3 confirmed color chart.",
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T20:00:00Z"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1442_gemini-3.1-flash-lite-preview",
@@ -20507,7 +20871,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        1
+      ]
     },
     {
       "id": "o_szd.1454_gemini-3.1-flash-lite-preview",
@@ -20632,7 +20999,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        9
+      ]
     },
     {
       "id": "o_szd.1455_gemini-3.1-flash-lite-preview",
@@ -20694,7 +21064,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1457_gemini-3.1-flash-lite-preview",
@@ -20907,7 +21280,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.1460_gemini-3.1-flash-lite-preview",
@@ -21374,7 +21750,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1471_gemini-3.1-flash-lite-preview",
@@ -21436,7 +21815,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1472_gemini-3.1-flash-lite-preview",
@@ -21490,7 +21872,11 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        1,
+        3
+      ]
     },
     {
       "id": "o_szd.1473_gemini-3.1-flash-lite-preview",
@@ -21613,7 +21999,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        7
+      ]
     },
     {
       "id": "o_szd.1474_gemini-3.1-flash-lite-preview",
@@ -21724,7 +22113,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        7
+      ]
     },
     {
       "id": "o_szd.1475_gemini-3.1-flash-lite-preview",
@@ -21794,7 +22186,10 @@
         "edited_pages": [],
         "reviewed_by": "Claude Code Agent",
         "reviewed_at": "2026-04-02T13:13:01.990976+00:00"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1476_gemini-3.1-flash-lite-preview",
@@ -22324,7 +22719,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.1484_gemini-3.1-flash-lite-preview",
@@ -22459,7 +22857,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1486_gemini-3.1-flash-lite-preview",
@@ -22521,7 +22922,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1487_gemini-3.1-flash-lite-preview",
@@ -22583,7 +22987,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1489_gemini-3.1-flash-lite-preview",
@@ -22707,7 +23114,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1492_gemini-3.1-flash-lite-preview",
@@ -23103,7 +23513,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1509_gemini-3.1-flash-lite-preview",
@@ -23361,7 +23774,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.1514_gemini-3.1-flash-lite-preview",
@@ -23751,7 +24167,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1522_gemini-3.1-flash-lite-preview",
@@ -24069,7 +24488,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1528_gemini-3.1-flash-lite-preview",
@@ -24973,7 +25395,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1545_gemini-3.1-flash-lite-preview",
@@ -25160,7 +25585,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1550_gemini-3.1-flash-lite-preview",
@@ -25478,7 +25906,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1557_gemini-3.1-flash-lite-preview",
@@ -25540,7 +25971,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1558_gemini-3.1-flash-lite-preview",
@@ -25788,7 +26222,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1563_gemini-3.1-flash-lite-preview",
@@ -26037,7 +26474,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1570_gemini-3.1-flash-lite-preview",
@@ -26099,7 +26539,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1571_gemini-3.1-flash-lite-preview",
@@ -26233,7 +26676,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        11
+      ]
     },
     {
       "id": "o_szd.1573_gemini-3.1-flash-lite-preview",
@@ -26295,7 +26741,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1579_gemini-3.1-flash-lite-preview",
@@ -26449,7 +26898,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1581_gemini-3.1-flash-lite-preview",
@@ -26511,7 +26963,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1584_gemini-3.1-flash-lite-preview",
@@ -26758,7 +27213,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1588_gemini-3.1-flash-lite-preview",
@@ -26882,7 +27340,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1590_gemini-3.1-flash-lite-preview",
@@ -27146,7 +27607,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1594_gemini-3.1-flash-lite-preview",
@@ -27474,7 +27938,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.1599_gemini-3.1-flash-lite-preview",
@@ -27536,7 +28003,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1600_gemini-3.1-flash-lite-preview",
@@ -27846,7 +28316,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1605_gemini-3.1-flash-lite-preview",
@@ -29266,7 +29739,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.1628_gemini-3.1-flash-lite-preview",
@@ -30878,7 +31354,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1655_gemini-3.1-flash-lite-preview",
@@ -31002,7 +31481,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1657_gemini-3.1-flash-lite-preview",
@@ -31378,7 +31860,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1663_gemini-3.1-flash-lite-preview",
@@ -31519,7 +32004,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1665_gemini-3.1-flash-lite-preview",
@@ -31908,7 +32396,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1671_gemini-3.1-flash-lite-preview",
@@ -31970,7 +32461,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1672_gemini-3.1-flash-lite-preview",
@@ -32602,7 +33096,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1681_gemini-3.1-flash-lite-preview",
@@ -33257,7 +33754,10 @@
         ],
         "reviewed_by": "Julia Hintersteiner",
         "reviewed_at": "2026-08-07T13:58:31.615124+00:00"
-      }
+      },
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1692_gemini-3.1-flash-lite-preview",
@@ -36068,7 +36568,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1739_gemini-3.1-flash-lite-preview",
@@ -36229,7 +36732,11 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5,
+        8
+      ]
     },
     {
       "id": "o_szd.1741_gemini-3.1-flash-lite-preview",
@@ -41328,7 +41835,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1824_gemini-3.1-flash-lite-preview",
@@ -41611,7 +42121,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1829_gemini-3.1-flash-lite-preview",
@@ -42180,7 +42693,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.1875_gemini-3.1-flash-lite-preview",
@@ -43392,7 +43908,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.394_gemini-3.1-flash-lite-preview",
@@ -43860,7 +44379,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.401_gemini-3.1-flash-lite-preview",
@@ -44208,7 +44730,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.406_gemini-3.1-flash-lite-preview",
@@ -44606,7 +45131,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.412_gemini-3.1-flash-lite-preview",
@@ -44730,7 +45258,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.414_gemini-3.1-flash-lite-preview",
@@ -45979,7 +46510,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.433_gemini-3.1-flash-lite-preview",
@@ -46107,7 +46641,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.435_gemini-3.1-flash-lite-preview",
@@ -46901,7 +47438,10 @@
         ]
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.447_gemini-3.1-flash-lite-preview",
@@ -46963,7 +47503,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.448_gemini-3.1-flash-lite-preview",
@@ -47213,7 +47756,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.452_gemini-3.1-flash-lite-preview",
@@ -47405,7 +47951,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.455_gemini-3.1-flash-lite-preview",
@@ -47467,7 +48016,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.456_gemini-3.1-flash-lite-preview",
@@ -47661,7 +48213,10 @@
         ]
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.459_gemini-3.1-flash-lite-preview",
@@ -47909,7 +48464,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.463_gemini-3.1-flash-lite-preview",
@@ -47975,7 +48533,10 @@
         ]
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.464_gemini-3.1-flash-lite-preview",
@@ -49491,7 +50052,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.488_gemini-3.1-flash-lite-preview",
@@ -49617,7 +50181,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.490_gemini-3.1-flash-lite-preview",
@@ -50623,7 +51190,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.508_gemini-3.1-flash-lite-preview",
@@ -50889,7 +51459,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.512_gemini-3.1-flash-lite-preview",
@@ -50951,7 +51524,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.513_gemini-3.1-flash-lite-preview",
@@ -51139,7 +51715,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.516_gemini-3.1-flash-lite-preview",
@@ -51201,7 +51780,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.517_gemini-3.1-flash-lite-preview",
@@ -51267,7 +51849,10 @@
         ]
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.518_gemini-3.1-flash-lite-preview",
@@ -51515,7 +52100,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.523_gemini-3.1-flash-lite-preview",
@@ -51901,7 +52489,10 @@
         ]
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.529_gemini-3.1-flash-lite-preview",
@@ -52038,7 +52629,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.531_gemini-3.1-flash-lite-preview",
@@ -52226,7 +52820,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.534_gemini-3.1-flash-lite-preview",
@@ -52726,7 +53323,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.542_gemini-3.1-flash-lite-preview",
@@ -52912,7 +53512,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.545_gemini-3.1-flash-lite-preview",
@@ -53166,7 +53769,10 @@
         ]
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.549_gemini-3.1-flash-lite-preview",
@@ -53685,7 +54291,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.557_gemini-3.1-flash-lite-preview",
@@ -55635,7 +56244,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.597_gemini-3.1-flash-lite-preview",
@@ -55776,7 +56388,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.600_gemini-3.1-flash-lite-preview",
@@ -56696,7 +57311,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.620_gemini-3.1-flash-lite-preview",
@@ -58249,7 +58867,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.643_gemini-3.1-flash-lite-preview",
@@ -58663,7 +59284,10 @@
         ]
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.652_gemini-3.1-flash-lite-preview",
@@ -59292,7 +59916,10 @@
         ]
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.667_gemini-3.1-flash-lite-preview",
@@ -76025,7 +76652,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.950_gemini-3.1-flash-lite-preview",
@@ -76087,7 +76717,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.951_gemini-3.1-flash-lite-preview",
@@ -76149,7 +76782,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.952_gemini-3.1-flash-lite-preview",
@@ -76277,7 +76913,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.954_gemini-3.1-flash-lite-preview",
@@ -76339,7 +76978,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.955_gemini-3.1-flash-lite-preview",
@@ -76495,7 +77137,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.957_gemini-3.1-flash-lite-preview",
@@ -76557,7 +77202,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.958_gemini-3.1-flash-lite-preview",
@@ -76681,7 +77329,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.960_gemini-3.1-flash-lite-preview",
@@ -76761,7 +77412,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.961_gemini-3.1-flash-lite-preview",
@@ -76885,7 +77539,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.963_gemini-3.1-flash-lite-preview",
@@ -76979,7 +77636,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        6
+      ]
     },
     {
       "id": "o_szd.964_gemini-3.1-flash-lite-preview",
@@ -77041,7 +77701,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.965_gemini-3.1-flash-lite-preview",
@@ -77103,7 +77766,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.966_gemini-3.1-flash-lite-preview",
@@ -77165,7 +77831,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.967_gemini-3.1-flash-lite-preview",
@@ -77245,7 +77914,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     },
     {
       "id": "o_szd.968_gemini-3.1-flash-lite-preview",
@@ -77369,7 +78041,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.970_gemini-3.1-flash-lite-preview",
@@ -77493,7 +78168,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.972_gemini-3.1-flash-lite-preview",
@@ -77555,7 +78233,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.973_gemini-3.1-flash-lite-preview",
@@ -77617,7 +78298,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.974_gemini-3.1-flash-lite-preview",
@@ -77679,7 +78363,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.975_gemini-3.1-flash-lite-preview",
@@ -77803,7 +78490,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.977_gemini-3.1-flash-lite-preview",
@@ -77865,7 +78555,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.978_gemini-3.1-flash-lite-preview",
@@ -77989,7 +78682,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.980_gemini-3.1-flash-lite-preview",
@@ -78113,7 +78809,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.982_gemini-3.1-flash-lite-preview",
@@ -78175,7 +78874,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.983_gemini-3.1-flash-lite-preview",
@@ -78237,7 +78939,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.984_gemini-3.1-flash-lite-preview",
@@ -78299,7 +79004,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.985_gemini-3.1-flash-lite-preview",
@@ -78361,7 +79069,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.986_gemini-3.1-flash-lite-preview",
@@ -78423,7 +79134,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.987_gemini-3.1-flash-lite-preview",
@@ -78547,7 +79261,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.989_gemini-3.1-flash-lite-preview",
@@ -78609,7 +79326,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.99001_gemini-3.1-flash-lite-preview",
@@ -78937,7 +79657,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.990_gemini-3.1-flash-lite-preview",
@@ -78999,7 +79722,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.991_gemini-3.1-flash-lite-preview",
@@ -79061,7 +79787,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.992_gemini-3.1-flash-lite-preview",
@@ -79123,7 +79852,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.993_gemini-3.1-flash-lite-preview",
@@ -79185,7 +79917,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.994_gemini-3.1-flash-lite-preview",
@@ -79247,7 +79982,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.995_gemini-3.1-flash-lite-preview",
@@ -79341,7 +80079,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        6
+      ]
     },
     {
       "id": "o_szd.996_gemini-3.1-flash-lite-preview",
@@ -79421,7 +80162,10 @@
         "needs_review_reasons": []
       },
       "consensus": null,
-      "review": null
+      "review": null,
+      "hiddenTextPages": [
+        5
+      ]
     }
   ]
 }
