@@ -2261,6 +2261,7 @@ function showStoredState(objectId) {
   renderPageText(obj);
   renderViewerContext(obj);
   updateEditButtons();
+  if (state.diffMode) renderDiffView(); // opened while the text was still being stored
 }
 
 function updateEditButtons() {

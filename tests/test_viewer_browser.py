@@ -1284,6 +1284,7 @@ def test_swiping_a_zoomed_scan_does_not_turn_the_page(site, page):
 
 def test_corrections_are_shown_without_a_second_model(site, page):
     page.goto(site + f"#view/o_szd.2305{SUFFIX}/1")
+    sync_api.expect(page.locator("#pageInfo")).to_contain_text("1 /")  # loaded
     page.click("#diffBtn")
     machine, current = page.evaluate(
         """() => {
@@ -1457,6 +1458,8 @@ def test_typed_text_is_stored_on_every_way_out(review, way):
     assert response.value.ok
     assert review.load(UNRECORDED)["result"]["pages"][0]["transcription"] == "getippt"
     sync_api.expect(page.locator("#transcriptionEdit")).to_have_count(0)
+    if way == "#diffBtn":
+        sync_api.expect(page.locator("#diffContent")).to_contain_text("getippt")
 
 
 def test_badges_name_status_and_priority(site, page):
