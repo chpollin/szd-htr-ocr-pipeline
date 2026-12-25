@@ -9,7 +9,9 @@ ROOT = Path(__file__).resolve().parents[2]
 HOME = ROOT.parent
 OUT = HOME / "szd-tei-review-20261212"
 BASE = HOME / "edition-corpus-2026-12-12/szd-2"
-CAT = HOME / "SZD-split"
+# The catalogue as the review of 2026-12-12 read it, beside the current SZD checkout:
+# git -C <SZD checkout> worktree add --detach <this path> 21da2ddb
+CAT = HOME / "SZD-21da2ddb"
 EDITOR = HOME / "szd-teiCrafter"
 RNG = EDITOR / "docs/core/schemas/tei-p5-4.11.0/tei_all.rng"
 SCANS = HOME.parent / "PROJECTS/szd-backup/data"
