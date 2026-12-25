@@ -20,8 +20,8 @@ const FILTER_DEFS = [
     chipLabel: v => collectionLabel(v),
     predicate: (o, v) => o.collection === v,
     dependsOn: [],
-    options: source => [...new Set(source.map(o => o.collection))].sort()
-      .map(c => ({ value: c, label: collectionLabel(c) })),
+    options: source => [...countBy(source, o => o.collection)].sort()
+      .map(([c, n]) => ({ value: c, label: `${collectionLabel(c)} (${n.toLocaleString('de')})` })),
     visible: () => true,
   },
   {
@@ -59,8 +59,8 @@ const FILTER_DEFS = [
     chipLabel: v => v,
     predicate: (o, v) => (o.classification || o.groupLabel) === v,
     dependsOn: ['collection'],
-    options: source => [...new Set(source.map(o => o.classification || o.groupLabel).filter(Boolean))]
-      .sort().map(g => ({ value: g, label: g })),
+    options: source => [...countBy(source, o => o.classification || o.groupLabel)].sort()
+      .map(([g, n]) => ({ value: g, label: `${g} (${n.toLocaleString('de')})` })),
     visible: () => true,
   },
   /* Set by the links of the statistics page, whose rows are prompt groups. The
@@ -1108,6 +1108,10 @@ function route() {
   hideTooltip();
   if (document.body.classList.contains('view-catalog')) state.catalogScroll = window.scrollY;
   const r = parseHash();
+  for (const link of document.querySelectorAll('.site-header__catalog-nav a')) {
+    if (link.dataset.view === r.view) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
   if (r.view !== 'catalog' && !(r.view === 'viewer' && resolveObject(r.objectId)?.id === state.currentObjectId)) {
     window.scrollTo(0, 0);
   }
@@ -1315,41 +1319,15 @@ function reasonChips(obj) {
   return `<span class="reason-chips">${chips}</span>`;
 }
 
-/* ===== Stats Dashboard ===== */
+/* ===== Checking status above the catalogue ===== */
 
 function renderStats() {
   const el = document.getElementById('catalogStats');
-  if (state.catalog.length === 0) return;
-  const wasOpen = !!document.querySelector('#statsDetails.open');
+  if (state.catalog.length === 0 || !state.hasReviewData) return;
 
   const total = state.catalog.length;
-  const perCol = countBy(state.catalog, o => o.collection);
-  const perGroup = countBy(state.catalog, o => o.classification || o.groupLabel || '?');
-  const perConfidence = countBy(state.catalog, o => o.confidence);
-  const perConsensus = countBy(state.catalog, o => o.consensusCategory);
-  const sum = key => state.catalog.reduce((n, o) => n + (Number(o[key]) || 0), 0);
-  const totalChars = state.catalog.reduce((n, o) => n + (o.verification?.totalChars || 0), 0);
   const count = value => state.catalog.filter(o => reviewStatusPredicate(o, value)).length;
   const num = n => n.toLocaleString('de');
-  const item = (n, label) => `<span class="catalog__stats-bar-item"><strong>${num(n)}</strong> ${escapeHtml(label)}</span>`;
-
-  const colChips = state.collections.map(c =>
-    `<span class="catalog__stats-chip"><strong>${num(perCol.get(c) || 0)}</strong> ${escapeHtml(collectionLabel(c))}</span>`
-  ).join('');
-  const groupItems = [...perGroup].sort((a, b) => b[1] - a[1]).map(([g, n]) => item(n, g)).join('');
-  const confItems = [['high', 'clean'], ['medium', 'some'], ['low', 'many']]
-    .filter(([c]) => perConfidence.has(c))
-    .map(([c, cls]) => `<span class="catalog__stats-bar-item"><span class="badge badge-markers-${cls}">${num(perConfidence.get(c))}</span> ${CONFIDENCE_LABELS[c]}</span>`)
-    .join('');
-
-  const pages = sum('pageCount');
-  const blank = sum('blankPages');
-  const pageItems = item(pages, 'Seiten') + item(sum('contentPages'), 'mit Text')
-    + item(blank, 'leer oder ohne Antwort des Modells') + item(totalChars, 'Zeichen');
-
-  const compared = [...perConsensus.values()].reduce((a, b) => a + b, 0);
-  const consItems = [...perConsensus].map(([cat, n]) => item(n, CONSENSUS_LABELS[cat] || cat)).join('');
-
   const priority = count('priority');
   const segments = [
     { value: 'unchecked', label: 'Ungeprüft', cls: 'curation-seg--unreviewed', tip: `Nur Selbsteinschätzung des Modells. ${priority} davon sind nach den Qualitätssignalen zuerst zu sichten` },
@@ -1358,52 +1336,32 @@ function renderStats() {
     { value: 'human_verified', label: 'Mensch-geprüft', cls: 'curation-seg--approved', tip: 'Von einem Menschen am Faksimile gegengelesen und bei Bedarf korrigiert' },
   ].map(s => ({ ...s, count: count(s.value) })).filter(s => s.count > 0);
   const share = s => `${(s.count / total * 100).toLocaleString('de', { maximumFractionDigits: 1 })} %`;
-  const curationBlock = state.hasReviewData ? `
-    <div class="catalog__stats-curation">
-      <h2 class="catalog__stats-section-label">Prüfstand</h2>
-      <div class="curation-bar" aria-hidden="true">${segments.map(s =>
-        `<span class="curation-seg ${s.cls}" style="flex:${s.count}" data-tooltip="${escapeHtml(`${s.label}: ${num(s.count)} (${share(s)})`)}"></span>`).join('')}</div>
-      <div class="curation-legend">${segments.map(s => `<a class="curation-legend-item" href="#catalog?review_status=${s.value}" data-tooltip="${escapeHtml(s.tip)}">
-          <span class="curation-legend-swatch ${s.cls}"></span>
-          <strong>${num(s.count)}</strong>
-          <span class="curation-legend-label">${escapeHtml(s.label)}</span>
-          <span class="curation-legend-pct">${share(s)}</span>
-        </a>`).join('')}</div>
-    </div>` : '';
-
-  el.innerHTML = `${curationBlock}
-    <div class="catalog__stats-summary">
-      <span class="catalog__stats-total">${num(total)} Objekte</span>
-      <div class="catalog__stats-chips">${colChips}</div>
-      <button type="button" class="catalog__stats-toggle" id="statsToggle" aria-expanded="false" aria-controls="statsDetails"></button>
-    </div>
-    <div class="catalog__stats-details" id="statsDetails">
-      <div class="catalog__stats-section">
-        <div class="catalog__stats-section-label">Seiten und Umfang</div>
-        <div class="catalog__stats-bar">${pageItems}</div>
-      </div>
-      <div class="catalog__stats-section">
-        <div class="catalog__stats-section-label">Nach Typ</div>
-        <div class="catalog__stats-bar">${groupItems}</div>
-      </div>
-      <div class="catalog__stats-section">
-        <div class="catalog__stats-section-label">Selbsteinschätzung des Modells</div>
-        <div class="catalog__stats-bar">${confItems}</div>
-      </div>
-      ${compared ? `<div class="catalog__stats-section">
-        <div class="catalog__stats-section-label" tabindex="0" data-tooltip="Ein zweites Modell hat dieselben Scans unabhängig transkribiert. Verglichen wird, wie weit die beiden Texte übereinstimmen, bei vielen Objekten nur auf den ersten Seiten. Das ist keine Prüfung am Faksimile">Modellkonsensus <span class="info-mark" aria-hidden="true">ⓘ</span></div>
-        <div class="catalog__stats-bar">${item(compared, `von ${num(total)} Objekten mit einem zweiten Modell verglichen`)}${consItems}</div>
-      </div>` : ''}
-    </div>`;
-  toggleStatsDetails(wasOpen);
+  el.innerHTML = `
+    <h2 class="sr-only">Prüfstand</h2>
+    <div class="curation-bar" aria-hidden="true">${segments.map(s =>
+      `<span class="curation-seg ${s.cls}" style="flex:${s.count}" data-tooltip="${escapeHtml(`${s.label}: ${num(s.count)} (${share(s)})`)}"></span>`).join('')}</div>
+    <div class="curation-legend">${segments.map(s => `<a class="curation-legend-item" href="#catalog?review_status=${s.value}" data-tooltip="${escapeHtml(`${share(s)} der Objekte. ${s.tip}`)}">
+        <span class="curation-legend-swatch ${s.cls}"></span>
+        <strong>${num(s.count)}</strong>
+        <span class="curation-legend-label">${escapeHtml(s.label)}</span>
+      </a>`).join('')}</div>`;
   el.classList.remove('is-hidden');
 }
 
-function toggleStatsDetails(open) {
-  const toggle = document.getElementById('statsToggle');
-  document.getElementById('statsDetails').classList.toggle('open', open);
-  toggle.innerHTML = open ? 'Weniger &#9652;' : 'Details &#9662;';
-  toggle.setAttribute('aria-expanded', String(open));
+/* Counts of the holdings, for the statistics page. */
+function extentHtml() {
+  const num = n => n.toLocaleString('de');
+  const item = (n, label) => `<span class="stats-extent__item"><strong>${num(n)}</strong> ${escapeHtml(label)}</span>`;
+  const sum = key => state.catalog.reduce((n, o) => n + (Number(o[key]) || 0), 0);
+  const per = keyFn => [...countBy(state.catalog, keyFn)].sort((a, b) => b[1] - a[1]);
+  const totalChars = state.catalog.reduce((n, o) => n + (o.verification?.totalChars || 0), 0);
+  const row = (label, items) => `<dt>${label}</dt><dd>${items}</dd>`;
+  return `<dl class="stats-extent">
+    ${row('Seiten', item(sum('pageCount'), 'Seiten') + item(sum('contentPages'), 'mit Text')
+      + item(sum('blankPages'), 'leer oder ohne Antwort des Modells') + item(totalChars, 'Zeichen'))}
+    ${row('Sammlung', per(o => o.collection).map(([c, n]) => item(n, collectionLabel(c))).join(''))}
+    ${row('Typ', per(o => o.classification || o.groupLabel || '?').map(([g, n]) => item(n, g)).join(''))}
+  </dl>`;
 }
 
 /* ===== Catalog Rendering ===== */
@@ -3129,6 +3087,13 @@ function renderStatsPage() {
         </div>
       </div>
     </div>
+
+    <div class="stats-section">
+      <div class="stats-section__header">
+        <h2 class="stats-section__title">4. Umfang des Bestands</h2>
+      </div>
+      ${extentHtml()}
+    </div>
   `;
 
   renderHeatmap(d);
@@ -3231,9 +3196,9 @@ function renderHeatmap(d) {
 /* ===== Event Handlers ===== */
 
 function initEvents() {
-  // Stats toggle (event delegation — statsToggle is re-created on each renderStats)
-  document.getElementById('catalogStats').addEventListener('click', e => {
-    if (e.target.closest('#statsToggle')) toggleStatsDetails(!document.querySelector('#statsDetails.open'));
+  document.getElementById('filterToggle').addEventListener('click', e => {
+    const open = document.querySelector('.catalog__toolbar').classList.toggle('is-open');
+    e.currentTarget.setAttribute('aria-expanded', String(open));
   });
 
   // Search
@@ -3313,11 +3278,13 @@ function initEvents() {
     renderCatalog();
   });
 
-  // Back to catalog
-  document.getElementById('backBtn').addEventListener('click', e => {
-    e.preventDefault();
-    navigate(buildCatalogHash());
-  });
+  // Back to the catalogue with the filters it was left with
+  for (const link of document.querySelectorAll('#backBtn, .site-header__nav [data-view="catalog"]')) {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      navigate(buildCatalogHash());
+    });
+  }
 
   // Viewer: page nav
   document.getElementById('prevPageBtn').addEventListener('click', () => changeViewerPage(-1));
@@ -3463,7 +3430,7 @@ function initEvents() {
 
     // Everything else with a modifier belongs to the browser (reload, page zoom, back).
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (document.querySelector('dialog[open]')) return;
+    if (document.querySelector('dialog[open], [popover]:popover-open')) return;
 
     // Don't capture when typing in inputs
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;

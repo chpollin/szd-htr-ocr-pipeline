@@ -122,14 +122,18 @@ def test_nature_of_the_software_is_explained_everywhere(site, page, address):
     """The only place that calls the results unchecked prototype output, also on a phone."""
     page.set_viewport_size(PHONE)
     page.goto(site + address)
-    note = page.locator("#aboutSoftware")
+    shown = "#transcription" if address == VALID else "#catalogBody tr"
+    sync_api.expect(page.locator(shown).first).to_be_visible()
+    page.wait_for_function("document.activeElement !== document.body")  # set after loading
+    note, view = page.locator("#aboutSoftware"), page.evaluate("document.body.className")
     sync_api.expect(note).to_be_hidden()
-    page.get_by_role("button", name="Agentic Research Software").focus()
-    page.keyboard.press("Enter")
+    page.get_by_role("button", name="Agentic Research Software").press("Enter")
     sync_api.expect(note).to_contain_text("vor jeder Weiterverwendung zu prüfen")
     sync_api.expect(note.locator("a")).to_be_in_viewport()
     page.keyboard.press("Escape")
     sync_api.expect(note).to_be_hidden()
+    # Escape alone leads from an object to the catalogue.
+    assert page.evaluate("document.body.className") == view
 
 
 def test_status_chart_counts_every_object_once(site, page):
@@ -1586,10 +1590,42 @@ def test_filters_list_exactly_the_matching_objects(site, page, site_docs):
         expected = {o["id"] for o in objects if matches(o)}
         assert 0 < len(expected) < len(objects)
         sync_api.expect(page.locator("#catalogBody tr").first).to_be_visible()
+        if not page.locator(selector).is_visible():
+            page.click("#filterToggle")
         page.select_option(selector, value)
         assert set(page.evaluate("state.filteredObjects.map(o => o.id)")) == expected
         assert set(_listed(page)) <= expected
         page.locator("#activeFilters button").click()
+
+
+def test_phone_shows_objects_first_and_keeps_filters_at_hand(site, page):
+    page.set_viewport_size({"width": 360, "height": 740})
+    page.goto(site)
+    rows = page.locator("#catalogBody tr")
+    sync_api.expect(rows.nth(2)).to_be_in_viewport(ratio=1)
+    # A long status used to cover the title.
+    covered = rows.evaluate_all(
+        """rows => rows.filter(r => {
+            const title = r.querySelector('.col-title').getBoundingClientRect();
+            const status = r.querySelector('.col-review').getBoundingClientRect();
+            return status.top < title.bottom - 1 && status.left < title.right;
+        }).length"""
+    )
+    assert covered == 0
+    page.click("#filterToggle")
+    page.select_option("#filterCollection", "werke")
+    page.click("#filterToggle")
+    sync_api.expect(page.locator("#filterCollection")).to_be_hidden()
+    sync_api.expect(page.locator("#activeFilters")).to_contain_text("Werke")
+
+
+def test_navigation_marks_the_place_and_keeps_the_filter(site, page):
+    page.goto(site + "#catalog?collection=werke")
+    page.click("nav [data-view=stats]")
+    sync_api.expect(page.locator("nav [aria-current=page]")).to_have_text("Statistiken")
+    page.click("nav [data-view=catalog]")
+    sync_api.expect(page.locator("nav [aria-current=page]")).to_have_text("Katalog")
+    sync_api.expect(page.locator("#activeFilters")).to_contain_text("Werke")
 
 
 def test_paging_lists_every_object_once(site, page):

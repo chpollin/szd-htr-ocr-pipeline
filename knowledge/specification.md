@@ -136,7 +136,7 @@ Zweck. Auffinden und Priorisieren von Objekten.
 
 Datengrundlage. `docs/catalog.json`, gebaut von `pipeline/build_viewer_data.py`.
 
-Interaktion. Filter als deklaratives Registry (`FILTER_DEFS` in `docs/app.js`): Sammlung, Lieferung (`ingestLabel`, Tooltip aus `config.INGEST_INFO`), Bestandseinheit oder Konvolut (nur Korrespondenzen und Briefkonvolute über `config.UNIT_TERMS`; Feld `unit` ist die Signatur ohne letztes Punkt-Segment, `derive_unit()` in `build_viewer_data.py`), Gruppe, Qualität, Status und einzelner Review-Grund. Ein neuer Filter ist ein Registry-Eintrag plus `<select>` in `index.html`. Die Spalte Status zeigt die drei Review-Status als Badge, ⚠ markiert „zuerst sichten"; die Seitenzahl steht als „N S." in der Typ-Spalte.
+Interaktion. Filter als deklaratives Registry (`FILTER_DEFS` in `docs/app.js`): Sammlung, Lieferung (`ingestLabel`, Tooltip aus `config.INGEST_INFO`), Bestandseinheit oder Konvolut (nur Korrespondenzen und Briefkonvolute über `config.UNIT_TERMS`; Feld `unit` ist die Signatur ohne letztes Punkt-Segment, `derive_unit()` in `build_viewer_data.py`), Gruppe, Qualität, Status und einzelner Review-Grund. Ein neuer Filter ist ein Registry-Eintrag plus `<select>` in `index.html`. Sichtbar stehen Sammlung, Konvolut, Typ und Status, die übrigen hinter „Weitere Filter“, auf schmalen Bildschirmen alle hinter „Filter“. Gesetzte Filter erscheinen immer über der Tabelle. Über der Suche zeigt ein Balken den Prüfstand mit verlinkten Zahlen. Die Gesamtzahl steht nur über der Tabelle, die Zahlen je Sammlung und Typ stehen in den Filtern. Die Spalte Status zeigt die drei Review-Status als Badge, ⚠ markiert „zuerst sichten"; die Seitenzahl steht als „N S." in der Typ-Spalte.
 
 Grenzen. Der Katalog aggregiert Objektzustände und berechnet keinen Qualitätsscore.
 
@@ -156,19 +156,20 @@ Nicht gespeicherte Texte. Ein Text liegt nur so lange im Browser, bis `serve.py`
 
 Freigegebener Stand. Eine Freigabe gilt für den Stand, der beim Klick auf dem Bildschirm steht. Hat ihn inzwischen jemand anderes geändert, wird nicht freigegeben, sondern der neue Stand angezeigt. Die nächste Freigabe in diesem Fenster fragt dann nach und nennt die Seiten mit geändertem Text. Erst eine gelungene Freigabe hebt die Nachfrage auf. Eigene Speicherungen desselben Fensters gelten als gesehen. Solange ein Objekt lokal lädt, ist die Ansicht nicht bedienbar, weil noch der vorige Inhalt zu sehen ist.
 
-Grenzen. Speichern und Freigeben nur im lokalen Betrieb.
+Grenzen. Speichern und Freigeben nur im lokalen Betrieb. Die Ansicht auf dem Telefon dient dem Suchen und Lesen. Dort entfallen Objektwechsel, Einpassen, Layout-Regionen und Richtlinien.
 
 ### Statistik-Dashboard
 
-Zweck. Die Qualität der Transkription akademisch argumentierbar machen. Text-Chips im Katalog zeigen Verteilungen, Ausreißer und Zusammenhänge nicht; Standard-Metriken wie CER und WER reichen für historische Dokumente nicht aus (Beyene und Dancy 2026; Levchenko 2025), proxy-basierte Signale und ihre Verteilung tragen weiter. Die Perspektive ist Computational Philology und Digital Scholarly Editing mit Informationsvisualisierung (Yuan et al. 2024); die Metriken müssen für Forschende und Archivar:innen philologisch interpretierbar sein.
+Zweck. Die Qualität der Transkription akademisch argumentierbar machen. Einzelne Zahlen zeigen Verteilungen, Ausreißer und Zusammenhänge nicht; Standard-Metriken wie CER und WER reichen für historische Dokumente nicht aus (Beyene und Dancy 2026; Levchenko 2025), proxy-basierte Signale und ihre Verteilung tragen weiter. Die Perspektive ist Computational Philology und Digital Scholarly Editing mit Informationsvisualisierung (Yuan et al. 2024); die Metriken müssen für Forschende und Archivar:innen philologisch interpretierbar sein.
 
 Datengrundlage. Client-seitige Aggregation aus `catalog.json` in einem Durchlauf (`computeStatsData()`), ohne Backend. Jedes transkribierte Objekt trägt `quality_signals`, Review-Status und TEI-Metadaten.
 
-Interaktion. Drei Sektionen mit erklärendem Kopf und Quellenangabe, Karten zweispaltig im Grid. Die narrativen Sektionen erklären den jeweiligen Argumentationsschritt; Drill-down läuft über Hash-Navigation in den Katalog. Donuts nutzen eine eigene `donutOptions()` ohne Achsen, getrennt von `chartOptions()`, die Heatmap liegt in einem scrollbaren Container für schmale Viewports.
+Interaktion. Vier Sektionen mit erklärendem Kopf und Quellenangabe, Karten zweispaltig im Grid. Die narrativen Sektionen erklären den jeweiligen Argumentationsschritt; Drill-down läuft über Hash-Navigation in den Katalog. Donuts nutzen eine eigene `donutOptions()` ohne Achsen, getrennt von `chartOptions()`, die Heatmap liegt in einem scrollbaren Container für schmale Viewports.
 
 1. Verifikation. Ein Donut zeigt Mensch-geprüft (grün), Agent-geprüft (blau), „Ungeprüft, ohne Signal" (grau) und „Ungeprüft, zuerst sichten" (amber als Triage-Akzent), nur Segmente größer null; ein Klick auf „Ungeprüft, zuerst sichten" führt zu `#catalog?review_status=priority`. Ein horizontaler Balken zeigt die Anzahl je Review-Grund mit Signal-Precision im Untertitel, ein Klick führt zum gefilterten Katalog.
 2. Textcharakteristik. Median der Zeichen je Inhaltsseite nach Dokumenttyp als horizontaler Balken. Er zeigt die strukturelle Spannweite von Registerblättern mit Stichwortnotizen bis zu dichten Zeitungsausschnitten. Quelle `chars_per_page` → `verification.avgCharsPerPage`.
 3. Signalanalyse. Heatmap als HTML-Tabelle mit dem Anteil der Objekte je Gruppe, die ein Signal auslösen; Gruppenname und Zellen verlinken auf den gefilterten Katalog. Quelle `needs_review_reasons` → `needsReviewReasons`.
+4. Umfang des Bestands. Zahl der Seiten und Zeichen sowie der Objekte je Sammlung und Typ.
 
 Welche Signale `needs_review` auslösen, wie sie definiert sind und welche Precision gemessen wurde, steht in [[transcription-verification]] §2. Informativ ohne Review-Auslösung bleiben `duplicate_pages` und `marker_density`. Für die beiden CER-Berichte wird die Summe der Levenshtein-Distanzen durch die Summe der normalisierten Referenzzeichen geteilt. Bei leerem Nenner ist die Rate undefiniert. Korrigierter Arbeitstext und bestätigte Referenz ergeben unterschiedliche Vergleichsmengen.
 

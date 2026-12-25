@@ -38,10 +38,10 @@
   <nav class="site-header__nav">
     <a href="#" class="site-header__back" id="backBtn">&#8592; Katalog</a>
     <span class="site-header__catalog-nav">
-      <a href="#stats">Statistiken</a>
-      <a href="#about">Projekt</a>
-      <a href="#help">Hilfe</a>
-      <a href="https://github.com/chpollin/szd-htr-ocr-pipeline" target="_blank" rel="noopener">GitHub</a>
+      <a href="#catalog" data-view="catalog">Katalog</a>
+      <a href="#stats" data-view="stats">Statistiken</a>
+      <a href="#about" data-view="about">Projekt</a>
+      <a href="#help" data-view="help">Hilfe</a>
     </span>
   </nav>
 </header>
@@ -125,15 +125,13 @@
     <div class="catalog__search">
       <label for="searchInput" class="sr-only">Suche nach Titel, Signatur oder PID</label>
       <input type="search" class="catalog__search-input" id="searchInput"
-             placeholder="Suche nach Titel, Signatur oder PID…" autocomplete="off">
+             placeholder="Titel, Signatur oder PID" autocomplete="off">
     </div>
+    <button type="button" class="catalog__filter-toggle" id="filterToggle" aria-expanded="false"><span class="catalog__wide-only">Weitere </span>Filter</button>
+    <div class="catalog__filters">
     <label for="filterCollection" class="sr-only">Sammlung filtern</label>
     <select class="catalog__filter" id="filterCollection">
       <option value="">Alle Sammlungen</option>
-    </select>
-    <label for="filterIngest" class="sr-only">Lieferung filtern</label>
-    <select class="catalog__filter is-hidden" id="filterIngest">
-      <option value="">Alle Lieferungen</option>
     </select>
     <label for="filterUnit" class="sr-only">Bestandseinheit filtern</label>
     <select class="catalog__filter is-hidden" id="filterUnit">
@@ -142,17 +140,6 @@
     <label for="filterGroup" class="sr-only">Typ filtern</label>
     <select class="catalog__filter" id="filterGroup">
       <option value="">Alle Typen</option>
-    </select>
-    <label for="filterPrompt" class="sr-only">Prompt-Gruppe filtern</label>
-    <select class="catalog__filter is-hidden" id="filterPrompt">
-      <option value="">Alle Prompt-Gruppen</option>
-    </select>
-    <label for="filterConfidence" class="sr-only">Selbsteinschätzung des Modells filtern</label>
-    <select class="catalog__filter" id="filterConfidence">
-      <option value="">Jede Selbsteinschätzung</option>
-      <option value="high">hoch</option>
-      <option value="medium">mittel</option>
-      <option value="low">niedrig</option>
     </select>
     <label for="filterReviewStatus" class="sr-only">Prüfstatus filtern</label>
     <select class="catalog__filter is-hidden" id="filterReviewStatus">
@@ -166,10 +153,28 @@
       <option value="corrected">Nach der Freigabe korrigiert</option>
       <option value="consult">R&uuml;ckfrage offen</option>
     </select>
+    </div>
+    <div class="catalog__filters catalog__filters--more">
+    <label for="filterIngest" class="sr-only">Lieferung filtern</label>
+    <select class="catalog__filter is-hidden" id="filterIngest">
+      <option value="">Alle Lieferungen</option>
+    </select>
+    <label for="filterPrompt" class="sr-only">Prompt-Gruppe filtern</label>
+    <select class="catalog__filter is-hidden" id="filterPrompt">
+      <option value="">Alle Prompt-Gruppen</option>
+    </select>
+    <label for="filterConfidence" class="sr-only">Selbsteinschätzung des Modells filtern</label>
+    <select class="catalog__filter" id="filterConfidence">
+      <option value="">Jede Selbsteinschätzung</option>
+      <option value="high">hoch</option>
+      <option value="medium">mittel</option>
+      <option value="low">niedrig</option>
+    </select>
     <label for="filterReviewReason" class="sr-only">Qualit&auml;tssignal filtern</label>
     <select class="catalog__filter is-hidden" id="filterReviewReason" data-tooltip="Nur Objekte mit einem bestimmten Qualit&auml;tssignal zeigen">
       <option value="">Alle Signale</option>
     </select>
+    </div>
   </div>
   <div class="catalog__resultbar">
     <span class="catalog__result-count" id="resultCount" aria-live="polite"></span>
@@ -464,7 +469,8 @@
     <ul>
       <li>Ein Klick auf eine Zeile &ouml;ffnet das Objekt. Auf dem R&uuml;ckweg stehen Liste und Filter wie zuvor.</li>
       <li>Die Suche findet Objekte, in deren Titel, Signatur oder PID alle eingegebenen W&ouml;rter vorkommen. Gro&szlig;schreibung und Akzente spielen keine Rolle, und &bdquo;B&uuml;ro&ldquo;, &bdquo;Buero&ldquo; und &bdquo;Buro&ldquo; finden dasselbe. Der Text der Transkriptionen wird nicht durchsucht.</li>
-      <li>Filter lassen sich kombinieren. Die aktiven Filter stehen &uuml;ber der Tabelle und lassen sich dort einzeln entfernen.</li>
+      <li>Der Balken oben zeigt den Pr&uuml;fstand des ganzen Bestands. Ein Klick auf eine Zahl zeigt die zugeh&ouml;rigen Objekte.</li>
+      <li>Filter lassen sich kombinieren. Lieferung, Selbsteinsch&auml;tzung und Qualit&auml;tssignale stehen unter &bdquo;Weitere Filter&ldquo;, auf dem Telefon stehen alle unter &bdquo;Filter&ldquo;. Die aktiven Filter stehen &uuml;ber der Tabelle und lassen sich dort einzeln entfernen.</li>
       <li>Ein Klick auf eine Spalten&uuml;berschrift sortiert, ein zweiter kehrt die Reihenfolge um.</li>
     </ul>
 
@@ -590,19 +596,10 @@
 
 <!-- ===== Footer ===== -->
 <footer class="site-footer">
-  <span>
-    <a href="https://github.com/chpollin/szd-htr-ocr-pipeline">SZD-HTR-OCR-Pipeline</a>
-  </span>
-  <span>
-    Teilprojekt von <a href="https://stefanzweig.digital/" target="_blank" rel="noopener">Stefan Zweig Digital</a>
-  </span>
-  <span>Literaturarchiv Salzburg</span>
-  <span>
-    Bilder: <a href="https://gams.uni-graz.at" target="_blank" rel="noopener">GAMS</a>, CC-BY
-  </span>
-  <span>
-    Impressum: <a href="https://dhcraft.org/imprint/">https://dhcraft.org/imprint/</a>
-  </span>
+  <span>Teilprojekt von <a href="https://stefanzweig.digital/" target="_blank" rel="noopener">Stefan Zweig Digital</a>, Literaturarchiv Salzburg</span>
+  <span>Faksimiles: <a href="https://gams.uni-graz.at" target="_blank" rel="noopener">GAMS</a>, CC BY</span>
+  <a href="https://github.com/chpollin/szd-htr-ocr-pipeline" target="_blank" rel="noopener">Code und Daten auf GitHub</a>
+  <a href="https://dhcraft.org/imprint/">Impressum</a>
 </footer>
 
 <dialog class="query-dialog" id="queryDialog" aria-labelledby="queryTitle">
