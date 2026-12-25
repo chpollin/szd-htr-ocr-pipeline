@@ -6,6 +6,7 @@ expected values come from the result files without the code under test.
 """
 
 import json
+import re
 from itertools import zip_longest
 from pathlib import Path
 
@@ -53,8 +54,9 @@ def _expected_pages(data: dict) -> list[tuple]:
 
 def test_every_object_shows_text_scan_and_status_of_its_result(viewer_dir, results):
     catalog = json.loads((viewer_dir / "catalog.json").read_text(encoding="utf-8"))
+    entries = {o["id"]: o for o in catalog["objects"]}
     status = {
-        o["id"]: (o["reviewStatus"], o.get("reviewerRecorded", True)) for o in catalog["objects"]
+        key: (o["reviewStatus"], o.get("reviewerRecorded", True)) for key, o in entries.items()
     }
     assert status == {
         key: (review.get("status"), review.get("reviewer_recorded", True))
@@ -81,6 +83,58 @@ def test_every_object_shows_text_scan_and_status_of_its_result(viewer_dir, resul
         ]
     ]
     assert wrong == []
+
+    for key, data in results.items():
+        title, signals = data["metadata"]["title"], data.get("quality_signals") or {}
+        signature = re.search(r",\s*(SZ-[^,]+)$", title)
+        assert (
+            entries[key]["title"], entries[key]["signature"],
+            entries[key]["needsReview"], entries[key]["needsReviewReasons"],
+            shown[key]["hasTranscribedPages"],
+        ) == (
+            title, signature[1].strip() if signature else "",
+            signals.get("needs_review", False), signals.get("needs_review_reasons", []),
+            bool(data["result"].get("pages")),
+        ), key
+        kept = ("notes", "type", "transcription_llm", "edit_history")
+        for page in shown[key]["pages"] if data["result"].get("pages") else []:
+            stored = data["result"]["pages"][page["page_position"] - 1]
+            assert [page.get(k) for k in kept] == [stored.get(k) for k in kept], (key, page["page"])
+
+
+def test_layout_and_model_comparison_stand_on_their_pages(viewer_dir, results, repo_root):
+    """Layout pages count the scans from 1, comparison pages from 0."""
+    found = {"layout": 0, "consensus": 0}
+    for collection in {data["collection"] for data in results.values()}:
+        path = viewer_dir / "data" / f"{collection}.json"
+        for entry in json.loads(path.read_text(encoding="utf-8"))["objects"]:
+            source = repo_root / "results" / path.stem / entry["id"].split("_gemini")[0]
+            layout, consensus = (Path(f"{source}_{kind}.json") for kind in found)
+            if layout.exists():
+                found["layout"] += 1
+                regions = {
+                    p["page"]: p["regions"]
+                    for p in json.loads(layout.read_text(encoding="utf-8"))["pages"]
+                }
+                assert [p.get("layout_regions") for p in entry["pages"]] == [
+                    regions.get(p["page_position"]) for p in entry["pages"]
+                ], entry["id"]
+            else:
+                assert not any("layout_regions" in p for p in entry["pages"]), entry["id"]
+            if consensus.exists():
+                found["consensus"] += 1
+                stored = json.loads(consensus.read_text(encoding="utf-8"))
+                texts = {p["page"]: p for p in stored["judge_data"]["pages"]}
+                assert [
+                    (p["page"], p["cer"], p.get("transcription_a"), p.get("transcription_b"))
+                    for p in entry["consensus"]["pages"]
+                ] == [
+                    (p["page"], p.get("cer"), *(texts.get(p["page"], {}).get(f"transcription_{m}") for m in "ab"))
+                    for p in stored["consensus"]["pages"]
+                ], entry["id"]
+            else:
+                assert entry["consensus"] is None, entry["id"]
+    assert all(found.values())
 
 
 def test_another_model_neither_empties_the_catalogue_nor_hides_human_work(tmp_path, monkeypatch):

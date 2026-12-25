@@ -8,7 +8,6 @@ import http.client
 import http.server
 import json
 import os
-import shutil
 import subprocess
 import threading
 import time
@@ -18,7 +17,8 @@ import pytest
 
 import reviewer
 import serve
-from result_files import read_json, revision
+from fixed_state import as_transcribed
+from result_files import read_json, revision, write_json
 
 COLLECTION = "autographen"
 OBJECT_ID = "o_szd.3049"
@@ -29,7 +29,8 @@ NAME = f"{OBJECT_ID}_gemini-3.1-flash-lite-preview.json"
 def server(repo_root, tmp_path, monkeypatch):
     folder = tmp_path / COLLECTION
     folder.mkdir()
-    shutil.copy(repo_root / "results" / COLLECTION / NAME, folder)
+    result = read_json(repo_root / "results" / COLLECTION / NAME)
+    write_json(folder / NAME, as_transcribed(result))
     monkeypatch.setattr(serve, "RESULTS_BASE", tmp_path)
     monkeypatch.setattr(reviewer, "_cached_default", "test-reviewer")
     httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), serve.SZDHandler)
@@ -267,3 +268,63 @@ def test_second_server_on_the_same_port_is_refused(monkeypatch):
             serve.main()
     finally:
         first.server_close()
+
+
+@pytest.mark.parametrize("method, path", [
+    ("GET", "/index.html"), ("GET", "/api/states"), ("HEAD", "/index.html"),
+    ("OPTIONS", "/api/edit"), ("POST", "/api/edit"),
+])
+def test_foreign_host_name_is_refused(server, method, path):
+    """A page of another site can let its own name point to this machine."""
+    for host, refused in ((f"example.org:{server.port}", True), (f"localhost:{server.port}", False)):
+        connection = http.client.HTTPConnection("127.0.0.1", server.port, timeout=20)
+        connection.request(method, path, headers={"Host": host})
+        assert (connection.getresponse().status == 403) is refused
+        connection.close()
+
+
+def test_server_is_reachable_from_this_machine_only(monkeypatch):
+    asked = []
+
+    def refuse(address, handler):
+        asked.append(address)
+        raise OSError("not started in the test")
+
+    monkeypatch.setattr(serve, "ReviewServer", refuse)
+    monkeypatch.setattr("sys.argv", ["serve.py", "--port", "5501"])
+    with pytest.raises(SystemExit):
+        serve.main()
+    assert asked == [("127.0.0.1", 5501)]
+
+
+def test_local_image_serves_scans_and_nothing_else(server, tmp_path, monkeypatch):
+    monkeypatch.setattr(serve, "BACKUP_ROOT", tmp_path / "backup")
+    folder = tmp_path / "backup" / serve.COLLECTIONS[COLLECTION]["subdir"] / OBJECT_ID
+    (folder / "images").mkdir(parents=True)
+    (folder / "images" / "IMG_1.jpg").write_bytes(b"scan")
+    for secret in (folder / "metadata.json", folder / "images" / "notes.txt", folder / "IMG_2.jpg"):
+        secret.write_bytes(b"secret")
+
+    def get(path: str) -> tuple[int, bytes]:
+        connection = http.client.HTTPConnection("127.0.0.1", server.port, timeout=20)
+        connection.request("GET", path)
+        response = connection.getresponse()
+        answer = response.status, response.read()
+        connection.close()
+        return answer
+
+    base = f"/local-image/{COLLECTION}/{OBJECT_ID}"
+    assert get(f"{base}/IMG_1.jpg") == (200, b"scan")
+    for path in (
+        f"{base}/notes.txt", f"{base}/../metadata.json", f"{base}/../IMG_2.jpg",
+        f"{base}/..%2fIMG_2.jpg", f"{base}/..\\IMG_2.jpg", f"{base}/IMG_3.jpg",
+        f"/local-image/groundtruth/{OBJECT_ID}/IMG_1.jpg",
+    ):
+        status, body = get(path)
+        assert status == 404 and b"secret" not in body, path
+
+
+def test_backup_holds_the_state_before_the_save(server):
+    before = server.path.read_bytes()
+    assert server.post("neu")[0] == 200
+    assert server.path.with_suffix(".json.bak").read_bytes() == before

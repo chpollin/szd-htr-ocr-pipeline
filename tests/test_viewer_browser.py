@@ -19,6 +19,8 @@ import pytest
 import build_viewer_data
 import reviewer
 import serve
+from fixed_state import UNRECORDED_REVIEW, as_transcribed
+from quality_signals import UNANSWERED_NOTE
 from result_files import read_json, revision, write_json
 
 sync_api = pytest.importorskip("playwright.sync_api")
@@ -28,13 +30,47 @@ VALID = f"#view/o_szd.701{SUFFIX}/1"
 CHART = f"o_szd.3049{SUFFIX}"
 DUPLICATE = f"o_szd.351{SUFFIX}"
 UNRECORDED = f"o_szd.137{SUFFIX}"
+FAILED = f"o_szd.209{SUFFIX}"
+AGENT = f"o_szd.1079{SUFFIX}"
+UNANSWERED = f"o_szd.2312{SUFFIX}"
 PHONE = {"width": 390, "height": 844}
 
 
 @pytest.fixture(scope="module")
-def site(repo_root):
+def site_docs(repo_root, tmp_path_factory):
+    """The published viewer, with the objects named here in a fixed state."""
+    docs = tmp_path_factory.mktemp("site") / "docs"
+    shutil.copytree(repo_root / "docs", docs)
+    unchecked = {"reviewStatus": None, "needsReview": False, "needsReviewReasons": []}
+    fixed = {
+        VALID.split("/")[1]: unchecked,
+        CHART: unchecked | {"needsReview": True, "needsReviewReasons": ["language_mismatch"]},
+        UNANSWERED: unchecked,
+        UNRECORDED: {"reviewStatus": "approved", "reviewerRecorded": False},
+        AGENT: {"reviewStatus": "agent_verified"},
+    }
+    catalog = read_json(docs / "catalog.json")
+    for entry in catalog["objects"]:
+        if entry["id"] in fixed:
+            for key in ("reviewerRecorded", "correctedSinceApproval", "groundTruthLapsed", "openConsult"):
+                entry.pop(key, None)
+            entry.update(fixed[entry["id"]])
+    write_json(docs / "catalog.json", catalog)
+    for collection in {o["collection"] for o in catalog["objects"] if o["id"] in fixed}:
+        data = read_json(docs / "data" / f"{collection}.json")
+        for entry in data["objects"]:
+            if entry["id"] in fixed:
+                as_transcribed(entry)
+            if entry["id"] == UNANSWERED:
+                entry["pages"][2].update(transcription="", notes=UNANSWERED_NOTE, type="blank")
+        write_json(docs / "data" / f"{collection}.json", data)
+    return docs
+
+
+@pytest.fixture(scope="module")
+def site(site_docs):
     handler = functools.partial(
-        http.server.SimpleHTTPRequestHandler, directory=str(repo_root / "docs")
+        http.server.SimpleHTTPRequestHandler, directory=str(site_docs)
     )
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -132,9 +168,7 @@ def test_viewer_shows_the_scan_of_the_text(site, page, repo_root):
     """A colour chart stands before the last text of this object."""
     asked = []
     page.on("request", lambda request: asked.append(request.url))
-    result = json.loads(
-        (repo_root / f"results/autographen/{CHART}.json").read_text(encoding="utf-8")
-    )
+    result = as_transcribed(read_json(repo_root / f"results/autographen/{CHART}.json"))
     for viewer_page, position in ((3, 3), (5, 6)):
         page.goto(site + f"#view/{CHART}/{viewer_page}")
         first_words = result["result"]["pages"][position - 1]["transcription"].split()[:3]
@@ -163,8 +197,8 @@ def test_search_typed_while_the_catalogue_loads_is_kept(site, page):
     sync_api.expect(page.locator("#searchInput")).to_have_value("sz-aal/b1.124")
 
 
-def test_only_approvals_with_a_recorded_reviewer_count_as_human_checked(site, page, repo_root):
-    catalog = json.loads((repo_root / "docs/catalog.json").read_text(encoding="utf-8"))
+def test_only_approvals_with_a_recorded_reviewer_count_as_human_checked(site, page, site_docs):
+    catalog = read_json(site_docs / "catalog.json")
     checked = [o for o in catalog["objects"] if o["reviewStatus"] in ("approved", "gt_verified")]
     unrecorded = [o for o in checked if o.get("reviewerRecorded") is False]
     assert unrecorded
@@ -178,15 +212,22 @@ def test_only_approvals_with_a_recorded_reviewer_count_as_human_checked(site, pa
 
 @pytest.fixture
 def review(repo_root, tmp_path, monkeypatch, browser):
-    """The review server on a temporary copy of three real objects."""
+    """The review server on a temporary copy of four real objects in a fixed state."""
     results, docs = tmp_path / "results", tmp_path / "docs"
     for folder, name in (
         ("werke", DUPLICATE),
         ("autographen", CHART),
         ("lebensdokumente", UNRECORDED),
+        ("werke", FAILED),
     ):
-        (results / folder).mkdir(parents=True)
-        shutil.copy(repo_root / "results" / folder / f"{name}.json", results / folder)
+        (results / folder).mkdir(parents=True, exist_ok=True)
+        result = as_transcribed(
+            read_json(repo_root / "results" / folder / f"{name}.json"),
+            UNRECORDED_REVIEW if name == UNRECORDED else None,
+        )
+        if name == FAILED:
+            result["result"] = {"raw": "no usable answer"}
+        write_json(results / folder / f"{name}.json", result)
     shutil.copytree(repo_root / "docs", docs, ignore=shutil.ignore_patterns("data", "catalog.json"))
     monkeypatch.setattr(build_viewer_data, "RESULTS_BASE", results)
     monkeypatch.setattr(build_viewer_data, "CATALOG_PATH", docs / "catalog.json")
@@ -1365,7 +1406,7 @@ def test_unsaved_text_survives_a_run_with_another_model(review):
 
 
 def test_page_without_an_answer_is_not_called_blank(site, page):
-    page.goto(site + f"#view/o_szd.2312{SUFFIX}/3")
+    page.goto(site + f"#view/{UNANSWERED}/3")
     _shown_page(page, "Ohne Antwort")
     assert page.locator("#pageInfo .badge-page-blank").count() == 0
     sync_api.expect(page.locator("#textPanel")).to_contain_text("keine Antwort gegeben")
@@ -1398,3 +1439,139 @@ def test_page_jump_by_keyboard_keeps_the_focus(site, page):
     page.keyboard.press("Enter")
     _shown_page(page, "4 / 8")
     assert page.evaluate("document.activeElement.closest('#pageInfo') !== null")
+
+
+@pytest.mark.parametrize("way", ["Escape", "#diffBtn", "#prevObjBtn", "#nextObjBtn"])
+def test_typed_text_is_stored_on_every_way_out(review, way):
+    page = review.page
+    review.show(UNRECORDED, 1)
+    page.click("#editBtn")
+    assert _save(page, "erste Fassung").ok  # the comparison is offered for corrected texts
+    page.fill("#transcriptionEdit", "getippt")
+    with page.expect_response("**/api/edit") as response:
+        if way == "Escape":
+            page.locator("#transcriptionEdit").blur()
+            page.keyboard.press("Escape")
+        else:
+            page.click(way)
+    assert response.value.ok
+    assert review.load(UNRECORDED)["result"]["pages"][0]["transcription"] == "getippt"
+    sync_api.expect(page.locator("#transcriptionEdit")).to_have_count(0)
+
+
+def test_badges_name_status_and_priority(site, page):
+    for name, text, flags in (
+        (AGENT, "Agent-geprüft", 0),
+        (CHART, "Ungeprüft", 1),
+        (VALID.split("/")[1], "Ungeprüft", 0),
+    ):
+        page.goto(site + f"#catalog?q={name.split('_gemini')[0].replace('o_szd', 'o:szd')}")
+        cell = page.locator(f'tr[data-id="{name}"] .col-review')
+        sync_api.expect(cell.locator(".badge-review")).to_contain_text(text)
+        sync_api.expect(cell.get_by_label("zuerst sichten")).to_have_count(flags)
+
+
+def test_approval_buttons_say_whether_the_text_is_approved(review):
+    page = review.page
+    page.on("dialog", lambda dialog: dialog.accept())
+    review.show(CHART, 5)
+    approve, verify = page.locator("#approveBtn"), page.locator("#gtVerifyBtn")
+    sync_api.expect(approve).to_have_text("✓ Approve")
+    approve.click()
+    sync_api.expect(approve).to_have_text("✓ Freigegeben")
+    sync_api.expect(verify).to_have_text("★ GT Verify")
+    verify.click()
+    sync_api.expect(verify).to_have_text("★ GT Verified")
+    page.click("#editBtn")
+    page.fill("#transcriptionEdit", "danach getippt")
+    sync_api.expect(approve).to_have_text("✓ Approve")
+    sync_api.expect(verify).to_have_text("★ GT Verify")
+
+
+def test_object_without_transcription_cannot_be_corrected_or_approved(review):
+    page = review.page
+    review.show(FAILED, 1)
+    sync_api.expect(page.locator("#editStatus")).to_contain_text("keine transkribierten Seiten")
+    for button in ("#editBtn", "#approveBtn", "#gtVerifyBtn", "#queryBtn"):
+        sync_api.expect(page.locator(button)).to_be_disabled()
+
+
+def _listed(page) -> list[str]:
+    return page.locator("#catalogBody tr").evaluate_all("rows => rows.map(r => r.dataset.id)")
+
+
+def test_filters_list_exactly_the_matching_objects(site, page, site_docs):
+    objects = read_json(site_docs / "catalog.json")["objects"]
+    # Objects without a classification are listed under the label of their group.
+    group = next(o["groupLabel"] for o in objects if not o["classification"])
+    page.goto(site)
+    for selector, value, matches in (
+        ("#filterCollection", "autographen", lambda o: o["collection"] == "autographen"),
+        ("#filterGroup", group, lambda o: (o["classification"] or o["groupLabel"]) == group),
+        ("#filterReviewReason", "language_mismatch", lambda o: "language_mismatch" in o["needsReviewReasons"]),
+    ):
+        expected = {o["id"] for o in objects if matches(o)}
+        assert 0 < len(expected) < len(objects)
+        sync_api.expect(page.locator("#catalogBody tr").first).to_be_visible()
+        page.select_option(selector, value)
+        assert set(page.evaluate("state.filteredObjects.map(o => o.id)")) == expected
+        assert set(_listed(page)) <= expected
+        page.locator("#activeFilters button").click()
+
+
+def test_paging_lists_every_object_once(site, page):
+    page.goto(site + "#catalog?reason=language_mismatch&sort=pid")
+    sync_api.expect(page.locator("#catalogBody tr").first).to_be_visible()
+    first, listed = _listed(page), []
+    while True:
+        listed += _listed(page)
+        if page.locator("#nextPage").is_disabled():
+            break
+        page.click("#nextPage")
+    assert len(listed) > len(first)
+    assert listed == page.evaluate("state.filteredObjects.map(o => o.id)")
+    while page.locator("#prevPage").is_enabled():
+        page.click("#prevPage")
+    assert _listed(page) == first
+
+
+def test_arrow_keys_turn_the_page(site, page):
+    page.goto(site + VALID)
+    _shown_page(page, "1 / 8")
+    page.keyboard.press("ArrowRight")
+    _shown_page(page, "2 / 8")
+    page.keyboard.press("ArrowLeft")
+    _shown_page(page, "1 / 8")
+
+
+def test_reading_view_shows_gaps_and_angle_brackets(review):
+    _change_elsewhere(6, "vor <b>fett</b> [...] nach")
+    review.show(CHART, 5)
+    text = review.page.locator("#transcription")
+    sync_api.expect(text).to_have_text("vor <b>fett</b> […] nach")
+    sync_api.expect(text.locator(".tm-gap")).to_have_text("[…]")
+
+
+def test_marginalia_button_keeps_the_text_of_the_page(review):
+    page = review.page
+    before = _stored(review)[5].rstrip()
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    page.click("[data-markup=marginalie]")
+    page.keyboard.insert_text("Notiz")
+    with page.expect_response("**/api/edit"):
+        page.click("#editSaveBtn")
+    assert before and _stored(review)[5] == f"{before}\n\n[Marginalie:] Notiz"
+
+
+def test_comparison_shows_the_texts_of_its_page(site, page, site_docs):
+    objects = read_json(site_docs / "data" / "korrespondenzen.json")["objects"]
+    texts = next(o for o in objects if o["id"] == AGENT)["consensus"]["pages"]
+    for number in (1, 2):
+        page.goto(site + f"#view/{AGENT}/{number}")
+        _shown_page(page, f"{number} /")
+        if not page.locator("#diffPanel").is_visible():
+            page.click("#diffBtn")
+        columns = page.locator("#diffContent .diff__column")
+        for column, key in ((0, "transcription_a"), (1, "transcription_b")):
+            sync_api.expect(columns.nth(column)).to_contain_text(" ".join(texts[number - 1][key].split("\n")[0].split()))

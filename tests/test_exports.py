@@ -289,6 +289,28 @@ def test_page_xml_keeps_the_text_of_pages_without_regions(results):
     assert [e.tag.split("}")[1] for e in root.find("{*}Metadata")][:3] == ["Creator", "Created", "LastChange"]
 
 
+def test_page_xml_keeps_every_line_and_the_place_of_each_region(results):
+    """The regions stand in the layout file in another order than they are read."""
+    layout = _layout_page(1, "second", "first")
+    second, first = layout["regions"]
+    second.update(reading_order=2, bbox=[10, 50, 60, 25])
+    first.update(reading_order=1, bbox=[20, 5, 30, 10])
+    lines = [f"Zeile {n}" for n in range(1, 6)]
+    folder = _put("o_szd.99999", [_page(1, "\n".join(lines))], [layout])
+    export_pagexml.export_object_pagexml("o_szd.99999", LETTERS, new=True)
+    root = ET.parse(folder / "o_szd.99999_page" / "page_001.xml").getroot()
+
+    order = sorted(root.iter(f"{{{export_pagexml.PAGE_NS}}}RegionRefIndexed"), key=lambda r: int(r.get("index")))
+    assert [r.get("regionRef") for r in order] == ["first", "second"]
+    regions = {r.get("id"): r for r in root.iter(f"{{{export_pagexml.PAGE_NS}}}TextRegion")}
+    texts = [regions[r.get("regionRef")].findtext(".//{*}Unicode") for r in order]
+    assert all(texts) and "\n".join(texts).split("\n") == lines
+    # Percent of an image of 100 x 200 pixels.
+    assert {k: r.find("{*}Coords").get("points") for k, r in regions.items()} == {
+        "first": "20,10 50,10 50,30 20,30", "second": "10,100 70,100 70,150 10,150",
+    }
+
+
 def test_page_xml_of_a_vanished_page_is_removed(results):
     folder = _put("o_szd.99999", [_page(1, "a"), _page(2, "b")], [_layout_page(1, "r1"), _layout_page(2, "r1")])
     export_pagexml.export_object_pagexml("o_szd.99999", LETTERS, new=True)

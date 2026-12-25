@@ -1,4 +1,8 @@
-"""Regression checks for the documented review scope and public notes of SZD 2215."""
+"""Regression checks for the documented review scope and public notes of SZD 2215.
+
+The scope holds for one exact text, so 2215 comes from a copy of that state in
+tests/fixtures. The control is the current published object.
+"""
 
 import json
 import shutil
@@ -15,6 +19,7 @@ import export_tei
 from reviewer import reviewer_recorded
 
 COLLECTION = "aufsatzablage"
+FIXTURE = Path(__file__).parent / "fixtures" / "o_szd.2215"
 MODEL = "gemini-3.1-flash-lite-preview"
 TEI = {"tei": "http://www.tei-c.org/ns/1.0"}
 REVIEW_NOTE = ".//tei:notesStmt/tei:note[@type='review-scope']"
@@ -30,7 +35,7 @@ def test_forced_export_replays(
     object_id: str, repo_root: Path, tmp_path: Path, monkeypatch: MonkeyPatch,
 ) -> None:
     """Re-export the documented case and a control twice with real inputs."""
-    published = repo_root / "results" / COLLECTION
+    published = FIXTURE if object_id == "o_szd.2215" else repo_root / "results" / COLLECTION
     results = tmp_path / "results"
     scratch = results / COLLECTION
     scratch.mkdir(parents=True)
@@ -108,9 +113,9 @@ def test_forced_export_replays(
         prior_replay = replay
 
 
-def test_2215_scope_requires_recorded_approval(repo_root: Path) -> None:
+def test_2215_scope_requires_recorded_approval() -> None:
     """A 2215 transcription without recorded approval cannot inherit the scope."""
-    page_json = read_json(repo_root / "results" / COLLECTION / "o_szd.2215_page.json")
+    page_json = read_json(FIXTURE / "o_szd.2215_page.json")
     del page_json["review"]
     tree = ET.fromstring(export_tei.build_tei(page_json))
     assert tree.find(REVIEW_NOTE, TEI) is None
@@ -118,9 +123,9 @@ def test_2215_scope_requires_recorded_approval(repo_root: Path) -> None:
     assert "transcription unreviewed." in statement
 
 
-def test_2215_scope_requires_matching_transcription(repo_root: Path) -> None:
+def test_2215_scope_requires_matching_transcription() -> None:
     """A different word on the same page invalidates the documented scope."""
-    page_json = read_json(repo_root / "results" / COLLECTION / "o_szd.2215_page.json")
+    page_json = read_json(FIXTURE / "o_szd.2215_page.json")
     assert page_json["review"]["status"] == "approved"
     text = page_json["pages"][0]["text"]
     assert "Uhu" in text
