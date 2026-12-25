@@ -48,6 +48,7 @@ Die Übergaben mit Beispielen und Empfehlung stehen in `reports/uebergabe-2026-1
 - Korrigiert. Die Story zum Gegenlesen und Freigeben galt in [[specification]] als validiert. Der Eintrag zu Session 26 belegt nur das Statusmodell, sie ist wieder ein Vorschlag.
 - Geändert. Auf Wunsch der Projektleitung nennt [[specification]] neun nummerierte User Stories mit Akzeptanzkriterium, Status und heutigem Stand, darunter ein neues Epic für Forschende. Offen ist dort vor allem die Suche im Wortlaut.
 - Korrigiert. Eine zweite unabhängige Prüfung fand Prozentwerte über 100 beim Modellvergleich (`o:szd.206`, `o:szd.1081`). Der Viewer nennt sie jetzt „über 100 %“ und spricht nicht mehr vom Anteil der Zeichen. Die Exporte übernehmen eine Lizenz aus dem Backup nur noch zusammen mit einem Rechteinhaber.
+- Korrigiert. Lehnte `serve.py` eine Anfrage ab, bevor sie ganz gelesen war, konnte Windows die Antwort verwerfen, und der Viewer sah einen gestoppten Server. Der Server liest den Rest jetzt noch höchstens eine Sekunde lang. Der Test dazu in `tests/test_save_path.py` schlägt mit dem früheren Stand fehl.
 - Belege. `tests/test_viewer_browser.py`, `tests/test_exports.py`, `reports/uebergabe-2026-12-25.md`.
 
 ### 2026-12-25 Hinweis zum Experiment als Teil der Kopfzeile

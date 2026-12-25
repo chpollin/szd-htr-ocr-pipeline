@@ -8,6 +8,7 @@ import http.client
 import http.server
 import json
 import os
+import socket
 import subprocess
 import threading
 import time
@@ -205,6 +206,20 @@ def _raw(server, body: bytes, path: str = "/api/edit", **headers: str) -> tuple[
 def test_malformed_request_is_answered(server, body, headers, status):
     """A dropped connection would look to the viewer like a stopped server."""
     assert _raw(server, body, **headers)[0] == status
+
+
+@pytest.mark.parametrize("path, length, status", [("/api/edit", "-1", 400), ("/other", "2000000", 404)])
+def test_refusal_survives_an_unread_body(server, path, length, status):
+    """Windows discards an answer when the server closes with unread request data."""
+    with socket.create_connection(("127.0.0.1", server.port), timeout=20) as connection:
+        connection.sendall(
+            f"POST {path} HTTP/1.1\r\nHost: 127.0.0.1:{server.port}\r\n"
+            f"Content-Length: {length}\r\n\r\n".encode()
+        )
+        time.sleep(0.3)  # The refusal is out before the body follows.
+        connection.sendall(b"{}")
+        time.sleep(0.3)
+        assert connection.recv(12).split()[1] == str(status).encode()
 
 
 def test_damaged_result_file_is_reported(server):

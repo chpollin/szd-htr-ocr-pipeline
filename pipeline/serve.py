@@ -39,9 +39,11 @@ import json
 import math
 import os
 import re
+import socket
 import subprocess
 import sys
 import threading
+import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -570,9 +572,11 @@ class SZDHandler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         if not self._check_host():
+            self._discard_unread_body()
             return
         if not self.path.startswith("/api/"):
             self.send_error(404)
+            self._discard_unread_body()
             return
 
         try:
@@ -582,6 +586,7 @@ class SZDHandler(SimpleHTTPRequestHandler):
         if not 0 <= length <= MAX_BODY:
             self.close_connection = True
             self._json_response({"error": "Ungültige Länge der Anfrage"}, status=400)
+            self._discard_unread_body()
             return
         body = self.rfile.read(length)
         # Checked after reading: Windows drops a connection answered before that.
@@ -610,6 +615,22 @@ class SZDHandler(SimpleHTTPRequestHandler):
             self._json_response({"error": f"Unbekannter Endpunkt: {self.path}"}, status=404)
             return
         self._answer(lambda: handler(data))
+
+    def _discard_unread_body(self) -> None:
+        """Take what the client still sends after a refusal, for a second at most.
+
+        Windows discards the answer when a connection closes with unread data.
+        """
+        self.close_connection = True
+        deadline = time.monotonic() + 1
+        try:
+            self.connection.shutdown(socket.SHUT_WR)
+            while (left := deadline - time.monotonic()) > 0:
+                self.connection.settimeout(left)
+                if not self.rfile.read1(65536):
+                    break
+        except OSError:
+            pass  # The client is gone or silent, and the answer has been sent.
 
     def _answer(self, action) -> None:
         """Run one access to results/ and send its outcome, also when it fails.
