@@ -122,14 +122,14 @@ If somebody else has changed the object in the meantime, the tool refuses to ove
 Write access to the repository is needed, otherwise work in a fork and open a pull request. The panel under "Arbeitsbereich" offers these commands for copying.
 
 ```bash
-python pipeline/build_viewer_data.py
+git pull --rebase --autostash
+python pipeline/publish.py
 git add results docs/catalog.json docs/data
 git commit -m "Correct o_szd.161: pages 2 to 4"
-git pull --rebase
 git push
 ```
 
-The first command carries the corrections into the files the public site reads. GitHub Pages publishes `docs/` on every push to `main`. Before each session, fetch the work of the others with `git pull`. If the rebase stops with a conflict in `docs/`, take either side, finish the rebase and run `build_viewer_data.py` again, since these files are generated. A conflict in `results/` means that two people changed the same object and has to be resolved by comparing both texts.
+The first command fetches the work of the others, the second carries the corrections into the data of the public site and into the exports. GitHub Pages publishes `docs/` on every push to `main`. A conflict in `results/` means that two people changed the same object. Compare both texts before you go on. Files under `docs/` and the exports are generated, so in a conflict there take either side and run `publish.py` again.
 
 ### Export
 
@@ -140,7 +140,7 @@ python pipeline/export_pagexml.py o_szd.161 -c lebensdokumente
 python pipeline/export_tei.py o_szd.161 -c lebensdokumente
 ```
 
-With `--all` in place of the object, a script renews every export that no longer matches its result file, and `--dry-run` only lists them. Run this after corrections, because exports are separate files and keep the older text. An object that has no export of a format yet is written only when you name it or add `--new`. For part of the holdings the rights are not settled, so check them first. Export Page-JSON before TEI, which is built from it.
+With `--all` in place of the object, a script renews every export that no longer matches its result file, and `--dry-run` only lists them. Exports are separate files and keep the older text until then. `python pipeline/publish.py` renews all formats and the viewer data in one go. An object that has no export of a format yet is written only when you name it or add `--new`. For part of the holdings the rights are not settled, so check them first. Export Page-JSON before TEI, which is built from it.
 
 | Format | Purpose | Written to |
 |---|---|---|

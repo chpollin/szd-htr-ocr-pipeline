@@ -7,7 +7,7 @@ Was nach dem Abschluss des Werkzeugs offen bleibt, getrennt nach Zuständigkeit.
 1. Neulauf. 108 Objekte haben ungelesene Scans oder eine unklare Zuordnung von Text und Scan, zusammen 1.784 ungelesene Scans, davon 1.315 Handschrift. Es fehlen Modellwahl, gültiger Schlüssel und Freigabe der Kosten. Ablauf unten.
 2. Tag, Release und Zenodo. Vorbereitet unten.
 3. Issues 1 und 2 kommentieren und schließen. Texte unten.
-4. Rechte an den Briefkonvoluten SZ-AAL und den Beständen 99001 bis 99005 mit dem Archiv klären. Bis dahin gibt es für sie keine Exporte.
+4. Rechte an den Briefkonvoluten SZ-AAL und den Beständen 99001 bis 99005 mit dem Archiv klären. Bis dahin gibt es für sie keine Exporte. Bei `o:szd.263` und `o:szd.947` nennt das METS CC BY nur aus einem früheren Vorgabewert, eine Quelle dafür fehlt.
 5. Label-Vokabular und Kompetenzgrundlage einer Freigabe gemeinsam mit der Projekt-Reviewer:in festlegen (`knowledge/governance.md` §5 und 6).
 
 ## Projekt-Reviewer:in (Universität Salzburg)
@@ -48,6 +48,7 @@ Mit derselben Entscheidung zu klären ist, ob Stempel und Randnotizen im Text st
 - Katalogbeziehung zwischen `o:szd.1338` und `o:szd.1475`, deren drei Bilder paarweise gleich sind.
 - Verweise auf den Aufbewahrungsort bei `o:szd.878`, `o:szd.883` und `o:szd.1757`, und die Zuordnung von SZDAUT.
 - Sprachfeld der SZ-AAL-Objekte, in dem Cirilo pauschal „Deutsch“ setzt, und die übrigen Punkte in `reports/aal-ingest-restliste.md`.
+- 51 Korrespondenzen ohne Signaturfeld im METS von GAMS, bei `o:szd.996` steht die Signatur im Titel.
 - Fehlende Scans im Bild-Backup, Stand 2026-11-10: `o_szd.267` (107 von 232 vorhanden), `o_szd.939` (99 von 427), `o_szd.231` (189 von 195), `o_szd.351` (232 von 234), `o_szd.227` (184 von 185). Zu prüfen ist, ob GAMS sie ausliefert.
 - Probelauf für den Reingest der METS/MODS-Dateien.
 
@@ -57,7 +58,7 @@ Mit derselben Entscheidung zu klären ist, ob Stempel und Randnotizen im Text st
 2. `python pipeline/transcribe.py --all --incomplete --dry-run` zeigt die Objekte.
 3. Ein Objekt zur Probe, zum Beispiel `python pipeline/transcribe.py o_szd.2491 -c aufsatzablage --incomplete`, Text am Bild vergleichen und die Kosten beim Anbieter ablesen.
 4. Nach Freigabe `python pipeline/transcribe.py --all --incomplete`. Abgebrochene Läufe lassen sich mit demselben Befehl fortsetzen.
-5. Den Modellnamen in `STORED_MODELS` in `pipeline/config.py` vorn eintragen, `build_viewer_data.py` und die Exporte ausführen, testen.
+5. Den Modellnamen in `STORED_MODELS` in `pipeline/config.py` vorn eintragen, `python pipeline/publish.py` ausführen, testen.
 
 ## Kommentar zu Issue 1
 

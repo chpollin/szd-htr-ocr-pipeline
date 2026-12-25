@@ -91,9 +91,9 @@
               </button>
             </li>
             <li>
-              <button type="button" class="workspace__cmd" data-cmd="python pipeline/build_viewer_data.py">
-                <span class="workspace__cmd-label">Viewer-Daten neu aufbauen</span>
-                <code class="workspace__cmd-code">python pipeline/build_viewer_data.py</code>
+              <button type="button" class="workspace__cmd" data-cmd="python pipeline/publish.py">
+                <span class="workspace__cmd-label">Viewer-Daten und Exporte erneuern</span>
+                <code class="workspace__cmd-code">python pipeline/publish.py</code>
               </button>
             </li>
             <li>
@@ -115,15 +115,6 @@
               </button>
             </li>
           </ol>
-          <h2 class="workspace__cell-label">Export</h2>
-          <ul class="workspace__actions">
-            <li>
-              <button type="button" class="workspace__cmd" data-cmd="python pipeline/export_mets.py --all">
-                <span class="workspace__cmd-label">METS/MODS aller Objekte</span>
-                <code class="workspace__cmd-code">python pipeline/export_mets.py --all</code>
-              </button>
-            </li>
-          </ul>
         </div>
       </div>
     </div>
@@ -565,7 +556,7 @@
     <h2>Ver&ouml;ffentlichen</h2>
     <p>
       Korrekturen und Freigaben liegen zun&auml;chst nur in den Ergebnisdateien auf dem eigenen Rechner. Der &ouml;ffentliche
-      Viewer zeigt sie, sobald <code>python pipeline/build_viewer_data.py</code> gelaufen ist und <code>results</code>,
+      Viewer zeigt sie, sobald <code>python pipeline/publish.py</code> gelaufen ist und <code>results</code>,
       <code>docs/catalog.json</code> und <code>docs/data</code> mit einem Commit hochgeladen sind. Die Befehle stehen im
       Arbeitsbereich &uuml;ber dem Katalog zum Kopieren bereit.
     </p>

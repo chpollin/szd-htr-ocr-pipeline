@@ -39,6 +39,7 @@ Scripts die den regulaeren Datenfluss bilden (Transkription → Enrichment → E
 | `verify.py` | Modellkonsensus: Gemini Flash Lite + Flash 3 + Claude Judge |
 | `evaluate.py` | CER/WER-Berechnung mit Normalisierung (knowledge/transcription-guidelines.md §5) |
 | `build_viewer_data.py` | Baut `catalog.json` + `data/{collection}.json` aus enriched Ergebnis-JSONs |
+| `publish.py` | Viewer-Daten und veraltete Exporte in einem Lauf erneuern, vor jedem Commit von Korrekturen |
 | `serve.py` | Lokaler Pruefserver: Korrekturen, Freigaben, Rueckfragen |
 | `reviewer.py` | Name der pruefenden Person fuer schreibende Zugriffe auf `results/` |
 

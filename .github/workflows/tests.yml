@@ -7,13 +7,20 @@ permissions:
 
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    # Reviewers work on Windows; 3.10 is the oldest supported Python.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: "3.11"}
+          - {os: windows-latest, python: "3.10"}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python }}
       - run: pip install -r requirements-dev.txt
       - run: python -m playwright install --with-deps chromium
       # Skipped here: tests/test_tei_corpus_review.py needs saxonche and private evidence.

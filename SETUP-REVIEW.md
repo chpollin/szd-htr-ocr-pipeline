@@ -68,14 +68,14 @@ Das Fenster bleibt offen, im Browser <http://localhost:8000> öffnen. Über dem 
 Den Server mit Strg+C beenden. Dann nacheinander ausführen und im Commit das Objekt nennen:
 
 ```powershell
-.\.venv\Scripts\python.exe pipeline\build_viewer_data.py
+git pull --rebase --autostash
+.\.venv\Scripts\python.exe pipeline\publish.py
 git add results docs/catalog.json docs/data
 git commit -m "Correct o_szd.161: pages 2 to 4"
-git pull --rebase
 git push
 ```
 
-Der erste Befehl überträgt die Korrekturen in die Dateien der öffentlichen Seite. Nach dem Hochladen erscheinen sie dort nach einigen Minuten. Arbeiten mehrere Personen gleichzeitig, vorher absprechen, wer welche Objekte bearbeitet.
+Der zweite Befehl überträgt die Korrekturen in die Dateien der öffentlichen Seite und in die Exporte. Nach dem Hochladen erscheinen sie dort nach einigen Minuten. Arbeiten mehrere Personen gleichzeitig, vorher absprechen, wer welche Objekte bearbeitet.
 
 ## Wenn etwas nicht geht
 
@@ -88,7 +88,7 @@ Der erste Befehl überträgt die Korrekturen in die Dateien der öffentlichen Se
 | Port 8000 ist belegt | `.\.venv\Scripts\python.exe pipeline\serve.py --port 5501`, dann <http://localhost:5501> |
 | Faksimiles bleiben leer | Internetverbindung prüfen und <https://gams.uni-graz.at> aufrufen |
 | „Objekt wurde inzwischen geändert“ | Jemand oder ein anderes Fenster hat dasselbe Objekt geändert. Der eigene Text bleibt im Browser. Den neuen Stand vergleichen, dann erneut speichern |
-| Korrekturen fehlen im Katalog der öffentlichen Seite | `build_viewer_data.py` ausführen, danach Commit und Push |
-| `git push` meldet „rejected“ und „fetch first“ | `git pull --rebase`, dann erneut `git push` |
+| Korrekturen fehlen im Katalog der öffentlichen Seite | `publish.py` ausführen, danach Commit und Push |
+| `git push` meldet „rejected“ und „fetch first“ | `git pull --rebase`, dann erneut `git push`. Gab es dabei Änderungen anderer, danach `publish.py`, Commit und Push wiederholen |
 | `git push` meldet „403“ oder „permission denied“ | Schreibrechte fehlen, siehe oben |
-| `git pull --rebase` meldet einen Konflikt in `docs/` | Den Rebase mit `git rebase --abort` abbrechen und die Projektleitung fragen, oder nach der [README](README.md#publish-corrections) auflösen |
+| `git pull` meldet einen Konflikt | Den Rebase mit `git rebase --abort` abbrechen und die Projektleitung fragen, oder nach der [README](README.md#publish-corrections) auflösen |

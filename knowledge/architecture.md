@@ -80,6 +80,7 @@ Die Abhängigkeiten sind nach Aufgabe getrennt. `requirements.txt` genügt zum P
 | `export_mets.py` | METS-Container mit MODS und PAGE-XML-Referenzen | CLI, schreibt `*_mets.xml` |
 | `export_tei.py`, `marker_enrich.py` | teiCrafter-ladbares TEI mit Marker-Anreicherung | CLI, siehe [[teicrafter-integration]] |
 | `build_viewer_data.py` | `catalog.json`, `data/{collection}.json`, `about.json` | CLI, `build()` und `build_about()` |
+| `publish.py` | Viewer-Daten und veraltete Exporte in einem Lauf erneuern | CLI |
 | `serve.py` | lokaler Dev-Server mit Review-API | HTTP auf 127.0.0.1 |
 | `docs/app.js` | Routing, Katalog, Viewer, Bearbeitung, Diff, Statistik, Projektseite | Browser |
 
@@ -292,7 +293,7 @@ szd-htr/
 │   ├── index.html, app.js, app.css
 │   ├── lib/                         ← vendored Chart.js, Schriften unter lib/fonts/
 │   ├── catalog.json                 ← Katalogmetadaten
-│   └── data/                        ← Sammlungsdaten, groundtruth.json, about.json
+│   └── data/                        ← Sammlungsdaten, about.json
 └── knowledge/                       ← Wissensbasis, Einstieg über knowledge/INDEX.md
 ```
 
@@ -304,4 +305,4 @@ szd-htr/
 
 ## Build und Deployment
 
-Lokale Entwicklung läuft über `python pipeline/serve.py` (Port 8000, `--port`, `--rebuild`), der den Viewer ausliefert und die Review-API bereitstellt. `python pipeline/build_viewer_data.py` baut Katalog, Sammlungsdaten und Projektseite neu; `build_about()` allein erneuert nur `docs/data/about.json`. GitHub Pages liefert `docs/` bei jedem Push auf `main` aus. Tests laufen mit `python -m pytest tests/ pipeline/` ohne API-Key und ohne Bild-Backup, bei jedem Push auch als GitHub-Workflow. Dort laufen auch die Browsertests mit Chromium. Es entfällt nur `tests/test_tei_corpus_review.py`, weil die Belege dafür nur lokal liegen.
+Lokale Entwicklung läuft über `python pipeline/serve.py` (Port 8000, `--port`, `--rebuild`), der den Viewer ausliefert und die Review-API bereitstellt. `python pipeline/publish.py` bringt vor einem Commit alles auf den Stand der Ergebnisdateien, was daraus abgeleitet ist, also Viewer-Daten und vorhandene Exporte. `python pipeline/build_viewer_data.py` baut Katalog, Sammlungsdaten und Projektseite neu; `build_about()` allein erneuert nur `docs/data/about.json`. GitHub Pages liefert `docs/` bei jedem Push auf `main` aus. Tests laufen mit `python -m pytest tests/ pipeline/` ohne API-Key und ohne Bild-Backup, bei jedem Push auch als GitHub-Workflow. Dort laufen auch die Browsertests mit Chromium. Es entfällt nur `tests/test_tei_corpus_review.py`, weil die Belege dafür nur lokal liegen.

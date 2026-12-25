@@ -34,4 +34,4 @@ Objektzahlen mit `python pipeline/transcribe.py --all --dry-run` pruefen.
 
 ## Primaeres Ergebnis vs. Nebenprodukte
 
-Die Primärdatei enthält den Modelltext und gegebenenfalls spätere Bearbeitungen. `build_viewer_data.py` liest zusätzlich verfügbare Konsensdaten, Layouts und GT-Entwürfe. Exporte werden bei einer Korrektur nicht mitgeschrieben. Der Aufruf der Export-Scripts mit `--all` erneuert alle, die von der Primärdatei abweichen.
+Die Primärdatei enthält den Modelltext und gegebenenfalls spätere Bearbeitungen. `build_viewer_data.py` liest zusätzlich verfügbare Konsensdaten, Layouts und GT-Entwürfe. Exporte werden bei einer Korrektur nicht mitgeschrieben. `python pipeline/publish.py` erneuert alle, die von der Primärdatei abweichen.

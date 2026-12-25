@@ -84,6 +84,9 @@ python pipeline/transcribe.py --all --incomplete --dry-run      # what lacks tex
 # Local dev server with review API
 python pipeline/serve.py [--port 5501] [--rebuild]
 
+# Everything derived from results/ (viewer data and stale exports), after every change there and before the commit
+python pipeline/publish.py
+
 # Viewer data
 python pipeline/build_viewer_data.py                                                   # everything
 cd pipeline && python -c "from build_viewer_data import build_about; build_about()"  # about.json only
