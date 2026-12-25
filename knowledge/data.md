@@ -47,6 +47,8 @@ Lokales Backup unter `SZD_BACKUP_ROOT` (Default `~/Documents/PROJECTS/szd-backup
 
 **Kanonische Zahlen** (`python pipeline/transcribe.py --all --dry-run`, Stand 2026-06-10): lebensdokumente 127, werke 169, aufsatzablage 625, korrespondenzen 1.157, autographen 379 = **2.457 Objekte**. Damals transkribiert: 2.451; Restanten: 4 aufsatzablage, 2 autographen (ohne Faksimiles, B3-Re-Export ausstehend). Den aktuellen Stand gibt `docs/catalog.json`.
 
+**Dubletten:** `o:szd.99001` bis `o:szd.99005` sind vorläufige Einträge mit denselben Bildern wie `o:szd.3020`, `3132`, `3144`, `3155` und `3166`, in dieser Reihenfolge ([[journal]]). Sie bleiben im Bestand und zählen in der Gesamtzahl mit. `DUPLICATES` in `pipeline/config.py` führt sie, der Katalog zeigt „Dublette von …“.
+
 **Bildformat:** JPEG, Median 4800 x 7234 px, ca. 1,3 MB/Bild.
 
 ### Grosse Objekte (>50 Bilder)

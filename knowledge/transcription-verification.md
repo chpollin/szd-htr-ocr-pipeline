@@ -32,9 +32,9 @@ Wie misst und sichert das Projekt die Qualitaet von VLM-Transkriptionen ohne vor
 
 ---
 
-## Review-Modell: drei Status (Operator-Entscheidung 2026-06-10)
+## Review-Modell: vier angezeigte Status
 
-Das frueher hier beschriebene 4-Tier-Modell (GT ✓ / Geprueft / Agent ✓ / Review noetig) ist zu drei angezeigten Status zusammengefasst, Mensch-geprueft, Agent-geprueft und Ungeprueft. Status, gespeicherte Werte und der Vermerk für Freigaben ohne festgehaltene Prüfende stehen in [[specification]] unter „Review-Modell“.
+Das frueher hier beschriebene 4-Tier-Modell (GT ✓ / Geprueft / Agent ✓ / Review noetig) ist seit der Operator-Entscheidung vom 2026-06-10 zu Mensch-geprueft, Agent-geprueft und Ungeprueft zusammengefasst. Als vierter Status kam „Freigegeben, Prüfende:r nicht festgehalten“ hinzu. Status, gespeicherte Werte und der Vermerk für Freigaben ohne festgehaltene Prüfende stehen in [[specification]] unter „Review-Modell“.
 
 Für die Verfahren in diesem Dokument folgt daraus:
 
@@ -329,11 +329,11 @@ Methodische Grenze: Claude und Gemini teilen VLM-typische Kurrent-Schwaechen —
 
 ## 6. Viewer-Integration (implementiert)
 
-Die urspruenglichen Frontend-Anforderungen sind umgesetzt und vom Drei-Status-Modell ueberformt:
+Die urspruenglichen Frontend-Anforderungen sind umgesetzt und vom Review-Modell ueberformt:
 
-- **Katalog:** Spalte "Status" (vormals "Review") zeigt Mensch-geprueft / Agent-geprueft / Ungeprueft; Qualitaetssignale stehen daneben als Hinweis (Triage) mit eigenem Filter.
+- **Katalog:** Spalte "Status" (vormals "Review") zeigt den Prüfstatus als Icon; Qualitaetssignale stehen daneben als Hinweis (Triage) mit eigenem Filter.
 - **Objektansicht:** Qualitaetssignale (Marker, Duplikate, Sprachkonsistenz, Leerseiten), Modellkonsensus-Tab und Korrektur-Diff (`edit_history`) erscheinen nur hier.
-- **Prüfstand im Katalog:** drei Status — Gruen = Mensch, Blau = Agent, Grau = Ungeprueft; Amber nur als Triage-Akzent.
+- **Prüfstand im Katalog:** vier Status, naemlich Mensch-geprueft, Freigegeben ohne festgehaltene Prüfende, Agent-geprueft und Ungeprueft, je mit eigenem Icon und eigener Farbe.
 - **Vergleich und Bearbeitung:** Side-by-Side-Vergleich zweier Transkriptionen bzw. Original vs. Korrektur; Edit-Workflow via `serve.py`-API (POST `/api/edit`, `/api/approve`, `/api/consult`). `gt_verified` setzt nur „GT Verify“. Die fruehere GT-Ansicht mit drei Modellvarianten ist seit dem 2026-12-25 entfernt, die Entwuerfe liegen unter `results/groundtruth/`.
 - **CER-Anzeige:** pro Objekt, wo Referenz (Mensch-geprueft) vorliegt; Farbkodierung gruen <5%, gelb 5–15%, rot >15%.
 

@@ -46,7 +46,7 @@ Grundlage sind die Faksimile-Scans und die zugehörigen Metadaten aus dem lokale
 
 Das Projekt ist ein experimentelles Teilprojekt von [Stefan Zweig Digital](https://stefanzweig.digital/), der seit Juni 2018 öffentlichen digitalen Erschließung des Nachlasses durch das Literaturarchiv Salzburg auf der GAMS-Infrastruktur der Universität Graz. Die Transkriptionsergebnisse sind als Eingabe für das DIA-XAI-Pilotprojekt und einen geplanten Verifikationsantrag vorgesehen, deren Schnittstelle [[dia-xai-integration]] beschreibt. Die nachgelagerte TEI-Annotation übernimmt teiCrafter als separates Repository, angebunden über [[teicrafter-integration]].
 
-Methodische Referenzen aus derselben Projektfamilie sind [zbz-ocr-tei](https://github.com/DigitalHumanitiesCraft/zbz-ocr-tei) für LLM-OCR gedruckter Texte mit Batch-Verarbeitung und Qualitätsscreening, [coOCR HTR](https://github.com/DigitalHumanitiesCraft/co-ocr-htr) für browserbasierte HTR mit Expert-in-the-Loop-Validierung und [teiCrafter](https://github.com/DigitalHumanitiesCraft/teiCrafter) für die TEI-Annotation.
+Methodische Referenzen aus derselben Projektfamilie sind [zbz-ocr-tei](https://github.com/chpollin/zbz-ocr-tei) für LLM-OCR gedruckter Texte mit Batch-Verarbeitung und Qualitätsscreening, [coOCR HTR](https://github.com/DigitalHumanitiesCraft/co-ocr-htr) für browserbasierte HTR mit Expert-in-the-Loop-Validierung und [teiCrafter](https://github.com/DigitalHumanitiesCraft/teiCrafter) für die TEI-Annotation.
 
 ## Worum es geht
 
@@ -95,4 +95,4 @@ Die Grenzen folgen aus der Rolle als experimentelles Teilprojekt, das Material f
 
 ## Lizenz
 
-Code steht unter MIT (`LICENSE`), Dokumentation und Wissensdokumente unter CC BY 4.0. Die Rechte an den Faksimiles und den daraus abgeleiteten Transkriptionen liegen beim Literaturarchiv Salzburg. Die vollständige Angabe steht in `README.md`, Abschnitt Licence, die maschinenlesbare Fassung in `CITATION.cff` und `codemeta.json`.
+Code steht unter MIT (`LICENSE`), Dokumentation und Wissensdokumente unter CC BY 4.0. Die vier von Stefan Zweig Digital übernommenen Katalogdateien (`data/szd_*_tei.xml` außer `szd_autographen_tei.xml`) stehen nach ihrem Header unter CC BY-NC 4.0, Herausgeber Literaturarchiv Salzburg. Die Autographendatei hat das Projekt aus den Metadaten der Lieferung erzeugt, sie nennt keine Lizenz. Die Rechte an den Faksimiles und den daraus abgeleiteten Transkriptionen liegen beim Literaturarchiv Salzburg. Die vollständige Angabe steht in `README.md`, Abschnitt Licence, die maschinenlesbare Fassung in `CITATION.cff` und `codemeta.json`.

@@ -37,6 +37,16 @@ Die Übergaben mit Beispielen und Empfehlung stehen in `reports/uebergabe-2026-1
 
 ## Einträge
 
+### 2026-12-25 Befunde der unabhängigen Release-Prüfung behoben
+
+- Anlass. Eine unabhängige Prüfung des veröffentlichten Stands `291c5c9` vor der ersten Versionsnummer, beauftragt von der Projektleitung.
+- Befund. Die Meldung zu einer unbekannten Objektadresse stand in der ausgeblendeten Navigationszeile. Der Test fand sie trotzdem, weil er auch unsichtbaren Text las. Die Seitennotiz zu `o_szd.2215`, Seite 1, nannte Vornamen und hieß „Notiz des Modells“, obwohl ein Agent sie überarbeitet hatte.
+- Befund. Die Exporte nannten als Rechteinhaber nur „CC-BY“. Das METS von GAMS nennt bei allen Objekten mit Export außer `o_szd.263` und `o_szd.947` „Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY“ (abgefragt am 2026-12-25). Vier Katalogdateien stehen nach ihrem Header unter CC BY-NC 4.0, was nirgends erwähnt war.
+- Geändert. METS, Page-JSON und TEI geben die Angabe von GAMS wörtlich wieder. Bei 263 und 947 entfällt die Rechteangabe, sie stammte aus einem früheren Vorgabewert. README, Projektseite und [[project]] nennen die Lizenz der Katalogdateien. Der Widerspruch zwischen CC BY und CC BY-NC liegt beim Archiv.
+- Geändert. `o:szd.99001` bis `o:szd.99005` heißen im Katalog „Dublette von …“, die Gesamtzahl nennt sie. Der Modellvergleich nennt „Abweichung“ statt „CER“, weil die Zahl keine Fehlerrate ist.
+- Entschieden. Die Übergabeliste sieht 0.1.0 als Vorabversion statt 1.0.0 vor, weil keine fachkundige Person den Stand angenommen hat und Datenformate offen sind. Die Nummer steht bis zum Release in keiner anderen Datei.
+- Belege. `tests/test_viewer_browser.py`, `tests/test_exports.py`, `reports/uebergabe-2026-12-25.md`.
+
 ### 2026-12-25 Hinweis zum Experiment als Teil der Kopfzeile
 
 - Anlass. Rückmeldung der Projektleitung zur veröffentlichten Seite. Die Plakette „Entwickelt mit Claude Code“ und der Absatz über dem Katalog sollen zusammen als „Agentic Research Software“ erscheinen, der Untertitel der Kopfzeile entfällt.
