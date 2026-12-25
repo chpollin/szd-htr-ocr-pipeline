@@ -4,10 +4,11 @@ Every exporter builds the complete content of its file from the result file, the
 layout and the TEI metadata, and replaces the file only if that content differs.
 A run therefore refreshes exactly the outdated exports, and a second run changes
 nothing. An object without an export is reported and written only with --new,
-because publishing it presupposes that its rights are settled.
+so that no format appears for part of the holdings unnoticed.
 
 The rights statement of an export is the owner GAMS names in its METS of the
-object. Where GAMS names none, the export names none either.
+object. Where GAMS names none, the export names none either. The licence of the
+transcriptions is stated in README.md.
 
 The local image backup is optional. What only its metadata.json knows (for
 letters the shelf mark and the author) is taken over from the existing exports
@@ -258,7 +259,7 @@ def export_parser(description: str) -> argparse.ArgumentParser:
     parser.add_argument("-c", "--collection", choices=COLLECTIONS, help="Sammlung")
     parser.add_argument("--all", action="store_true", help="alle Sammlungen")
     parser.add_argument("--new", action="store_true",
-                        help="auch Objekte ohne bisherigen Export schreiben (vorher Rechte klären)")
+                        help="auch Objekte ohne bisherigen Export schreiben")
     parser.add_argument("--dry-run", action="store_true", help="nur berichten, nichts schreiben")
     return parser
 
@@ -308,5 +309,5 @@ def run_export(
     verb = "zu erneuern" if args.dry_run else "geschrieben"
     print(f"{outcomes['exported']} {verb}, {outcomes['unchanged']} unverändert, {outcomes['failed']} fehlgeschlagen")
     if outcomes["missing"]:
-        print(f"{outcomes['missing']} Objekte ohne bisherigen Export ausgelassen (mit --new anlegen, vorher Rechte klären)")
+        print(f"{outcomes['missing']} Objekte ohne bisherigen Export ausgelassen (mit --new anlegen)")
     return 1 if outcomes["failed"] or outcomes["missing"] == len(objects) else 0

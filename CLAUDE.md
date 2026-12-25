@@ -90,7 +90,7 @@ python pipeline/publish.py
 # Viewer data
 python pipeline/build_viewer_data.py                                                   # everything
 
-# Exports (--all renews what no longer matches results/; --new also writes missing ones, check the rights first)
+# Exports (--all renews what no longer matches results/; --new also writes missing ones)
 python pipeline/export_page_json.py --all [--dry-run]           # Page-JSON v0.2, needed before TEI
 python pipeline/export_mets.py --all [--dry-run]                # METS/MODS
 python pipeline/export_pagexml.py --all [--dry-run]             # PAGE XML

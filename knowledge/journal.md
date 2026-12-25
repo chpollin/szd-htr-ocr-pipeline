@@ -37,6 +37,13 @@ Die Übergaben mit Beispielen und Empfehlung stehen in `reports/uebergabe-2026-1
 
 ## Einträge
 
+### 2026-12-25 Alle Transkriptionen unter CC BY 4.0
+
+- Anlass. Frage an die Projektleitung, ob Texte mit ungeklärten Rechten öffentlich bleiben.
+- Entschieden (Projektleitung). „alle texte cc-by“. Die Transkriptionen stehen einschließlich der Briefkonvolute SZ-AAL und der Bestände 99001 bis 99005 unter CC BY 4.0 und bleiben öffentlich. Als Version gilt 4.0 wie bei der Dokumentation.
+- Geändert. README, Projektseite, [[project]], [[plan]] und die Übergabeliste. Für Faksimiles und Exporte gilt weiter die Angabe von GAMS, die übernommenen Katalogdateien behalten die Lizenz aus ihrem Header.
+- Belege. `README.md`, Abschnitte Data and rights und Licence and citation.
+
 ### 2026-12-25 Befunde der unabhängigen Release-Prüfung behoben
 
 - Anlass. Eine unabhängige Prüfung des veröffentlichten Stands `291c5c9` vor der ersten Versionsnummer, beauftragt von der Projektleitung.
@@ -318,7 +325,7 @@ Die README verlinkt die erste Seite von SZ-AAP/B1.111 und SZ-AAL/B1.124. Der öf
 - Entschieden: Die drei Exportfassungen werden nachgezogen. Der Geltungsbereich der historischen Prüfung wird in der Dokumentation festgehalten.
 - Korrigiert: Lesung und überlieferter Status stimmen mit der Quelle überein. Die angereicherte TEI bewahrt die Unsicherheitsmarkierungen.
 - Geändert: Page-JSON, Basis-TEI, angereicherte TEI und Verifikationsdokumentation.
-- Belege: [Verifikationskonzept](transcription-verification.md#nachgezogener-export-zu-o_szd2215), Page-JSON 0.2 und TEI All 4.11.
+- Belege: [Verifikationskonzept](transcription-verification.md), Page-JSON 0.2 und TEI All 4.11.
 
 ### 2026-11-28 SZD-Lesungen in denselben Bildregionen verglichen
 
