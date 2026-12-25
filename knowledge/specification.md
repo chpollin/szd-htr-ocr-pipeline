@@ -55,7 +55,7 @@ Die Pipeline und ihr Viewer sollen den Nachlass diplomatisch transkribieren, den
 
 ## Review-Modell
 
-Drei Status in der Anzeige, vier gespeicherte Stufen (Entscheidung der Projektleitung 2026-06-10), dazu ein Vermerk für Freigaben ohne festgehaltene Prüfende (Entscheidung der Projektleitung 2026-12-22).
+Vier Status in der Anzeige. Drei davon fassen die gespeicherten Stufen zusammen (Entscheidung der Projektleitung 2026-06-10, Tabelle), der vierte gilt für Freigaben ohne festgehaltene Prüfende (Entscheidung der Projektleitung 2026-12-22).
 
 | Status (Anzeige) | Status im JSON | Bedeutung |
 |---|---|---|
@@ -84,7 +84,7 @@ Jede Prüfung hält in `text_fingerprint` fest, auf welchen Text sie sich bezieh
 
 Eine Stelle, die jemand mit Kenntnis der Handschrift ansehen soll, wird über „Rückfrage“ markiert (Issue 2). Die Rückfragen stehen als Liste `consult` neben dem `review`-Block, damit ein Objekt freigegeben und eine einzelne Stelle zugleich offen sein kann. Jeder Eintrag nennt Seite (`page_position`), Notiz, anfragende Person und Zeitpunkt, nach der Erledigung zusätzlich Antwort, antwortende Person und Zeitpunkt. Erledigte Einträge bleiben erhalten. Offene Rückfragen erscheinen am Objekt, im Katalogfilter „Rückfrage offen“ und lesend auch in der öffentlichen Ansicht. Auf die CER wirken sie nicht.
 
-Die gespeicherten `review.status`-Werte bleiben unverändert, die Zusammenfassung zu drei Status geschieht in der Anzeigeschicht (`docs/app.js`). CER-Referenz sind menschlich geprüfte Texte, die CER gegen sie ist vermutlich eine Untergrenze, weil an der Modellfassung korrigiert wurde ([[evaluation-results]], „Reichweite der menschlichen Prüfungen“). Wer welchen Status setzen darf, regelt [[governance]]; die Außenbeschreibung für Gutachtende steht in `README.md` unter "Trust tiers and verification provenance".
+Die gespeicherten `review.status`-Werte bleiben unverändert, die Zusammenfassung geschieht in der Anzeigeschicht (`docs/app.js`). CER-Referenz sind menschlich geprüfte Texte, die CER gegen sie ist vermutlich eine Untergrenze, weil an der Modellfassung korrigiert wurde ([[evaluation-results]], „Reichweite der menschlichen Prüfungen“). Wer welchen Status setzen darf, regelt [[governance]]; die Außenbeschreibung für Gutachtende steht in `README.md` unter "Trust tiers and verification provenance".
 
 Je Seite führt das Ergebnis zwei Datenströme. `transcription` ist die Arbeitsfassung, `transcription_llm` der unveränderliche Roh-Output des Modells, gesetzt beim ersten Edit und für den Altbestand am 2026-06-10 nachgetragen. `edit_history` protokolliert jede Änderung. Die CER aus Korrekturen berechnet `python pipeline/report_cer_from_edits.py` nach `reports/cer-from-edits.md`.
 
@@ -92,41 +92,127 @@ Für neue Review-Artefakte bleibt ein eigener Status des direkten Abgleichs am F
 
 ## Epics und User Stories
 
-### Epic 1: Prüfen und Freigeben am Faksimile
+Die Abschnitte folgen dem Scholar-Centred Design der Vorlage. Eine Story gilt erst als bestätigt, wenn jemand aus der genannten Persona sie übernommen hat. Das ist bisher bei keiner Story dokumentiert. „Erfüllt heute“ beschreibt den Stand des Werkzeugs und ist vom Status der Story unabhängig.
 
-#### Transkription gegenlesen und freigeben
+Personas:
 
-*Als Reviewer:in, die ein Objekt am Faksimile prüft, will ich die Transkription korrigieren und freigeben, damit geprüfter Text als Referenz und für den Export zur Verfügung steht.*
+- **Forschende**, die mit den Texten des Nachlasses arbeiten, etwa zu Werkentstehung oder Korrespondenz. Sie waren an der Entwicklung nicht beteiligt. Die Persona ist aus der Zielsetzung in [[project]] und aus den Leseanleitungen in `README.md` abgeleitet.
+- **Projekt-Reviewer:in** (Universität Salzburg), vergleicht Transkription und Faksimile und gibt frei.
+- **Gutachter:in**, prüft Aussagen über Verfahren und Ergebnisse von außen.
 
-Validierung: validiert durch Entscheidung der Projektleitung am 2026-06-10 (Review-Modell)
+### Epic 1: Mit den Transkriptionen forschen
 
-Ableitung:
-- Anforderung FR-04, FR-05, FR-08
-- Komponente [[architecture]] §Komponenten (`serve.py`, `docs/app.js`)
-- Begriffe [[INDEX]] Trust tier, Review-Status
+#### US-01 Einschlägige Stücke im Bestand finden
 
-#### Gruppenzuweisung im Review ändern
+*Als Forschende:r will ich die Stücke zu einem Adressaten, einem Werk oder einer Signatur auffinden, damit ich weiß, welche Quellen für meine Frage vorliegen.*
 
-*Als Reviewer:in, die eine falsch zugeordnete Prompt-Gruppe bemerkt, will ich die Gruppe im Review ändern oder vorschlagen, damit das Objekt mit dem passenden Prompt neu transkribiert werden kann.*
+Akzeptanzkriterium: Zu einem bekannten Stück führt die Eingabe von Titelwort oder Signatur zum richtigen Objekt, und eine Auswahl nach Sammlung und Typ zeigt nur passende Stücke.
 
-Validierung: aufgeworfen von der Projekt-Reviewer:in am 2026-07-25 ([[review-findings]] B-02), Umsetzung offen
+Status: Vorschlag (Agent), 2026-12-25. Bestätigung durch Forschende, ein Anlass ist nicht dokumentiert.
 
-Ableitung:
-- Anforderung FR-02
-- Komponente `resolve_group()` in `pipeline/tei_context.py`
+Erfüllt heute: ja, soweit Titel und Signatur die Angabe enthalten. `tests/test_viewer_browser.py` (`test_search_finds_a_shelfmark`, `test_search_finds_all_words_with_or_without_accents`, `test_filters_list_exactly_the_matching_objects`).
 
-### Epic 2: Nachvollziehbarkeit für Lesende von außen
+Ableitung: Funktionsumfang, Katalog; `docs/catalog.json`; Sammlungen in [[data]].
 
-#### Behauptung gegen Code und Daten prüfen
+#### US-02 Stellen im Wortlaut finden
 
-*Als Gutachter:in, die eine Aussage über die Pipeline prüft, will ich vom Prüfstatus eines Objekts zu Verfahren, Code und Messbericht gelangen, damit ich die Aussage ohne Rückfrage nachrechnen kann.*
+*Als Forschende:r will ich Stellen finden, an denen ein Name oder ein Begriff im Text vorkommt, damit ich auch Belege entdecke, auf die der Katalog nicht hinweist.*
 
-Validierung: Annahme (Proxy: Projektleitung), Effekt: to be observed, Auflösung: erste externe Begutachtung
+Akzeptanzkriterium: Ein Wort, das in einer angezeigten Transkription steht, aber nicht in Titel oder Signatur, führt zu diesem Objekt und zur Seite.
 
-Ableitung:
-- Anforderung FR-04, NFR-02
-- Dokumente [[transcription-verification]], `reports/`
-- Begriffe [[INDEX]] Trust tier
+Status: Vorschlag (Agent), 2026-12-25. Bestätigung durch Forschende, ein Anlass ist nicht dokumentiert.
+
+Erfüllt heute: nein. Die Suche umfasst Titel, Signatur, PID und Lieferkürzel (`searchText` in `docs/app.js`), die Hilfe in `docs/index.html` sagt das. Eine Anforderung dafür gibt es noch nicht.
+
+Ableitung: [[project]], Worum es geht (der Text des Nachlasses ist bisher nicht durchsuchbar); [[dia-xai-integration]] §1 (welche Quellen Forschende bei einer Abfrage finden).
+
+#### US-03 Text neben dem Faksimile lesen
+
+*Als Forschende:r will ich den Text einer Seite zusammen mit ihrem Faksimile lesen, damit ich schwer lesbare Handschrift erschließen und jede Lesung am Original nachsehen kann.*
+
+Akzeptanzkriterium: Bei jeder aufgeschlagenen Seite gehören Bild und Text zusammen, oder das Werkzeug sagt, dass Bild, Text oder Zuordnung fehlen.
+
+Status: Vorschlag (Agent), 2026-12-25. Bestätigung durch Forschende, ein Anlass ist nicht dokumentiert.
+
+Erfüllt heute: teilweise. Bild und Text stehen nebeneinander, fehlende Bilder und nicht gelesene Scans sind benannt (`test_viewer_shows_the_scan_of_the_text`, `test_missing_facsimile_is_named`, `test_page_without_an_answer_is_not_called_blank` in `tests/test_viewer_browser.py`). Bei einem Teil der Objekte ist die Zuordnung unklar, der Hinweis steht am Objekt und nicht an der Seite ([[evaluation-results]] §9.9).
+
+Ableitung: FR-08, FR-09, NFR-04; Funktionsumfang, Viewer und Bearbeitung.
+
+#### US-04 Verlässlichkeit einer Stelle einschätzen
+
+*Als Forschende:r will ich an einer Stelle erkennen, wer den Text geprüft hat und welche Lesungen unsicher sind, damit ich entscheiden kann, ob ich mich darauf stütze oder das Faksimile selbst lese.*
+
+Akzeptanzkriterium: Ohne die Projektdokumentation zu öffnen, lässt sich zu einer Stelle sagen, ob ein Mensch, ein Agent oder niemand sie geprüft hat, ob danach korrigiert wurde und ob die Lesung als unsicher markiert ist.
+
+Status: Vorschlag (Agent), 2026-12-25. Bestätigung durch Forschende, ein Anlass ist nicht dokumentiert.
+
+Erfüllt heute: teilweise. Prüfstatus, Hinweise und Marker stehen beim Text (`test_badges_name_status_and_priority`, `test_only_approvals_with_a_recorded_reviewer_count_as_human_checked`, `test_reading_view_shows_gaps_and_angle_brackets` in `tests/test_viewer_browser.py`). Der Status gilt für das ganze Objekt. Das Modell markiert unsichere Lesungen selten, eine fehlende Markierung sagt deshalb wenig ([[evaluation-results]]).
+
+Ableitung: FR-03, FR-04; [[editorial-methodology]], Editioneller Status als Objekteigenschaft; Begriffe Agent-Verifikation und needs_review in [[INDEX]].
+
+#### US-05 Eine Stelle zitieren
+
+*Als Forschende:r will ich eine Stelle so angeben, dass andere sie wiederfinden und den damaligen Prüfstand kennen, damit mein Beleg überprüfbar bleibt.*
+
+Akzeptanzkriterium: Die Angabe zu einer Seite führt eine andere Person zu derselben Seite und nennt Signatur, Prüfstatus und den zitierten Textstand.
+
+Status: Vorschlag (Agent), 2026-12-25. Bestätigung durch Forschende, ein Anlass ist nicht dokumentiert.
+
+Erfüllt heute: teilweise. Die Adresse führt zu Objekt und Seite, auch wenn sie ein anderes Modell nennt (`test_link_opens_the_object_whatever_model_it_names`), Signatur und PID stehen im Kopf, der Status unter dem Text. Eine fertige Zitierangabe gibt es nicht, und die Adresse führt immer zum aktuellen Text. Frühere Stände sind nur in der Git-Geschichte zu finden. Ein versionierter Stand mit DOI ist offen ([[plan]], Veröffentlichung und Anschlussprojekt).
+
+Ableitung: `README.md`, Checking a transcription against the facsimile; Rechte und Zitieren in `docs/index.html`.
+
+### Epic 2: Prüfen und Freigeben am Faksimile
+
+#### US-06 Transkription gegenlesen und freigeben
+
+*Als Projekt-Reviewer:in will ich die Transkription am Faksimile korrigieren und freigeben, damit geprüfter Text als Referenz und für den Export zur Verfügung steht.*
+
+Akzeptanzkriterium: Nach Korrektur und Freigabe zeigt das Objekt den korrigierten Text, den Namen der prüfenden Person und den Status Mensch-geprüft, und der Text des Modells ist weiter einsehbar.
+
+Status: Vorschlag (Projektleitung als Stellvertretung). Die frühere Angabe „validiert am 2026-06-10“ war falsch, der Journaleintrag zu Session 26 belegt nur die Entscheidung zum Statusmodell. Ein Anlass zur Bestätigung ist nicht dokumentiert. Geeignet wäre die offene Entscheidung zur Kompetenzgrundlage einer Freigabe, die Projektleitung und Projekt-Reviewer:in gemeinsam treffen ([[plan]]).
+
+Erfüllt heute: ja, im lokalen Betrieb. `tests/test_viewer_browser.py` (`test_corrections_reach_their_pages`, `test_approval_records_the_reviewer_and_leaves_the_text`, `test_correction_does_not_approve`), `tests/test_trust_tiers.py` (`test_edit_preserves_the_machine_state_and_logs_provenance`).
+
+Ableitung: FR-04, FR-05, FR-08; [[architecture]], Komponenten (`serve.py`, `docs/app.js`); Review-Modell in diesem Dokument.
+
+#### US-07 Schwierige Stelle weitergeben
+
+*Als Projekt-Reviewer:in will ich eine Stelle, die ich nicht lesen kann, für jemanden mit Kenntnis der Handschrift markieren, damit sie nicht verloren geht, wenn ich den übrigen Text freigebe.*
+
+Akzeptanzkriterium: Eine markierte Stelle ist auch nach der Freigabe des Objekts auffindbar, bis jemand sie beantwortet hat, und die Antwort bleibt lesbar.
+
+Status: Bedarf gemeldet von der Projekt-Reviewer:in am 2026-10-30 (`reports/issue-expertenrueckfrage.md`). Fassung als Story: Vorschlag (Agent), 2026-12-25. Bestätigung beim ersten Einsatz der Rückfrage durch die Projekt-Reviewer:in, etwa an den offenen Zusätzen auf `o:szd.2215` (`reports/uebergabe-2026-12-25.md`).
+
+Erfüllt heute: ja, im lokalen Betrieb. `test_query_to_an_expert_is_raised_found_and_settled` in `tests/test_viewer_browser.py`, `test_query_stands_beside_the_status_and_keeps_its_answer` in `tests/test_trust_tiers.py`.
+
+Ableitung: Review-Modell, Rückfragen; [[governance]] §2 (paläographische Kompetenz).
+
+#### US-08 Falsche Gruppenzuordnung melden
+
+*Als Projekt-Reviewer:in will ich eine falsch zugeordnete Prompt-Gruppe im Review ändern oder eine andere vorschlagen, damit das Objekt mit dem passenden Prompt neu transkribiert werden kann.*
+
+Akzeptanzkriterium: An einem Registerblatt, das als Handschrift geführt wird, lässt sich die passende Gruppe festhalten, und der Vorschlag ist später am Objekt zu finden.
+
+Status: Wunsch der Projekt-Reviewer:in vom 2026-07-25 ([[review-findings]] B-02), dort offen. Nutzen und Akzeptanzkriterium: Vorschlag (Agent), 2026-12-25. Bestätigung mit der Entscheidung zu B-02.
+
+Erfüllt heute: nein. Kein Endpunkt in `pipeline/serve.py` ändert `group`.
+
+Ableitung: FR-02; `resolve_group()` in `pipeline/tei_context.py`.
+
+### Epic 3: Aussagen von außen nachprüfen
+
+#### US-09 Behauptung gegen Code und Daten prüfen
+
+*Als Gutachter:in will ich vom Prüfstatus eines Objekts zu Verfahren, Code und Messbericht gelangen, damit ich eine Aussage über die Pipeline ohne Rückfrage nachrechnen kann.*
+
+Akzeptanzkriterium: Ausgehend von einem geprüften Objekt lassen sich die Regel für den Status und die gespeicherte Datei finden, und ein genannter Messwert lässt sich ohne API-Schlüssel neu berechnen.
+
+Status: Vorschlag (Projektleitung als Stellvertretung). Bestätigung bei der ersten externen Begutachtung.
+
+Erfüllt heute: teilweise. Die Projektseite verlinkt Wissensbasis, Evaluation und Ergebnisdateien, und `pipeline/report_cer_from_edits.py` rechnet ohne Schlüssel. Vom einzelnen Objekt führt kein Link zu seiner Ergebnisdatei.
+
+Ableitung: FR-04, NFR-02; [[transcription-verification]], `reports/`; Begriff CER in [[INDEX]].
 
 ## Funktionsumfang
 
@@ -138,7 +224,7 @@ Datengrundlage. `docs/catalog.json`, gebaut von `pipeline/build_viewer_data.py`.
 
 Interaktion. Filter als deklaratives Registry (`FILTER_DEFS` in `docs/app.js`): Sammlung, Bestandseinheit oder Konvolut (nur Korrespondenzen und Briefkonvolute über `config.UNIT_TERMS`; Feld `unit` ist die Signatur ohne letztes Punkt-Segment, `derive_unit()` in `build_viewer_data.py`), Typ, Status und Hinweis. Ein neuer Filter ist ein Registry-Eintrag plus `<select>` in `index.html`. Auf schmalen Bildschirmen stehen die Filter hinter einer Schaltfläche. Gesetzte Filter erscheinen immer über der Tabelle. Eine Lieferung findet die Suche nach ihrem Kürzel, nach der Selbsteinschätzung des Modells wird nicht gefiltert, weil sie nicht diskriminiert.
 
-Status und Hinweis sind getrennt modelliert. Der Status sagt, wer ein Objekt geprüft hat. Jedes Objekt hat genau einen der vier Werte aus `STATUS`, bestimmt in `statusOf()`. Ein Hinweis (`NOTES`) sagt, was sonst zu wissen ist, ändert den Status nie und kann mehrfach vorkommen: Qualitätssignal insgesamt oder einzeln, danach korrigiert, Rückfrage offen, Ground Truth. Die gespeicherten Werte von `review.status` sind davon unberührt. Ältere Adressen, die beides in `review_status` mischten oder `reason` nennen, werden übersetzt.
+Status und Hinweis sind getrennt modelliert. Der Status sagt, wer ein Objekt geprüft hat. Jedes Objekt hat genau einen der vier Werte aus `STATUS`, bestimmt in `statusOf()`. Ein Hinweis (`NOTES`) sagt, was sonst zu wissen ist, ändert den Status nie und kann mehrfach vorkommen: Qualitätssignal insgesamt oder einzeln, durchscheinende Schrift, Dublette, danach korrigiert, Rückfrage offen, Ground Truth. Die gespeicherten Werte von `review.status` sind davon unberührt. Ältere Adressen, die beides in `review_status` mischten oder `reason` nennen, werden übersetzt.
 
 Über der Tabelle stehen in einer Zeile die Trefferzahl und die Zahl der Objekte je Status, darunter ein Balken mit den Anteilen. Diese Zahlen gelten innerhalb der übrigen Filter, ein Klick wählt den Status und behält die anderen Filter. Die Zeile ist zugleich die Legende der Spalte Status, die nur Icons mit Tooltip zeigt. Ein Qualitätssignal ist grau, sobald das Objekt geprüft ist. Im Viewer stehen die Wörter dabei. Die Seitenzahl steht als „N S." in der Typ-Spalte.
 

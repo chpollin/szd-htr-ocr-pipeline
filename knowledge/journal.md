@@ -45,6 +45,9 @@ Die Übergaben mit Beispielen und Empfehlung stehen in `reports/uebergabe-2026-1
 - Geändert. METS, Page-JSON und TEI geben die Angabe von GAMS wörtlich wieder. Bei 263 und 947 entfällt die Rechteangabe, sie stammte aus einem früheren Vorgabewert. README, Projektseite und [[project]] nennen die Lizenz der Katalogdateien. Der Widerspruch zwischen CC BY und CC BY-NC liegt beim Archiv.
 - Geändert. `o:szd.99001` bis `o:szd.99005` heißen im Katalog „Dublette von …“, die Gesamtzahl nennt sie. Der Modellvergleich nennt „Abweichung“ statt „CER“, weil die Zahl keine Fehlerrate ist.
 - Entschieden. Die Übergabeliste sieht 0.1.0 als Vorabversion statt 1.0.0 vor, weil keine fachkundige Person den Stand angenommen hat und Datenformate offen sind. Die Nummer steht bis zum Release in keiner anderen Datei.
+- Korrigiert. Die Story zum Gegenlesen und Freigeben galt in [[specification]] als validiert. Der Eintrag zu Session 26 belegt nur das Statusmodell, sie ist wieder ein Vorschlag.
+- Geändert. Auf Wunsch der Projektleitung nennt [[specification]] neun nummerierte User Stories mit Akzeptanzkriterium, Status und heutigem Stand, darunter ein neues Epic für Forschende. Offen ist dort vor allem die Suche im Wortlaut.
+- Korrigiert. Eine zweite unabhängige Prüfung fand Prozentwerte über 100 beim Modellvergleich (`o:szd.206`, `o:szd.1081`). Der Viewer nennt sie jetzt „über 100 %“ und spricht nicht mehr vom Anteil der Zeichen. Die Exporte übernehmen eine Lizenz aus dem Backup nur noch zusammen mit einem Rechteinhaber.
 - Belege. `tests/test_viewer_browser.py`, `tests/test_exports.py`, `reports/uebergabe-2026-12-25.md`.
 
 ### 2026-12-25 Hinweis zum Experiment als Teil der Kopfzeile
