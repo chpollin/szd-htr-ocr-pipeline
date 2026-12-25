@@ -35,7 +35,7 @@
           <mods:note type="provenance">Erben Stefan Zweigs, London</mods:note>
           <mods:note type="provenance">Erwerb: Schenkung der Erben Stefan Zweigs
                                             2002</mods:note>
-          <mods:accessCondition>CC-BY</mods:accessCondition>
+          <mods:accessCondition>Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY</mods:accessCondition>
           <mods:note>Korrekturfahne in doppelter Ausführung, 1 Exemplar
                                 mit Korrekturen von fremder Hand</mods:note>
         </mods:mods>
@@ -47,7 +47,7 @@
       <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml" OTHERMDTYPE="DVRIGHTS">
         <mets:xmlData>
           <dv:rights>
-            <dv:owner>CC-BY</dv:owner>
+            <dv:owner>Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY</dv:owner>
           </dv:rights>
         </mets:xmlData>
       </mets:mdWrap>

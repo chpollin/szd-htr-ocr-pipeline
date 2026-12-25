@@ -32,7 +32,7 @@
           <mods:identifier type="urn">info:fedora/o:szd.151</mods:identifier>
           <mods:note type="provenance">Anna Meingast</mods:note>
           <mods:note type="provenance">Erwerb: Schenkung Wilhelm Meingast 2000</mods:note>
-          <mods:accessCondition>CC-BY</mods:accessCondition>
+          <mods:accessCondition>Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY</mods:accessCondition>
           <mods:note>Aufdruck „Ihr freundliches Schreiben erreicht mich leider in einer Zeit, | da mir aus persönlichen Gründen eine wirklich eingehende | Beantwortung nicht möglich wird. | Wollen Sie dies mit Nachsicht zugute halten | Ihrem ergebenen“</mods:note>
         </mods:mods>
       </mets:xmlData>
@@ -43,7 +43,7 @@
       <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml" OTHERMDTYPE="DVRIGHTS">
         <mets:xmlData>
           <dv:rights>
-            <dv:owner>CC-BY</dv:owner>
+            <dv:owner>Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY</dv:owner>
           </dv:rights>
         </mets:xmlData>
       </mets:mdWrap>

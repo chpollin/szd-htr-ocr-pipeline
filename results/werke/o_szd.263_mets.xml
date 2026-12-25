@@ -45,15 +45,6 @@
     </mets:mdWrap>
   </mets:dmdSec>
   <mets:amdSec ID="AMD.1">
-    <mets:rightsMD ID="RMD.1">
-      <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml" OTHERMDTYPE="DVRIGHTS">
-        <mets:xmlData>
-          <dv:rights>
-            <dv:owner>Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY</dv:owner>
-          </dv:rights>
-        </mets:xmlData>
-      </mets:mdWrap>
-    </mets:rightsMD>
     <mets:digiprovMD ID="PMD.1">
       <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml" OTHERMDTYPE="DVLINKS">
         <mets:xmlData>

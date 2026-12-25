@@ -131,6 +131,8 @@ def test_published_mets_shows_the_current_page_types(published):
 
 # --- Nothing is lost without the backup ---
 
+GAMS_OWNER = "Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY"
+
 
 @pytest.mark.parametrize("object_id", ["o_szd.1079", "o_szd.263"])
 def test_reexport_without_backup_changes_only_the_corrected_text(repo_root, results, object_id):
@@ -156,8 +158,16 @@ def test_reexport_without_backup_changes_only_the_corrected_text(repo_root, resu
     assert after["review"]["status"] == "approved"
     assert ET.canonicalize(from_file=mets, strip_text=True) == mets_before
     if collection == LETTERS:
-        assert after["source"]["descriptive_metadata"]["rights"] == "CC-BY"
+        assert after["source"]["descriptive_metadata"]["rights"] == GAMS_OWNER
+        assert f"<dv:owner>{GAMS_OWNER}</dv:owner>" in mets.read_text(encoding="utf-8")
         assert "<mods:shelfLocator>SZ-LAS/B3.1</mods:shelfLocator>" in mets.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("object_id", ["o_szd.263", "o_szd.947"])
+def test_no_licence_where_gams_names_no_owner(repo_root, object_id):
+    for path in (repo_root / "results" / "werke").glob(f"{object_id}_*"):
+        if path.is_file():
+            assert "CC-BY" not in path.read_text(encoding="utf-8"), path.name
 
 
 def test_first_export_needs_new_and_claims_no_rights(results, monkeypatch, capsys):

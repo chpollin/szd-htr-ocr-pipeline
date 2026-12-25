@@ -6,9 +6,12 @@ A run therefore refreshes exactly the outdated exports, and a second run changes
 nothing. An object without an export is reported and written only with --new,
 because publishing it presupposes that its rights are settled.
 
-The local image backup is optional. What only its metadata.json knows (rights,
-and for letters also the shelf mark and the author) is taken over from the
-existing exports where the backup is missing.
+The rights statement of an export is the owner GAMS names in its METS of the
+object. Where GAMS names none, the export names none either.
+
+The local image backup is optional. What only its metadata.json knows (for
+letters the shelf mark and the author) is taken over from the existing exports
+where the backup is missing.
 
 It also holds the documented exceptions of single objects.
 """
@@ -156,9 +159,12 @@ def descriptive_metadata(object_id: str, collection: str, result: dict) -> dict:
             "language": data.get("language"),
             "signature": data.get("signature"),
             "creators": [{"name": author.strip(), "role": "author"}] if author else None,
-            "rights": data.get("rights"),
-            "owner": data.get("rights"),
+            "owner": data.get("owner"),
         })
+        # The backup shortens the statement to the licence, so it only fills a gap.
+        values |= _filled({"rights": values.get("rights") or data.get("rights")})
+    if values.get("owner"):
+        values["rights"] = values["owner"]
 
     entry = _tei_entries(DATA_DIR / COLLECTIONS[collection]["tei"]).get(object_id.replace("o_szd.", "o:szd."))
     catalogue = _filled(_extract_full_metadata(entry)) if entry is not None else {}

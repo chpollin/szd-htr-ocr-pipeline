@@ -40,7 +40,7 @@
           </mods:location>
           <mods:identifier type="urn">info:fedora/o:szd.160</mods:identifier>
           <mods:note type="provenance">Donald Prater</mods:note>
-          <mods:accessCondition>CC-BY</mods:accessCondition>
+          <mods:accessCondition>Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY</mods:accessCondition>
           <mods:note>Beglaubigte Kopie vom 3. September 1980</mods:note>
         </mods:mods>
       </mets:xmlData>
@@ -51,7 +51,7 @@
       <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml" OTHERMDTYPE="DVRIGHTS">
         <mets:xmlData>
           <dv:rights>
-            <dv:owner>CC-BY</dv:owner>
+            <dv:owner>Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY</dv:owner>
           </dv:rights>
         </mets:xmlData>
       </mets:mdWrap>

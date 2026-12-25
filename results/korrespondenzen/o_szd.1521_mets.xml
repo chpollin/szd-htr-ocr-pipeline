@@ -21,7 +21,7 @@
             <mods:shelfLocator>SZ-AAP/B2.65</mods:shelfLocator>
           </mods:location>
           <mods:identifier type="urn">info:fedora/o:szd.1521</mods:identifier>
-          <mods:accessCondition>CC-BY</mods:accessCondition>
+          <mods:accessCondition>Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY</mods:accessCondition>
         </mods:mods>
       </mets:xmlData>
     </mets:mdWrap>
@@ -31,7 +31,7 @@
       <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml" OTHERMDTYPE="DVRIGHTS">
         <mets:xmlData>
           <dv:rights>
-            <dv:owner>CC-BY</dv:owner>
+            <dv:owner>Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY</dv:owner>
           </dv:rights>
         </mets:xmlData>
       </mets:mdWrap>

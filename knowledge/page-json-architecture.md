@@ -396,7 +396,7 @@ Schema: `schemas/page-json-v0.2.json`. Export: `pipeline/export_page_json.py`. T
 | `subject[]` | dc:subject | TEI keywords/term[@type="classification"] |
 | `origin_place` | dct:spatial | TEI origPlace |
 | `extent` | dct:extent | TEI measure[@type="leaf"] |
-| `rights` | dc:rights | Backup metadata.json |
+| `rights` | dc:rights | `dv:owner` im METS von GAMS, wo es gefüllt ist |
 | `provenance[]` | dct:provenance | TEI history/provenance + acquisition |
 
 ### 8.2 Materialtypologische Erweiterungen

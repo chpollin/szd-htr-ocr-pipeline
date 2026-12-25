@@ -81,7 +81,7 @@
             },
             "rights": {
               "type": "string",
-              "description": "dc:rights — Lizenz oder Rechtehinweis (z.B. 'CC-BY')"
+              "description": "dc:rights — Rechtehinweis, wie GAMS ihn nennt (z.B. 'Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY')"
             },
             "holding": {
               "type": "object",

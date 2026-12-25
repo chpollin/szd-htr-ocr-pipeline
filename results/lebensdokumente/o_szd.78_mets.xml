@@ -45,7 +45,7 @@
           <mods:identifier type="urn">info:fedora/o:szd.78</mods:identifier>
           <mods:note type="provenance">Archiv Atrium Press</mods:note>
           <mods:note type="provenance">Erwerb: Ankauf Christie's London 2014</mods:note>
-          <mods:accessCondition>CC-BY</mods:accessCondition>
+          <mods:accessCondition>Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY</mods:accessCondition>
           <mods:note>Maschinschriftliche Eintragungen in Formular, recto mit
                 aufgeklebter Stempelmarke und mehrfach gestempelt, verso mit eigenhändiger Aufschrift
                 „lu et approuvé“ und Unterschrift von Stefan Zweig und unbekannt</mods:note>
@@ -58,7 +58,7 @@
       <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml" OTHERMDTYPE="DVRIGHTS">
         <mets:xmlData>
           <dv:rights>
-            <dv:owner>CC-BY</dv:owner>
+            <dv:owner>Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY</dv:owner>
           </dv:rights>
         </mets:xmlData>
       </mets:mdWrap>

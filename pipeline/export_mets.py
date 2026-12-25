@@ -297,7 +297,7 @@ def export_object_mets(object_id: str, collection: str, *, new: bool = False, dr
         image_urls,
         ocr_data.get("result", {}).get("pages", []),
         folder / f"{object_id}_page",
-        full_meta.get("owner") or full_meta.get("rights", ""),
+        full_meta.get("owner", ""),
     )
     outcome = write_export(path, xml_document(mets, object_id), new=new, dry_run=dry_run)
     local = [url for url in image_urls if "://" not in url]

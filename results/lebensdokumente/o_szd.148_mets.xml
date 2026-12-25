@@ -32,7 +32,7 @@
           <mods:identifier type="urn">info:fedora/o:szd.148</mods:identifier>
           <mods:note type="provenance">Anna Meingast</mods:note>
           <mods:note type="provenance">Erwerb: Schenkung Wilhelm Meingast 2000</mods:note>
-          <mods:accessCondition>CC-BY</mods:accessCondition>
+          <mods:accessCondition>Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY</mods:accessCondition>
           <mods:note>Schachtel mit Aufschrift „Schreibmaschin-Zubehör“ von fremder Hand in schwarzem Buntstift mit zahlreichen Utensilien, u.a.: unbenutztes violettes Farbband in der Originaldose der Firma „Günther Wagner“, drei 
                 leere Farbbandspulen, Typen-Reiniger Knetmasse „Star Type Cleaner No. 1226“ der Marke „Eberhard Faber | New York“, drei Reinigungsbürsten, Pfeifenputzerbürste, Pinsel, Stift, Radiergummi, Korrekturschablone „Remington Schreibmaschinen | Salzburg“, zwei Schlüssel</mods:note>
         </mods:mods>
@@ -44,7 +44,7 @@
       <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml" OTHERMDTYPE="DVRIGHTS">
         <mets:xmlData>
           <dv:rights>
-            <dv:owner>CC-BY</dv:owner>
+            <dv:owner>Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY</dv:owner>
           </dv:rights>
         </mets:xmlData>
       </mets:mdWrap>

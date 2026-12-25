@@ -42,7 +42,7 @@
           <mods:identifier type="urn">info:fedora/o:szd.71</mods:identifier>
           <mods:note type="provenance">Archiv Atrium Press</mods:note>
           <mods:note type="provenance">Erwerb: Ankauf Christie's London 2014</mods:note>
-          <mods:accessCondition>CC-BY</mods:accessCondition>
+          <mods:accessCondition>Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY</mods:accessCondition>
           <mods:note>Listen zur Reisevorbereitung und Erledigungen, Zitate, Adressen
                 u.a. Eduard Cassel &amp; Co Paris, Dr. Ernst Polak</mods:note>
         </mods:mods>
@@ -54,7 +54,7 @@
       <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml" OTHERMDTYPE="DVRIGHTS">
         <mets:xmlData>
           <dv:rights>
-            <dv:owner>CC-BY</dv:owner>
+            <dv:owner>Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY</dv:owner>
           </dv:rights>
         </mets:xmlData>
       </mets:mdWrap>

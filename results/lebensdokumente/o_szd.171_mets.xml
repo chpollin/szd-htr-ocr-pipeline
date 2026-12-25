@@ -41,7 +41,7 @@
           <mods:identifier type="urn">info:fedora/o:szd.171</mods:identifier>
           <mods:note type="provenance">Inge und Erich Fitzbauer</mods:note>
           <mods:note type="provenance">Erwerb: Ankauf 2023</mods:note>
-          <mods:accessCondition>CC-BY</mods:accessCondition>
+          <mods:accessCondition>Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY</mods:accessCondition>
           <mods:note>Auf dem Foto zu sehen (v. l. n. r.): Alfred Zweig, Ing. Robert Goldmann, ein unbekannter Herr, eine unbekannte Dame, Dr. Robert Müller, Stefan Zweig; rückseitig beschriftet</mods:note>
         </mods:mods>
       </mets:xmlData>
@@ -52,7 +52,7 @@
       <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml" OTHERMDTYPE="DVRIGHTS">
         <mets:xmlData>
           <dv:rights>
-            <dv:owner>CC-BY</dv:owner>
+            <dv:owner>Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY</dv:owner>
           </dv:rights>
         </mets:xmlData>
       </mets:mdWrap>
