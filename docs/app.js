@@ -520,7 +520,7 @@ function ensureReviewer(needed = false) {
 }
 
 function promptReviewerChange() {
-  const input = prompt('Name für Korrekturen und Freigaben in diesem Browser:', state.reviewer || '');
+  const input = prompt('Name für Korrekturen und Freigaben in diesem Browser:', state.reviewer || state.suggestedReviewer);
   if (input === null) return;
   const clean = setReviewer(input);
   state.reviewerAsked = false;
@@ -550,7 +550,7 @@ const LS_WORKSPACE_COLLAPSED_KEY = 'szd-htr-workspace-collapsed';
 
 // Cached status for summary-line rendering.
 const workspaceStatus = {
-  uncommitted: null,   // integer or null if unknown
+  uncommitted: undefined, // integer, null if unknown, undefined while asked for
   lastCommit: null,    // { iso, sha, author } or null
 };
 
@@ -651,7 +651,10 @@ function updateWorkspaceSummary() {
   const sumU = document.getElementById('workspaceSummaryUncommitted');
   const sumA = document.getElementById('workspaceSummaryActivity');
   if (sumU) {
-    if (workspaceStatus.uncommitted === null) {
+    if (workspaceStatus.uncommitted === undefined) {
+      sumU.textContent = 'Git-Stand wird geladen';
+      sumU.className = 'workspace__summary-uncommitted';
+    } else if (workspaceStatus.uncommitted === null) {
       sumU.textContent = 'Git-Stand nicht abrufbar';
       sumU.className = 'workspace__summary-uncommitted';
     } else if (workspaceStatus.uncommitted === 0) {
@@ -817,15 +820,20 @@ function setEdit(key, next) {
 const notKept = new Set();
 
 /* Another window has stored or discarded a text that both had loaded. Kept here,
-   it would come back as unsaved. The text of a page may also go on with a newer
-   state in the other window; then this window keeps its own entry. */
+   it would come back as unsaved. The text of a page may also go on in the other
+   window, with a newer state or other words; then this window keeps its own entry. */
 function dropSettledEdits({ key, oldValue, newValue }) {
   if (key !== LS_KEY || !oldValue || !newValue) return;
   const before = new Set(parseEdits(oldValue).map(entry => JSON.stringify(entry)));
-  const left = parseEdits(newValue).map(([k, edit]) => JSON.stringify([k, edit.transcription]));
+  const after = parseEdits(newValue);
+  const left = after.map(([k, edit]) => JSON.stringify([k, edit.transcription]));
   const pages = new Set();
   for (const [k, edit] of [...state.editedTranscriptions]) {
     if (!before.has(JSON.stringify([k, edit])) || left.includes(JSON.stringify([k, edit.transcription]))) continue;
+    if (after.some(([other]) => other === k)) {
+      setEdit(k, edit);
+      continue;
+    }
     state.editedTranscriptions.delete(k);
     pages.add(k.slice(0, k.lastIndexOf(':')));
   }
@@ -993,7 +1001,13 @@ const ownSaves = new Map();
 
 function afterOwnSaves(objectId, revision) {
   let current = revision;
-  while (ownSaves.has(`${objectId}|${current}`)) current = ownSaves.get(`${objectId}|${current}`);
+  const shown = getObjectDetail(state.catalog.find(o => o.id === objectId))?.revision;
+  // A text typed back or a withdrawal leads to an earlier revision, so the chain can be a circle.
+  const passed = new Set();
+  while (current !== shown && !passed.has(current) && ownSaves.has(`${objectId}|${current}`)) {
+    passed.add(current);
+    current = ownSaves.get(`${objectId}|${current}`);
+  }
   return current;
 }
 
@@ -1166,12 +1180,7 @@ async function showViewer(address, page) {
   // buttons and the address already mean the new one.
   viewer.inert = state.isLocal && !!catalogObj;
   if (!catalogObj) {
-    // The class hides the parts of the previous object. The panels stay in the
-    // document, because the next object is rendered into them.
-    document.body.classList.add('view-viewer--unknown');
-    document.title = 'SZD-HTR — Objekt nicht gefunden';
-    document.getElementById('viewerMeta').innerHTML =
-      '<h1 class="viewer__meta-title">Objekt nicht gefunden</h1><p>Unter dieser Adresse steht kein Objekt im <a class="viewer__meta-link" href="#catalog">Katalog</a>.</p>';
+    showNoObject('Objekt nicht gefunden', 'Unter dieser Adresse steht kein Objekt im <a class="viewer__meta-link" href="#catalog">Katalog</a>.');
     return;
   }
 
@@ -1181,6 +1190,14 @@ async function showViewer(address, page) {
     // Another object may be loading by now.
     if (state.currentObjectId === objectId) viewer.inert = false;
   }
+}
+
+/* The class hides the parts of the previous object. The panels stay in the
+   document, because the next object is rendered into them. */
+function showNoObject(title, html) {
+  document.body.classList.add('view-viewer--unknown');
+  document.title = `SZD-HTR — ${title}`;
+  document.getElementById('viewerMeta').innerHTML = `<h1 class="viewer__meta-title">${title}</h1><p>${html}</p>`;
 }
 
 async function openObject(catalogObj, atFirstText) {
@@ -1194,7 +1211,9 @@ async function openObject(catalogObj, atFirstText) {
       await loadCollectionData(catalogObj.collection);
     } catch {
       document.getElementById('viewerPanels').classList.remove('loading-data');
-      renderReadMode('Fehler beim Laden der Daten.', false);
+      if (state.currentObjectId === objectId) {
+        showNoObject('Objekt nicht geladen', 'Die Daten der Sammlung konnten nicht geladen werden. Bitte die Seite neu laden oder zurück zum <a class="viewer__meta-link" href="#catalog">Katalog</a>.');
+      }
       return;
     }
     document.getElementById('viewerPanels').classList.remove('loading-data');
@@ -1696,7 +1715,6 @@ function renderViewerContext(obj) {
   const ctx = document.getElementById('viewerContext');
   if (!ctx) return;
   const v = obj.verification || {};
-  const qs = obj.quality_signals;
   const pi = PROMPT_INFO[obj.group];
 
   // Notes (per-page) and confidence notes (per-object)
@@ -1730,8 +1748,12 @@ function renderViewerContext(obj) {
   }
 
   // Volume
-  if (qs?.total_chars) {
-    qualItems.push(`<span class="viewer__ctx-dim">${Number(qs.total_chars).toLocaleString('de')} Zeichen, ${Number(qs.total_words || 0).toLocaleString('de')} Wörter</span>`);
+  // Counted here, because the quality signals describe the text before a correction.
+  const texts = (obj.pages || []).map(p => p.transcription || '');
+  const chars = texts.reduce((n, text) => n + text.length, 0);
+  if (chars) {
+    const words = texts.reduce((n, text) => n + (text.match(/\S+/g) || []).length, 0);
+    qualItems.push(`<span class="viewer__ctx-dim">${chars.toLocaleString('de')} Zeichen, ${words.toLocaleString('de')} Wörter</span>`);
   }
 
   if (obj.hiddenTextPages) {
@@ -2095,12 +2117,13 @@ function keepTypedText() {
   editing.text = textarea.value;
 }
 
-/* Stores the page open in the textarea. Resolves to true once nothing of it is unsaved. */
+/* Stores the page open in the textarea. Resolves to 'stored', to 'unchanged' if there
+   was nothing to store, or to false. */
 async function saveCurrentEdit() {
   if (!state.editMode || !state.isLocal || !state.editing) return false;
   keepTypedText();
   const { objectId, page } = state.editing;
-  if (!state.editedTranscriptions.has(editKey(objectId, page))) return true;
+  if (!state.editedTranscriptions.has(editKey(objectId, page))) return 'unchanged';
   const reviewerName = ensureReviewer();
   return enqueue(objectId, async () => {
     const edit = state.editedTranscriptions.get(editKey(objectId, page));
@@ -2108,14 +2131,16 @@ async function saveCurrentEdit() {
     if (edit.transcription === getViewerObject(objectId).pages[page].transcription) {
       setEdit(editKey(objectId, page), null); // typed back to the stored text
       showStoredState(objectId);
-      return true;
+      return 'unchanged';
     }
-    return !!await sendReview(objectId, [page], reviewerName);
+    return await sendReview(objectId, [page], reviewerName) && 'stored';
   });
 }
 
 function saveAndReport() {
-  saveCurrentEdit().then(stored => { if (stored) showToast('Gespeichert'); });
+  saveCurrentEdit().then(outcome => {
+    if (outcome) showToast(outcome === 'stored' ? 'Gespeichert' : 'Keine Änderung zu speichern');
+  });
   updateEditButtons();
 }
 
@@ -2159,7 +2184,16 @@ async function postChange(objectId, endpoint, payload, { unsavedNote = () => '',
     showToast(`Speichern fehlgeschlagen: ${answer.error || `HTTP ${resp.status}`} ${unsavedNote()}`, 12000);
     return null;
   }
+  // A query names no expected state and changes none that a revision covers. Another
+  // revision therefore means a change by someone else, which has to be shown first.
+  if (endpoint === 'consult' && answer.revision !== detail.revision) {
+    await refreshFromResults(catalogObj);
+    showStoredState(objectId);
+    return { ...answer, foreignChange: true };
+  }
   takeOverState(catalogObj, detail, answer);
+  // The server has just confirmed the state on the screen.
+  detail.live = !detail.outdatedPages;
   return answer;
 }
 
@@ -2374,11 +2408,20 @@ async function submitQuery() {
   const text = document.getElementById('queryText').value.trim();
   if (!text) return;
   const payload = { reviewed_by: ensureReviewer(), ...(resolve ? { resolve, answer: text } : { page_position: Number(position), note: text }) };
-  const answer = await enqueue(objectId, () => postChange(objectId, 'consult', payload));
+  const submit = document.getElementById('querySubmitBtn');
+  if (submit.disabled) return;
+  submit.disabled = true;
+  let answer;
+  try {
+    answer = await enqueue(objectId, () => postChange(objectId, 'consult', payload));
+  } finally { submit.disabled = false; }
   if (!answer) return; // the dialog stays open with the text
   dialog.close();
   showStoredState(objectId);
-  showToast(resolve ? 'Rückfrage erledigt' : 'Rückfrage gespeichert');
+  const done = resolve ? 'Rückfrage erledigt' : 'Rückfrage gespeichert';
+  if (answer.foreignChange) {
+    showToast(`${done}. Das Objekt wurde inzwischen geändert und ist jetzt neu geladen. Bitte vor einer Freigabe erneut prüfen.`, 12000);
+  } else showToast(done);
 }
 
 /* ===== Image Viewer (Zoom, Pan, Rotate) ===== */
@@ -3316,6 +3359,9 @@ function initEvents() {
     if (button) openQueryDialog(button.dataset.resolve);
   });
   document.getElementById('queryCancelBtn').addEventListener('click', () => document.getElementById('queryDialog').close());
+  document.getElementById('queryDialog').addEventListener('cancel', e => {
+    if (document.getElementById('queryText').value.trim() && !confirm('Den eingegebenen Text verwerfen?')) e.preventDefault();
+  });
   document.getElementById('queryForm').addEventListener('submit', e => { e.preventDefault(); submitQuery(); });
 
   document.getElementById('withdrawBtn').addEventListener('click', () => {

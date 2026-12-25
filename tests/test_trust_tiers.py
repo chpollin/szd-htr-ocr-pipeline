@@ -208,6 +208,22 @@ def test_withdrawal_restores_the_state_before_the_approval(result_file):
     assert load(result_file)["review"] == agent
 
 
+def test_withdrawal_names_corrections_the_agent_check_does_not_cover(result_file):
+    approve({**REQUEST, "status": "agent_verified", "agent_model": "some-model"})
+    approve({**REQUEST, "status": "approved"})
+    edit({**REQUEST, **FIRST_PAGE})
+    approve({**REQUEST, "status": "withdrawn"})
+    review = load(result_file)["review"]
+    assert (review["status"], review["edited_pages"]) == ("agent_verified", [1])
+    assert review["corrected_at"] > review["reviewed_at"]
+
+
+def test_query_sent_again_is_stored_once(result_file):
+    ask = {**REQUEST, "page_position": 2, "note": "Name?"}
+    assert serve.handle_consult(ask)["ok"] and serve.handle_consult(ask)["ok"]
+    assert len(load(result_file)["consult"]) == 1
+
+
 @pytest.mark.parametrize("extra", [
     {},
     {"pages": []},
@@ -231,6 +247,9 @@ def test_invalid_edit_changes_nothing_and_says_so(result_file, extra):
     {"status": "agent_verified", "agent_model": "m", "estimated_accuracy": float("nan")},
     {"status": "agent_verified", "agent_model": "m", "errors_found": "2"},
     {"status": "agent_verified", "agent_model": "m", **FIRST_PAGE},
+    {"status": "approved", "pages": ""},
+    {"status": "approved", "pages": {}},
+    {"status": "approved", "reviewed_by": ""},
 ])
 def test_invalid_approval_changes_nothing_and_says_so(result_file, extra):
     before = result_file.read_bytes()

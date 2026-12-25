@@ -19,12 +19,13 @@ STEPS = (
     ("export_pagexml.py", "--all"),
     ("export_mets.py", "--all"),
     ("export_tei.py", "--all"),
+    ("export_tei.py", "--all", "--enrich-markers"),
 )
 
 
 def main() -> int:
     for script, *options in STEPS:
-        print(f"== {script}", flush=True)
+        print(f"== {' '.join([script, *options])}", flush=True)
         code = subprocess.run([sys.executable, str(Path(__file__).parent / script), *options]).returncode
         if code:
             print(f"\n{script} ist fehlgeschlagen. Bitte noch nichts committen.", file=sys.stderr)

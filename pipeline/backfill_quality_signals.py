@@ -46,7 +46,8 @@ def main():
             continue
         for f in list_result_files(col_dir):
             try:
-                data = json.loads(f.read_text(encoding="utf-8"))
+                raw = f.read_bytes()
+                data = json.loads(raw)
             except (json.JSONDecodeError, OSError) as error:
                 print(f"  NICHT LESBAR: {f.name}: {error}")
                 continue
@@ -77,7 +78,7 @@ def main():
 
                 if not args.dry_run:
                     data["quality_signals"] = new_qs
-                    write_json(f, data)
+                    write_json(f, data, unless_changed_from=raw)
                 changed += 1
 
             total += 1

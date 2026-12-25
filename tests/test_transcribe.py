@@ -153,6 +153,23 @@ def test_checked_objects_are_protected_from_force(run, more):
     assert transcribe.reason_to_skip(stored, True, False).startswith("geschützt")
 
 
+@pytest.mark.parametrize("moment", ["before", "during"])
+def test_review_made_while_the_batch_runs_is_kept(run, monkeypatch, moment):
+    """The choice of the objects lies before the first call, a batch runs for hours."""
+    path = _store(run, NEW, [_page(1, "alt")])
+    checked = json.loads(path.read_text("utf-8")) | {"review": {"status": "approved"}}
+
+    def approve(*args):
+        path.write_text(json.dumps(checked), "utf-8")
+
+    if moment == "before":
+        approve()
+    else:
+        monkeypatch.setattr(transcribe, "make_client", approve)
+    run([1], [] if moment == "before" else [_answer(_page(1, "neu"))])
+    assert json.loads(path.read_text("utf-8")) == checked
+
+
 def test_correction_protects_too_and_incomplete_selects(run):
     corrected = _page(1, "x", edit_history=[{"source": "human"}])
     stored = json.loads(_store(run, OLD, [corrected]).read_text("utf-8"))

@@ -31,6 +31,7 @@ import re
 import sys
 import unicodedata
 
+import export_page_json
 from config import results_dir_for
 from export_metadata import (
     REVIEW_SCOPES,
@@ -294,6 +295,8 @@ def export_object_tei(object_id: str, collection: str, *, enrich: bool = False, 
     page_json = folder / f"{object_id}_page.json"
     if not page_json.exists():
         raise FileNotFoundError("kein Page-JSON, zuerst pipeline/export_page_json.py ausführen")
+    if export_page_json.export_object(object_id, collection, dry_run=True) != "unchanged":
+        raise ValueError("das Page-JSON ist veraltet, zuerst pipeline/export_page_json.py ausführen")
     tei = build_tei(read_json(page_json), enrich=enrich, carry_notes=carry_notes)
     return write_export(path, tei, new=new, dry_run=dry_run)
 

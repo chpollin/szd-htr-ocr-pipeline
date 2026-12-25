@@ -195,6 +195,8 @@ def _raw(server, body: bytes, path: str = "/api/edit", **headers: str) -> tuple[
         (b"{}", {"Content_Length": "abc"}, 400),
         (b"{}", {"Content_Length": "-1"}, 400),
         (b"{}", {"Content_Length": "999999999999"}, 400),
+        pytest.param(b'{"a":' + b"[" * 100_000, {}, 400, id="deeply nested"),
+        (b'{"object_id": "\\ud800", "collection": "autographen"}', {}, 400),
         (b'{"object_id": 5, "collection": "autographen"}', {}, 400),
         (b'{"object_id": "o_szd.1", "collection": "autographen"}', {}, 404),
     ],

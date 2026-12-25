@@ -59,7 +59,7 @@ Das Fenster bleibt offen, im Browser <http://localhost:8000> öffnen. Über dem 
 
 1. Beim ersten Mal unter „Prüfname festlegen“ den eigenen Namen bestätigen. Auf einem gemeinsam genutzten Rechner vor jeder Sitzung prüfen, ob der richtige Name dort steht.
 2. Objekt öffnen, „Bearbeiten“ wählen und Seite für Seite am Faksimile korrigieren.
-3. „Speichern“ legt den Text der Seite ab. Das ist keine Freigabe.
+3. „Speichern“ legt den Text der Seite ab, ebenso das Blättern und das Verlassen der Bearbeitung. Das ist keine Freigabe.
 4. „Approve“ sagt aus, dass das ganze Objekt am Faksimile gegengelesen ist. „GT Verify“ sagt aus, dass der Text zeichengenau stimmt.
 5. „Rückfrage“ markiert eine Stelle für jemanden, der die Handschrift kennt.
 
@@ -71,7 +71,7 @@ Den Server mit Strg+C beenden. Dann nacheinander ausführen und im Commit das Ob
 git pull --rebase --autostash
 .\.venv\Scripts\python.exe pipeline\publish.py
 git add results docs/catalog.json docs/data
-git commit -m "Correct o_szd.161: pages 2 to 4"
+git commit -m "Correct o_szd.161: pages 1 and 2"
 git push
 ```
 
@@ -87,7 +87,7 @@ Der zweite Befehl überträgt die Korrekturen in die Dateien der öffentlichen S
 | `ModuleNotFoundError` | Befehle mit `.\.venv\Scripts\python.exe` starten; nach einem `git pull` gegebenenfalls Schritt 5 wiederholen |
 | Port 8000 ist belegt | `.\.venv\Scripts\python.exe pipeline\serve.py --port 5501`, dann <http://localhost:5501> |
 | Faksimiles bleiben leer | Internetverbindung prüfen und <https://gams.uni-graz.at> aufrufen |
-| „Objekt wurde inzwischen geändert“ | Jemand oder ein anderes Fenster hat dasselbe Objekt geändert. Der eigene Text bleibt im Browser. Den neuen Stand vergleichen, dann erneut speichern |
+| „Objekt wurde inzwischen geändert“ | Jemand oder ein anderes Fenster hat dasselbe Objekt geändert. Der eigene Text bleibt im Feld und im Browser. Ihn kopieren, „Seite zurücksetzen“ wählen, in den neuen Stand einarbeiten und speichern |
 | Korrekturen fehlen im Katalog der öffentlichen Seite | `publish.py` ausführen, danach Commit und Push |
 | `git push` meldet „rejected“ und „fetch first“ | `git pull --rebase`, dann erneut `git push`. Gab es dabei Änderungen anderer, danach `publish.py`, Commit und Push wiederholen |
 | `git push` meldet „403“ oder „permission denied“ | Schreibrechte fehlen, siehe oben |

@@ -799,13 +799,17 @@ def is_incomplete(stored: dict) -> bool:
     )
 
 
+def is_protected(stored: dict) -> bool:
+    return has_human_work(stored) or bool(stored.get("review"))
+
+
 def reason_to_skip(stored: dict | None, force: bool, incomplete: bool) -> str:
     """Why an object with this stored result is not transcribed, or ''."""
     if stored is None:
         return ""
     if not force and not (incomplete and is_incomplete(stored)):
         return "übersprungen"
-    if has_human_work(stored) or stored.get("review"):
+    if is_protected(stored):
         return "geschützt: korrigiert, geprüft oder mit Rückfrage"
     return ""
 
@@ -819,11 +823,17 @@ def transcribe_object(
 ) -> bool:
     """Transcribe one object and store the result, unless a stored one has more text.
 
-    The caller decides with reason_to_skip() whether the object may be run at all.
+    The caller chooses with reason_to_skip() before the first object of a batch.
+    Someone may correct or approve in the meantime, so human work is looked for
+    again before the paid call and before the write.
     """
     results_dir = results_dir_for(collection)
     previous = find_result_file(results_dir, object_id)
-    stored = read_json(previous) if previous else None
+    raw = previous.read_bytes() if previous else None
+    stored = json.loads(raw) if previous else None
+    if stored and is_protected(stored):
+        print("  ausgelassen: inzwischen korrigiert, geprüft oder mit Rückfrage")
+        return True
 
     group, context, _ = resolve_context(object_id, collection)
     group_letter, group_label = GROUP_LABELS.get(group, ("?", group))
@@ -896,7 +906,10 @@ def transcribe_object(
     signals = compute_signals(result, enriched["metadata"], total)
     enriched["quality_signals"] = signals
     out_path = results_dir / f"{object_id}_{MODEL}.json"
-    write_json(out_path, enriched, backup=True)
+    if previous and previous.read_bytes() != raw:
+        print("  FEHLER: das gespeicherte Ergebnis wurde während des Laufs geändert und bleibt")
+        return False
+    write_json(out_path, enriched, backup=True, unless_changed_from=raw if out_path == previous else None)
     review = " [REVIEW]" if signals["needs_review"] else ""
     print(f"  -> {result.get('confidence', '?')}{review} -- {out_path.name}")
     return "raw" not in result

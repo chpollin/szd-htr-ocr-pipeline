@@ -579,7 +579,7 @@ def test_viewer_is_usable_after_a_failed_load(review):
     page = review.page
     page.route("**/data/lebensdokumente.json", lambda route: route.abort())
     page.evaluate(f"location.hash = '#view/{UNRECORDED}/1'")
-    sync_api.expect(page.locator("#transcription")).to_contain_text("Fehler beim Laden")
+    sync_api.expect(page.locator("#viewerMeta")).to_contain_text("Objekt nicht geladen")
     assert page.evaluate("document.getElementById('viewer').inert") is False
     review.show(CHART, 5)
     page.click("#editBtn")
@@ -1021,6 +1021,126 @@ def test_query_to_an_expert_is_raised_found_and_settled(review):
     assert query["page_position"] == 6
     assert query["answer"] == "lautet Salzburg"
     assert _status(review) == "approved"
+
+
+@pytest.mark.parametrize("action", ["#approveBtn", "#editSaveBtn"])
+def test_query_does_not_carry_the_window_past_a_foreign_change(review, action):
+    """The query used to move the window to the state of the other, still showing the old text."""
+    page, questions = review.page, []
+    page.on("dialog", lambda d: (questions.append(d.message), d.dismiss()))
+    review.show(CHART, 5)
+    if action == "#editSaveBtn":
+        page.click("#editBtn")
+        page.fill("#transcriptionEdit", "eigener Text")
+    _change_elsewhere(6, "fremder Text")
+    page.click("#queryBtn")
+    page.fill("#queryText", "Zeile 3")
+    page.click("#querySubmitBtn")
+    sync_api.expect(page.locator("#toast")).to_contain_text("inzwischen geändert")
+    if action == "#approveBtn":
+        sync_api.expect(page.locator("#transcription")).to_have_text("fremder Text")
+    page.click(action)
+    if action == "#editSaveBtn":
+        sync_api.expect(page.locator("#toast")).to_contain_text("Konflikt")
+    assert _stored(review)[5] == "fremder Text"
+    assert _status(review) is None
+    assert len(questions) == (action == "#approveBtn")
+
+
+def test_query_is_sent_once_and_its_text_not_dropped_unasked(review):
+    page, held, questions = review.page, [], []
+    page.on("dialog", lambda d: (questions.append(d.message), d.dismiss()))
+    review.show(CHART, 5)
+    page.click("#queryBtn")
+    page.fill("#queryText", "Zeile 3")
+    page.keyboard.press("Escape")
+    sync_api.expect(page.locator("#queryText")).to_have_value("Zeile 3")
+    assert len(questions) == 1
+    held = _hold(page, "**/api/consult")
+    page.evaluate("submitQuery(); submitQuery()")
+    _wait_for(page, held)
+    for route in held:
+        route.continue_()
+    sync_api.expect(page.locator("#queryDialog")).to_be_hidden()
+    assert len(review.load(CHART)["consult"]) == 1
+
+
+def test_circle_of_own_saves_does_not_freeze_the_viewer(review):
+    """Approve and withdraw lead back to the first revision."""
+    page = review.page
+    review.show(CHART, 5)
+    page.click("#approveBtn")
+    sync_api.expect(page.locator("#withdrawBtn")).to_be_visible()
+    page.once("dialog", lambda d: d.accept())
+    page.click("#withdrawBtn")
+    sync_api.expect(page.locator("#withdrawBtn")).to_be_hidden()
+    page.set_default_timeout(5000)
+    steps = page.evaluate(
+        """id => {
+            const [from] = [...ownSaves.keys()].filter(k => k.startsWith(id)).map(k => k.split('|')[1]);
+            getObjectDetail(state.catalog.find(o => o.id === id)).revision = 'foreign';
+            // A plain call would hang the test run on the old code, so count the steps.
+            const get = Map.prototype.get; let n = 0;
+            ownSaves.get = function (k) { if (++n > 50) throw new Error('circle'); return get.call(this, k); };
+            afterOwnSaves(id, from);
+            return n;
+        }""",
+        CHART,
+    )
+    assert steps == 2
+
+
+def test_other_words_in_a_second_window_leave_the_text_of_the_first(review):
+    first = review.page
+    review.show(CHART, 5)
+    first.click("#editBtn")
+    first.fill("#transcriptionEdit", "Text aus Fenster eins")
+    while "Fenster eins" not in (first.evaluate("localStorage.getItem('szd-htr-edits')") or ""):
+        first.wait_for_timeout(50)
+    second = review.context.new_page()
+    second.goto(first.url)
+    sync_api.expect(second.locator("#transcription")).to_have_text("Text aus Fenster eins")
+    second.click("#editBtn")
+    second.fill("#transcriptionEdit", "Text aus Fenster zwei")
+    while "Fenster zwei" not in (second.evaluate("localStorage.getItem('szd-htr-edits')") or ""):
+        second.wait_for_timeout(50)
+    first.wait_for_timeout(300)  # the storage event
+    sync_api.expect(first.locator("#transcriptionEdit")).to_have_value("Text aus Fenster eins")
+    kept = first.evaluate("localStorage.getItem('szd-htr-edits')")
+    assert "Fenster eins" in kept and "Fenster zwei" in kept
+
+
+def test_saving_without_a_change_does_not_claim_a_save(review):
+    page = review.page
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    page.click("#editSaveBtn")
+    sync_api.expect(page.locator("#toast")).to_contain_text("Keine Änderung zu speichern")
+
+
+def test_failed_collection_data_does_not_leave_the_previous_object(review):
+    page = review.page
+    review.show(CHART, 5)
+    page.click("#approveBtn")
+    sync_api.expect(page.locator("#approveBtn")).to_contain_text("Freigegeben")
+    page.route("**/data/werke.json", lambda route: route.fulfill(status=500))
+    page.goto(f"{review.address}#view/{DUPLICATE}/1")
+    sync_api.expect(page.locator("#viewerMeta")).to_contain_text("Objekt nicht geladen")
+    sync_api.expect(page.locator("#approveBtn")).to_be_hidden()
+    page.unroute("**/data/werke.json")
+    review.show(CHART, 5)
+    review.show(DUPLICATE, 1)
+    sync_api.expect(page.locator("#approveBtn")).to_be_enabled()
+
+
+def test_refused_name_attributes_the_correction_to_nobody(review):
+    page = review.page
+    review.show(CHART, 5)
+    page.on("dialog", lambda d: d.dismiss())
+    page.evaluate("setReviewer('')")
+    page.click("#editBtn")
+    assert _save(page, "ohne Namen").ok
+    assert review.load(CHART)["result"]["pages"][5]["edit_history"][-1]["edited_by"] == "Unbekannt"
 
 
 def test_approval_needs_a_confirmed_name(review):

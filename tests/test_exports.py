@@ -331,6 +331,20 @@ def test_person_with_two_roles_is_listed_once(repo_root):
     assert len(root.findall(".//{*}standOff//{*}person")) == 1
 
 
+def test_tei_is_not_made_from_an_outdated_page_json(repo_root, results):
+    folder = _copy(repo_root, results, "lebensdokumente", "o_szd.161")
+    export_page_json.export_object("o_szd.161", "lebensdokumente")
+    path = folder / f"o_szd.161_{MODEL}.json"
+    data = read_json(path)
+    data["result"]["pages"][0]["transcription"] = "korrigiert"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="veraltet"):
+        export_tei.export_object_tei("o_szd.161", "lebensdokumente", new=True)
+    export_page_json.export_object("o_szd.161", "lebensdokumente")
+    export_tei.export_object_tei("o_szd.161", "lebensdokumente", new=True)
+    assert "korrigiert" in (folder / "o_szd.161.tei.xml").read_text(encoding="utf-8")
+
+
 def test_interrupted_write_keeps_the_old_file(tmp_path, monkeypatch):
     path = tmp_path / "export.xml"
     path.write_text("alt", encoding="utf-8")

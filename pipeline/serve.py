@@ -22,7 +22,15 @@ Origin, the address of this server; otherwise any open web page could change
 results. /api/edit and /api/approve also need `expected_revision` from
 /api/object, so that nobody overwrites or approves a state they have not seen.
 
-Attribution: the viewer sends `reviewed_by`. Without it the name comes from
+Body of every POST: `object_id` ("o_szd.161"), `collection`, `reviewed_by`. Further
+  edit     `pages`, a list of {`page_position` (1-based) or `page`, `transcription`}
+  approve  `status` (approved, gt_verified, agent_verified, withdrawn), optionally
+           `pages` as above; agent_verified needs `agent_model` and takes
+           `errors_found` and `estimated_accuracy`
+  consult  `page_position` and `note`, or `resolve` (`requested_at` of the query)
+           and `answer`
+
+Attribution: the viewer sends `reviewed_by`. Empty means that nobody gave a name. Without it the name comes from
 reviewer.default_reviewer() (SZD_REVIEWER, then git config user.name).
 """
 
@@ -332,7 +340,9 @@ def handle_approve(data: dict) -> dict:
     now = _now()
     reviewer = clean_reviewer(data.get("reviewed_by"))
     changed = []
-    if data.get("pages"):
+    if status in HUMAN_STATUSES and data.get("reviewed_by") == "":
+        return {"error": "Eine Freigabe braucht einen Namen.", "status_code": 400}
+    if data.get("pages") not in (None, []):
         if status == "agent_verified":
             return {"error": "Eine Agent-Prüfung speichert keine menschlichen Korrekturen.", "status_code": 400}
         changed = _apply_texts(data["pages"], result, reviewer, now)
@@ -379,7 +389,19 @@ def _withdraw(path: Path, raw: bytes, result: dict, reviewer: str) -> dict:
     if review.get("status") not in HUMAN_STATUSES:
         return {"error": "Dieses Objekt hat keine menschliche Freigabe.", "status_code": 400}
     if "before_approval" in review:
-        result["review"] = review["before_approval"]
+        restored = result["review"] = review["before_approval"]
+        # Corrections made since then are not covered by the agent check either.
+        since = {
+            p.get("page") or i: max(times)
+            for i, p in enumerate(result["result"]["pages"], 1)
+            if (times := [
+                e["edited_at"] for e in p.get("edit_history") or []
+                if e.get("edited_at", "") > (restored.get("reviewed_at") or "")
+            ])
+        }
+        if since:
+            _merge_edited_pages(restored, list(since))
+            restored["corrected_at"] = max(since.values())
     else:
         del result["review"]
     answer = _store(path, raw, result)
@@ -420,6 +442,10 @@ def handle_consult(data: dict) -> dict:
             return {"error": f"Ungültige page_position: {position}", "status_code": 400}
         if not isinstance(note, str) or not note.strip():
             return {"error": "Eine Rückfrage braucht eine Notiz zur Stelle.", "status_code": 400}
+        # Sent again after an answer that got lost.
+        if any(q["page_position"] == position and q["note"] == note.strip()[:MAX_NOTE]
+               and not q.get("resolved_at") for q in queries):
+            return {"ok": True, "file": path.name, **_state(result)}
         queries.append({
             "page_position": position,
             "note": note.strip()[:MAX_NOTE],
@@ -575,7 +601,7 @@ class SZDHandler(SimpleHTTPRequestHandler):
             return
         try:
             data = json.loads(body)
-        except ValueError:
+        except (ValueError, RecursionError):
             data = None
         if not isinstance(data, dict):
             self._json_response({"error": "Ungültiges JSON"}, status=400)
@@ -611,7 +637,7 @@ class SZDHandler(SimpleHTTPRequestHandler):
         return origin if origin == f"http://{self.headers.get('Host')}" else ""
 
     def _json_response(self, data: dict, status: int = 200):
-        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        body = json.dumps(data, ensure_ascii=False).encode("utf-8", "replace")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))

@@ -89,5 +89,11 @@ def record_reviewer(review: dict, sent_name) -> None:
 
 
 def clean_reviewer(value) -> str:
-    """Vom Frontend gesendeten Namen normalisieren; leer -> default_reviewer()."""
-    return normalize(value) or default_reviewer()
+    """Gesendeten Namen normalisieren.
+
+    Ohne Angabe (Skripte) gilt default_reviewer(). Eine leere Angabe des Viewers
+    heisst, dass die Namensfrage abgelehnt wurde, und schreibt niemandem etwas zu.
+    """
+    if value is None:
+        return default_reviewer()
+    return normalize(value) or UNKNOWN_REVIEWER

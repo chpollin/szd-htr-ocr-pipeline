@@ -18,7 +18,7 @@ What do you want to do?
 |---|---|---|
 | Read and search the transcriptions | a browser | [Live viewer](https://chpollin.github.io/szd-htr-ocr-pipeline/) |
 | Correct and approve transcriptions | Git, Python | [Set up the review tool](#set-up-the-review-tool) |
-| Export Page-JSON, METS/MODS, PAGE XML, TEI | Git, Python, for some formats the image backup | [Export](#export) |
+| Export Page-JSON, METS/MODS, PAGE XML, TEI | Git, Python, layout data for PAGE XML | [Export](#export) |
 | Transcribe objects | additionally the image backup, a key and a model of the Gemini API | [Transcribe](#transcribe) |
 
 ### Checking a transcription against the facsimile
@@ -96,7 +96,7 @@ cd szd-htr-ocr-pipeline
 python -m venv .venv
 ```
 
-Activate the environment, on Windows (PowerShell) with `.venv\Scripts\Activate.ps1`, on macOS and Linux with `source .venv/bin/activate`. Repeat this in every new terminal. On macOS and Linux the command before activation may be `python3`.
+Activate the environment, on Windows (PowerShell) with `.venv\Scripts\Activate.ps1`, on macOS and Linux with `source .venv/bin/activate`. If PowerShell refuses to run the script, skip the activation and write `.venv\Scripts\python.exe` in place of `python`, and `.venv\Scripts\python.exe -m pip` in place of `pip`. Repeat this in every new terminal. On macOS and Linux the command before activation may be `python3`.
 
 ```bash
 pip install -r requirements.txt
@@ -111,11 +111,11 @@ The interface is in German. The labels are given as they stand on the buttons.
 
 1. Set your name under "Prüfname festlegen". It is stored with every correction and approval. The server only suggests the name from `SZD_REVIEWER` or the Git configuration, and nothing is approved until you have confirmed it once in this browser.
 2. Open an object, choose "Bearbeiten" and correct the text page by page against the facsimile. "Richtlinien" shows the markup rules.
-3. "Speichern" stores the page in `results/`. This is no approval, and the text of the model is kept.
+3. "Speichern" stores the page in `results/`. Turning the page or leaving the edit mode stores it as well. This is no approval, and the text of the model is kept.
 4. "Approve" states that you have compared the whole object with the facsimile. "GT Verify" states that the text is exact to the character and can serve as reference. Both store open changes first. "Freigabe zurücknehmen" withdraws an approval.
 5. "Rückfrage" marks a passage of the page for somebody who knows the handwriting.
 
-If somebody else has changed the object in the meantime, the tool refuses to overwrite it, shows the new state and keeps your text in the browser. Text that is not stored yet also survives a reload, and the catalogue lists the objects concerned.
+If somebody else has changed the object in the meantime, the tool refuses to overwrite it and says so. Your text stays in the field and in the browser. To take it over, copy it, choose "Seite zurücksetzen", which shows the new state, and work it in. Text that is not stored yet also survives a reload, and the catalogue lists the objects concerned.
 
 ### Publish corrections
 
@@ -125,7 +125,7 @@ Write access to the repository is needed, otherwise work in a fork and open a pu
 git pull --rebase --autostash
 python pipeline/publish.py
 git add results docs/catalog.json docs/data
-git commit -m "Correct o_szd.161: pages 2 to 4"
+git commit -m "Correct o_szd.161: pages 1 and 2"
 git push
 ```
 
@@ -136,18 +136,18 @@ The first command fetches the work of the others, the second carries the correct
 ```bash
 python pipeline/export_page_json.py o_szd.161 -c lebensdokumente
 python pipeline/export_mets.py o_szd.161 -c lebensdokumente
-python pipeline/export_pagexml.py o_szd.161 -c lebensdokumente
+python pipeline/export_pagexml.py o_szd.100 -c lebensdokumente   # needs layout data
 python pipeline/export_tei.py o_szd.161 -c lebensdokumente
 ```
 
-With `--all` in place of the object, a script renews every export that no longer matches its result file, and `--dry-run` only lists them. Exports are separate files and keep the older text until then. `python pipeline/publish.py` renews all formats and the viewer data in one go. An object that has no export of a format yet is written only when you name it or add `--new`. For part of the holdings the rights are not settled, so check them first. Export Page-JSON before TEI, which is built from it.
+With `--all` in place of the object, a script renews every export that no longer matches its result file, and `--dry-run` only lists them. Exports are separate files and keep the older text until then. `python pipeline/publish.py` renews all formats and the viewer data in one go. An object that has no export of a format yet is written only with `--new`, also when you name the object. For part of the holdings the rights are not settled, so check them first. Export Page-JSON before TEI, which is built from it. PAGE XML needs the regions of the page in `{id}_layout.json`. Few objects have that file so far. `pipeline/layout_analysis.py` creates it from the image backup with a paid model, see `requirements-layout.txt`.
 
 | Format | Purpose | Written to |
 |---|---|---|
 | Page-JSON v0.2 | internal working format with descriptive metadata, [schema](schemas/page-json-v0.2.json) | `results/{collection}/{id}_page.json` |
-| METS/MODS | archival container for GAMS, Transkribus, eScriptorium and OCR-D | `results/{collection}/{id}_mets.xml` |
+| METS/MODS | archival container for GAMS, Transkribus, eScriptorium and OCR-D, with metadata, links to the scans and to the PAGE XML, without the text itself | `results/{collection}/{id}_mets.xml` |
 | PAGE XML 2019 | text and layout per page | `results/{collection}/{id}_page/` |
-| TEI | edition in teiCrafter ([`knowledge/teicrafter-integration.md`](knowledge/teicrafter-integration.md)) | `results/{collection}/{id}.tei.xml` |
+| TEI | edition in teiCrafter ([`knowledge/teicrafter-integration.md`](knowledge/teicrafter-integration.md)) | `results/{collection}/{id}.tei.xml`, with `--enrich-markers` and the markup as TEI elements in `{id}.enriched.tei.xml` |
 
 ### Transcribe
 

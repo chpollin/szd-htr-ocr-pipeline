@@ -45,7 +45,7 @@ Scripts die den regulaeren Datenfluss bilden (Transkription → Enrichment → E
 
 ## Export
 
-Ausgabeformate sind Page-JSON v0.2 (internes Arbeitsformat), METS/MODS + PAGE XML (Archiv- und Austauschformat) und TEI für die Edition. Alle Export-Scripts erneuern vorhandene Exporte, die nicht mehr zur Ergebnisdatei passen. Fehlende schreiben sie nur fuer ein genanntes Objekt oder mit `--new`.
+Ausgabeformate sind Page-JSON v0.2 (internes Arbeitsformat), METS/MODS + PAGE XML (Archiv- und Austauschformat) und TEI für die Edition. Alle Export-Scripts erneuern vorhandene Exporte, die nicht mehr zur Ergebnisdatei passen. Fehlende schreiben sie nur mit `--new`, auch wenn das Objekt genannt ist.
 
 | Script | Funktion |
 |---|---|
