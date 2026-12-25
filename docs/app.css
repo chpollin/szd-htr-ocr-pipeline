@@ -2331,6 +2331,8 @@ main:focus { outline: none; }
   #help th { padding: 0.35rem 0 0; border-bottom: 0; }
   #help td { padding: 0 0 0.35rem; }
   .prose table th { width: auto; }
+  .prose table td { hyphens: auto; }
+  .prose table code { hyphens: manual; font-size: 0.7rem; }
 }
 
 /* ===== 21. Reduced Motion ===== */

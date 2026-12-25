@@ -23,6 +23,8 @@ Konvertiert (v2.1, nach adversarischer Semantik-Pruefung):
   [Stempel: X]      -> <note type="stamp">X</note>      (ganze Zeile)
   [Poststempel: X]  -> <note type="postmark">X</note>   (ganze Zeile; Postmark != Stempel)
   [Marginalie: X]   -> <note type="marginal">X</note>   (ganze Zeile; Protokoll §3.5)
+  [Marginalie:] X   -> ebenso (Form des Protokolls bis 2026-12-25)
+  [Abbildung]       -> <figure><figDesc>Abbildung</figDesc></figure>  (ganze Zeile; Protokoll §4.5)
   [quer: X]         -> <seg rend="rotate(90)">X</seg>   (ganze Zeile; Protokoll §3.7)
   [kopf: X]         -> <seg rend="rotate(180)">X</seg>  (ganze Zeile; Protokoll §3.7)
                (Orientierung, nicht Position -- daher <seg rend> und KEIN @place. Das Label
@@ -46,11 +48,14 @@ Konvertiert (v2.1, nach adversarischer Semantik-Pruefung):
                (nur GENAU EIN kurzes {Wort}, eingebettet in anderen Text. Der VLM nutzt {}
                 massenhaft als Wortsegmentierungs-Rauschen -- ~81% der {} sind keine echten
                 Einfuegungen; daher bleiben >=2/Zeile, sole-on-line, Worttrennung (endet auf -),
-                Mehrwort und {eingefuegt} literal. OHNE @place -- §3.4 = "ueber der Zeile ODER am
+                Mehrwort und {eingefuegt} literal. Ausnahme Umstellung (Protokoll §3.8): steht
+                derselbe Wortlaut auf der Seite auch als ~~x~~, ist {x} gewollt, siehe
+                moved_passages(). OHNE @place -- §3.4 = "ueber der Zeile ODER am
                 Rand", "above" waere erfunden.)
 
 Bewusst NICHT (bleibt Literal, verlustfrei): mid-line/mehrzeilige Stempel und sonstige
-[Label: ...]-Varianten (Bild/Abbildung/Briefmarke ...), mehrzeilige ~~/{ }-Spans,
+[Label: ...]-Varianten (Bild/Abbildung: X/Briefmarke ...), [Unterschrift], mehrzeilige
+~~/{ }-Spans,
 unbalancierte/ineinander verschachtelte ROH-Marker (~~ in ~~), [?] mit Leerzeichen / in Laeufen / direkt nach einem Tag,
 plain/gez. Luecke allein-auf-Zeile, das [?3?]-Sonderzeichen.
 """
@@ -58,7 +63,8 @@ plain/gez. Luecke allein-auf-Zeile, das [?3?]-Sonderzeichen.
 import re
 
 _STAMP = re.compile(r"^(\s*)\[(Stempel|Poststempel):\s?(.*)\]\s*$")
-_MARGIN = re.compile(r"^(\s*)\[Marginalie:\s?(.*)\]\s*$")
+_MARGIN = re.compile(r"^(\s*)\[Marginalie:(?:\s?(.*\S)\s*\]|\]\s*(\S.*?))\s*$")
+_FIGURE = re.compile(r"^(\s*)\[Abbildung\]\s*$")
 _ROTATED = re.compile(r"^(\s*)\[(quer|kopf):\s?(.*)\]\s*$", re.IGNORECASE)
 _ROT_DEG = {"quer": "90", "kopf": "180"}
 _UNCLEAR = re.compile(r"([^\s\[\]{}~]+)\[\?\]")
@@ -77,7 +83,17 @@ def _has_other_text(line: str, start: int, end: int) -> bool:
     return bool(line[:start].strip() or line[end:].strip())
 
 
-def enrich_line(escaped_line: str) -> str:
+def _wording(payload: str) -> str:
+    return " ".join(payload.split()).strip(" .,;:!?")
+
+
+def moved_passages(escaped_text: str) -> frozenset[str]:
+    """Wording that a page holds both struck out and inserted, a transposition (Protokoll §3.8)."""
+    struck = {_wording(x) for x in _DEL.findall(escaped_text)}
+    return frozenset(struck & {_wording(x) for x in _ADD.findall(escaped_text)} - {""})
+
+
+def enrich_line(escaped_line: str, moved: frozenset[str] = frozenset()) -> str:
     """Wandle die Marker einer bereits escapeten Zeile um -- nur lokal eindeutige
     Faelle; alles andere bleibt unveraendert (Fail-safe auf Literal)."""
     s = escaped_line
@@ -90,7 +106,10 @@ def enrich_line(escaped_line: str) -> str:
     # 0b. Marginalie (ganze Zeile) -> <note type="marginal">  (Protokoll §3.5)
     m = _MARGIN.match(s)
     if m:
-        return f'{m.group(1)}<note type="marginal">{m.group(2)}</note>'
+        return f'{m.group(1)}<note type="marginal">{m.group(2) or m.group(3)}</note>'
+    m = _FIGURE.match(s)
+    if m:
+        return f"{m.group(1)}<figure><figDesc>Abbildung</figDesc></figure>"
     # 0c. Gedrehter Text (ganze Zeile) -> <seg rend="rotate(N)">  (Protokoll §3.7).
     #     Leerer Payload bleibt Literal: ein leeres <seg/> traegt keine Information und
     #     wuerde im Editor als leere Zelle auffallen (dieselbe Logik wie beim gap-only-<lb>).
@@ -134,6 +153,8 @@ def enrich_line(escaped_line: str) -> str:
     #    Worttrennung, Mehrwort) -- ~81% sind KEINE echten Einfuegungen. Daher nur GENAU EIN
     #    kurzes {Wort}, eingebettet in anderen Text, konvertieren; Rest bleibt literal.
     #    OHNE @place -- {} kodiert "ueber der Zeile ODER am Rand" (§3.4), "above" waere erfunden.
+    if moved:
+        s = _ADD.sub(lambda mm: f"<add>{mm.group(1)}</add>" if _wording(mm.group(1)) in moved else mm.group(0), s)
     if s.count("{") == 1 and s.count("}") == 1:
         def _add(mm: "re.Match") -> str:
             payload = mm.group(1)

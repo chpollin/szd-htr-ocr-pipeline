@@ -1731,7 +1731,30 @@ def test_marginalia_button_keeps_the_text_of_the_page(review):
     page.keyboard.insert_text("Notiz")
     with page.expect_response("**/api/edit"):
         page.click("#editSaveBtn")
-    assert before and _stored(review)[5] == f"{before}\n\n[Marginalie:] Notiz"
+    assert before and _stored(review)[5] == f"{before}\n\n[Marginalie: Notiz]"
+
+
+def test_stamp_button_gives_the_stamp_a_line_of_its_own(review):
+    page = review.page
+    _change_elsewhere(6, "Erste Zeile\nZweite Zeile")
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    page.locator("#textPanel textarea").evaluate("field => field.setSelectionRange(3, 3)")
+    page.click("[data-markup=stempel]")
+    page.keyboard.insert_text("WIEN 1912")
+    with page.expect_response("**/api/edit"):
+        page.click("#editSaveBtn")
+    assert _stored(review)[5] == "Erste Zeile\n[Stempel: WIEN 1912]\nZweite Zeile"
+
+
+def test_reading_view_shows_the_forms_of_the_guidelines(review):
+    # Transposition as in o:szd.2759, page 1
+    _change_elsewhere(6, "[Abbildung]\nUnterschrift, {alles und das Wichtigste,} die\n~~alles und das Wichtigste~~ beinahe\n\n[Marginalie:] alt")
+    review.show(CHART, 5)
+    text = review.page.locator("#transcription")
+    sync_api.expect(text.locator(".tm-note")).to_have_text(["[Abbildung]", "alt"])
+    sync_api.expect(text.locator("ins")).to_have_text("alles und das Wichtigste,")
+    sync_api.expect(text.locator("del")).to_have_text("alles und das Wichtigste")
 
 
 def test_comparison_shows_the_texts_of_its_page(site, page, site_docs):
@@ -1761,6 +1784,26 @@ def test_show_through_is_a_note_and_ends_when_the_page_is_emptied(site, page):
         showStoredState(key);
     }""", key)
     sync_api.expect(context).not_to_contain_text("Durchscheinende Schrift")
+
+
+def test_brackets_to_check_are_a_note_and_end_with_the_correction(site, page):
+    page.goto(site + "#catalog?note=brackets")
+    sync_api.expect(page.locator("#catalogBody tr").first).to_be_visible()
+    assert page.evaluate("state.filteredObjects.every(o => o.bracketPages.length)")
+    page.goto(site + f"#view/o_szd.2286{SUFFIX}/1")
+    context = page.locator("#viewerContext")
+    sync_api.expect(context).to_contain_text("Klammern prüfen, Seite")
+    # The pattern gives the same pages in Python and in JavaScript.
+    assert page.evaluate("""() => {
+        const o = state.filteredObjects.length && getViewerObject(state.catalog.find(c => c.pid === 'o:szd.2286').id);
+        return JSON.stringify(bracketPages(o)) === JSON.stringify(state.catalog.find(c => c.pid === 'o:szd.2286').bracketPages);
+    }""")
+    page.evaluate("""() => {
+        const id = state.catalog.find(c => c.pid === 'o:szd.2286').id;
+        getViewerObject(id).pages.forEach(p => { p.transcription = p.transcription.replace(/\\[[^\\]]*\\]/g, ''); });
+        showStoredState(id);
+    }""")
+    sync_api.expect(context).not_to_contain_text("Klammern prüfen")
 
 
 def test_duplicates_are_marked_and_named_beside_the_total(site, page):

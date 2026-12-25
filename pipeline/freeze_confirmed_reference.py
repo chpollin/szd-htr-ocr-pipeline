@@ -18,6 +18,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from evaluate import normalize_text
+from result_files import pages_without_open_query
 
 PROJECT = Path(__file__).resolve().parents[1]
 STATUSES = frozenset({"approved", "gt_verified"})
@@ -178,6 +179,7 @@ def _freeze_object(
         raise ValueError(
             f"Stored scan identifiers disagree with inventory for {object_id}"
         )
+    settled = pages_without_open_query(result)
     return {
         "object_id": object_id,
         "collection": collection,
@@ -191,6 +193,7 @@ def _freeze_object(
         "pages": [
             _page(page, inventory_scans[number], object_id, backup, include_text)
             for number, page in sorted(pages.items())
+            if page in settled
         ],
     }
 

@@ -37,13 +37,14 @@ def normalize_text(text: str) -> str:
     text = text.replace("\x00", "\n")
 
     # §5.4 Markup removal (order matters)
+    # [?] and [...] go first, inside a label their bracket would pass for its end.
+    text = re.sub(r"\[\?\]", "", text)                 # Unsicher: remove
+    text = re.sub(r"\[\.\.\.(\d+\.\.\.)?\]", "", text)  # Unleserlich: remove
+    text = re.sub(r"\[(?:Abbildung|Unterschrift)\]", "", text)  # not on the sheet: remove
     text = re.sub(r"~~(.*?)~~", r"\1", text)         # Streichung: keep content
     text = re.sub(r"\{(.*?)\}", r"\1", text)          # Einfügung: keep content
-    text = re.sub(r"\[Stempel:\s*(.+?)\]", r"\1", text)  # Stempel: keep content
-    text = re.sub(r"\[(?:quer|kopf):\s*(.+?)\]", r"\1", text)  # Drehung: keep content
-    text = re.sub(r"\[Marginalie:\]", "", text)        # Marginalie: remove
-    text = re.sub(r"\[\.\.\.(\d+\.\.\.)?\]", "", text)  # Unleserlich: remove
-    text = re.sub(r"\[\?\]", "", text)                 # Unsicher: remove
+    text = re.sub(r"\[(?:Stempel|Poststempel|Marginalie|quer|kopf):\s*([^\s\]].*?)\]", r"\1", text)  # keep content
+    text = re.sub(r"\[Marginalie:\]", "", text)        # Marginalie, earlier form: remove
 
     # Final whitespace cleanup
     text = re.sub(r"[^\S\n]+", " ", text)

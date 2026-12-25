@@ -20,6 +20,8 @@ Bankkontoauszuege der Bayerischen Vereinsbank (1930er Jahre). Vorgedrucktes Form
   | Wert | Soll RM | Haben RM | Text |
   |---|---|---|---|
   | 31.12. | | 9.00 | Oesterreich Uebertr. v. Kred. Sperrg. |
+- Bild 1 zeigt den ersten Auszug ganz, die Bilder 2 bis 7 zeigen die linke oder rechte Haelfte von Auszuegen. Je Bild nur das Sichtbare wiedergeben, angeschnittene Woerter mit [...] markieren.
+- Tippfehler des Blatts beibehalten ("ausgeglihen").
 - Leere Zellen als leer lassen (nicht "[leer]" schreiben).
 - Den vorgedruckten Formularkopf normal als Fliesstext transkribieren.
 - Saldo-Angaben (Letzter Saldo, Jetziger Saldo) als "Feld: Wert" wiedergeben.

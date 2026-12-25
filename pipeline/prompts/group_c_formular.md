@@ -16,7 +16,7 @@ Amtliches Formular oder Urkunde mit vorgedruckten und handschriftlich/maschinell
 ## Hinweise
 
 - Transkribiere sowohl den vorgedruckten Formulartext als auch die Ausfüllungen.
-- Kennzeichne Stempel und Siegel in den Notizen, nicht im Transkriptionstext.
+- Stempel im Transkriptionstext als [Stempel: Text]. Siegel ohne lesbaren Text nur in den Notizen.
 - Tabellarische Strukturen so gut wie möglich linear wiedergeben (Feld: Wert).
 ```
 

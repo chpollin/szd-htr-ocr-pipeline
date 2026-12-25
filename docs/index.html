@@ -291,7 +291,11 @@
         <button type="button" class="viewer__markup-btn" data-markup="kopf" aria-label="Kopfstehend"
                 data-tooltip="Kopfstehend (180&deg;): [kopf: Text]">[kopf:]</button>
         <button type="button" class="viewer__markup-btn" data-markup="marginalie" aria-label="Randbemerkung"
-                data-tooltip="Randbemerkung ans Seitenende: [Marginalie:] Text">[Marginalie:]</button>
+                data-tooltip="Randbemerkung ans Seitenende: [Marginalie: Text]">[Marginalie:]</button>
+        <button type="button" class="viewer__markup-btn" data-markup="stempel" aria-label="Stempel"
+                data-tooltip="Stempel auf eigener Zeile: [Stempel: Text]">[Stempel:]</button>
+        <button type="button" class="viewer__markup-btn" data-markup="abbildung" aria-label="Abbildung"
+                data-tooltip="Abbildung auf eigener Zeile, die Bildunterschrift folgt als Text">[Abbildung]</button>
       </div>
 
       <div class="viewer__transcription-wrap">
@@ -339,8 +343,13 @@
         <tr><th scope="row"><code>[...N...]</code></th><td>Unleserlich, geschätzte Zeichenzahl</td><td><code>[...3...] Mutter</code></td></tr>
         <tr><th scope="row"><code>[quer: Text]</code></th><td>Um 90° gedreht geschrieben</td><td><code>[quer: Nachsatz am Rand]</code></td></tr>
         <tr><th scope="row"><code>[kopf: Text]</code></th><td>Kopfstehend (180°)</td><td><code>[kopf: Bitte antworten]</code></td></tr>
+        <tr><th scope="row"><code>[Marginalie: Text]</code></th><td>Vermerk am Rand</td><td><code>[Marginalie: gelesen]</code></td></tr>
+        <tr><th scope="row"><code>[Stempel: Text]</code></th><td>Stempel, moderne Bibliotheksstempel ausgenommen</td><td><code>[Stempel: 11 SEP 1912]</code></td></tr>
+        <tr><th scope="row"><code>[Abbildung]</code></th><td>Abbildung, die gedruckte Bildunterschrift folgt als Text</td><td><code>[Abbildung]</code></td></tr>
+        <tr><th scope="row"><code>[Unterschrift]</code></th><td>Unlesbare Unterschrift</td><td><code>[Unterschrift]</code></td></tr>
       </tbody>
     </table>
+    <p>Jede Seite gibt nur wieder, was auf ihrem Scan zu sehen ist. Ein am Bildrand angeschnittenes Wort endet mit <code>[...]</code>. Versetzte Wörter stehen am alten Ort als Streichung und am neuen als Einfügung. Ältere Modelltexte halten sich noch nicht überall an diese Regeln.</p>
     <p>Alle Regeln mit Beispielseiten stehen in den <a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/transcription-guidelines.md" target="_blank" rel="noopener">Transkriptionsrichtlinien</a>.</p>
 
     <section id="help" aria-labelledby="helpTitle">
@@ -360,8 +369,9 @@
       <tbody>
         <tr><th scope="row"><svg class="status-icon status--open" aria-hidden="true"><use href="#icon-signal"/></svg> Qualitätssignal</th><td>Text fehlt, passt vielleicht nicht zum Scan oder fällt durch Länge, Seitenzahl oder Sprache auf. Hier lohnt die Prüfung zuerst. Bei geprüften Objekten ist das Zeichen grau.</td></tr>
         <tr><th scope="row"><svg class="status-icon status--open" aria-hidden="true"><use href="#icon-show-through"/></svg> Durchscheinende Schrift</th><td>Das Modell hat vermutlich Schrift mitgelesen, die von der anderen Blattseite durchscheint. Die genannten Seiten gehören am Faksimile geprüft. Der Hinweis findet nicht alle Fälle.</td></tr>
+        <tr><th scope="row"><svg class="status-icon status--open" aria-hidden="true"><use href="#icon-brackets"/></svg> Klammern prüfen</th><td>Auf den genannten Seiten steht eine Beschreibung des Modells in eckigen Klammern. Manchmal steckt darin Text vom Blatt.</td></tr>
         <tr><th scope="row"><svg class="status-icon status--open" aria-hidden="true"><use href="#icon-corrected"/></svg> Danach korrigiert</th><td>Der Text wurde nach der Prüfung geändert, die Änderung ist noch nicht freigegeben.</td></tr>
-        <tr><th scope="row"><svg class="status-icon status--open" aria-hidden="true"><use href="#icon-consult"/></svg> Rückfrage offen</th><td>Eine Stelle wartet auf jemanden, der die Handschrift kennt.</td></tr>
+        <tr><th scope="row"><svg class="status-icon status--open" aria-hidden="true"><use href="#icon-consult"/></svg> Rückfrage offen</th><td>Eine Stelle wartet auf jemanden, der die Handschrift kennt. Bis zur Antwort zählt die Seite nicht für die Fehlerrate.</td></tr>
         <tr><th scope="row"><svg class="status-icon status--settled" aria-hidden="true"><use href="#icon-duplicate"/></svg> Dublette</th><td>Dieselben Bilder stehen im Katalog noch einmal unter der Nummer aus GAMS. Der Eintrag zählt in der Gesamtzahl mit.</td></tr>
         <tr><th scope="row"><svg class="status-icon status--human" aria-hidden="true"><use href="#icon-truth"/></svg> Ground Truth</th><td>Jede Seite ist Zeichen für Zeichen geprüft und dient als Referenz für die Fehlerrate.</td></tr>
       </tbody>
@@ -448,6 +458,7 @@
   <symbol id="icon-truth" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.8"/><circle cx="8" cy="8" r="2"/></symbol>
   <symbol id="icon-corrected" viewBox="0 0 16 16"><path d="M2.5 13.5l.8-3.2 7.6-7.6 2.4 2.4-7.6 7.6z"/></symbol>
   <symbol id="icon-consult" viewBox="0 0 16 16"><path d="M2 3h12v8H7.5L4.5 13.8V11H2z"/></symbol>
+  <symbol id="icon-brackets" viewBox="0 0 16 16"><path d="M5.5 2.5h-3v11h3M10.5 2.5h3v11h-3M6 8h4"/></symbol>
   <symbol id="icon-show-through" viewBox="0 0 16 16"><path d="M2.5 2.5h8v8h-8z"/><path d="M5.5 13.5h8v-8" stroke-dasharray="2 1.6"/></symbol>
   <symbol id="icon-duplicate" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.8"/><path d="M5.3 6.6h5.4M5.3 9.4h5.4"/></symbol>
   <symbol id="icon-signal" viewBox="0 0 16 16"><path d="M8 2.2l6.2 11.3H1.8zM8 6.6v3M8 11.4v.2"/></symbol>

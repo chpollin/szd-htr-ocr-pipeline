@@ -2,7 +2,8 @@
 
 Purpose: give the one figure a reader can recompute for the objects whose review
 status was set by a person (`approved`, `gt_verified`). Approvals whose reviewer
-was not recorded (`reviewer_recorded: false`) are left out.
+was not recorded (`reviewer_recorded: false`) are left out, and so are pages with
+an open query, because their reading is not settled.
 
 Data flow: every result file under RESULTS_BASE with a human review status
 contributes all of its pages. A page that was edited keeps the raw output in
@@ -31,6 +32,7 @@ import json
 from pathlib import Path
 
 from evaluate import levenshtein, normalize_text
+from result_files import pages_without_open_query
 from reviewer import reviewer_recorded
 
 SKIP_DIRS = frozenset({"groundtruth", "test"})
@@ -55,7 +57,7 @@ def measure_object(data: dict) -> dict | None:
         "distance": 0,
         "chars": 0,
     }
-    for page in data.get("result", {}).get("pages", []):
+    for page in pages_without_open_query(data):
         counts["pages"] += 1
         confirmed = normalize_text(page.get("transcription") or "")
         if confirmed:

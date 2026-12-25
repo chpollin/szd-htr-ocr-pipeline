@@ -70,3 +70,13 @@ def test_empty_confirmed_reference_counts_insertions() -> None:
     rows = with_rates({"werke": {"objects": 1, **counts}})
     assert rows["all"]["distance"] == 3
     assert rows["all"]["cer"] is None
+
+
+def test_a_page_with_an_open_query_counts_only_after_the_answer() -> None:
+    pages = [{"transcription": "Salzburg"}, {"transcription": "Wien", "transcription_llm": "Wein"}]
+    waiting = {**_object("approved", pages), "consult": [{"page_position": 2, "note": "Name?"}]}
+    assert measure_object(waiting)["pages"] == 1
+    assert measure_object(waiting)["distance"] == 0
+    waiting["consult"][0]["resolved_at"] = "2026-12-25T12:00:00"
+    assert measure_object(waiting)["pages"] == 2
+    assert measure_object(waiting)["distance"] == 2

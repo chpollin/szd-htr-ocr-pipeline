@@ -131,6 +131,26 @@ def show_through_pages(pages: list[dict]) -> list[int]:
     ]
 
 
+# Labels the model invented for its own descriptions. The first word decides, because
+# brackets such as [1927.] or [Nachdruck verboten.] stand on the sheet. The forms of
+# transcription-guidelines.md §3.1 are left out. Also run by the viewer, so the
+# expression has to mean the same in JavaScript.
+DESCRIPTIVE_BRACKET = (
+    r"\[(?!(?:Abbildung|Unterschrift)\]|(?:Stempel|Poststempel|Marginalie):)"
+    r"(?:Randnotiz|Randtext|Rand |(?:am|seitlich)[^\]\n]* rand|vertikal|umgedreht|quer geschrieben|"
+    r"Unterschrift|Signatur|Bild|Abbildung|Logo|Grafik|Vignette|Werb|Anzeige:|Briefmarke|Aufkleber|"
+    r"Stempel|Poststempel|eingef(?:ü|ue)gt|durchgestrichen|handschriftlich|gedruckt|bleistift|"
+    r"unleserlich|abgeschnitten|Farbkarte|Farbskala|Grauskala|Adressseite|Adressfeld|Absender:|"
+    r"Empf(?:ä|ae)nger:|Leere?(?: Seite)?(?=\])|Spalte|Text bricht|Tabelle|IMG_)[^\]\n]*\]"
+)
+
+
+def bracket_pages(pages: list[dict]) -> list[int]:
+    """1-based pages whose text holds a description by the model in square brackets."""
+    find = re.compile(DESCRIPTIVE_BRACKET, re.I)
+    return [i for i, page in enumerate(pages, 1) if find.search(page.get("transcription") or "")]
+
+
 def build():
     objects = []
 
@@ -371,6 +391,8 @@ def build():
             catalog_objects[-1]["duplicateOf"] = original.replace("_", ":")
         if show_through := show_through_pages(obj["pages"]):
             catalog_objects[-1]["showThroughPages"] = show_through
+        if brackets := bracket_pages(obj["pages"]):
+            catalog_objects[-1]["bracketPages"] = brackets
 
     catalog = {
         "objects": catalog_objects,
@@ -380,6 +402,7 @@ def build():
             "unitTerms": UNIT_TERMS,
             "ingestInfo": INGEST_INFO,
             "collectionLabels": COLLECTION_LABELS,
+            "descriptiveBracket": DESCRIPTIVE_BRACKET,
         },
     }
     write_json(CATALOG_PATH, catalog)

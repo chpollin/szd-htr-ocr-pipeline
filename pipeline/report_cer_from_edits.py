@@ -2,7 +2,7 @@
 
 Every edited page contributes Levenshtein edits and normalized reference
 characters, using the same normalization as report_cer_confirmed.py.
-Empty references contribute insertions, and a zero denominator leaves CER
+Pages with an open query are left out. Empty references contribute insertions, and a zero denominator leaves CER
 undefined. The reference is the corrected working text (transcription). Who
 corrected the page decides what the figure means, so pages are grouped by
 the `source` values in their edit_history and never pooled: "human" pages
@@ -28,6 +28,7 @@ from report_cer_confirmed import (
     SKIP_SUFFIXES,
     cer_rate,
 )
+from result_files import pages_without_open_query
 
 SOURCE_ORDER = ("human", "agent", "mixed", "unknown")
 SOURCE_LABELS = {
@@ -66,7 +67,7 @@ def collect(
                 continue
             data = json.loads(f.read_text(encoding="utf-8"))
             review = data.get("review") or {}
-            pages = data.get("result", {}).get("pages", [])
+            pages = pages_without_open_query(data)
             edited = [p for p in pages if "transcription_llm" in p]
             if not edited:
                 if review.get("status") in HUMAN_STATUSES:

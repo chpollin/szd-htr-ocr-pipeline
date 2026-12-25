@@ -41,7 +41,7 @@ from export_metadata import (
     write_export,
     xml_safe,
 )
-from marker_enrich import enrich_line
+from marker_enrich import enrich_line, moved_passages
 from result_files import read_json
 from reviewer import reviewer_recorded
 
@@ -169,9 +169,10 @@ def build_tei(pj: dict, enrich: bool = False, carry_notes: bool = False) -> str:
         text = (page.get("text") or "").replace("\r\n", "\n")
         if not text.strip():
             return head  # blank / color_chart: Folio ohne Text (ggf. + Notiz)
+        moved = moved_passages(esc_text(text))
         def cell(ln: str) -> str:
             c = esc_text(ln)
-            return enrich_line(c) if enrich else c  # enrich nur im opt-in Pfad
+            return enrich_line(c, moved) if enrich else c  # enrich nur im opt-in Pfad
         paras = []
         for para in re.split(r"\n{2,}", text):
             inner = "\n        ".join(f"<lb/>{cell(ln)}" for ln in para.split("\n"))

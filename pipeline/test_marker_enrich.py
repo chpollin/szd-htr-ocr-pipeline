@@ -31,6 +31,17 @@ CASES = [
      lambda o: o == '<note type="postmark">ZUERICH 1932</note>', "Poststempel -> note type=postmark"),
     ("[Marginalie: Anmerkung am Rand]",
      lambda o: o == '<note type="marginal">Anmerkung am Rand</note>', "Marginalie -> note type=marginal"),
+    ("[Marginalie:] Anmerkung am Rand",
+     lambda o: o == '<note type="marginal">Anmerkung am Rand</note>', "fruehere Marginalie-Form -> ebenso"),
+    ("[Marginalie:]",
+     lambda o: o == "[Marginalie:]", "leere Marginalie -> literal"),
+    # --- Abbildung, Unterschrift (Protokoll §4.5) ---
+    ("[Abbildung]",
+     lambda o: o == "<figure><figDesc>Abbildung</figDesc></figure>", "Abbildung sole -> figure"),
+    ("[Abbildung: Stefan Zweig. Phot. Franz Löwy, Wien.]",
+     lambda o: "<figure" not in o and "Phot. Franz" in o, "beschreibende Klammer -> literal"),
+    ("[Unterschrift]",
+     lambda o: o == "[Unterschrift]", "Unterschrift -> literal"),
     # --- gedrehter Text (Protokoll §3.7, reviewer-gesetzt) ---
     ("[quer: Nachsatz am linken Rand]",
      lambda o: o == '<seg rend="rotate(90)">Nachsatz am linken Rand</seg>', "quer -> seg rotate(90)"),

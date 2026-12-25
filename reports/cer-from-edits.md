@@ -2,8 +2,8 @@
 
 Beide Texte werden pro Seite mit `evaluate.normalize_text` normalisiert. Die CER teilt die Summe der Levenshtein-Distanzen durch die Summe der Referenzzeichen. Auch bei leerer Referenz zählen Einfügungen. Die Gruppen folgen `edit_history.source` und umfassen unterschiedliche Seiten. Der Bericht erfasst ausschließlich bearbeitete Seiten.
 
-- Menschliche Korrekturen: 47 Seiten (31 Objekte, 35,425 Zeichen Referenz, 1,210 Edits), Korpus-CER **3.416%**
-- Agentische Korrekturen: 52 Seiten (36 Objekte, 103,702 Zeichen Referenz, 1,594 Edits), Korpus-CER **1.537%**
+- Menschliche Korrekturen: 47 Seiten (31 Objekte, 35,410 Zeichen Referenz, 1,195 Edits), Korpus-CER **3.375%**
+- Agentische Korrekturen: 52 Seiten (36 Objekte, 103,672 Zeichen Referenz, 1,594 Edits), Korpus-CER **1.538%**
 - Gemischte Korrekturen (Mensch und Agent): 6 Seiten (5 Objekte, 10,542 Zeichen Referenz, 378 Edits), Korpus-CER **3.586%**
 - Menschlich geprüfte Objekte ohne gespeicherte Änderungen außerhalb dieser Auswertung: 28 Objekte
 
@@ -12,7 +12,7 @@ Beide Texte werden pro Seite mit `evaluate.normalize_text` normalisiert. Die CER
 | o_szd.1639 | korrespondenzen | 2 | human | approved | 100.00% | 42 | 42 |
 | o_szd.1648 | korrespondenzen | 2 | human | approved | 100.00% | 41 | 41 |
 | o_szd.1649 | korrespondenzen | 2 | human | approved | 100.00% | 41 | 41 |
-| o_szd.1268 | korrespondenzen | 6 | human | approved | 59.14% | 93 | 55 |
+| o_szd.1268 | korrespondenzen | 6 | human | approved | 51.28% | 78 | 40 |
 | o_szd.1620 | korrespondenzen | 2 | human | approved | 27.94% | 136 | 38 |
 | o_szd.1676 | korrespondenzen | 2 | human | approved | 23.44% | 401 | 94 |
 | o_szd.378 | korrespondenzen | 2 | human | approved | 19.49% | 313 | 61 |
@@ -84,7 +84,7 @@ Beide Texte werden pro Seite mit `evaluate.normalize_text` normalisiert. Die CER
 | o_szd.1089 | korrespondenzen | 2 | agent | agent_verified | 0.43% | 235 | 1 |
 | o_szd.1171 | korrespondenzen | 2 | agent | agent_verified | 0.35% | 578 | 2 |
 | o_szd.2322 | aufsatzablage | 3 | agent | agent_verified | 0.34% | 585 | 2 |
-| o_szd.160 | lebensdokumente | 1 | agent | agent_verified | 0.29% | 1372 | 4 |
+| o_szd.160 | lebensdokumente | 1 | agent | agent_verified | 0.29% | 1357 | 4 |
 | o_szd.1441 | korrespondenzen | 1 | agent | agent_verified | 0.28% | 727 | 2 |
 | o_szd.1079 | korrespondenzen | 3 | agent | agent_verified | 0.24% | 1645 | 4 |
 | o_szd.1382 | korrespondenzen | 1 | agent | agent_verified | 0.23% | 440 | 1 |
@@ -93,7 +93,7 @@ Beide Texte werden pro Seite mit `evaluate.normalize_text` normalisiert. Die CER
 | o_szd.2222 | aufsatzablage | 3 | agent | agent_verified | 0.20% | 6468 | 13 |
 | o_szd.2213 | aufsatzablage | 2 | agent | approved | 0.17% | 2366 | 4 |
 | o_szd.2264 | aufsatzablage | 1 | agent | agent_verified | 0.15% | 6752 | 10 |
-| o_szd.182 | lebensdokumente | 1 | agent | agent_verified | 0.12% | 1623 | 2 |
+| o_szd.182 | lebensdokumente | 1 | agent | agent_verified | 0.12% | 1608 | 2 |
 | o_szd.2222 | aufsatzablage | 4 | agent | agent_verified | 0.11% | 7191 | 8 |
 | o_szd.3375 | autographen | 1 | agent | agent_verified | 0.09% | 1068 | 1 |
 | o_szd.2222 | aufsatzablage | 1 | agent | agent_verified | 0.09% | 3219 | 3 |

@@ -267,15 +267,35 @@ const MARKUP_TRAIL = '.,:!?)"\'»«';
 
 function renderTranscription(text) {
   if (!text) return '';
-  return escapeHtml(text).split('\n').map(renderMarkupLine).join('\n');
+  const escaped = escapeHtml(text);
+  const moved = movedPassages(escaped);
+  return escaped.split('\n').map(line => renderMarkupLine(line, moved)).join('\n');
 }
 
-function renderMarkupLine(line) {
-  // Ganzzeilige Label-Marker: [Stempel: X], [Poststempel: X], [Marginalie: X]
-  const note = line.match(/^(\s*)\[(Stempel|Poststempel|Marginalie):\s?(.*)\]\s*$/);
+function markupWording(payload) {
+  return payload.trim().replace(/\s+/g, ' ').replace(/^[ .,;:!?]+|[ .,;:!?]+$/g, '');
+}
+
+/* Wording a page holds both struck out and inserted, a transposition (guidelines §3.8). */
+function movedPassages(escaped) {
+  const struck = new Set([...escaped.matchAll(/~~([^~[\]{}]+?)~~/g)].map(m => markupWording(m[1])));
+  return new Set([...escaped.matchAll(/\{([^{}~[\]]+)\}/g)].map(m => markupWording(m[1])).filter(w => w && struck.has(w)));
+}
+
+function renderMarkupLine(line, moved) {
+  // Ganzzeilige Label-Marker: [Stempel: X], [Poststempel: X], [Marginalie: X],
+  // dazu die fruehere Form [Marginalie:] X
+  const note = line.match(/^(\s*)\[(Stempel|Poststempel|Marginalie):\s?(.*)\]\s*$/)
+    || line.match(/^(\s*)\[(Marginalie):\]\s*(\S.*?)\s*$/);
   if (note) {
     const kind = note[2];
     return `${note[1]}<span class="tm tm-note" data-tooltip="${kind}">${note[3]}</span>`;
+  }
+
+  const mark = line.match(/^(\s*)\[(Abbildung|Unterschrift)\]\s*$/);
+  if (mark) {
+    const tip = mark[2] === 'Abbildung' ? 'Hier steht eine Abbildung' : 'unlesbare Unterschrift';
+    return `${mark[1]}<span class="tm tm-note" data-tooltip="${tip}">[${mark[2]}]</span>`;
   }
 
   // Gedrehter Text (Protokoll §3.7): [quer: X] = 90°, [kopf: X] = 180°.
@@ -312,7 +332,7 @@ function renderMarkupLine(line) {
 
   // {x} — Einfuegung, nur wo marker_enrich.py sie auch als <add> exportieren wuerde
   s = s.replace(/\{([^{}~[\]]+)\}/g, (full, payload, offset) => {
-    if (!markupIsRealInsertion(s, payload, offset, full.length)) {
+    if (!moved.has(markupWording(payload)) && !markupIsRealInsertion(s, payload, offset, full.length)) {
       return `<span class="tm tm-brace" data-tooltip="Geschweifte Klammer, wird nicht als Einfügung exportiert">${full}</span>`;
     }
     return `<ins class="tm tm-add" data-tooltip="Einfügung (über der Zeile oder am Rand)">${payload}</ins>`;
@@ -1265,11 +1285,32 @@ function statusNotes(obj) {
     const pages = showThroughPages(obj);
     notes.push({
       icon: 'show-through', cls: statusOf(obj) === 'unchecked' ? 'open' : 'settled',
-      label: `${NOTES.show_through.label}, ${pages.length === 1 ? 'Seite' : 'Seiten'} ${pages.join(', ')}`,
+      label: `${NOTES.show_through.label}, ${pageList(pages)}`,
       tip: NOTES.show_through.tip,
     });
   }
+  if (NOTES.brackets.matches(obj)) {
+    const pages = bracketPages(obj);
+    notes.push({
+      icon: 'brackets', cls: statusOf(obj) === 'unchecked' ? 'open' : 'settled',
+      label: `${NOTES.brackets.label}, ${pageList(pages)}`,
+      tip: NOTES.brackets.tip,
+    });
+  }
   return notes;
+}
+
+function pageList(pages) {
+  const shown = pages.slice(0, 8).join(', ');
+  return `${pages.length === 1 ? 'Seite' : 'Seiten'} ${shown}${pages.length > 8 ? ` und ${pages.length - 8} weitere` : ''}`;
+}
+
+/* From the text itself once it is loaded, so that the note ends with the correction. */
+function bracketPages(obj) {
+  const pattern = state.catalogMeta?.descriptiveBracket;
+  if (!obj.pages || !pattern) return obj.bracketPages || [];
+  const find = new RegExp(pattern, 'i');
+  return obj.pages.flatMap((p, i) => find.test(p.transcription || '') ? [i + 1] : []);
 }
 
 /* The list is as old as the last build. Once the texts are loaded, a page that has been
@@ -1923,8 +1964,8 @@ function renderEditMode(transcription) {
 
 /* ----- Editorisches Markup (Annotationsprotokoll §3) -----
    Die Marker sind schnell falsch gesetzt: [?] gehoert ohne Leerzeichen ans Wort,
-   Streichung und Einfuegung umschliessen eine Auswahl, [Marginalie:] gehoert ans
-   Seitenende nach einer Leerzeile. Die Leiste macht genau das — statt dass die
+   Streichung und Einfuegung umschliessen eine Auswahl, [Marginalie: …] gehoert ans
+   Seitenende nach einer Leerzeile, Stempel und Abbildung auf eine eigene Zeile. Die Leiste macht genau das — statt dass die
    Regel beim Tippen aus dem Gedaechtnis rekonstruiert werden muss. */
 const MARKUP_ACTIONS = {
   strike:      { wrap: ['~~', '~~'], placeholder: 'gestrichener Text' },
@@ -1934,7 +1975,9 @@ const MARKUP_ACTIONS = {
   uncertain:   { append: '[?]' },
   illegible:   { insert: '[...]' },
   'illegible-n': { insert: '[...N...]', select: 'N' },
-  marginalie:  { atEnd: '[Marginalie:] ' },
+  marginalie:  { atEnd: ['[Marginalie: ', ']'] },
+  stempel:     { ownLine: ['[Stempel: ', ']'] },
+  abbildung:   { ownLine: ['[Abbildung]', ''] },
 };
 
 function applyMarkup(kind) {
@@ -1969,8 +2012,18 @@ function applyMarkup(kind) {
     // Randbemerkung ans Seitenende, nach einer Leerzeile
     const body = value.replace(/\s+$/, '');
     const sep = body ? '\n\n' : '';
-    next = body + sep + action.atEnd;
-    selStart = selEnd = next.length;
+    const [open, close] = action.atEnd;
+    next = body + sep + open + close;
+    selStart = selEnd = next.length - close.length;
+  } else if (action.ownLine) {
+    // Vor den Text der Zeile, in der der Cursor am Anfang steht, sonst darunter
+    const [open, close] = action.ownLine;
+    const before = value.slice(0, start);
+    const pos = /(^|\n)$/.test(before) ? start : (value.indexOf('\n', start) + 1 || value.length + 1) - 1;
+    const lead = pos > 0 && value[pos - 1] !== '\n' ? '\n' : '';
+    const tail = pos < value.length && value[pos] !== '\n' ? '\n' : '';
+    next = value.slice(0, pos) + lead + open + close + tail + value.slice(pos);
+    selStart = selEnd = pos + lead.length + open.length;
   } else {
     next = value.slice(0, start) + action.insert + value.slice(end);
     if (action.select) {
@@ -2847,6 +2900,7 @@ const NOTES = {
     label: REASON_LABELS[r], tip: REASON_TOOLTIPS[r], matches: o => (o.needsReviewReasons || []).includes(r),
   }])),
   show_through: { label: 'Durchscheinende Schrift', tip: 'Vermutlich hat das Modell Schrift mitgelesen, die von der anderen Blattseite durchscheint. Der Hinweis findet nicht alle Fälle', matches: o => showThroughPages(o).length > 0 },
+  brackets: { label: 'Klammern prüfen', tip: 'In eckigen Klammern steht eine Beschreibung des Modells. Manchmal steckt darin Text vom Blatt', matches: o => bracketPages(o).length > 0 },
   duplicate: { label: 'Dublette', tip: 'Dieselben Bilder stehen im Katalog noch einmal unter der Nummer aus GAMS. Dieser Eintrag hat nur eine vorläufige Nummer', matches: o => !!o.duplicateOf },
   corrected: { label: 'Danach korrigiert', tip: 'Nach der Prüfung wurde Text korrigiert. Der Status bleibt, für den neuen Text steht die Prüfung noch aus', matches: o => !!o.correctedSinceApproval && statusOf(o) !== 'unchecked' },
   consult: { label: 'Rückfrage offen', tip: 'Eine Stelle wartet auf jemanden, der die Handschrift kennt', matches: o => !!o.openConsult },

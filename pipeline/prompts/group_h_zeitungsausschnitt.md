@@ -21,7 +21,7 @@ Zeitungsausschnitt (Presseclipping) aus Stefan Zweigs persönlicher Sammlung.
 - Spalten von links nach rechts transkribieren.
 - Spaltenumbrüche mit einer Leerzeile markieren.
 - Überschrift, Verfasserangabe und Quellenhinweis erfassen, falls sichtbar.
-- Handschriftliche Annotationen in den Notizen vermerken, nicht im Transkriptionstext.
+- Handschriftliche Annotationen am Ende der Seite als [Marginalie: Text].
 ```
 
 ## Zielobjekte

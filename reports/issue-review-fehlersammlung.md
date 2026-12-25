@@ -111,7 +111,7 @@ Totalausfälle — vollständige Liste, Ausfallarten je Objekt und Salvage-Poten
 
 Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-10-02
 
-Status: **editorische Entscheidung offen**, Beispiele und Empfehlung in `reports/uebergabe-2026-12-25.md`
+Status: **entschieden am 2026-12-25** (Projektleitung). Regel in `knowledge/transcription-guidelines.md` §4.5, der Katalog nennt die betroffenen Seiten mit „Klammern prüfen“. Der Bestand ist am Bild zu korrigieren
 
 ### Symptom
 
@@ -199,7 +199,7 @@ prüfen. Steckt die Bildunterschrift in der Klammer, sie als normalen Text herau
 
 Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-10-19
 
-Status: **editorische Entscheidung offen**, Beispiele und Empfehlung in `reports/uebergabe-2026-12-25.md`
+Status: **entschieden am 2026-12-25** (Projektleitung). Regel in `knowledge/transcription-guidelines.md` §3.9 und in den Prompts. Der Bestand ist am Bild zu korrigieren
 
 ### Symptom
 
@@ -354,7 +354,7 @@ den Werken.
 
 Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-10-19
 
-Status: **editorische Entscheidung offen**, Empfehlung in `reports/uebergabe-2026-12-25.md`
+Status: **entschieden am 2026-12-25** (Projektleitung). Regel in `knowledge/transcription-guidelines.md` §3.5 und §4.2, die Prompts widersprechen ihr nicht mehr. Wirkt bei einem Neulauf, der Bestand ist am Bild zu korrigieren
 
 ### Symptom
 
@@ -423,7 +423,7 @@ Schreibweise statt `[Stempel:]`). Fehlende Randnotizen lassen sich ohne Bildverg
 
 Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-10-19
 
-Status: **editorische Entscheidung offen**, Beispiele und Empfehlung in `reports/uebergabe-2026-12-25.md`
+Status: **entschieden am 2026-12-25** (Projektleitung). Notation in `knowledge/transcription-guidelines.md` §3.8, Leseansicht und TEI-Export erkennen sie. Der Bestand ist am Bild zu korrigieren
 
 ### Symptom
 

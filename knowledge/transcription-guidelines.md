@@ -180,6 +180,12 @@ Die Referenztranskription verwendet dasselbe Markup wie die Pipeline:
 | `{text}` | Einfuegung (ueber der Zeile, am Rand) | `{eingefuegt}` |
 | `[quer: text]` | Um 90 Grad gedreht geschrieben (laengs am Rand) | `[quer: Nachsatz am Rand]` |
 | `[kopf: text]` | Kopfstehend geschrieben (180 Grad) | `[kopf: Bitte antworten]` |
+| `[Marginalie: text]` | Vermerk am Rand (§3.5) | `[Marginalie: gelesen]` |
+| `[Stempel: text]` | Stempel (§4.2) | `[Stempel: 11 SEP 1912]` |
+| `[Abbildung]` | Abbildung an dieser Stelle (§4.5) | `[Abbildung]` |
+| `[Unterschrift]` | Unlesbare Unterschrift (§4.5) | `[Unterschrift]` |
+
+Andere Klammern mit einer Beschreibung gibt es nicht. Beobachtungen gehoeren in die Notiz der Seite. Eckige Klammern, die auf dem Blatt stehen, werden wie jeder andere Text transkribiert.
 
 ### 3.2 Schwelle: Unsicher [?] vs. Unleserlich [...]
 
@@ -225,15 +231,15 @@ Er ist {sehr}[?] verzweifelt
 
 ### 3.5 Marginale Annotationen
 
-**Entscheidung:** Transkribieren, wenn sie zum Dokumentinhalt gehoeren. Am Ende der jeweiligen Seite anfuegen, nach einer Leerzeile, mit dem Praefix `[Marginalie:]`.
+**Entscheidung:** Transkribieren, wenn sie zum Dokumentinhalt gehoeren. Am Ende der jeweiligen Seite anfuegen, nach einer Leerzeile, als `[Marginalie: Text]` auf einer eigenen Zeile. Das gilt auch fuer Vermerke in Bleistift und fuer handschriftliche Notizen auf Drucken.
 
 ```
 ...Haupttext letzte Zeile.
 
-[Marginalie:] Anmerkung am Rand
+[Marginalie: Anmerkung am Rand]
 ```
 
-TEI-Export und Leseansicht erkennen bisher nur die Form `[Marginalie: Text]`. Die hier vorgeschriebene Form bleibt dort unausgezeichnet. Welche Form gilt, ist offen ([[plan]] 4a).
+Bis zum 2026-12-25 schrieb das Protokoll `[Marginalie:] Text` vor. Export, Leseansicht und CER lesen diese Form weiter.
 
 Nicht transkribieren:
 - Moderne Bibliotheksstempel oder Archivvermerke (sie gehoeren nicht zum historischen Dokument)
@@ -254,7 +260,7 @@ Wenn unklar ist, ob eine Textstelle durchgestrichen, eingefuegt oder beides ist:
 [kopf: Bitte umgehend antworten!]
 ```
 
-Der Marker steht wie `[Marginalie:]` und `[Stempel:]` **allein auf einer Zeile**, am Ende der Seite nach einer Leerzeile. Gedrehter Text ist fast immer nachtraeglich hinzugefuegt; ihn in den Fliesstext einzusortieren hiesse, eine Reihenfolge zu behaupten, die das Blatt nicht hergibt.
+Der Marker steht wie `[Marginalie: …]` und `[Stempel: …]` **allein auf einer Zeile**, am Ende der Seite nach einer Leerzeile. Gedrehter Text ist fast immer nachtraeglich hinzugefuegt; ihn in den Fliesstext einzusortieren hiesse, eine Reihenfolge zu behaupten, die das Blatt nicht hergibt.
 
 **Warum ueberhaupt ein eigener Marker:** Bis dahin gab es keinen. Das Modell hat die Luecke selbst bemerkt und mit improvisierten Labels gefuellt — in den Ergebnisdaten stehen 21 Vorkommen in 12 verschiedenen Schreibweisen (`[Randnotiz links, vertikal:]`, `[Vertikal am rechten Rand:]`, `[Quer geschrieben:]`, `[umgedreht am Rand:]` …), von denen keine exportiert wird. Ein festes Label ersetzt diese Improvisation.
 
@@ -265,6 +271,29 @@ Der Marker steht wie `[Marginalie:]` und `[Stempel:]` **allein auf einer Zeile**
 **Zielformat:** `<seg rend="rotate(90)">` bzw. `rotate(180)` im TEI-Export (`pipeline/marker_enrich.py`). Kein `@place` — die Position ist damit nicht behauptet, nur der Drehwinkel.
 
 **Geltungsbereich:** Der Marker gilt vorerst **nur fuer die menschliche Referenztranskription und das Review**. Der System-Prompt wird bewusst nicht erweitert (Entscheidung Operator, 2026-08-07): Ein neuer Marker im Prompt kann, wie die geschweiften Klammern, mehr Rauschen als Signal erzeugen. Ob das Modell ihn setzen soll, wird entschieden, wenn genug von Hand gesetzte Faelle vorliegen.
+
+### 3.8 Umstellungen und Korrekturzeichen
+
+**Entscheidung (2026-12-25):** Eine eingekreiste und versetzte Wortgruppe steht am alten Ort als Streichung und am neuen Ort als Einfuegung. Die Notiz der Seite nennt sie „Umstellung durch Korrekturzeichen“. Beispiel `o:szd.2759`, Seite 1:
+
+```
+die bloße Unterschrift, {alles und das Wichtigste,} die dem wahren Sammler ~~alles und das Wichtigste~~
+beinahe das wesenloseste wird
+```
+
+Leseansicht und TEI-Export erkennen das Paar am gleichen Wortlaut auf derselben Seite und zeichnen beide Teile aus, auch wenn die Einfuegung aus mehreren Woertern besteht. Satzzeichen am Rand duerfen abweichen. Jeder Teil steht auf einer Zeile.
+
+Randzeichen des Setzers (`L`, `/ e`) werden nicht transkribiert. Ihre Wirkung im Text wird wiedergegeben, also die Streichung, Einfuegung oder Umstellung, die sie verlangen.
+
+### 3.9 Text am Bildrand
+
+**Entscheidung (2026-12-25):** Je Scan steht nur der Text in der Transkription, der auf diesem Scan zu sehen ist. Ein angeschnittenes Wort erhaelt an der Schnittkante `[...]` ohne Leerzeichen. Beispiel `o:szd.1056`, Seite 2:
+
+```
+Uebertr.a.Kto.Oesterrei[...]
+```
+
+Der vollstaendige Text steht auf der Gesamtaufnahme. Aus anderen Scans wird nichts ergaenzt.
 
 ---
 
@@ -278,7 +307,7 @@ Die Pipeline transkribiert in Bildreihenfolge (vgl. o_szd.1079: Seite 1 = Umschl
 
 ### 4.2 Stempel
 
-**Entscheidung:** Stempeltext transkribieren, wenn er zum Dokumentinhalt gehoert (Datumsstempel, Eingangsstempel, Behoerdenstempel).
+**Entscheidung:** Stempeltext transkribieren, wenn er zum Dokumentinhalt gehoert (Datumsstempel, Eingangsstempel, Behoerdenstempel, Poststempel, Druckereistempel, Sammlerstempel). Ein Poststempel kann genauer als `[Poststempel: …]` stehen.
 
 ```
 [Stempel: RUDOLF M. ROHRER 7. VII. 1937]
@@ -297,6 +326,19 @@ Bei tabellarischen Formularen: Die Tabellenstruktur als linearen Text wiedergebe
 **Entscheidung:** Nicht transkribieren. Farbkarten, Grauskalen und Massstabsleisten sind Artefakte des Digitalisierungsprozesses, kein Dokumentinhalt.
 
 Wenn ein Bild nur eine Farbkarte/Rueckseite ohne Text zeigt: Leere Transkription fuer diese Seite.
+
+### 4.5 Abbildungen und Unterschriften
+
+**Entscheidung (2026-12-25):** An der Stelle einer Abbildung steht `[Abbildung]` allein auf einer Zeile. Eine gedruckte Bildunterschrift folgt als normaler Text. Was das Bild zeigt, gehoert in die Notiz der Seite. Beispiel `o:szd.2538`, Seite 3:
+
+```
+[Abbildung]
+The Slum James Pryde
+```
+
+Eine lesbare Unterschrift wird transkribiert, eine unsichere mit `[?]`. Nur eine unlesbare steht als `[Unterschrift]`.
+
+Im Bestand stehen noch Klammern, die das Modell selbst erfunden hat. In manchen steckt gedruckter Text, etwa in `[Bildunterschrift: Albert Welti - Züricher Legende]` (`o:szd.2286`). Sie werden deshalb nicht automatisch ersetzt. Der Katalog zeigt sie mit dem Hinweis „Klammern prüfen“, geaendert wird am Bild.
 
 Die Pipeline transkribiert Farbkarten teilweise (vgl. o_szd.160, Seite 3: "Grauskala #13 C Y M B.I.G. ..."). Das ist ein Pipeline-Fehler, der in der CER sichtbar wird — die Referenz hat hier eine leere Seite, die Pipeline hat Text.
 
@@ -367,20 +409,18 @@ Fuer die Berechnung der **Basis-CER** (reiner Text ohne editorische Markierungen
 |---|---|---|---|
 | Unsicher-Marker | `\[\?\]` | (leer) | `Klard[?]` → `Klard` |
 | Unleserlich-Marker | `\[\.\.\.(\d+\.\.\.)?\]` | (leer) | `[...3...]` → (leer) |
+| Abbildung, Unterschrift | `\[(Abbildung\|Unterschrift)\]` | (leer) | |
 | Streichung-Klammern | `~~(.*?)~~` | `\1` (Inhalt behalten) | `~~Eltern~~` → `Eltern` |
 | Einfuegung-Klammern | `\{(.*?)\}` | `\1` (Inhalt behalten) | `{sehr}` → `sehr` |
-| Marginalie-Praefix | `\[Marginalie:\]` | (leer) | |
-| Drehung-Label | `\[(quer\|kopf):(.+?)\]` | `\2` (Inhalt behalten) | `[quer: Nachsatz]` → ` Nachsatz` |
-| Stempel-Praefix | `\[Stempel:(.+?)\]` | `\1` (Inhalt behalten) | `[Stempel: TEXT]` → ` TEXT` |
+| Label mit Text | `\[(Stempel\|Poststempel\|Marginalie\|quer\|kopf):\s*(.+?)\]` | `\2` (Inhalt behalten) | `[Stempel: TEXT]` → `TEXT` |
+| Fruehere Marginalie-Form | `\[Marginalie:\]` | (leer) | |
 
 Reihenfolge der Anwendung:
-1. Streichung-Klammern entfernen (Inhalt behalten)
-2. Einfuegung-Klammern entfernen (Inhalt behalten)
-3. Stempel-Praefix entfernen (Inhalt behalten)
-4. Marginalie-Praefix entfernen
-5. Unleserlich-Marker entfernen
-6. Unsicher-Marker entfernen
-7. Whitespace erneut normalisieren (Schritt 5.1.2)
+1. Unsicher- und Unleserlich-Marker entfernen, damit sie in einem Label nicht dessen Ende vortaeuschen
+2. `[Abbildung]` und `[Unterschrift]` entfernen
+3. Streichung- und Einfuegung-Klammern entfernen (Inhalt behalten)
+4. Label entfernen (Inhalt behalten)
+5. Whitespace erneut normalisieren (Schritt 5.1.2)
 
 ### 5.5 Markup-CER (separat)
 
@@ -582,10 +622,4 @@ Folgende Punkte konnten in diesem Protokoll nicht abschliessend geklaert werden 
 
 4. **Formular-Linearisierung**: Bei komplexen Tabellen (mehrzeilige Zellen, verschachtelte Felder) — ist die Pipe-Konvention ausreichend? Pilotierung mit einem Formular-Objekt noetig.
 
-5. **Abbildungen und andere Beschreibungen in eckigen Klammern** (offen seit 2026-10-02, aus dem Redigieren): Das Protokoll regelt nicht, wie Abbildungen, Bildunterschriften und Unterschriften wiedergegeben werden. Das Modell erfindet eigene Klammern (`[Abbildung: The Slum von James Pryde]`, `[Bild: …]`, `[Bildunterschrift: …]`, `[Unterschrift]`, `[Randnotiz links: …]`) in uneinheitlicher Form, teils mit der gedruckten Bildunterschrift *in* der Klammer. Zu entscheiden: (a) eine feste Form, z. B. `[Abbildung: Beschreibung]` oder nur `[Abbildung]`, allein auf einer Zeile wie `[Stempel:]`; (b) die Bildunterschrift steht immer als normaler Text darunter, nie in der Klammer; (c) `[Unterschrift]` und die uebrigen undefinierten Klammern in derselben Entscheidung; (d) ob und wie eine Bildbeschreibung als Zusatz des LLM gekennzeichnet wird, denn sie steht nicht in der Quelle. Vorgeschlagen und noch nicht entschieden ist, Quellentext und Beschreibung getrennt anzuzeigen. Danach in §3/§4, im System-Prompt, in der CER-Normalisierung (§5.4) und im Marker-Konverter (`<figure>`/`<figDesc>`) nachziehen. Bis dahin beim Redigieren: Klammern stehen lassen, nur eine in der Klammer steckende Bildunterschrift als Text herausnehmen. Befund mit Umfang → `reports/issue-review-fehlersammlung.md`, Befund 2.
-
-6. **Text am Bildrand von Detailaufnahmen** (offen seit 2026-10-19, aus dem Redigieren): Werden lange Blaetter in Teilaufnahmen fotografiert, ist Text am Bildrand angeschnitten. Das Modell ergaenzt ihn aus den anderen Scans (`o:szd.1056`: `Oesterrei` → `Oesterreich`). Zu entscheiden: (a) nur das auf dem Scan Sichtbare, angeschnittene Woerter markiert (z. B. `Oesterrei[...]`), oder (b) Ergaenzung aus einem anderen Scan desselben Objekts zulassen, aber kenntlich machen. Befund → `reports/issue-review-fehlersammlung.md`, Befund 3.
-
-7. **Umstellungen und Korrekturzeichen des Setzers** (offen seit 2026-10-19, aus dem Redigieren): Das Protokoll hat keine Notation fuer eine eingekringelte und versetzte Wortgruppe; das Modell setzt eine `(` (`o:szd.2759`). Zu entscheiden: eigene Notation fuer Umstellung, und ob Randzeichen des Setzers (`L`, `/ e`) wiedergegeben werden. Bis dahin beim Redigieren: am Zielort `{…}`, am Ursprungsort `~~…~~`, dazu eine Notiz "Umstellung durch Korrekturzeichen". Befund → `reports/issue-review-fehlersammlung.md`, Befund 6.
-
-Empfehlungen mit Beispielen zu den Nummern 5 bis 7 liegen seit dem 2026-12-25 in `reports/uebergabe-2026-12-25.md`. Sie sind Vorschläge eines Agenten, die Entscheidung liegt bei der Projekt-Reviewer:in.
+Die frueheren Nummern 5 bis 7 (Abbildungen, Text am Bildrand, Umstellungen) hat die Projektleitung am 2026-12-25 entschieden. Die Regeln stehen in §3.5, §3.8, §3.9, §4.2 und §4.5, die Befunde dazu in `reports/issue-review-fehlersammlung.md`.

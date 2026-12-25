@@ -147,7 +147,7 @@ Neue Läufe verlangen vom Modell je Seite den Namen des Bildes und ordnen danach
 
 ### 9.10 Flüssiger, aber abweichender Text (Schweregrad: hoch)
 
-Beim Gegenlesen am 2026-10-19 fielen drei Fehlerarten auf, die kein Qualitätssignal auslöst. Das Modell paraphrasiert Fraktur-Drucke über weite Strecken plausibel (`o_szd.2745` „Gatten“ statt „Genien“, schwächer `o_szd.2759`, in Handschrift `o_szd.263`). Bei Detailaufnahmen ergänzt es angeschnittene Wörter aus anderen Scans (`o_szd.1056`). Randnotizen und Stempel stehen nur in den Notizen, weil die Prompts der Gruppen C, H und I das verlangen. Ergänzter, paraphrasierter oder ausgelassener Text ändert weder Länge noch Marker noch Sprache auffällig. Nur der Vergleich mit dem Bild findet ihn.
+Beim Gegenlesen am 2026-10-19 fielen drei Fehlerarten auf, die kein Qualitätssignal auslöst. Das Modell paraphrasiert Fraktur-Drucke über weite Strecken plausibel (`o_szd.2745` „Gatten“ statt „Genien“, schwächer `o_szd.2759`, in Handschrift `o_szd.263`). Bei Detailaufnahmen ergänzt es angeschnittene Wörter aus anderen Scans (`o_szd.1056`). Randnotizen und Stempel stehen oft nur in den Notizen, weil die Prompts der Gruppen C, H und I das bis zum 2026-12-25 verlangten. Ergänzter, paraphrasierter oder ausgelassener Text ändert weder Länge noch Marker noch Sprache auffällig. Nur der Vergleich mit dem Bild findet ihn.
 
 Belege in `reports/issue-review-fehlersammlung.md`, Befunde 3 bis 6.
 

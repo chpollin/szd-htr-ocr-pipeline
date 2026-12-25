@@ -175,6 +175,21 @@ def test_empty_results_do_not_replace_the_catalogue(tmp_path, monkeypatch):
     assert not (tmp_path / "catalog.json").exists()
 
 
+def test_brackets_to_check_are_descriptions_by_the_model():
+    def flagged(text):
+        return build_viewer_data.bracket_pages([{"transcription": text}]) == [1]
+    # Forms of the guidelines and brackets that stand on the sheet
+    for text in ("[Abbildung]", "[Unterschrift]", "[Stempel: 11 SEP 1912]", "[Poststempel: WIEN]",
+                 "[Marginalie: gelesen]", "[Marginalie:] gelesen", "[quer: Nachsatz]", "Klard[?] [...] [...3...]",
+                 "[Nachdruck verboten.]", "[1927.]", "[Kyiv o. J.]", "[Verwirrung der Gefühle.]"):
+        assert not flagged(text), text
+    # From o:szd.2286 and other results
+    for text in ("[Bildunterschrift: Albert Welti - Züricher Legende]", "[Abbildung: Stefan Zweig. Phot. Franz Löwy, Wien.]",
+                 "[Handschriftliche Unterschrift: Stefan Zweig]", "[am linken Rand, vertikal geschrieben:]", "[eingefügt]",
+                 "[Leere Seite]", "[Randnotiz links:]", "[Farbkarte und Grauskala]"):
+        assert flagged(text), text
+
+
 def test_show_through_needs_the_note_and_the_repeated_text():
     front = {"transcription": "Hermann Hesse", "notes": "Vorderseite."}
     back = {"transcription": "Hermann Hesse", "notes": "Rückseite, durchscheinende Schrift."}

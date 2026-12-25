@@ -33,12 +33,22 @@ Die Übergaben mit Beispielen und Empfehlung stehen in `reports/uebergabe-2026-1
 - Fachredaktion. Bei der Volpone-Notiz die Zuordnung zur Zeile „Okt 37“ und die Lesung der Währungszeichen an Bild 1 prüfen. Bild 3 zeigt dieselbe Seite mit Farbkarte. Die Katalogbeziehung zwischen 1338 und 1475 bleibt bis zur Prüfung der Ingest-Geschichte offen. Belege in [[evaluation-results]] §9.8.
 - Katalogredaktion. Bei 878, 883 und 1757 die abweichenden Verweise auf den Aufbewahrungsort anhand von `authority-check-v2.json` und SZDSTA.1 prüfen. Für die Bildpositionen gilt die Bildlektüre ab candidate-v7. Die Zuordnung von SZDAUT bleibt offen. Die gemeinsame Edition braucht noch das verbindliche Projektprofil und eine fachliche Prüfung der einzelnen Stücke.
 - Projekt-Reviewer:in. Bei 2213, 2217, 2264 und 2322 am Bild prüfen, ob jeder Text beim richtigen Scan steht ([[evaluation-results]] §9.9). Bei 1083, 1270 und 2846 widersprechen Bildlesungen von Agenten dem freigegebenen Text ([[evaluation-results]] §9.11).
-- Projekt-Reviewer:in. Drei editorische Entscheidungen zu Abbildungen, Text am Bildrand und Umstellungen, dazu Stempel und Randnotizen.
+- Projekt-Reviewer:in. Die fünf Editionsregeln vom 2026-12-25 bestätigen, die Klammern im Bestand am Bild prüfen und an `o:szd.2215` die erste Rückfrage stellen ([[plan]] 4a).
 - Projektleitung. Modellwahl, Schlüssel und Kostenfreigabe für den Neulauf ([[plan]] 4b), Tag, Release und Zenodo, Kommentare zu den Issues 1 und 2. Außerdem, ob der Nachzug von 117 Objekten zum Neulauf gehört und ob [[converter-reference]] dem Exporter folgt oder umgekehrt.
 
 ## Einträge
 
 Ältere Einträge sind zu Meilensteinen verdichtet, ihr voller Wortlaut steht in [[journal-archive]].
+
+### 2026-12-25 Fünf Editionsregeln entschieden und umgesetzt
+
+- Anlass. Auftrag, die Issues 1 und 2 zu lösen. Dafür fehlten Regeln zu den Befunden 2, 3, 5 und 6.
+- Entschieden (Projektleitung). „Ja, alle fünf“ zu den vorgelegten Empfehlungen. Eine Abbildung steht als `[Abbildung]`, eine unlesbare Unterschrift als `[Unterschrift]`. Je Scan gilt nur das Sichtbare, ein angeschnittenes Wort endet mit `[...]`. Stempel und Randnotizen stehen im Text, moderne Bibliotheksstempel nicht. Die Form ist `[Marginalie: Text]`. Eine Umstellung steht als Streichung und Einfügung.
+- Geändert. [[transcription-guidelines]], Projektseite, System-Prompt, Prompts der Gruppen C, F, H und I und zu `o_szd.1056`, Werkzeugleiste, Leseansicht, CER-Normalisierung und TEI-Export. Die frühere Form `[Marginalie:] Text` bleibt lesbar. Eine mehrwortige Einfügung wird nur ausgezeichnet, wenn derselbe Wortlaut auf der Seite auch gestrichen steht.
+- Geändert. Der Katalog hat den Hinweis „Klammern prüfen“. Seiten mit offener Rückfrage zählen nicht für die CER. Noch ist keine Rückfrage gestellt. Die Normalisierung entfernt jetzt auch die Labels `[Poststempel: …]` und `[Unterschrift]`. Dadurch sinkt die CER von `o_szd.1268`, Seite 6, der Bericht zu den Korrekturen ist neu erzeugt. Die Zahlen in [[evaluation-results]] bleiben gleich.
+- Verworfen. Automatisches Ersetzen der vorhandenen Klammern, weil in manchen gedruckter Text steckt (`o_szd.2286`).
+- Offen. Die Prompts wirken erst bei einem Neulauf, ihre Wirkung ist nicht gemessen. Kein gespeicherter Text wurde geändert.
+- Belege. `tests/test_evaluate.py`, `tests/test_viewer_data.py`, `tests/test_viewer_browser.py`, `pipeline/test_marker_enrich.py`, `pipeline/test_report_cer_confirmed.py`.
 
 ### 2026-12-25 verdichtet 2026-03-30 bis 2026-12-23
 

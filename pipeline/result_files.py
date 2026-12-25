@@ -157,3 +157,10 @@ def mark_merged_correction(result: dict) -> bool:
 def open_queries(result: dict) -> int:
     """Number of queries to an expert that nobody has settled yet."""
     return sum(1 for q in result.get("consult") or [] if not q.get("resolved_at"))
+
+
+def pages_without_open_query(result: dict) -> list[dict]:
+    """The pages whose text can serve as a reference, because no passage waits for an answer."""
+    waiting = {q["page_position"] for q in result.get("consult") or [] if not q.get("resolved_at")}
+    pages = (result.get("result") or {}).get("pages") or []
+    return [page for position, page in enumerate(pages, 1) if position not in waiting]
