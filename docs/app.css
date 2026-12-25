@@ -325,7 +325,9 @@ body.view-catalog #about { display: none; }
 body.view-viewer #catalog,
 body.view-viewer #about { display: none; }
 
-body.view-viewer--unknown .viewer__nav,
+/* The message stands in .viewer__meta, inside the bar. */
+body.view-viewer--unknown .viewer__meta { padding: 1.5rem 0; font-size: 1rem; }
+body.view-viewer--unknown .viewer__nav > :not(.viewer__meta),
 body.view-viewer--unknown .viewer__edit-status,
 body.view-viewer--unknown .viewer__panels,
 body.view-viewer--unknown .viewer__context { display: none; }

@@ -65,6 +65,16 @@ UNIT_TERMS = {
 }
 
 # Human-readable description per ingest label (viewer tooltips).
+# Provisional entries whose images are byte-identical to those of an object that
+# has a number in GAMS (knowledge/journal.md). They stay in the holdings and are marked.
+DUPLICATES = {
+    "o_szd.99001": "o_szd.3020",
+    "o_szd.99002": "o_szd.3132",
+    "o_szd.99003": "o_szd.3144",
+    "o_szd.99004": "o_szd.3155",
+    "o_szd.99005": "o_szd.3166",
+}
+
 INGEST_INFO = {
     "SZ-AAL-2026-06": (
         "Lieferung Juni 2026: Briefkonvolute SZ-AAL/B1–B10 an/von Stefan "

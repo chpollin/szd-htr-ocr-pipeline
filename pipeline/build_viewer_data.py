@@ -5,7 +5,7 @@ import re
 from difflib import SequenceMatcher
 
 from config import (
-    COLLECTION_LABELS, COLLECTIONS, DATA_DIR as TEI_DIR, GROUP_LABELS,
+    COLLECTION_LABELS, COLLECTIONS, DATA_DIR as TEI_DIR, DUPLICATES, GROUP_LABELS,
     INGEST_INFO, PROJECT_ROOT, RESULTS_BASE, UNIT_TERMS,
 )
 from result_files import list_result_files, open_queries, write_json
@@ -367,6 +367,8 @@ def build():
             catalog_objects[-1]["groundTruthLapsed"] = review.get("previous_status") == "gt_verified"
         if obj["openConsult"]:
             catalog_objects[-1]["openConsult"] = obj["openConsult"]
+        if original := DUPLICATES.get(obj["pid"].replace(":", "_")):
+            catalog_objects[-1]["duplicateOf"] = original.replace("_", ":")
         if show_through := show_through_pages(obj["pages"]):
             catalog_objects[-1]["showThroughPages"] = show_through
 

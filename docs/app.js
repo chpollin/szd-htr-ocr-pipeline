@@ -1242,6 +1242,9 @@ function statusNotes(obj) {
     const lapsed = obj.groundTruthLapsed ? '. Die Bestätigung als Ground Truth gilt nicht mehr und braucht ein neues GT Verify' : '';
     notes.push({ icon: 'corrected', cls: 'open', label: NOTES.corrected.label, tip: NOTES.corrected.tip + lapsed });
   }
+  if (NOTES.duplicate.matches(obj)) {
+    notes.push({ icon: 'duplicate', cls: 'settled', label: `Dublette von ${obj.duplicateOf}`, tip: NOTES.duplicate.tip });
+  }
   if (NOTES.consult.matches(obj)) {
     const label = obj.openConsult === 1 ? NOTES.consult.label : `${Number(obj.openConsult)} Rückfragen offen`;
     notes.push({ icon: 'consult', cls: 'open', label, tip: NOTES.consult.tip });
@@ -1481,7 +1484,8 @@ function renderResultCount(total) {
     // Dativ: "von 2.452 Objekten"
     el.innerHTML = `${n(total)} <span class="count-total">von ${n(all)} ${all === 1 ? 'Objekt' : 'Objekten'}</span>`;
   } else {
-    el.textContent = `${n(total)} ${noun(total)}`;
+    const duplicates = state.catalog.filter(NOTES.duplicate.matches).length;
+    el.innerHTML = `${n(total)} <span class="count-total">${noun(total)}${duplicates ? `, darunter ${n(duplicates)} ${duplicates === 1 ? 'Dublette' : 'Dubletten'}` : ''}</span>`;
   }
 }
 
@@ -1609,7 +1613,7 @@ function consensusSummary(obj) {
   // Two early files carry no effective value.
   const cer = percent(consensus.content_pages ? consensus.effective_cer : consensus.overall_cer);
   const total = obj.pages.length;
-  const scope = `CER ${cer} auf ${compared} von ${total} ${total === 1 ? 'Seite' : 'Seiten'}`;
+  const scope = `${cer} der Zeichen verschieden auf ${compared} von ${total} ${total === 1 ? 'Seite' : 'Seiten'}`;
   return {
     cls: consensus.category.replace('consensus_', ''),
     label: CONSENSUS_LABELS[consensus.category] || consensus.category,
@@ -1668,7 +1672,7 @@ function renderViewerContext(obj) {
     ['Objekt', [collectionLabel(obj.collection), obj.classification || obj.groupLabel, obj.lang].filter(Boolean).join(', ')],
     ['Umfang', extentText(obj)],
     ['Transkribiert mit', [obj.model, pi && `Anweisung ${pi.letter} (${pi.label})`].filter(Boolean).join(', ')],
-    ['Notiz des Modells zur Seite', pageNotes],
+    ['Notiz zur Seite', pageNotes],
     // It does not tell good texts from bad ones, see the evaluation.
     ['Selbsteinschätzung des Modells', confNotes !== pageNotes && confNotes],
   ].filter(([, text]) => text);
@@ -1729,7 +1733,7 @@ function renderViewerNav() {
   let agreementDot = '';
   const compared = obj.consensus && comparedPage(obj.consensus, page, state.currentPage);
   if (wasCompared(compared)) {
-    const label = `Modellkonsensus auf dieser Seite: ${AGREEMENT_LABELS[compared.agreement] || compared.agreement}, CER ${percent(pageCer(compared))}`;
+    const label = `Modellkonsensus auf dieser Seite: ${AGREEMENT_LABELS[compared.agreement] || compared.agreement}, ${percent(pageCer(compared))} Abweichung`;
     agreementDot = ` <span class="viewer__page-agreement agreement-${escapeHtml(compared.agreement)}" tabindex="0" role="img" aria-label="${escapeHtml(label)}" data-tooltip="${escapeHtml(label)}"></span>`;
   }
 
@@ -2195,7 +2199,7 @@ function updateEditButtons() {
   const consensus = currentObj && consensusSummary(currentObj);
   const corrected = !!currentObj && hasCorrections(currentObj);
   diffBtn.disabled = !consensus && !corrected;
-  diffBtn.innerHTML = `${icon('compare')} Vergleich${consensus ? ` <span class="diff-btn__status diff-btn__status--${escapeHtml(consensus.cls)}">CER ${escapeHtml(consensus.cer)}</span>` : ''}`;
+  diffBtn.innerHTML = `${icon('compare')} Vergleich${consensus ? ` <span class="diff-btn__status diff-btn__status--${escapeHtml(consensus.cls)}">${escapeHtml(consensus.cer)} Abweichung</span>` : ''}`;
   diffBtn.dataset.tooltip = [
     corrected && 'Korrekturen gegenüber dem Text des Modells zeigen.',
     consensus && consensus.tip,
@@ -2690,7 +2694,7 @@ function consensusView(obj, page, summary) {
   }
   const ops = diffWords(compared.transcription_a, compared.transcription_b);
   return [
-    `<span>Diese Seite: CER ${percent(pageCer(compared))}</span>
+    `<span>Diese Seite: ${percent(pageCer(compared))} Abweichung</span>
      <span>${countWords(ops, 'match')} Wörter gleich, ${countWords(ops, 'delete')} nur in A, ${countWords(ops, 'insert')} nur in B</span>
      ${overall}`,
     diffColumns(ops, [
@@ -2840,6 +2844,7 @@ const NOTES = {
     label: REASON_LABELS[r], tip: REASON_TOOLTIPS[r], matches: o => (o.needsReviewReasons || []).includes(r),
   }])),
   show_through: { label: 'Durchscheinende Schrift', tip: 'Vermutlich hat das Modell Schrift mitgelesen, die von der anderen Blattseite durchscheint. Der Hinweis findet nicht alle Fälle', matches: o => showThroughPages(o).length > 0 },
+  duplicate: { label: 'Dublette', tip: 'Dieselben Bilder stehen im Katalog noch einmal unter der Nummer aus GAMS. Dieser Eintrag hat nur eine vorläufige Nummer', matches: o => !!o.duplicateOf },
   corrected: { label: 'Danach korrigiert', tip: 'Nach der Prüfung wurde Text korrigiert. Der Status bleibt, für den neuen Text steht die Prüfung noch aus', matches: o => !!o.correctedSinceApproval && statusOf(o) !== 'unchecked' },
   consult: { label: 'Rückfrage offen', tip: 'Eine Stelle wartet auf jemanden, der die Handschrift kennt', matches: o => !!o.openConsult },
   ground_truth: { label: 'Ground Truth', tip: 'Zeichen für Zeichen am Faksimile geprüft, Referenz für die Fehlerrate', matches: o => isHumanChecked(o) && o.reviewStatus === 'gt_verified' },

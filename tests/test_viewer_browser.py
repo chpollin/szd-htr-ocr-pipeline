@@ -141,7 +141,10 @@ def test_unknown_object_address_leaves_a_usable_viewer(site, page):
     sync_api.expect(page.locator("#viewerMeta")).to_contain_text("Reichner")
     page.goto(site + "#view/nonexistent/1")
     viewer = page.locator("#viewer")
-    sync_api.expect(viewer).to_contain_text("Objekt nicht gefunden")
+    # to_contain_text also finds hidden text, and the message was hidden with the bar.
+    sync_api.expect(viewer.get_by_role("heading", name="Objekt nicht gefunden")).to_be_visible()
+    sync_api.expect(viewer.get_by_role("link", name="Katalog")).to_be_visible()
+    assert viewer.get_by_role("button").count() == 0
     assert "Reichner" not in viewer.inner_text()
     assert "Reichner" not in page.title()
     assert page.locator("#viewer .loading:visible").count() == 0
@@ -1752,3 +1755,12 @@ def test_show_through_is_a_note_and_ends_when_the_page_is_emptied(site, page):
         showStoredState(key);
     }""", key)
     sync_api.expect(context).not_to_contain_text("Durchscheinende Schrift")
+
+
+def test_duplicates_are_marked_and_named_beside_the_total(site, page):
+    page.goto(site + "#catalog")
+    sync_api.expect(page.locator("#resultCount")).to_contain_text("darunter 5 Dubletten")
+    page.goto(site + "#catalog?note=duplicate")
+    sync_api.expect(page.locator("#catalogBody tr")).to_have_count(5)
+    page.goto(site + f"#view/o_szd.99001{SUFFIX}/1")
+    sync_api.expect(page.locator("#viewerContext")).to_contain_text("Dublette von o:szd.3020")

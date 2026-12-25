@@ -362,6 +362,7 @@
         <tr><th scope="row"><svg class="status-icon status--open" aria-hidden="true"><use href="#icon-show-through"/></svg> Durchscheinende Schrift</th><td>Das Modell hat vermutlich Schrift mitgelesen, die von der anderen Blattseite durchscheint. Die genannten Seiten gehören am Faksimile geprüft. Der Hinweis findet nicht alle Fälle.</td></tr>
         <tr><th scope="row"><svg class="status-icon status--open" aria-hidden="true"><use href="#icon-corrected"/></svg> Danach korrigiert</th><td>Der Text wurde nach der Prüfung geändert, die Änderung ist noch nicht freigegeben.</td></tr>
         <tr><th scope="row"><svg class="status-icon status--open" aria-hidden="true"><use href="#icon-consult"/></svg> Rückfrage offen</th><td>Eine Stelle wartet auf jemanden, der die Handschrift kennt.</td></tr>
+        <tr><th scope="row"><svg class="status-icon status--settled" aria-hidden="true"><use href="#icon-duplicate"/></svg> Dublette</th><td>Dieselben Bilder stehen im Katalog noch einmal unter der Nummer aus GAMS. Der Eintrag zählt in der Gesamtzahl mit.</td></tr>
         <tr><th scope="row"><svg class="status-icon status--human" aria-hidden="true"><use href="#icon-truth"/></svg> Ground Truth</th><td>Jede Seite ist Zeichen für Zeichen geprüft und dient als Referenz für die Fehlerrate.</td></tr>
       </tbody>
     </table>
@@ -396,7 +397,7 @@
     <p>Pipeline, Viewer und Dokumentation sind mit dem Coding-Agenten Claude Code entstanden, nach der Methode <a href="https://dhcraft.org/Promptotyping/" target="_blank" rel="noopener">Promptotyping</a>. Die Projektleitung legte die Anforderungen fest, prüfte die Ergebnisse und schrieb den Code nicht selbst. Fachlich geprüft werden die Transkriptionen an der Universität Salzburg. Die <a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/INDEX.md" target="_blank" rel="noopener">Wissensbasis</a> und das <a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/journal.md" target="_blank" rel="noopener">Journal</a> zeigen, was entschieden wurde und warum.</p>
 
     <h2>Rechte und Zitieren</h2>
-    <p>Die Rechte an den Faksimiles und den daraus abgeleiteten Transkriptionen liegen beim Literaturarchiv Salzburg. Für einen Teil des Bestands, vor allem die Briefkonvolute (SZ-AAL), sind sie noch nicht geklärt. Eine Weiterverwendung ist deshalb mit dem Archiv abzustimmen. Der Code steht unter MIT, die Dokumentation unter CC BY 4.0. Wie die Software zitiert wird, steht in <a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/CITATION.cff" target="_blank" rel="noopener">CITATION.cff</a>.</p>
+    <p>Die Rechte an den Faksimiles und den daraus abgeleiteten Transkriptionen liegen beim Literaturarchiv Salzburg. Für einen Teil des Bestands, vor allem die Briefkonvolute (SZ-AAL), sind sie noch nicht geklärt. Eine Weiterverwendung ist deshalb mit dem Archiv abzustimmen. Der Code steht unter MIT, die Dokumentation unter CC BY 4.0. Die übernommenen Katalogdateien von Stefan Zweig Digital zu Lebensdokumenten, Werken, Aufsatzablage und Korrespondenzen stehen nach eigener Angabe unter <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.de" target="_blank" rel="noopener">CC BY-NC 4.0</a>. Wie die Software zitiert wird, steht in <a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/CITATION.cff" target="_blank" rel="noopener">CITATION.cff</a>.</p>
     <p>Code, Daten und technische Anleitung liegen auf <a href="https://github.com/chpollin/szd-htr-ocr-pipeline" target="_blank" rel="noopener">GitHub</a>. Rückmeldungen gehören in die <a href="https://github.com/chpollin/szd-htr-ocr-pipeline/issues" target="_blank" rel="noopener">Issues</a>. Technische Umsetzung: Christopher Pollin, <a href="https://dhcraft.org/" target="_blank" rel="noopener">Digital Humanities Craft OG</a>.</p>
   </article>
 </main>
@@ -448,6 +449,7 @@
   <symbol id="icon-corrected" viewBox="0 0 16 16"><path d="M2.5 13.5l.8-3.2 7.6-7.6 2.4 2.4-7.6 7.6z"/></symbol>
   <symbol id="icon-consult" viewBox="0 0 16 16"><path d="M2 3h12v8H7.5L4.5 13.8V11H2z"/></symbol>
   <symbol id="icon-show-through" viewBox="0 0 16 16"><path d="M2.5 2.5h8v8h-8z"/><path d="M5.5 13.5h8v-8" stroke-dasharray="2 1.6"/></symbol>
+  <symbol id="icon-duplicate" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.8"/><path d="M5.3 6.6h5.4M5.3 9.4h5.4"/></symbol>
   <symbol id="icon-signal" viewBox="0 0 16 16"><path d="M8 2.2l6.2 11.3H1.8zM8 6.6v3M8 11.4v.2"/></symbol>
 </svg>
 
