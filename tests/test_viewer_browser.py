@@ -1188,6 +1188,22 @@ def test_late_answer_leaves_the_next_query_open(review):
     sync_api.expect(page.locator("#queryText")).to_have_value("zweite")
 
 
+def test_escape_after_a_failed_query_asks_too(review):
+    page, questions = review.page, []
+    page.on("dialog", lambda d: (questions.append(d.message), d.dismiss()))
+    page.route("**/api/consult", lambda route: route.fulfill(status=500, json={"error": "x"}))
+    review.show(CHART, 5)
+    page.click("#queryBtn")
+    page.fill("#queryText", "Zeile 3")
+    page.click("#querySubmitBtn")
+    sync_api.expect(page.locator("#toast")).to_contain_text("fehlgeschlagen")
+    page.evaluate("document.activeElement.blur()")
+    page.keyboard.press("Escape")
+    sync_api.expect(page.locator("#queryText")).to_have_value("Zeile 3")
+    sync_api.expect(page.locator("#queryDialog")).to_be_visible()
+    assert len(questions) == 1
+
+
 def test_saving_without_a_change_does_not_claim_a_save(review):
     page = review.page
     review.show(CHART, 5)

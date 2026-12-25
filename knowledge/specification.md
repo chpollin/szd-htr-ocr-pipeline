@@ -76,6 +76,8 @@ Speichern und Freigeben sind getrennte Handlungen (Entscheidung der Projektleitu
 | `gt_verified` | wird `approved` mit `previous_status: gt_verified` und `corrected_at`, weil die zeichengenaue Bestätigung für den geänderten Text nicht mehr gilt; „GT Verify“ stellt sie wieder her |
 | `agent_verified` | bleibt `agent_verified` mit `corrected_at` |
 
+Jede Prüfung hält in `text_fingerprint` fest, auf welchen Text sie sich bezieht. Git führt eine Freigabe und eine Korrektur desselben Objekts von zwei Rechnern ohne Konflikt zusammen, wenn das Objekt vorher keinen Review-Block hatte. `publish.py` erkennt das an der Prüfsumme und vermerkt die Korrektur nach denselben Regeln, und ein Test weist einen Stand ab, in dem der Vermerk fehlt.
+
 „Freigabe zurücknehmen“ entfernt eine menschliche Freigabe. Lag davor eine Agent-Prüfung, gilt wieder diese (`before_approval`). Die Übergänge für den zweiten, dritten und vierten Fall hat der ausführende Agent am 2026-12-25 festgelegt, damit eine vergebene Freigabe erhalten bleibt und eine spätere Änderung sichtbar ist.
 
 ### Rückfragen

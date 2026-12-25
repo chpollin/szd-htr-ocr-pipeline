@@ -13,7 +13,7 @@ import pytest
 
 import reviewer
 import serve
-from result_files import find_result_file, read_json, revision
+from result_files import find_result_file, mark_merged_correction, read_json, revision
 
 COLLECTION = "lebensdokumente"
 OBJECT_ID = "o_szd.9001"
@@ -217,6 +217,24 @@ def test_withdrawal_names_corrections_the_agent_check_does_not_cover(result_file
     review = load(result_file)["review"]
     assert (review["status"], review["edited_pages"]) == ("agent_verified", [1])
     assert review["corrected_at"] > review["reviewed_at"]
+
+
+@pytest.mark.parametrize("status, after", [("approved", "approved"), ("gt_verified", "approved")])
+def test_check_and_correction_joined_by_git_are_not_taken_for_a_checked_text(result_file, status, after):
+    """Two computers start from the same unchecked object; git finds no conflict."""
+    start = result_file.read_bytes()
+    edit({**REQUEST, **FIRST_PAGE})
+    corrected = load(result_file)
+    result_file.write_bytes(start)
+    approve({**REQUEST, "status": status})
+    checked = load(result_file)
+    assert not mark_merged_correction(checked)
+    merged = {**corrected, "review": dict(checked["review"])}
+    assert mark_merged_correction(merged)
+    review = merged["review"]
+    assert (review["status"], review["edited_pages"]) == (after, [1])
+    assert review["corrected_at"] and review["reviewed_at"] == checked["review"]["reviewed_at"]
+    assert not mark_merged_correction(merged)
 
 
 def test_suggested_name_keeps_its_umlauts(monkeypatch, tmp_path):

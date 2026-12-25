@@ -131,7 +131,7 @@ git push
 
 Run them one by one, stop at an error, and do not correct anything while `publish.py` runs. The first commit holds your corrections, the second fetches the work of the others, and `publish.py` carries both into the data of the public site and into the exports. GitHub Pages publishes `docs/` on every push to `main`.
 
-If `git pull` reports a conflict, two people have changed the same object. `git rebase --abort` brings back your committed state. Then compare both texts and resolve the conflict in the result file, or ask the project lead. If `git push` is rejected, somebody has pushed in the meantime. Run the block again from `git pull --rebase` on. A conflict in `docs/` or in an export concerns generated files, so take either side and run `publish.py` again.
+If `git commit` says "nothing to commit", there is nothing new to store, and you can go on. If `git pull` reports a conflict, two people have changed the same passage. Open the result file, compare both texts between the conflict marks, keep the right one, then run `git add` on the file and `git rebase --continue`. If you are unsure, `git rebase --abort` brings back your committed state, and you can ask the project lead. If one person has approved an object while another corrected it, Git joins both, and `publish.py` marks the object as corrected since the approval. If `git push` is rejected, somebody has pushed in the meantime. Run the block again from `git pull --rebase` on. A conflict in `docs/` or in an export concerns generated files, so take either side and run `publish.py` again.
 
 ### Export
 

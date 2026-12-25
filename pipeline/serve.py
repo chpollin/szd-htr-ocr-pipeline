@@ -53,8 +53,8 @@ from urllib.parse import parse_qsl, urlsplit
 sys.path.insert(0, str(Path(__file__).parent))
 from config import BACKUP_ROOT, COLLECTIONS, RESULTS_BASE
 from result_files import (
-    HUMAN_STATUSES, FileChangedError, find_result_file, list_result_files,
-    open_queries, read_json, revision, write_json,
+    HUMAN_STATUSES, FileChangedError, find_result_file, list_result_files, mark_corrected,
+    open_queries, read_json, revision, write_json, text_fingerprint,
 )
 from reviewer import UNKNOWN_REVIEWER, clean_reviewer, default_reviewer, normalize, record_reviewer
 
@@ -291,9 +291,8 @@ def _merge_edited_pages(review: dict, changed: list[int]) -> None:
 def handle_edit(data: dict) -> dict:
     """Store corrected page texts. A correction never approves an object.
 
-    An object without a review block stays unchecked. An approval keeps its name
-    and time and is marked with corrected_at; a ground truth falls back to
-    approved, because nobody has confirmed the new text character by character.
+    An object without a review block stays unchecked; for the others see
+    mark_corrected().
     """
     loaded = _load_for_change(data)
     if isinstance(loaded, dict):
@@ -311,11 +310,7 @@ def handle_edit(data: dict) -> dict:
         return {"ok": True, "file": path.name, **_state(result)}
 
     if review := result.get("review"):
-        _merge_edited_pages(review, changed)
-        review["corrected_at"] = now
-        if review.get("status") == "gt_verified":
-            review["status"] = "approved"
-            review["previous_status"] = "gt_verified"
+        mark_corrected(review, changed, now)
 
     answer = _store(path, raw, result)
     if answer.get("ok"):
@@ -361,7 +356,7 @@ def handle_approve(data: dict) -> dict:
     _merge_edited_pages(review, [*corrected, *changed])
     if review.get("status") == "agent_verified" and status in HUMAN_STATUSES:
         review["before_approval"] = dict(result["review"])
-    review.update(status=status, reviewed_by=reviewer, reviewed_at=now)
+    review.update(status=status, reviewed_by=reviewer, reviewed_at=now, text_fingerprint=text_fingerprint(result))
     review.pop("corrected_at", None)
     review.pop("previous_status", None)
     record_reviewer(review, data.get("reviewed_by"))
@@ -400,8 +395,7 @@ def _withdraw(path: Path, raw: bytes, result: dict, reviewer: str) -> dict:
             ])
         }
         if since:
-            _merge_edited_pages(restored, list(since))
-            restored["corrected_at"] = max(since.values())
+            mark_corrected(restored, list(since), max(since.values()))
     else:
         del result["review"]
     answer = _store(path, raw, result)

@@ -111,6 +111,44 @@ def revision(result: dict) -> str:
     return hashlib.sha256(raw).hexdigest()[:16]
 
 
+def text_fingerprint(result: dict) -> str:
+    """Fingerprint of the page texts alone, stored with a check as the text it covers."""
+    texts = [p.get("transcription") or "" for p in (result.get("result") or {}).get("pages") or []]
+    return hashlib.sha256(json.dumps(texts).encode("ascii")).hexdigest()[:16]
+
+
+def mark_corrected(review: dict, pages: list[int], time: str) -> None:
+    """Note in a review block that pages were corrected after the check.
+
+    The status keeps name and time. A ground truth falls back to approved, because
+    nobody has confirmed the new text character by character.
+    """
+    review["edited_pages"] = sorted({*(review.get("edited_pages") or []), *pages})
+    review["corrected_at"] = time
+    if review.get("status") == "gt_verified":
+        review["status"] = "approved"
+        review["previous_status"] = "gt_verified"
+
+
+def mark_merged_correction(result: dict) -> bool:
+    """Mark a check that git has joined with a correction made on another computer.
+
+    git merges both without a conflict, because they stand in different places of
+    the file. The result would claim a check of a text the reviewer has never seen.
+    """
+    review = result.get("review") or {}
+    covered = review.get("text_fingerprint")
+    if not covered or review.get("corrected_at") or covered == text_fingerprint(result):
+        return False
+    edits = [
+        (p.get("page") or i, e.get("edited_at") or "")
+        for i, p in enumerate(result["result"]["pages"], 1) for e in p.get("edit_history") or []
+    ]
+    last = max((time for _, time in edits), default="") or review.get("reviewed_at")
+    mark_corrected(review, [page for page, _ in edits], last)
+    return True
+
+
 def open_queries(result: dict) -> int:
     """Number of queries to an expert that nobody has settled yet."""
     return sum(1 for q in result.get("consult") or [] if not q.get("resolved_at"))

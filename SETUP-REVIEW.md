@@ -90,5 +90,6 @@ Der erste Befehl hält die Korrekturen fest, der zweite holt den Stand der ander
 | „Objekt wurde inzwischen geändert“ | Jemand oder ein anderes Fenster hat dasselbe Objekt geändert. Der eigene Text bleibt im Feld und im Browser. Ihn kopieren, „Seite zurücksetzen“ wählen, in den neuen Stand einarbeiten und speichern |
 | Korrekturen fehlen im Katalog der öffentlichen Seite | `publish.py` ausführen, danach Commit und Push |
 | `git push` meldet „rejected“ und „fetch first“ | Jemand hat inzwischen hochgeladen. Die Befehle ab `git pull --rebase` wiederholen |
+| `git commit` meldet „nothing to commit“ | Es gibt nichts Neues festzuhalten. Mit dem nächsten Befehl weitermachen |
 | `git push` meldet „403“ oder „permission denied“ | Schreibrechte fehlen, siehe oben |
 | `git pull` meldet „CONFLICT“ | Zwei Personen haben dasselbe Objekt geändert. Den Rebase mit `git rebase --abort` abbrechen, die eigenen Korrekturen bleiben im Commit erhalten. Dann die Projektleitung fragen, oder nach der [README](README.md#publish-corrections) auflösen |

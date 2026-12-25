@@ -5,6 +5,7 @@ neither a fault in build_viewer_data.py nor a forgotten rebuild passes. The
 expected values come from the result files without the code under test.
 """
 
+import copy
 import json
 import re
 from itertools import zip_longest
@@ -13,6 +14,7 @@ from pathlib import Path
 import pytest
 
 import build_viewer_data
+from result_files import mark_merged_correction
 
 
 @pytest.fixture(scope="module")
@@ -100,6 +102,11 @@ def test_every_object_shows_text_scan_and_status_of_its_result(viewer_dir, resul
         for page in shown[key]["pages"] if data["result"].get("pages") else []:
             stored = data["result"]["pages"][page["page_position"] - 1]
             assert [page.get(k) for k in kept] == [stored.get(k) for k in kept], (key, page["page"])
+
+
+def test_no_check_covers_a_text_corrected_on_another_computer(results):
+    """publish.py marks these after git has joined both."""
+    assert [key for key, data in results.items() if mark_merged_correction(copy.deepcopy(data))] == []
 
 
 def test_layout_and_model_comparison_stand_on_their_pages(viewer_dir, results, repo_root):

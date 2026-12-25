@@ -2425,7 +2425,10 @@ async function submitQuery() {
   try {
     answer = await enqueue(objectId, () => postChange(objectId, 'consult', payload));
   } finally { submit.disabled = false; }
-  if (!answer) return; // the dialog stays open with the text
+  if (!answer) { // the dialog stays open with the text
+    if (draft === queryDraft) document.getElementById('queryText').focus();
+    return;
+  }
   if (draft === queryDraft) dialog.close(); // another query may be open by now
   showStoredState(objectId);
   const done = resolve ? 'Rückfrage erledigt' : 'Rückfrage gespeichert';
@@ -3370,11 +3373,14 @@ function initEvents() {
   });
   document.getElementById('queryCancelBtn').addEventListener('click', () => document.getElementById('queryDialog').close());
   // Handled as a key, because Chromium lets a page stop the cancel event only once.
-  document.getElementById('queryDialog').addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
+  // On the document, because the focus leaves the dialog with a button that is switched off.
+  document.addEventListener('keydown', e => {
+    const dialog = document.getElementById('queryDialog');
+    if (e.key !== 'Escape' || !dialog.open) return;
     e.preventDefault();
-    if (!document.getElementById('queryText').value.trim() || confirm('Den eingegebenen Text verwerfen?')) e.currentTarget.close();
-  });
+    e.stopPropagation();
+    if (!document.getElementById('queryText').value.trim() || confirm('Den eingegebenen Text verwerfen?')) dialog.close();
+  }, true);
   document.getElementById('queryForm').addEventListener('submit', e => { e.preventDefault(); submitQuery(); });
 
   document.getElementById('withdrawBtn').addEventListener('click', () => {

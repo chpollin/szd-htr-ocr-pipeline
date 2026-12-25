@@ -313,6 +313,7 @@
         "reviewed_at":    { "type": "string", "format": "date-time", "description": "Zeitpunkt der Freigabe oder Pruefung" },
         "reviewer_recorded": { "type": "boolean", "description": "false, wenn nicht festgehalten ist, wer geprueft hat; reviewed_by ist dann ein vom Werkzeug eingesetzter Name" },
         "corrected_at":   { "type": "string", "format": "date-time", "description": "Zeitpunkt der letzten Korrektur nach der Freigabe; der Status bezieht sich auf den Text davor" },
+        "text_fingerprint": { "type": "string", "description": "Pruefsumme der Seitentexte, auf die sich die Pruefung bezieht; fehlt bei Pruefungen vor dem 2026-12-25" },
         "previous_status": { "type": "string", "enum": ["gt_verified"], "description": "Hinfaelliger frueherer Status: eine Korrektur hat gt_verified auf approved zurueckgesetzt" },
         "before_approval": { "type": "object", "description": "Review-Block der Agent-Pruefung, die der Freigabe vorausging; gilt wieder, wenn die Freigabe zurueckgenommen wird" },
         "agent_model":    { "type": "string", "description": "Modell der Agent-Pruefung" },
