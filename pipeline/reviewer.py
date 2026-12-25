@@ -35,7 +35,8 @@ def _git_user_name() -> str:
             ["git", "config", "user.name"],
             cwd=str(PROJECT_ROOT),
             capture_output=True,
-            text=True,
+            encoding="utf-8",  # git writes UTF-8 also where Windows expects cp1252
+            errors="replace",
             timeout=5,
         )
     except (OSError, subprocess.SubprocessError):

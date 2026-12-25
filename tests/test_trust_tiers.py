@@ -11,6 +11,7 @@ import json
 
 import pytest
 
+import reviewer
 import serve
 from result_files import find_result_file, read_json, revision
 
@@ -216,6 +217,14 @@ def test_withdrawal_names_corrections_the_agent_check_does_not_cover(result_file
     review = load(result_file)["review"]
     assert (review["status"], review["edited_pages"]) == ("agent_verified", [1])
     assert review["corrected_at"] > review["reviewed_at"]
+
+
+def test_suggested_name_keeps_its_umlauts(monkeypatch, tmp_path):
+    """git writes UTF-8, Windows would read it as cp1252."""
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+    monkeypatch.setenv("GIT_CONFIG_KEY_0", "user.name")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_0", "Jörg Müller")
+    assert reviewer._git_user_name() == "Jörg Müller"
 
 
 def test_query_sent_again_is_stored_once(result_file):

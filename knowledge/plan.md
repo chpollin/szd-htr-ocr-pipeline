@@ -49,7 +49,7 @@ Zurückgestellt durch die Projektleitung am 2026-12-17. Der Code ist vorbereitet
 
 - [ ] Umfang mit `python pipeline/transcribe.py --all --incomplete --dry-run` bestimmen. Ausgewählt werden Objekte mit ungelesenen Scans und mit unklarer Zuordnung von Text und Scan ([[evaluation-results]] §9.9). Geprüfte und korrigierte Objekte bleiben ausgenommen, sie sind am Bild zu korrigieren.
 - [ ] Modell wählen. `gemini-3.1-flash-lite-preview` ist seit 2026-05-25 abgeschaltet. Vorgeschlagen ist `gemini-4-hydrogen` nach einem Test an den 20 Seiten des A/B/C-Experiments gegen `gemini-4-carbon`. Für historische Handschrift fehlt ein Beleg für beide. Dieselbe Entscheidung erledigt die offene Empfehlung des Experiments vom 2026-06-09, für Handschrift ein stärkeres Modell und ein Feld `uncertain_words` zu verwenden.
-- [ ] Bild-Backup vorher ergänzen. Bei `o_szd.267`, `o_szd.939`, `o_szd.231`, `o_szd.351` und `o_szd.227` fehlten am 2026-11-10 Scans.
+- [ ] Bild-Backup vorher ergänzen. Mehrere Objekte sind dort unvollständig, am stärksten `o_szd.939`, `o_szd.268` und `o_szd.267`. Die Liste steht in `reports/uebergabe-2026-12-25.md`.
 - [ ] Danach die Exporte und Viewer-Daten der neuen Ergebnisse erzeugen.
 
 Agenten sind kein Ersatz, der Pilot verfehlte das Kriterium ([[evaluation-results]] §10).

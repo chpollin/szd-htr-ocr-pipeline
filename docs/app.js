@@ -2359,7 +2359,7 @@ function hasOpenTypedText() {
 /* Why the object on the screen cannot be corrected or approved, or ''. */
 function editBlockedReason(obj) {
   if (!hasTranscribedPages(obj)) return 'Nicht bearbeitbar: Objekt hat keine transkribierten Seiten';
-  if (state.isLocal && obj.outdatedPages) return 'Nicht bearbeitbar: Die Ergebnisdatei hat andere Seiten als der Viewer. Bitte python pipeline/build_viewer_data.py ausführen und neu laden';
+  if (state.isLocal && obj.outdatedPages) return 'Nicht bearbeitbar: Die Ergebnisdatei hat andere Seiten als der Viewer. Bitte python pipeline/publish.py ausführen und neu laden';
   if (state.isLocal && !obj.live) return 'Nicht bearbeitbar: Der Prüfserver hat den aktuellen Stand nicht geliefert. Bitte die Seite neu laden';
   return '';
 }

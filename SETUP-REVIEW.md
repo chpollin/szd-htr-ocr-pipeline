@@ -65,17 +65,17 @@ Das Fenster bleibt offen, im Browser <http://localhost:8000> öffnen. Über dem 
 
 ## Korrekturen hochladen
 
-Den Server mit Strg+C beenden. Dann nacheinander ausführen und im Commit das Objekt nennen:
+Den Server mit Strg+C beenden. Dann jeden Befehl einzeln ausführen, bei einer Fehlermeldung anhalten und im ersten Commit das Objekt nennen:
 
 ```powershell
-git pull --rebase --autostash
+git commit -m "Correct o_szd.161: pages 1 and 2" results
+git pull --rebase
 .\.venv\Scripts\python.exe pipeline\publish.py
-git add results docs/catalog.json docs/data
-git commit -m "Correct o_szd.161: pages 1 and 2"
+git commit -m "Renew viewer data and exports" results docs
 git push
 ```
 
-Der zweite Befehl überträgt die Korrekturen in die Dateien der öffentlichen Seite und in die Exporte. Nach dem Hochladen erscheinen sie dort nach einigen Minuten. Arbeiten mehrere Personen gleichzeitig, vorher absprechen, wer welche Objekte bearbeitet.
+Der erste Befehl hält die Korrekturen fest, der zweite holt den Stand der anderen, der dritte überträgt beides in die Dateien der öffentlichen Seite und in die Exporte. Nach dem Hochladen erscheinen sie dort nach einigen Minuten. Arbeiten mehrere Personen gleichzeitig, vorher absprechen, wer welche Objekte bearbeitet.
 
 ## Wenn etwas nicht geht
 
@@ -89,6 +89,6 @@ Der zweite Befehl überträgt die Korrekturen in die Dateien der öffentlichen S
 | Faksimiles bleiben leer | Internetverbindung prüfen und <https://gams.uni-graz.at> aufrufen |
 | „Objekt wurde inzwischen geändert“ | Jemand oder ein anderes Fenster hat dasselbe Objekt geändert. Der eigene Text bleibt im Feld und im Browser. Ihn kopieren, „Seite zurücksetzen“ wählen, in den neuen Stand einarbeiten und speichern |
 | Korrekturen fehlen im Katalog der öffentlichen Seite | `publish.py` ausführen, danach Commit und Push |
-| `git push` meldet „rejected“ und „fetch first“ | `git pull --rebase`, dann erneut `git push`. Gab es dabei Änderungen anderer, danach `publish.py`, Commit und Push wiederholen |
+| `git push` meldet „rejected“ und „fetch first“ | Jemand hat inzwischen hochgeladen. Die Befehle ab `git pull --rebase` wiederholen |
 | `git push` meldet „403“ oder „permission denied“ | Schreibrechte fehlen, siehe oben |
-| `git pull` meldet einen Konflikt | Den Rebase mit `git rebase --abort` abbrechen und die Projektleitung fragen, oder nach der [README](README.md#publish-corrections) auflösen |
+| `git pull` meldet „CONFLICT“ | Zwei Personen haben dasselbe Objekt geändert. Den Rebase mit `git rebase --abort` abbrechen, die eigenen Korrekturen bleiben im Commit erhalten. Dann die Projektleitung fragen, oder nach der [README](README.md#publish-corrections) auflösen |

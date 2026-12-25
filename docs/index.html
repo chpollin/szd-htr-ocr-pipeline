@@ -85,9 +85,15 @@
           </div>
           <ol class="workspace__actions">
             <li>
-              <button type="button" class="workspace__cmd" data-cmd="git pull --rebase --autostash">
+              <button type="button" class="workspace__cmd" data-cmd="git commit -m &quot;Correct o_szd.NNN: what changed&quot; results">
+                <span class="workspace__cmd-label">Korrekturen festhalten (Text in den Anführungszeichen anpassen)</span>
+                <code class="workspace__cmd-code">git commit -m &quot;Correct o_szd.NNN: what changed&quot; results</code>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="workspace__cmd" data-cmd="git pull --rebase">
                 <span class="workspace__cmd-label">Stand der anderen holen</span>
-                <code class="workspace__cmd-code">git pull --rebase --autostash</code>
+                <code class="workspace__cmd-code">git pull --rebase</code>
               </button>
             </li>
             <li>
@@ -97,15 +103,9 @@
               </button>
             </li>
             <li>
-              <button type="button" class="workspace__cmd" data-cmd="git add results docs/catalog.json docs/data">
-                <span class="workspace__cmd-label">Ergebnisse und Viewer-Daten vormerken</span>
-                <code class="workspace__cmd-code">git add results docs/catalog.json docs/data</code>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="workspace__cmd" data-cmd="git commit -m &quot;Correct o_szd.NNN: what changed&quot;">
-                <span class="workspace__cmd-label">Commit anlegen (Text in den Anführungszeichen anpassen)</span>
-                <code class="workspace__cmd-code">git commit -m &quot;Correct o_szd.NNN: what changed&quot;</code>
+              <button type="button" class="workspace__cmd" data-cmd="git commit -m &quot;Renew viewer data and exports&quot; results docs">
+                <span class="workspace__cmd-label">Viewer-Daten und Exporte festhalten</span>
+                <code class="workspace__cmd-code">git commit -m &quot;Renew viewer data and exports&quot; results docs</code>
               </button>
             </li>
             <li>

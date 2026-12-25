@@ -122,14 +122,16 @@ If somebody else has changed the object in the meantime, the tool refuses to ove
 Write access to the repository is needed, otherwise work in a fork and open a pull request. The panel under "Arbeitsbereich" offers these commands for copying.
 
 ```bash
-git pull --rebase --autostash
+git commit -m "Correct o_szd.161: pages 1 and 2" results
+git pull --rebase
 python pipeline/publish.py
-git add results docs/catalog.json docs/data
-git commit -m "Correct o_szd.161: pages 1 and 2"
+git commit -m "Renew viewer data and exports" results docs
 git push
 ```
 
-The first command fetches the work of the others, the second carries the corrections into the data of the public site and into the exports. GitHub Pages publishes `docs/` on every push to `main`. A conflict in `results/` means that two people changed the same object. Compare both texts before you go on. Files under `docs/` and the exports are generated, so in a conflict there take either side and run `publish.py` again.
+Run them one by one, stop at an error, and do not correct anything while `publish.py` runs. The first commit holds your corrections, the second fetches the work of the others, and `publish.py` carries both into the data of the public site and into the exports. GitHub Pages publishes `docs/` on every push to `main`.
+
+If `git pull` reports a conflict, two people have changed the same object. `git rebase --abort` brings back your committed state. Then compare both texts and resolve the conflict in the result file, or ask the project lead. If `git push` is rejected, somebody has pushed in the meantime. Run the block again from `git pull --rebase` on. A conflict in `docs/` or in an export concerns generated files, so take either side and run `publish.py` again.
 
 ### Export
 
@@ -199,14 +201,14 @@ A `POST` needs the header `Content-Type: application/json`. `/api/edit` and `/ap
 
 ## How this was built
 
-The repository was built with [Promptotyping](https://dhcraft.org/Promptotyping/), an iterative method in which a domain expert directs a coding agent through maintained project knowledge. The project lead defined requirements, evaluated results and took directional decisions without writing the code; from July 2026 the project reviewer at the University of Salzburg also corrected transcriptions and committed changes, partly through the agent. The harness was Claude Code. The Co-Authored-By trailers of the commits name Claude Opus 4.6 for the build phase from March to April 2026, and Claude Opus 4.8, Claude Fable 5, Claude Opus 5 and Claude Opus 5.5 for later work; commits without a trailer do not record whether an agent was involved (`git log --format='%h %(trailers:key=Co-Authored-By,valueonly)'`). The project knowledge lives in German in [`knowledge/`](knowledge/INDEX.md), and [`CLAUDE.md`](CLAUDE.md) is the agent's entry point.
+The repository was built with [Promptotyping](https://dhcraft.org/Promptotyping/), an iterative method in which a domain expert directs a coding agent through maintained project knowledge. The project lead defined requirements, evaluated results and took directional decisions without writing the code; from July 2026 the project reviewer at the University of Salzburg also corrected transcriptions and committed changes, partly through the agent. The harness was Claude Code. The Co-Authored-By trailers of the commits name Claude Opus 4.6 for the build phase from March to April 2026, and later Claude models for the work since; commits without a trailer do not record whether an agent was involved (`git log --format='%h %(trailers:key=Co-Authored-By,valueonly)'`). The project knowledge lives in German in [`knowledge/`](knowledge/INDEX.md), and [`CLAUDE.md`](CLAUDE.md) is the agent's entry point.
 
 Checking is layered. Verification runs automated tests, and rule-based quality signals flag objects for review. Agentic review compares each page with its facsimile in a vision agent that records `agent_verified`, and adversarial multi-agent reviews have audited pipeline stages such as the TEI marker conversion. Scholarly validation lies with the project reviewer, who checks transcriptions against the facsimiles; only humans set `approved` and `gt_verified`, and the reviewer's observations stand as `[J]` paragraphs in [`knowledge/review-findings.md`](knowledge/review-findings.md). Commit `6f06c8e` is the state before the knowledge base was aligned with the Promptotyping document templates on 2026-10-28. The episodes in which a verification layer caught or missed an error are recorded in [`knowledge/journal.md`](knowledge/journal.md).
 
 ## Limits
 
 - Transcription depends on proprietary models behind a paid API. The model of the stored results is switched off, and the output of such models varies between runs at the configured temperature (`knowledge/transcription-verification.md`, section 4.3). Re-running the pipeline does not reproduce the stored results. The committed result files, including the raw model output, are the record.
-- For some objects the text may stand beside the wrong scan, because the model skipped blank pages. The viewer names this as "page_assignment_unclear" on the object; see `knowledge/evaluation-results.md` §9.9.
+- For some objects the text may stand beside the wrong scan, because the model skipped blank pages. The viewer marks these objects "Zuordnung unklar"; see `knowledge/evaluation-results.md` §9.9.
 - Human-verified reference text is scarce. Only part of the ground-truth drafts has been reviewed, so error rates rest on a small human-checked base and on agent checks, which are a model checking a model. The reviewers corrected the model output while seeing it, so a character error rate against their text is probably a lower bound. Current tier counts are in `docs/catalog.json`.
 - The model's self-assessed confidence does not discriminate reliably, and recurring error types (Kurrent letter confusions, invented words instead of `[?]`, tabular linearisation, repetition loops) are described in `knowledge/transcription-verification.md` §2 and `knowledge/evaluation-results.md` §9.
 - Open work, among it rerunning incomplete transcriptions and calibrating the quality signals against ground truth, is tracked in [`knowledge/plan.md`](knowledge/plan.md).

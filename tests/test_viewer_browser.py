@@ -1270,7 +1270,7 @@ def test_object_with_other_pages_than_the_viewer_cannot_be_approved(review):
     write_json(path, result)
     review.show(CHART, 5)
     sync_api.expect(review.page.locator("#approveBtn")).to_be_disabled()
-    assert "build_viewer_data.py" in review.page.locator("#approveBtn").get_attribute("data-tooltip")
+    assert "publish.py" in review.page.locator("#approveBtn").get_attribute("data-tooltip")
 
 
 def _shown_page(page, text: str) -> None:

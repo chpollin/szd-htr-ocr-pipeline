@@ -469,7 +469,7 @@ def git_status_results() -> dict:
     try:
         proc = subprocess.run(
             ["git", "status", "--porcelain", "results/"],
-            cwd=str(repo_root), capture_output=True, text=True, timeout=10,
+            cwd=str(repo_root), capture_output=True, encoding="utf-8", errors="replace", timeout=10,
         )
         if proc.returncode != 0:
             return {"error": proc.stderr.strip() or "git status failed"}
