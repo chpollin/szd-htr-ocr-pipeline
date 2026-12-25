@@ -40,6 +40,7 @@ def normalize_text(text: str) -> str:
     text = re.sub(r"~~(.*?)~~", r"\1", text)         # Streichung: keep content
     text = re.sub(r"\{(.*?)\}", r"\1", text)          # Einfügung: keep content
     text = re.sub(r"\[Stempel:\s*(.+?)\]", r"\1", text)  # Stempel: keep content
+    text = re.sub(r"\[(?:quer|kopf):\s*(.+?)\]", r"\1", text)  # Drehung: keep content
     text = re.sub(r"\[Marginalie:\]", "", text)        # Marginalie: remove
     text = re.sub(r"\[\.\.\.(\d+\.\.\.)?\]", "", text)  # Unleserlich: remove
     text = re.sub(r"\[\?\]", "", text)                 # Unsicher: remove
@@ -210,8 +211,6 @@ def main():
         print(f"WER:     {result['wer']:.2%}")
         print(f"Zeichen: {result['ref_chars']} (Ref) / {result['hyp_chars']} (HTR)")
         print(f"Wörter:  {result['ref_words']} (Ref) / {result['hyp_words']} (HTR)")
-        e = result["errors"]
-        print(f"Fehler:  {e['substitutions']} Sub, {e['insertions']} Ins, {e['deletions']} Del")
 
 
 if __name__ == "__main__":
