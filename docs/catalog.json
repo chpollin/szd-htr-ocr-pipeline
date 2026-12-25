@@ -114,7 +114,10 @@
       "consensusCer": null,
       "reviewStatus": "approved",
       "hasLayout": false,
-      "reviewerRecorded": false
+      "reviewerRecorded": false,
+      "showThroughPages": [
+        2
+      ]
     },
     {
       "id": "o_szd.2221_gemini-3.1-flash-lite-preview",
@@ -152,7 +155,10 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        4
+      ]
     },
     {
       "id": "o_szd.2223_gemini-3.1-flash-lite-preview",
@@ -190,7 +196,10 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        4
+      ]
     },
     {
       "id": "o_szd.2225_gemini-3.1-flash-lite-preview",
@@ -228,7 +237,10 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        4
+      ]
     },
     {
       "id": "o_szd.2227_gemini-3.1-flash-lite-preview",
@@ -267,7 +279,11 @@
       "consensusCer": null,
       "reviewStatus": "approved",
       "hasLayout": false,
-      "reviewerRecorded": false
+      "reviewerRecorded": false,
+      "showThroughPages": [
+        4,
+        6
+      ]
     },
     {
       "id": "o_szd.2228_gemini-3.1-flash-lite-preview",
@@ -459,7 +475,10 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        4
+      ]
     },
     {
       "id": "o_szd.2241_gemini-3.1-flash-lite-preview",
@@ -650,7 +669,10 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        2
+      ]
     },
     {
       "id": "o_szd.2252_gemini-3.1-flash-lite-preview",
@@ -726,7 +748,12 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        2,
+        4,
+        6
+      ]
     },
     {
       "id": "o_szd.2255_gemini-3.1-flash-lite-preview",
@@ -880,7 +907,10 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        4
+      ]
     },
     {
       "id": "o_szd.2266_gemini-3.1-flash-lite-preview",
@@ -994,7 +1024,12 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        2,
+        4,
+        6
+      ]
     },
     {
       "id": "o_szd.2274_gemini-3.1-flash-lite-preview",
@@ -1108,7 +1143,12 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        2,
+        4,
+        6
+      ]
     },
     {
       "id": "o_szd.2285_gemini-3.1-flash-lite-preview",
@@ -1146,7 +1186,11 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        2,
+        4
+      ]
     },
     {
       "id": "o_szd.2289_gemini-3.1-flash-lite-preview",
@@ -1222,7 +1266,11 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        2,
+        4
+      ]
     },
     {
       "id": "o_szd.2295_gemini-3.1-flash-lite-preview",
@@ -1260,7 +1308,11 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        2,
+        4
+      ]
     },
     {
       "id": "o_szd.2297_gemini-3.1-flash-lite-preview",
@@ -1374,7 +1426,11 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        2,
+        4
+      ]
     },
     {
       "id": "o_szd.2305_gemini-3.1-flash-lite-preview",
@@ -1718,7 +1774,11 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        4,
+        6
+      ]
     },
     {
       "id": "o_szd.2324_gemini-3.1-flash-lite-preview",
@@ -2784,7 +2844,11 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        4,
+        6
+      ]
     },
     {
       "id": "o_szd.2395_gemini-3.1-flash-lite-preview",
@@ -2898,7 +2962,11 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        3,
+        4
+      ]
     },
     {
       "id": "o_szd.2405_gemini-3.1-flash-lite-preview",
@@ -3088,7 +3156,10 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        4
+      ]
     },
     {
       "id": "o_szd.2417_gemini-3.1-flash-lite-preview",
@@ -3890,7 +3961,12 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        2,
+        4,
+        6
+      ]
     },
     {
       "id": "o_szd.2473_gemini-3.1-flash-lite-preview",
@@ -4311,7 +4387,11 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        4,
+        6
+      ]
     },
     {
       "id": "o_szd.2512_gemini-3.1-flash-lite-preview",
@@ -4463,7 +4543,10 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        6
+      ]
     },
     {
       "id": "o_szd.2523_gemini-3.1-flash-lite-preview",
@@ -5149,7 +5232,12 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        4,
+        5,
+        6
+      ]
     },
     {
       "id": "o_szd.2570_gemini-3.1-flash-lite-preview",
@@ -5339,7 +5427,12 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        2,
+        4,
+        6
+      ]
     },
     {
       "id": "o_szd.2582_gemini-3.1-flash-lite-preview",
@@ -5949,7 +6042,11 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        4,
+        6
+      ]
     },
     {
       "id": "o_szd.2632_gemini-3.1-flash-lite-preview",
@@ -6025,7 +6122,10 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        3
+      ]
     },
     {
       "id": "o_szd.2639_gemini-3.1-flash-lite-preview",
@@ -6331,7 +6431,10 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        4
+      ]
     },
     {
       "id": "o_szd.2663_gemini-3.1-flash-lite-preview",
@@ -6939,7 +7042,12 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        2,
+        3,
+        4
+      ]
     },
     {
       "id": "o_szd.2705_gemini-3.1-flash-lite-preview",
@@ -6977,7 +7085,10 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        4
+      ]
     },
     {
       "id": "o_szd.2706_gemini-3.1-flash-lite-preview",
@@ -7927,7 +8038,11 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        2,
+        3
+      ]
     },
     {
       "id": "o_szd.2786_gemini-3.1-flash-lite-preview",
@@ -8003,7 +8118,10 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        4
+      ]
     },
     {
       "id": "o_szd.2789_gemini-3.1-flash-lite-preview",
@@ -8155,7 +8273,11 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        4,
+        6
+      ]
     },
     {
       "id": "o_szd.2806_gemini-3.1-flash-lite-preview",
@@ -8771,7 +8893,14 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        2,
+        4,
+        6,
+        8,
+        10
+      ]
     },
     {
       "id": "o_szd.2271_gemini-3.1-flash-lite-preview",
@@ -39422,7 +39551,11 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        4,
+        6
+      ]
     },
     {
       "id": "o_szd.1120_gemini-3.1-flash-lite-preview",
@@ -84017,7 +84150,11 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        3,
+        4
+      ]
     },
     {
       "id": "o_szd.118_gemini-3.1-flash-lite-preview",
@@ -84514,7 +84651,10 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        2
+      ]
     },
     {
       "id": "o_szd.132_gemini-3.1-flash-lite-preview",
@@ -86677,7 +86817,10 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": "agent_verified",
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        2
+      ]
     },
     {
       "id": "o_szd.151_gemini-3.1-flash-lite-preview",
@@ -87222,7 +87365,11 @@
       "consensusCategory": "consensus_moderate",
       "consensusCer": 0.04,
       "reviewStatus": null,
-      "hasLayout": true
+      "hasLayout": true,
+      "showThroughPages": [
+        88,
+        90
+      ]
     },
     {
       "id": "o_szd.174_gemini-3.1-flash-lite-preview",
@@ -87699,7 +87846,10 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        183
+      ]
     },
     {
       "id": "o_szd.228_gemini-3.1-flash-lite-preview",
@@ -87864,7 +88014,10 @@
       "consensusCategory": null,
       "consensusCer": null,
       "reviewStatus": null,
-      "hasLayout": false
+      "hasLayout": false,
+      "showThroughPages": [
+        187
+      ]
     },
     {
       "id": "o_szd.232_gemini-3.1-flash-lite-preview",

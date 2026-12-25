@@ -94,7 +94,7 @@ Die Wissensbasis wurde am 2026-10-28 nach den Promptotyping-Vorlagen vereinheitl
 | `layout-analysis.md` | `layout-analysis-architecture.md` |
 | `page-xml-mets-architecture.md` | `architecture.md`, Abschnitt Archivformat |
 | `security.md` | `architecture.md`, Abschnitt Sicherheit, Befunde in `reports/security-review-2026-04-02.md` |
-| `stats-dashboard.md` | `specification.md`, Abschnitt Statistik-Dashboard |
+| `stats-dashboard.md` | `specification.md`, Abschnitt Statistikseite (entfernt) |
 | `verification-fair4rs.md` | `reports/fair4rs-verification-2026-07-23.md`, offene Maßnahmen in `plan.md` |
 
 ## Ablagezonen
@@ -117,7 +117,7 @@ Die Wissensbasis wurde am 2026-10-28 nach den Promptotyping-Vorlagen vereinheitl
 
 Die Wissensbasis folgt der Konvention für Promptotyping Documents (https://dhcraft.org/Promptotyping/), die Naming Contract, Frontmatter-Schema, Routing-Heuristik und Strukturprinzipien regelt. Jedes Dokument trägt den Pflichtkern `title`, `project`, `method`, `status`, `created`, `updated`; wo eine Katalogvorlage existiert, bindet `template:` das Dokument an sie. Die gemeinsame Schemaversion steht nur hier im Feld `version:` und gilt für alle Dokumente dieses Ordners; sie steigt, wenn sich Pflichtfelder oder Funktionen ändern. Das Feld `generated-with` steht nur, wo die Git-Historie ein einziges Modell über die gesamte Dateigeschichte ausweist. Der Viewer bindet die Wissensbasis seit dem 2026-12-17 nicht mehr ein und verlinkt sie auf GitHub.
 
-Design hat kein eigenes Dokument; das Designsystem liegt in `docs/app.css`, die Gestaltungsregeln des Statistik-Dashboards in [[specification]]. Die Teststrategie steht im Action-Layer `CLAUDE.md`, die Prüfungen selbst unter `tests/` und `pipeline/test_*.py`. Eine Technology Baseline entfällt, weil das Repository keine Artefaktfamilie mit anderen Projekten teilt.
+Design hat kein eigenes Dokument; das Designsystem liegt in `docs/app.css`, die Ansichten beschreibt [[specification]]. Die Teststrategie steht im Action-Layer `CLAUDE.md`, die Prüfungen selbst unter `tests/` und `pipeline/test_*.py`. Eine Technology Baseline entfällt, weil das Repository keine Artefaktfamilie mit anderen Projekten teilt.
 
 ## Begriffe
 
@@ -141,7 +141,7 @@ Verwendet in [[transcription-verification]], [[editorial-methodology]].
 
 ### needs_review
 
-Triage-Kennzeichen „zuerst sichten" innerhalb der ungeprüften Objekte, gesetzt aus den aktiven Qualitätssignalen. Es ist kein Prüfstatus.
+Triage-Kennzeichen, im Viewer der Hinweis „Mit Qualitätssignal", gesetzt aus den aktiven Qualitätssignalen. Es ist kein Prüfstatus.
 
 Verwendet in [[specification]], [[transcription-verification]].
 

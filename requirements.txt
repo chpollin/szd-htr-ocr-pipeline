@@ -1,5 +1,4 @@
 # Everything for checking, correcting, viewing and exporting transcriptions.
 # New transcription runs: requirements-transcription.txt. Layout analysis: requirements-layout.txt.
 python-dotenv==1.1.1
-markdown==3.7
 lxml==6.2.1

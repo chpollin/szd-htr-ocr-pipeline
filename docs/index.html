@@ -39,9 +39,7 @@
     <a href="#" class="site-header__back" id="backBtn">&#8592; Katalog</a>
     <span class="site-header__catalog-nav">
       <a href="#catalog" data-view="catalog">Katalog</a>
-      <a href="#stats" data-view="stats">Statistiken</a>
-      <a href="#about" data-view="about">Projekt</a>
-      <a href="#help" data-view="help">Hilfe</a>
+      <a href="#about" data-view="about">About</a>
     </span>
   </nav>
 </header>
@@ -119,15 +117,13 @@
     </div>
   </section>
 
-  <div class="catalog__stats is-hidden" id="catalogStats"></div>
-
   <div class="catalog__toolbar">
     <div class="catalog__search">
       <label for="searchInput" class="sr-only">Suche nach Titel, Signatur oder PID</label>
       <input type="search" class="catalog__search-input" id="searchInput"
              placeholder="Titel, Signatur oder PID" autocomplete="off">
     </div>
-    <button type="button" class="catalog__filter-toggle" id="filterToggle" aria-expanded="false"><span class="catalog__wide-only">Weitere </span>Filter</button>
+    <button type="button" class="catalog__filter-toggle" id="filterToggle" aria-expanded="false">Filter</button>
     <div class="catalog__filters">
     <label for="filterCollection" class="sr-only">Sammlung filtern</label>
     <select class="catalog__filter" id="filterCollection">
@@ -144,40 +140,17 @@
     <label for="filterReviewStatus" class="sr-only">Prüfstatus filtern</label>
     <select class="catalog__filter is-hidden" id="filterReviewStatus">
       <option value="">Alle Status</option>
-      <option value="human_verified">Mensch-gepr&uuml;ft</option>
-      <option value="reviewer_unrecorded">Freigegeben, Pr&uuml;fende:r nicht festgehalten</option>
-      <option value="agent_verified">Agent-gepr&uuml;ft</option>
-      <option value="unchecked">Ungepr&uuml;ft</option>
-      <option value="unflagged">Ungepr&uuml;ft, ohne Signal</option>
-      <option value="priority">Zuerst sichten</option>
-      <option value="corrected">Nach der Freigabe korrigiert</option>
-      <option value="consult">R&uuml;ckfrage offen</option>
     </select>
-    </div>
-    <div class="catalog__filters catalog__filters--more">
-    <label for="filterIngest" class="sr-only">Lieferung filtern</label>
-    <select class="catalog__filter is-hidden" id="filterIngest">
-      <option value="">Alle Lieferungen</option>
-    </select>
-    <label for="filterPrompt" class="sr-only">Prompt-Gruppe filtern</label>
-    <select class="catalog__filter is-hidden" id="filterPrompt">
-      <option value="">Alle Prompt-Gruppen</option>
-    </select>
-    <label for="filterConfidence" class="sr-only">Selbsteinschätzung des Modells filtern</label>
-    <select class="catalog__filter" id="filterConfidence">
-      <option value="">Jede Selbsteinschätzung</option>
-      <option value="high">hoch</option>
-      <option value="medium">mittel</option>
-      <option value="low">niedrig</option>
-    </select>
-    <label for="filterReviewReason" class="sr-only">Qualit&auml;tssignal filtern</label>
-    <select class="catalog__filter is-hidden" id="filterReviewReason" data-tooltip="Nur Objekte mit einem bestimmten Qualit&auml;tssignal zeigen">
-      <option value="">Alle Signale</option>
+    <label for="filterNote" class="sr-only">Hinweise filtern</label>
+    <select class="catalog__filter is-hidden" id="filterNote">
+      <option value="">Alle Hinweise</option>
     </select>
     </div>
   </div>
   <div class="catalog__resultbar">
     <span class="catalog__result-count" id="resultCount" aria-live="polite"></span>
+    <div class="curation-legend" id="statusLegend"></div>
+    <div class="curation-bar" id="statusBar" aria-hidden="true"></div>
     <div class="catalog__active-filters" id="activeFilters"></div>
   </div>
 
@@ -193,7 +166,7 @@
           <th scope="col" class="col-collection" data-sort="collection"><button type="button" class="catalog__sort">Sammlung <span class="sort-arrow" aria-hidden="true"></span></button></th>
           <th scope="col" class="col-group" data-sort="classification"><button type="button" class="catalog__sort">Typ <span class="sort-arrow" aria-hidden="true"></span></button></th>
           <th scope="col" class="col-lang" data-sort="lang"><button type="button" class="catalog__sort">Sprache <span class="sort-arrow" aria-hidden="true"></span></button></th>
-          <th scope="col" class="col-review" data-sort="status"><button type="button" class="catalog__sort" data-tooltip="Mensch-gepr&uuml;ft, Agent-gepr&uuml;ft oder ungepr&uuml;ft. &#9888; hei&szlig;t zuerst sichten">Status <span class="sort-arrow" aria-hidden="true"></span></button></th>
+          <th scope="col" class="col-review" data-sort="status"><button type="button" class="catalog__sort" data-tooltip="Die Zeile &uuml;ber der Tabelle nennt die Zeichen, jedes erkl&auml;rt sich auch beim Dar&uuml;berfahren">Status <span class="sort-arrow" aria-hidden="true"></span></button></th>
         </tr>
       </thead>
       <tbody id="catalogBody"></tbody>
@@ -215,71 +188,68 @@
 
 <!-- ===== Viewer View ===== -->
 <main id="viewer" class="viewer" tabindex="-1">
-  <div class="viewer__meta" id="viewerMeta" tabindex="-1"></div>
-
   <div class="viewer__nav">
     <div class="viewer__nav-group viewer__nav-group--object">
-      <button type="button" class="viewer__nav-btn viewer__nav-btn--obj" id="prevObjBtn"
-              aria-label="Vorheriges Objekt" data-tooltip="Vorheriges Objekt">&#171;</button>
+      <button type="button" class="viewer__nav-btn" id="prevObjBtn"
+              aria-label="Vorheriges Objekt" data-tooltip="Vorheriges Objekt"><svg class="icon" aria-hidden="true"><use href="#icon-prev-object"/></svg></button>
       <span class="viewer__obj-info" id="objInfo"></span>
-      <button type="button" class="viewer__nav-btn viewer__nav-btn--obj" id="nextObjBtn"
-              aria-label="N&auml;chstes Objekt" data-tooltip="Nächstes Objekt">&#187;</button>
+      <button type="button" class="viewer__nav-btn" id="nextObjBtn"
+              aria-label="N&auml;chstes Objekt" data-tooltip="Nächstes Objekt"><svg class="icon" aria-hidden="true"><use href="#icon-next-object"/></svg></button>
     </div>
+
+    <div class="viewer__meta" id="viewerMeta" tabindex="-1"></div>
 
     <div class="viewer__nav-group viewer__nav-group--page">
       <button type="button" class="viewer__nav-btn" id="prevPageBtn"
-              aria-label="Vorherige Seite" data-tooltip="Vorherige Seite (&larr;)">&#8249;</button>
+              aria-label="Vorherige Seite" data-tooltip="Vorherige Seite (&larr;)"><svg class="icon" aria-hidden="true"><use href="#icon-prev"/></svg></button>
       <span class="viewer__page-info" id="pageInfo" aria-live="polite"></span>
       <button type="button" class="viewer__nav-btn" id="nextPageBtn"
-              aria-label="N&auml;chste Seite" data-tooltip="N&auml;chste Seite (&rarr;)">&#8250;</button>
-      <span class="viewer__nav-sep"></span>
-      <button type="button" class="viewer__nav-btn viewer__nav-btn--tool" id="navZoomInBtn"
-              aria-label="Vergr&ouml;&szlig;ern" data-tooltip="Zoom + (Scrollrad)">+</button>
-      <button type="button" class="viewer__nav-btn viewer__nav-btn--tool" id="navZoomOutBtn"
-              aria-label="Verkleinern" data-tooltip="Zoom &minus;">&minus;</button>
-      <button type="button" class="viewer__nav-btn viewer__nav-btn--tool" id="navRotateBtn"
-              aria-label="90 Grad drehen" data-tooltip="90&deg; drehen (R, beim Bearbeiten Alt+R)">&#8635;</button>
-      <button type="button" class="viewer__nav-btn viewer__nav-btn--tool" id="navResetBtn"
-              aria-label="Ansicht zur&uuml;cksetzen" data-tooltip="Ansicht zur&uuml;cksetzen (0)">&#8634;</button>
-      <button type="button" class="viewer__nav-btn viewer__nav-btn--tool" id="navFitBtn"
-              aria-label="Einpassen umschalten" data-tooltip="Einpassen umschalten">&#x21F2;</button>
-      <button type="button" class="viewer__nav-btn viewer__nav-btn--tool" id="navLayoutBtn" aria-pressed="false"
-              aria-label="Layout-Regionen" data-tooltip="Layout-Regionen (L)">&#9638;</button>
+              aria-label="N&auml;chste Seite" data-tooltip="N&auml;chste Seite (&rarr;)"><svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg></button>
+    </div>
+
+    <div class="viewer__nav-group viewer__nav-group--image">
+      <button type="button" class="viewer__nav-btn" id="navZoomInBtn"
+              aria-label="Vergr&ouml;&szlig;ern" data-tooltip="Zoom + (Scrollrad)"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg></button>
+      <button type="button" class="viewer__nav-btn" id="navZoomOutBtn"
+              aria-label="Verkleinern" data-tooltip="Zoom &minus;"><svg class="icon" aria-hidden="true"><use href="#icon-minus"/></svg></button>
+      <button type="button" class="viewer__nav-btn" id="navRotateBtn"
+              aria-label="90 Grad drehen" data-tooltip="90&deg; drehen (R, beim Bearbeiten Alt+R)"><svg class="icon" aria-hidden="true"><use href="#icon-rotate"/></svg></button>
+      <button type="button" class="viewer__nav-btn" id="navResetBtn"
+              aria-label="Ansicht zur&uuml;cksetzen" data-tooltip="Ansicht zur&uuml;cksetzen (0)"><svg class="icon" aria-hidden="true"><use href="#icon-whole"/></svg></button>
+      <button type="button" class="viewer__nav-btn" id="navFitBtn"
+              aria-label="Einpassen umschalten" data-tooltip="Einpassen umschalten"><svg class="icon" aria-hidden="true"><use href="#icon-fit-width"/></svg></button>
+      <button type="button" class="viewer__nav-btn" id="navLayoutBtn" aria-pressed="false"
+              aria-label="Layout-Regionen" data-tooltip="Layout-Regionen (L)"><svg class="icon" aria-hidden="true"><use href="#icon-layout"/></svg></button>
     </div>
 
     <div class="viewer__nav-group viewer__nav-group--actions">
       <button type="button" class="viewer__action-btn" id="editBtn" aria-pressed="false">
-        &#9998; Bearbeiten <span class="indicator" id="editIndicator"></span>
-      </button>
-      <button type="button" class="viewer__action-btn" id="guidelinesBtn"
-              aria-pressed="false"
-              data-tooltip="Editionsrichtlinien: Wie Streichungen, unsichere Lesungen und Einf&uuml;gungen notiert werden (G)">
-        &#167; Richtlinien
+        <svg class="icon" aria-hidden="true"><use href="#icon-corrected"/></svg> Bearbeiten <span class="indicator" id="editIndicator"></span>
       </button>
       <button type="button" class="viewer__action-btn is-hidden" id="editSaveBtn"
               data-tooltip="Den Text dieser Seite speichern (Strg+S). Das ist keine Freigabe, und der Text des Modells bleibt erhalten">
-        &#10003; Speichern
+        <svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg> Speichern
       </button>
       <button type="button" class="viewer__action-btn is-hidden" id="editUndoPageBtn"
               data-tooltip="Zuerst die nicht gespeicherten Änderungen dieser Seite verwerfen, danach den Text vor der ersten Korrektur dieser Sitzung einsetzen">
-        &#8630; Seite zurücksetzen
+        <svg class="icon" aria-hidden="true"><use href="#icon-undo"/></svg> Seite zurücksetzen
       </button>
       <button type="button" class="viewer__action-btn is-hidden" id="discardBtn"
               data-tooltip="Alle nicht gespeicherten Texte dieses Objekts verwerfen">
         Alles verwerfen
       </button>
       <button type="button" class="viewer__action-btn" id="diffBtn" aria-pressed="false">
-        &#8700; Vergleich
+        <svg class="icon" aria-hidden="true"><use href="#icon-compare"/></svg> Vergleich
       </button>
       <button type="button" class="viewer__action-btn is-hidden" id="queryBtn"
               data-tooltip="Eine Stelle dieser Seite f&uuml;r jemanden markieren, der die Handschrift kennt">
-        ? R&uuml;ckfrage
+        <svg class="icon" aria-hidden="true"><use href="#icon-consult"/></svg> R&uuml;ckfrage
       </button>
       <button type="button" class="viewer__action-btn is-hidden" id="approveBtn">
-        &#10003; Approve
+        <svg class="icon" aria-hidden="true"><use href="#icon-human"/></svg> Approve
       </button>
       <button type="button" class="viewer__action-btn is-hidden" id="gtVerifyBtn">
-        &#9733; GT Verify
+        <svg class="icon" aria-hidden="true"><use href="#icon-truth"/></svg> GT Verify
       </button>
       <button type="button" class="viewer__action-btn is-hidden" id="withdrawBtn"
               data-tooltip="Eine versehentliche oder nicht mehr gültige Freigabe zurücknehmen">
@@ -324,80 +294,6 @@
                 data-tooltip="Randbemerkung ans Seitenende: [Marginalie:] Text">[Marginalie:]</button>
       </div>
 
-      <aside class="viewer__guidelines is-hidden" id="guidelinesPanel" aria-label="Editionsrichtlinien">
-        <div class="viewer__guidelines-head">
-          <h2 class="viewer__guidelines-title">Editionsrichtlinien</h2>
-          <button type="button" class="viewer__guidelines-close" id="guidelinesCloseBtn"
-                  aria-label="Richtlinien schlie&szlig;en">&times;</button>
-        </div>
-        <p class="viewer__guidelines-lede">
-          Diplomatische Transkription: nichts normalisieren, nichts korrigieren, nichts modernisieren.
-          Was auf dem Blatt steht, kommt in den Text, auch Fehler der schreibenden Person.
-        </p>
-
-        <table class="viewer__guidelines-table">
-          <thead>
-            <tr><th>Markup</th><th>Bedeutung</th><th>Beispiel</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><code>~~Text~~</code></td><td>Durchgestrichen</td><td><code>~~Eltern~~ Schwester</code></td></tr>
-            <tr><td><code>&#123;Text&#125;</code></td><td>Einf&uuml;gung (&uuml;ber der Zeile, am Rand)</td><td><code>Er ist &#123;sehr&#125; verzweifelt</code></td></tr>
-            <tr><td><code>[?]</code></td><td>Unsichere Lesung</td><td><code>Klard[?]</code></td></tr>
-            <tr><td><code>[...]</code></td><td>Unleserliche Passage</td><td><code>[...]</code></td></tr>
-            <tr><td><code>[...N...]</code></td><td>Unleserlich, gesch&auml;tzte Zeichenzahl</td><td><code>[...3...] Mutter</code></td></tr>
-            <tr><td><code>[quer: Text]</code></td><td>Um 90&deg; gedreht geschrieben</td><td><code>[quer: Nachsatz am Rand]</code></td></tr>
-            <tr><td><code>[kopf: Text]</code></td><td>Kopfstehend (180&deg;)</td><td><code>[kopf: Bitte antworten]</code></td></tr>
-          </tbody>
-        </table>
-
-        <h3 class="viewer__guidelines-sub">Streichungen</h3>
-        <p>
-          Durchgestrichenen Text <strong>vollst&auml;ndig transkribieren</strong>, soweit lesbar, und in
-          <code>~~&hellip;~~</code> einschlie&szlig;en. Ist das Gestrichene selbst nicht lesbar:
-          <code>~~[...]~~ Schwester</code>. Ein einfacher Strich und mehrfaches &Uuml;berstreichen werden
-          gleich markiert, die Intensit&auml;t der Streichung wird nicht kodiert.
-        </p>
-
-        <h3 class="viewer__guidelines-sub">Unsicher <code>[?]</code> oder unleserlich <code>[...]</code>?</h3>
-        <p>
-          Die Schwelle ist die eigene Sicherheit, nicht der Zustand des Papiers:
-        </p>
-        <ul>
-          <li><strong>50&ndash;90&nbsp;% sicher</strong> &rarr; Lesung hinschreiben und <code>[?]</code> anh&auml;ngen.
-            Der Marker steht <strong>direkt am Wort, ohne Leerzeichen</strong>, und bezieht sich auf das
-            vorangehende Wort.</li>
-          <li><strong>unter 50&nbsp;% sicher</strong> &rarr; keine Lesung vorschlagen, <code>[...]</code> setzen.</li>
-        </ul>
-
-        <h3 class="viewer__guidelines-sub">Einf&uuml;gungen</h3>
-        <p>
-          In <code>&#123;&hellip;&#125;</code> einschlie&szlig;en. Die Position richtet sich nach der
-          <em>intendierten</em> Einf&uuml;gestelle im Satz, nicht nach der physischen Position auf dem Blatt.
-          Ist die Stelle nicht eindeutig, an der wahrscheinlichsten einf&uuml;gen und markieren:
-          <code>Er ist &#123;sehr&#125;[?] verzweifelt</code>.
-        </p>
-
-        <h3 class="viewer__guidelines-sub">Randbemerkungen</h3>
-        <p>
-          Transkribieren, wenn sie zum Dokument geh&ouml;ren, und zwar ans Ende der Seite, nach einer Leerzeile,
-          mit dem Pr&auml;fix <code>[Marginalie:]</code>. <strong>Nicht</strong> transkribiert werden moderne
-          Bibliotheksstempel, Archivvermerke und Paginierungen von Archivhand.
-        </p>
-
-        <h3 class="viewer__guidelines-sub">Zeilen und Absätze</h3>
-        <p>
-          Zeilenumbr&uuml;che des Originals bleiben erhalten. Silbentrennung am Zeilenende wird mit dem
-          Trennstrich beibehalten, das Wort nicht zusammengezogen. Die Auswertung
-          f&uuml;gt es f&uuml;r die Fehlerrate selbst wieder zusammen.
-        </p>
-
-        <p class="viewer__guidelines-more">
-          Vollst&auml;ndiges Protokoll mit Abk&uuml;rzungen, historischer Orthographie, Stempeln, mehreren
-          H&auml;nden und Beispielseiten:
-          <a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/transcription-guidelines.md" target="_blank" rel="noopener">Annotationsprotokoll auf GitHub &rarr;</a>
-        </p>
-      </aside>
-
       <div class="viewer__transcription-wrap">
         <div class="viewer__transcription" id="transcription"></div>
       </div>
@@ -418,186 +314,97 @@
 
 <!-- ===== About / Project ===== -->
 <main id="about" class="about" tabindex="-1">
-  <!-- The README is written in English. -->
-  <article class="about__content markdown-content" id="aboutContent" lang="en"></article>
-  <section class="about__transparency" id="aboutTransparency" aria-label="Belege des Projekts">
-    <h2 class="about__transparency-heading">Belege des Projekts</h2>
-    <p class="about__transparency-lede">
-      Wissensbasis, Journal und Ergebnisdateien liegen im Repository offen.
-    </p>
-    <div class="transparency">
-      <div class="transparency__card">
-        <h3 class="transparency__label">Wissensbasis</h3>
-        <p class="transparency__blurb">Die Dokumente, nach denen die Coding-Agenten gearbeitet haben.</p>
-        <ul class="transparency__list">
-          <li><a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/INDEX.md" target="_blank" rel="noopener">Verzeichnis aller Dokumente</a></li>
-          <li><a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/transcription-guidelines.md" target="_blank" rel="noopener">Transkriptionsrichtlinien</a></li>
-          <li><a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/transcription-verification.md" target="_blank" rel="noopener">Prüfverfahren</a></li>
-          <li><a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/evaluation-results.md" target="_blank" rel="noopener">Ergebnisse der Evaluation</a></li>
-        </ul>
-      </div>
-      <div class="transparency__card transparency__card--journal">
-        <h3 class="transparency__label">Journal</h3>
-        <p class="transparency__blurb">Was entschieden, versucht und verworfen wurde, mit den Gründen und den zugehörigen Commits.</p>
-        <a class="transparency__cta" href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/journal.md" target="_blank" rel="noopener">Journal lesen</a>
-      </div>
-      <div class="transparency__card">
-        <h3 class="transparency__label">Ergebnisse und Exporte</h3>
-        <p class="transparency__blurb">Ergebnisdateien je Objekt und die Austauschformate, die daraus entstehen.</p>
-        <ul class="transparency__list">
-          <li><a href="https://github.com/chpollin/szd-htr-ocr-pipeline/tree/main/results" target="_blank" rel="noopener">Ergebnisdateien</a></li>
-          <li><a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/results/README.md" target="_blank" rel="noopener">Aufbau der Ergebnisdateien</a></li>
-          <li><a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/page-json-architecture.md" target="_blank" rel="noopener">Austauschformat Page-JSON</a></li>
-          <li><a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/architecture.md" target="_blank" rel="noopener">METS/MODS und PAGE XML</a></li>
-        </ul>
-      </div>
-    </div>
-  </section>
-</main>
+  <article class="about__content prose">
+    <h1>Über das Projekt</h1>
+    <p>SZD-HTR macht den Nachlass von Stefan Zweig im <a href="https://www.literaturarchiv.at/" target="_blank" rel="noopener">Literaturarchiv Salzburg</a> als Text lesbar. Ein Bild-Sprach-Modell transkribiert die digitalisierten Handschriften, Briefe, Typoskripte, Druckfahnen und Zeitungsausschnitte. Der Viewer zeigt jede Transkription neben dem Faksimile und gibt für jedes Objekt an, ob und von wem sie geprüft ist. <span id="aboutExtent"></span></p>
+    <p>Das Projekt ist ein experimentelles Teilprojekt von <a href="https://stefanzweig.digital/" target="_blank" rel="noopener">Stefan Zweig Digital</a> und keine kritische Edition. Die meisten Texte hat noch niemand geprüft. Vor dem Zitieren ist deshalb der Vergleich mit dem Faksimile nötig.</p>
 
-<!-- ===== Help View ===== -->
-<main id="help" class="help-page" tabindex="-1">
-  <article class="help-page__content">
-    <h1>Hilfe</h1>
-    <p>
-      Der Viewer zeigt maschinelle Transkriptionen des
-      <a href="https://stefanzweig.digital/" target="_blank" rel="noopener">Stefan-Zweig-Nachlasses</a>
-      (Literaturarchiv Salzburg) neben dem Faksimile. Zu jedem Objekt steht dabei, ob und von wem der Text gepr&uuml;ft ist.
-    </p>
-
-    <h2>Katalog</h2>
-    <ul>
-      <li>Ein Klick auf eine Zeile &ouml;ffnet das Objekt. Auf dem R&uuml;ckweg stehen Liste und Filter wie zuvor.</li>
-      <li>Die Suche findet Objekte, in deren Titel, Signatur oder PID alle eingegebenen W&ouml;rter vorkommen. Gro&szlig;schreibung und Akzente spielen keine Rolle, und &bdquo;B&uuml;ro&ldquo;, &bdquo;Buero&ldquo; und &bdquo;Buro&ldquo; finden dasselbe. Der Text der Transkriptionen wird nicht durchsucht.</li>
-      <li>Der Balken oben zeigt den Pr&uuml;fstand des ganzen Bestands. Ein Klick auf eine Zahl zeigt die zugeh&ouml;rigen Objekte.</li>
-      <li>Filter lassen sich kombinieren. Lieferung, Selbsteinsch&auml;tzung und Qualit&auml;tssignale stehen unter &bdquo;Weitere Filter&ldquo;, auf dem Telefon stehen alle unter &bdquo;Filter&ldquo;. Die aktiven Filter stehen &uuml;ber der Tabelle und lassen sich dort einzeln entfernen.</li>
-      <li>Ein Klick auf eine Spalten&uuml;berschrift sortiert, ein zweiter kehrt die Reihenfolge um.</li>
-    </ul>
-
-    <h2>Pr&uuml;fstatus</h2>
-    <p>Jedes Objekt hat genau einen Pr&uuml;fstatus. Er steht in der Ergebnisdatei.</p>
-    <table>
-      <thead><tr><th scope="col">Status</th><th scope="col">Bedeutung</th></tr></thead>
-      <tbody>
-        <tr>
-          <th scope="row">Mensch-gepr&uuml;ft</th>
-          <td>Ein Mensch hat alle Seiten am Faksimile gegengelesen und das Objekt unter eigenem Namen freigegeben. Der Zusatz &bdquo;Ground Truth&ldquo; hei&szlig;t, dass jede Seite Zeichen f&uuml;r Zeichen gepr&uuml;ft ist. Der Zusatz &bdquo;danach korrigiert&ldquo; hei&szlig;t, dass die Freigabe f&uuml;r den ge&auml;nderten Text noch aussteht.</td>
-        </tr>
-        <tr>
-          <th scope="row">Freigegeben, Pr&uuml;fende:r nicht festgehalten</th>
-          <td>Fr&uuml;he Freigaben, bei denen das Pr&uuml;fwerkzeug einen festen Namen eintrug. Sie z&auml;hlen nicht als Mensch-gepr&uuml;ft, bis jemand sie unter eigenem Namen erneut freigibt.</td>
-        </tr>
-        <tr>
-          <th scope="row">Agent-gepr&uuml;ft</th>
-          <td>Ein Claude-Vision-Agent hat Bild und Text verglichen. Das ersetzt keine menschliche Pr&uuml;fung.</td>
-        </tr>
-        <tr>
-          <th scope="row">Ungepr&uuml;ft</th>
-          <td>Es gibt nur den Text des Modells. Bei <strong>&#9888;</strong> hat ein Qualit&auml;tssignal angeschlagen, der Filter &bdquo;Zuerst sichten&ldquo; zeigt diese Objekte.</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <h2>Qualit&auml;tssignale</h2>
-    <p>Die Signale berechnet ein Programm aus dem Text. Sie sagen, wo eine Pr&uuml;fung zuerst lohnt, und sind kein Urteil &uuml;ber den Text.</p>
-    <table>
-      <thead><tr><th scope="col">Signal</th><th scope="col">Bedeutung</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Kein Text</th><td>Die Antwort des Modells war nicht auswertbar.</td></tr>
-        <tr><th scope="row">Unvollst&auml;ndig</th><td>Einzelne Scans kamen ohne Transkription zur&uuml;ck.</td></tr>
-        <tr><th scope="row">Zuordnung</th><td>Das Modell hat zu einzelnen Scans nichts geantwortet. Die Seiten sind als leer erg&auml;nzt, der Text kann um Seiten verschoben stehen.</td></tr>
-        <tr><th scope="row">Seitenl&auml;nge</th><td>Einzelne Seiten sind viel k&uuml;rzer oder l&auml;nger als die &uuml;brigen.</td></tr>
-        <tr><th scope="row">Seitenzahl</th><td>Es gibt mehr oder weniger Seiten als Faksimile-Bilder.</td></tr>
-        <tr><th scope="row">Sprache</th><td>Die erkannte Sprache weicht von der Angabe im Katalog ab.</td></tr>
-      </tbody>
-    </table>
-    <p>Die Selbsteinsch&auml;tzung des Modells (hoch, mittel, niedrig) ist davon getrennt und wenig verl&auml;sslich, weil Modelle ihre Leistung &uuml;bersch&auml;tzen.</p>
-
-    <h2>Viewer</h2>
-    <ul>
-      <li>Links steht das Faksimile, rechts die Transkription, auf schmalen Bildschirmen untereinander.</li>
-      <li>Das Scrollrad vergr&ouml;&szlig;ert das Faksimile an der Stelle des Zeigers, Ziehen verschiebt es. Auf dem Touchscreen vergr&ouml;&szlig;ern zwei Finger. Wischen bl&auml;ttert um, solange das Bild nicht vergr&ouml;&szlig;ert ist.</li>
-      <li>Aus dem Katalog &ouml;ffnet sich die erste Seite mit Text. Ein Klick auf die Seitenzahl springt zu einer Seite.</li>
-      <li>Aufnahmen mit Farbskala sind ausgeblendet. Ihre Zahl steht neben der Seitenzahl.</li>
-    </ul>
-
-    <h2>Tastatur</h2>
-    <ul>
-      <li><kbd>&#8592;</kbd> und <kbd>&#8594;</kbd> bl&auml;ttern</li>
-      <li><kbd>+</kbd>, <kbd>&#8722;</kbd> und <kbd>0</kbd> vergr&ouml;&szlig;ern, verkleinern, zur&uuml;cksetzen</li>
-      <li><kbd>R</kbd> dreht das Faksimile um 90&deg;, beim Bearbeiten <kbd>Alt</kbd>+<kbd>R</kbd></li>
-      <li><kbd>L</kbd> zeigt die Layout-Regionen, sofern es zu der Seite welche gibt</li>
-      <li><kbd>G</kbd> zeigt die Editionsrichtlinien</li>
-      <li><kbd>Strg</kbd>+<kbd>S</kbd> speichert beim Bearbeiten</li>
-      <li><kbd>Esc</kbd> schlie&szlig;t die Richtlinien, beendet das Bearbeiten oder f&uuml;hrt zum Katalog zur&uuml;ck</li>
-    </ul>
-
-    <h2>Vergleich</h2>
-    <p>Der Knopf ist aktiv, wenn es zu dem Objekt etwas zu vergleichen gibt.</p>
-    <ul>
-      <li><strong>Korrekturen</strong> zeigt den Text des Modells neben dem aktuellen Text und nennt, wer korrigiert hat.</li>
-      <li><strong>Modellkonsensus</strong> zeigt die Texte zweier Modelle nebeneinander. Die Zeichenabweichung (CER) misst, wie weit sie auseinanderliegen, bei vielen Objekten nur auf den ersten Seiten. Wie viele Seiten verglichen sind, steht dabei. Auch zwei gleiche Texte k&ouml;nnen denselben Fehler enthalten.</li>
-    </ul>
-
-    <h2>Pr&uuml;fen und korrigieren (nur lokal)</h2>
-    <p>
-      Die Kn&ouml;pfe daf&uuml;r erscheinen, wenn der Pr&uuml;fserver auf dem eigenen Rechner l&auml;uft:
-      <code>python pipeline/serve.py</code>
-    </p>
+    <h2>Wie die Texte entstehen</h2>
     <ol>
-      <li>Objekt &ouml;ffnen und jede Seite mit dem Faksimile vergleichen.</li>
-      <li><strong>Bearbeiten</strong> &ouml;ffnet den Text. Die Leiste dar&uuml;ber setzt die Zeichen f&uuml;r Streichungen, Einf&uuml;gungen und unsichere Stellen, <strong>Richtlinien</strong> erkl&auml;rt sie. Ausf&uuml;hrlich stehen sie im <a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/transcription-guidelines.md" target="_blank" rel="noopener">Annotationsprotokoll</a>.</li>
-      <li><strong>Speichern</strong> legt nur den Text ab und gibt nichts frei. Der Text des Modells bleibt in <code>transcription_llm</code> erhalten, jede &Auml;nderung steht in <code>edit_history</code>. Auch beim Umbl&auml;ttern wird gespeichert.</li>
-      <li><strong>Approve</strong> gibt das ganze Objekt frei. Dr&uuml;cke es erst, wenn alle Seiten am Faksimile gelesen sind.</li>
-      <li><strong>GT Verify</strong> best&auml;tigt das Objekt als Ground Truth, also als Referenz f&uuml;r die Fehlerrate. Dr&uuml;cke es nur, wenn jede Seite Zeichen f&uuml;r Zeichen gepr&uuml;ft ist.</li>
+      <li>Titel, Sprache und Objekttyp kommen aus den Metadaten. Danach erhält jedes Objekt eine von neun Anweisungen, etwa für Handschrift, Formular oder Korrespondenz.</li>
+      <li>Das Modell Gemini 3.1 Flash Lite liest die Scans eines Objekts zusammen mit dieser Anweisung, bei großen Objekten in mehreren Teilen. Es transkribiert, was dasteht, ohne Schreibweisen zu vereinheitlichen.</li>
+      <li>Ein Programm sucht im Ergebnis nach Auffälligkeiten und setzt Qualitätssignale.</li>
+      <li>Bei einem kleinen Teil hat ein KI-Agent oder ein Mensch den Text mit dem Faksimile verglichen.</li>
     </ol>
-    <ul>
-      <li>Wird nach einer Freigabe korrigiert, steht &bdquo;danach korrigiert&ldquo; am Objekt, bis es jemand erneut freigibt. Eine Ground Truth f&auml;llt dabei auf die einfache Freigabe zur&uuml;ck und braucht ein neues GT Verify.</li>
-      <li><strong>Freigabe zur&uuml;cknehmen</strong> hebt eine Freigabe auf. Der Text bleibt.</li>
-      <li><strong>R&uuml;ckfrage</strong> markiert eine Stelle f&uuml;r jemanden, der die Handschrift kennt. Frage und Antwort werden mit den Ergebnissen ver&ouml;ffentlicht, schreibe deshalb keine Namen und keine anderen Angaben zu Personen hinein. Der Pr&uuml;fstatus &auml;ndert sich dadurch nicht.</li>
-      <li><strong>Seite zur&uuml;cksetzen</strong> und <strong>Alles verwerfen</strong> entfernen Texte, die noch nicht gespeichert sind.</li>
-    </ul>
 
-    <h2>Ver&ouml;ffentlichen</h2>
-    <p>
-      Korrekturen und Freigaben liegen zun&auml;chst nur in den Ergebnisdateien auf dem eigenen Rechner. Der &ouml;ffentliche
-      Viewer zeigt sie, sobald <code>python pipeline/publish.py</code> gelaufen ist und <code>results</code>,
-      <code>docs/catalog.json</code> und <code>docs/data</code> mit einem Commit hochgeladen sind. Die Befehle stehen im
-      Arbeitsbereich &uuml;ber dem Katalog zum Kopieren bereit.
-    </p>
-
-    <h2>Prompt-Gruppen</h2>
-    <p>Das Modell erhielt je nach Dokumentart eine von neun Anweisungen. Der Buchstabe steht unter der Transkription.</p>
+    <h2>Editionsrichtlinien</h2>
+    <p>Diplomatische Transkription: nichts normalisieren, nichts korrigieren, nichts modernisieren. Was auf dem Blatt steht, kommt in den Text, auch Fehler der schreibenden Person.</p>
     <table>
-      <thead><tr><th scope="col">K&uuml;rzel</th><th scope="col">Gruppe</th><th scope="col">Dokumente</th></tr></thead>
+      <thead><tr><th scope="col">Markup</th><th scope="col">Bedeutung</th><th scope="col">Beispiel</th></tr></thead>
       <tbody>
-        <tr><td>A</td><td>Handschrift</td><td>Tageb&uuml;cher, Notizb&uuml;cher, Manuskripte</td></tr>
-        <tr><td>B</td><td>Typoskript</td><td>Maschinenschrift, Durchschl&auml;ge</td></tr>
-        <tr><td>C</td><td>Formular</td><td>Amtsformulare, Urkunden, Bescheide</td></tr>
-        <tr><td>D</td><td>Kurztext</td><td>Eintrittskarten, Notizen, Karten</td></tr>
-        <tr><td>E</td><td>Tabellarisch</td><td>Register, Kalender, Kontorb&uuml;cher</td></tr>
-        <tr><td>F</td><td>Korrekturfahne</td><td>Druckfahnen, Korrekturb&ouml;gen</td></tr>
-        <tr><td>G</td><td>Konvolut</td><td>Gemischte Materialien in einem Objekt</td></tr>
-        <tr><td>H</td><td>Zeitungsausschnitt</td><td>Zeitungsartikel, Ausschnitte</td></tr>
-        <tr><td>I</td><td>Korrespondenz</td><td>Briefe, Postkarten, Telegramme</td></tr>
+        <tr><th scope="row"><code>~~Text~~</code></th><td>Durchgestrichen</td><td><code>~~Eltern~~ Schwester</code></td></tr>
+        <tr><th scope="row"><code>{Text}</code></th><td>Einfügung (über der Zeile, am Rand)</td><td><code>Er ist {sehr} verzweifelt</code></td></tr>
+        <tr><th scope="row"><code>[?]</code></th><td>Unsichere Lesung</td><td><code>Klard[?]</code></td></tr>
+        <tr><th scope="row"><code>[...]</code></th><td>Unleserliche Passage</td><td><code>[...]</code></td></tr>
+        <tr><th scope="row"><code>[...N...]</code></th><td>Unleserlich, geschätzte Zeichenzahl</td><td><code>[...3...] Mutter</code></td></tr>
+        <tr><th scope="row"><code>[quer: Text]</code></th><td>Um 90° gedreht geschrieben</td><td><code>[quer: Nachsatz am Rand]</code></td></tr>
+        <tr><th scope="row"><code>[kopf: Text]</code></th><td>Kopfstehend (180°)</td><td><code>[kopf: Bitte antworten]</code></td></tr>
       </tbody>
     </table>
-  </article>
-</main>
+    <p>Alle Regeln mit Beispielseiten stehen in den <a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/transcription-guidelines.md" target="_blank" rel="noopener">Transkriptionsrichtlinien</a>.</p>
 
-<!-- ===== Stats View ===== -->
-<main id="stats" class="stats-page" tabindex="-1">
-  <div class="stats-page__header">
-    <h1 class="stats-page__title">Statistiken</h1>
-    <p class="stats-page__subtitle">Pr&uuml;fstand und Qualit&auml;tssignale.</p>
-  </div>
-  <div class="stats-page__grid" id="statsGrid"></div>
+    <section id="help" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">Hilfe</h2>
+    <h3>Prüfstatus und Hinweise</h3>
+    <p>Jedes Objekt hat genau einen Prüfstatus.</p>
+    <table>
+      <tbody>
+        <tr><th scope="row"><svg class="status-icon status--unchecked" aria-hidden="true"><use href="#icon-unchecked"/></svg> Ungeprüft</th><td>Es gibt nur den Text des Modells.</td></tr>
+        <tr><th scope="row"><svg class="status-icon status--agent" aria-hidden="true"><use href="#icon-agent"/></svg> Agent-geprüft</th><td>Ein KI-Agent (Claude) hat Bild und Text verglichen. Das ersetzt keine menschliche Prüfung.</td></tr>
+        <tr><th scope="row"><svg class="status-icon status--unrecorded" aria-hidden="true"><use href="#icon-unrecorded"/></svg> Freigegeben, Prüfende:r nicht festgehalten</th><td>Frühe Freigaben, bei denen das Prüfwerkzeug einen festen Namen eintrug. Sie zählen nicht als Mensch-geprüft.</td></tr>
+        <tr><th scope="row"><svg class="status-icon status--human" aria-hidden="true"><use href="#icon-human"/></svg> Mensch-geprüft</th><td>Ein Mensch hat das ganze Objekt am Faksimile gegengelesen und unter eigenem Namen freigegeben.</td></tr>
+      </tbody>
+    </table>
+    <p>Hinweise stehen daneben und ändern den Status nicht.</p>
+    <table>
+      <tbody>
+        <tr><th scope="row"><svg class="status-icon status--open" aria-hidden="true"><use href="#icon-signal"/></svg> Qualitätssignal</th><td>Text fehlt, passt vielleicht nicht zum Scan oder fällt durch Länge, Seitenzahl oder Sprache auf. Hier lohnt die Prüfung zuerst. Bei geprüften Objekten ist das Zeichen grau.</td></tr>
+        <tr><th scope="row"><svg class="status-icon status--open" aria-hidden="true"><use href="#icon-show-through"/></svg> Durchscheinende Schrift</th><td>Das Modell hat vermutlich Schrift mitgelesen, die von der anderen Blattseite durchscheint. Die genannten Seiten gehören am Faksimile geprüft. Der Hinweis findet nicht alle Fälle.</td></tr>
+        <tr><th scope="row"><svg class="status-icon status--open" aria-hidden="true"><use href="#icon-corrected"/></svg> Danach korrigiert</th><td>Der Text wurde nach der Prüfung geändert, die Änderung ist noch nicht freigegeben.</td></tr>
+        <tr><th scope="row"><svg class="status-icon status--open" aria-hidden="true"><use href="#icon-consult"/></svg> Rückfrage offen</th><td>Eine Stelle wartet auf jemanden, der die Handschrift kennt.</td></tr>
+        <tr><th scope="row"><svg class="status-icon status--human" aria-hidden="true"><use href="#icon-truth"/></svg> Ground Truth</th><td>Jede Seite ist Zeichen für Zeichen geprüft und dient als Referenz für die Fehlerrate.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Suchen und lesen</h3>
+    <ul>
+      <li>Die Suche findet Titel, Signatur und PID, nicht den Text der Transkriptionen. „Büro“, „Buero“ und „Buro“ finden dasselbe.</li>
+      <li>Filter lassen sich kombinieren. Ein Klick auf einen Status über der Tabelle zeigt nur diese Objekte.</li>
+      <li>Im Faksimile vergrößert das Mausrad, Ziehen verschiebt das Bild. Am Touchscreen vergrößern zwei Finger, Wischen blättert.</li>
+      <li><strong>Vergleich</strong> zeigt Korrekturen neben dem Text des Modells oder, bei wenigen Objekten, die Texte zweier Modelle. Stimmen zwei Modelle überein, können trotzdem beide falsch liegen.</li>
+    </ul>
+    <p>Tasten im Viewer: <kbd>←</kbd> <kbd>→</kbd> blättern, <kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd> Bildgröße, <kbd>R</kbd> drehen, <kbd>L</kbd> Layout-Regionen, <kbd>Esc</kbd> zurück.</p>
+
+    <h3>Selbst prüfen und korrigieren</h3>
+    <p>Diese Website ist nur zum Lesen. Auf dem eigenen Rechner gestartet, wird derselbe Viewer zum Prüfwerkzeug. Die <a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/SETUP-REVIEW.md" target="_blank" rel="noopener">Anleitung</a> beschreibt Einrichtung und Hochladen.</p>
+    <ul>
+      <li><strong>Speichern</strong> legt den korrigierten Text ab und gibt nichts frei. Der Text des Modells bleibt erhalten.</li>
+      <li><strong>Approve</strong> gibt das Objekt frei, wenn alle Seiten am Faksimile gelesen sind.</li>
+      <li><strong>GT Verify</strong> bestätigt es als Ground Truth, wenn jedes Zeichen geprüft ist.</li>
+      <li><strong>Rückfrage</strong> markiert eine offene Stelle. Rückfragen werden mit veröffentlicht und dürfen keine Namen enthalten.</li>
+    </ul>
+    </section>
+
+    <h2>Grenzen</h2>
+    <ul>
+      <li>Das Modell verwechselt Buchstaben der Kurrentschrift, erfindet gelegentlich Wörter, statt sie als unsicher zu markieren, liest auf Rückseiten manchmal die durchscheinende Schrift der Vorderseite mit und verliert bei Tabellen leicht die Ordnung der Spalten. Näheres steht in der <a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/evaluation-results.md" target="_blank" rel="noopener">Evaluation</a>.</li>
+      <li>Geprüft ist zu wenig, um für den ganzen Bestand eine Fehlerrate anzugeben.</li>
+      <li>Der Anbieter hat das Modell abgeschaltet. Die Transkription lässt sich deshalb nicht genau wiederholen, maßgeblich sind die gespeicherten <a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/results/README.md" target="_blank" rel="noopener">Ergebnisdateien</a>.</li>
+    </ul>
+
+    <h2>Wie die Software entstanden ist</h2>
+    <p>Pipeline, Viewer und Dokumentation sind mit dem Coding-Agenten Claude Code entstanden, nach der Methode <a href="https://dhcraft.org/Promptotyping/" target="_blank" rel="noopener">Promptotyping</a>. Die Projektleitung legte die Anforderungen fest, prüfte die Ergebnisse und schrieb den Code nicht selbst. Fachlich geprüft werden die Transkriptionen an der Universität Salzburg. Die <a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/INDEX.md" target="_blank" rel="noopener">Wissensbasis</a> und das <a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/journal.md" target="_blank" rel="noopener">Journal</a> zeigen, was entschieden wurde und warum.</p>
+
+    <h2>Rechte und Zitieren</h2>
+    <p>Die Rechte an den Faksimiles und den daraus abgeleiteten Transkriptionen liegen beim Literaturarchiv Salzburg. Für einen Teil des Bestands, vor allem die Briefkonvolute (SZ-AAL), sind sie noch nicht geklärt. Eine Weiterverwendung ist deshalb mit dem Archiv abzustimmen. Der Code steht unter MIT, die Dokumentation unter CC BY 4.0. Wie die Software zitiert wird, steht in <a href="https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/CITATION.cff" target="_blank" rel="noopener">CITATION.cff</a>.</p>
+    <p>Code, Daten und technische Anleitung liegen auf <a href="https://github.com/chpollin/szd-htr-ocr-pipeline" target="_blank" rel="noopener">GitHub</a>. Rückmeldungen gehören in die <a href="https://github.com/chpollin/szd-htr-ocr-pipeline/issues" target="_blank" rel="noopener">Issues</a>. Technische Umsetzung: Christopher Pollin, <a href="https://dhcraft.org/" target="_blank" rel="noopener">Digital Humanities Craft OG</a>.</p>
+  </article>
 </main>
 
 <!-- ===== Footer ===== -->
 <footer class="site-footer">
   <span>Teilprojekt von <a href="https://stefanzweig.digital/" target="_blank" rel="noopener">Stefan Zweig Digital</a>, Literaturarchiv Salzburg</span>
-  <span>Faksimiles: <a href="https://gams.uni-graz.at" target="_blank" rel="noopener">GAMS</a>, CC BY</span>
+  <span>Faksimiles: <a href="https://gams.uni-graz.at" target="_blank" rel="noopener">GAMS</a></span>
   <a href="https://github.com/chpollin/szd-htr-ocr-pipeline" target="_blank" rel="noopener">Code und Daten auf GitHub</a>
   <a href="https://dhcraft.org/imprint/">Impressum</a>
 </footer>
@@ -617,7 +424,33 @@
 
 <div class="tooltip is-hidden" id="tooltip" role="tooltip"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="lib/chart.umd.min.js"></script>
+<!-- Icons of the checking status, used in the catalogue, the viewer and the project page -->
+<svg class="is-hidden" aria-hidden="true">
+  <symbol id="icon-prev" viewBox="0 0 16 16"><path d="M10 3.5L5.5 8l4.5 4.5"/></symbol>
+  <symbol id="icon-next" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5"/></symbol>
+  <symbol id="icon-prev-object" viewBox="0 0 16 16"><path d="M8 3.5L3.5 8 8 12.5M12.5 3.5L8 8l4.5 4.5"/></symbol>
+  <symbol id="icon-next-object" viewBox="0 0 16 16"><path d="M3.5 3.5L8 8l-4.5 4.5M8 3.5L12.5 8 8 12.5"/></symbol>
+  <symbol id="icon-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="icon-minus" viewBox="0 0 16 16"><path d="M3 8h10"/></symbol>
+  <symbol id="icon-rotate" viewBox="0 0 16 16"><path d="M13.2 8.6A5.2 5.2 0 1 1 11.7 4.3L13.2 5.8M13.2 2.4v3.4H9.8"/></symbol>
+  <symbol id="icon-whole" viewBox="0 0 16 16"><path d="M2.5 5.5v-3h3M10.5 2.5h3v3M13.5 10.5v3h-3M5.5 13.5h-3v-3"/></symbol>
+  <symbol id="icon-fit-width" viewBox="0 0 16 16"><path d="M2.5 8h11M5.2 5.3L2.5 8l2.7 2.7M10.8 5.3L13.5 8l-2.7 2.7"/></symbol>
+  <symbol id="icon-fit-height" viewBox="0 0 16 16"><path d="M8 2.5v11M5.3 5.2L8 2.5l2.7 2.7M5.3 10.8L8 13.5l2.7-2.7"/></symbol>
+  <symbol id="icon-layout" viewBox="0 0 16 16"><path d="M2.5 2.5h11v3.4h-11zM2.5 8.8h6.2v4.7H2.5zM11.4 8.8h2.1v4.7h-2.1z"/></symbol>
+  <symbol id="icon-check" viewBox="0 0 16 16"><path d="M3 8.5l3.3 3.3L13 4.8"/></symbol>
+  <symbol id="icon-undo" viewBox="0 0 16 16"><path d="M5.8 2.8L2.8 5.8l3 3M2.8 5.8h6.4a4 4 0 0 1 0 8H6.5"/></symbol>
+  <symbol id="icon-compare" viewBox="0 0 16 16"><path d="M2.5 3h4.2v10H2.5zM9.3 3h4.2v10H9.3z"/></symbol>
+  <symbol id="icon-unchecked" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6" stroke-dasharray="2.6 1.8"/></symbol>
+  <symbol id="icon-agent" viewBox="0 0 16 16"><rect x="2.5" y="5" width="11" height="8.5" rx="2"/><path d="M8 5V2M6 8.6v1.4M10 8.6v1.4"/></symbol>
+  <symbol id="icon-unrecorded" viewBox="0 0 16 16"><circle cx="6" cy="4.5" r="2.7"/><path d="M1.2 14c0-3 2-4.8 4.8-4.8 1 0 1.9.2 2.6.7"/><path d="M10.6 9.3c0-1.1.8-1.8 1.9-1.8s1.9.7 1.9 1.7c0 1.3-1.9 1.4-1.9 2.8M12.5 14v.2"/></symbol>
+  <symbol id="icon-human" viewBox="0 0 16 16"><circle cx="6" cy="4.5" r="2.7"/><path d="M1.2 14c0-3 2-4.8 4.8-4.8 1 0 1.9.2 2.6.7"/><path d="M9.4 12l1.9 1.9 3.6-4.2"/></symbol>
+  <symbol id="icon-truth" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.8"/><circle cx="8" cy="8" r="2"/></symbol>
+  <symbol id="icon-corrected" viewBox="0 0 16 16"><path d="M2.5 13.5l.8-3.2 7.6-7.6 2.4 2.4-7.6 7.6z"/></symbol>
+  <symbol id="icon-consult" viewBox="0 0 16 16"><path d="M2 3h12v8H7.5L4.5 13.8V11H2z"/></symbol>
+  <symbol id="icon-show-through" viewBox="0 0 16 16"><path d="M2.5 2.5h8v8h-8z"/><path d="M5.5 13.5h8v-8" stroke-dasharray="2 1.6"/></symbol>
+  <symbol id="icon-signal" viewBox="0 0 16 16"><path d="M8 2.2l6.2 11.3H1.8zM8 6.6v3M8 11.4v.2"/></symbol>
+</svg>
+
 <script src="app.js"></script>
 </body>
 </html>

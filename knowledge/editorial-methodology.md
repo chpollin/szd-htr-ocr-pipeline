@@ -39,7 +39,7 @@ Der Katalog aggregiert diese Objektzustaende fuer die Curation-Progress-Anzeige.
 
 ## Eine Anwendung in zwei Betriebskontexten
 
-GitHub Pages liefert die Anwendung mit Katalog, Faksimile-Text-Ansicht und Qualitaetsdashboard aus. Dieser Betrieb benoetigt keinen schreibenden Projektserver. Die Faksimiles werden weiterhin aus der GAMS-Infrastruktur geladen.
+GitHub Pages liefert die Anwendung mit Katalog und Faksimile-Text-Ansicht aus. Dieser Betrieb benoetigt keinen schreibenden Projektserver. Die Faksimiles werden weiterhin aus der GAMS-Infrastruktur geladen.
 
 Dieselbe Client-Anwendung aktiviert im lokalen Betrieb zusaetzliche Editierfunktionen. `pipeline/serve.py` schreibt Korrekturen in die Ergebnis-JSONs und legt vor dem Schreiben eine Sicherungskopie an. Die lokale Dateispeicherung uebernimmt die Persistenz; Git fuehrt freigegebene Aenderungen zwischen Arbeitsstaenden zusammen. Der oeffentliche Viewer ist damit eine funktional eingeschraenkte Auspraegung desselben Artefakts.
 

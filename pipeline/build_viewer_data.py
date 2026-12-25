@@ -1,9 +1,8 @@
-"""Build catalog.json + data/{collection}.json + data/about.json from enriched result files and README.md."""
+"""Build catalog.json + data/{collection}.json from enriched result files."""
 
 import json
 import re
-
-import markdown
+from difflib import SequenceMatcher
 
 from config import (
     COLLECTION_LABELS, COLLECTIONS, DATA_DIR as TEI_DIR, GROUP_LABELS,
@@ -17,7 +16,6 @@ DOCS_DIR = PROJECT_ROOT / "docs"
 CATALOG_PATH = DOCS_DIR / "catalog.json"
 DATA_DIR = DOCS_DIR / "data"
 GAMS_BASE = "https://gams.uni-graz.at/"
-REPO_BLOB = "https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/"
 
 
 def load_consensus(result_file) -> dict | None:
@@ -105,6 +103,32 @@ def compute_verification(pages: list[dict]) -> dict:
         "emptyPages": empty_pages,
         "avgCharsPerPage": round(total_chars / non_empty) if non_empty else 0,
     }
+
+
+SHOW_THROUGH = re.compile(
+    r"durchschein|bleed|spiegel(?:verkehrt|bild)|durch das Papier|Durchschlag von Seite", re.I)
+
+
+def show_through_pages(pages: list[dict]) -> list[int]:
+    """1-based pages whose text was probably read from ink showing through the paper.
+
+    The model's own note has to mention it and the text has to stand on another
+    page of the object too. The note alone also names letters with faint ink or
+    text that was rightly left out. Pages without such a note are not found.
+    """
+    texts = [re.sub(r"\W+", "", p.get("transcription") or "").lower() for p in pages]
+
+    def repeated(text: str, other: str) -> bool:
+        if text in other:
+            return True
+        blocks = SequenceMatcher(None, text, other, autojunk=False).get_matching_blocks()
+        return sum(b.size for b in blocks if b.size >= 4) >= 0.9 * len(text)
+
+    return [
+        i + 1 for i, page in enumerate(pages)
+        if texts[i] and SHOW_THROUGH.search(page.get("notes") or "")
+        and any(j != i and other and repeated(texts[i], other) for j, other in enumerate(texts))
+    ]
 
 
 def build():
@@ -343,6 +367,8 @@ def build():
             catalog_objects[-1]["groundTruthLapsed"] = review.get("previous_status") == "gt_verified"
         if obj["openConsult"]:
             catalog_objects[-1]["openConsult"] = obj["openConsult"]
+        if show_through := show_through_pages(obj["pages"]):
+            catalog_objects[-1]["showThroughPages"] = show_through
 
     catalog = {
         "objects": catalog_objects,
@@ -384,24 +410,5 @@ def build():
     print(f"Gesamt: {len(objects)} Objekte, {len(collections)} Sammlungen")
 
 
-def build_about(readme_path=None, out_path=None):
-    """Build docs/data/about.json from README.md.
-
-    knowledge/ stays out of the published viewer; repository files are linked on GitHub.
-    """
-    readme_path = readme_path or PROJECT_ROOT / "README.md"
-    out_path = out_path or DATA_DIR / "about.json"
-    html = markdown.markdown(
-        readme_path.read_text(encoding="utf-8"), extensions=["tables", "fenced_code", "toc"]
-    )
-    html = re.sub(r'href="#', f'href="{REPO_BLOB}README.md#', html)
-    html = re.sub(r'href="(?![a-z]+:)', f'href="{REPO_BLOB}', html)
-    out_path.write_text(
-        json.dumps({"html": html}, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    print(f"  Projektseite: {out_path}")
-
-
 if __name__ == "__main__":
     build()
-    build_about()

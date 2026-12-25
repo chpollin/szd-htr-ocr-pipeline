@@ -173,3 +173,13 @@ def test_empty_results_do_not_replace_the_catalogue(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):
         build_viewer_data.build()
     assert not (tmp_path / "catalog.json").exists()
+
+
+def test_show_through_needs_the_note_and_the_repeated_text():
+    front = {"transcription": "Hermann Hesse", "notes": "Vorderseite."}
+    back = {"transcription": "Hermann Hesse", "notes": "Rückseite, durchscheinende Schrift."}
+    empty = {"transcription": "", "notes": "Rückseite, durchscheinende Schrift."}
+    faint = {"transcription": "Lieber Freund", "notes": "Tinte leicht durchscheinend."}
+    find = build_viewer_data.show_through_pages
+    assert find([front, back]) == [2]
+    assert find([front, empty]) == find([front, faint]) == find([front, front]) == []

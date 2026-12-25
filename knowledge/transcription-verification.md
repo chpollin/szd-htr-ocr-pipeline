@@ -302,7 +302,7 @@ Agreement wird als CER zwischen den Modellen (nicht gegen GT) gemessen: <3% hohe
 **Kernerkenntnisse:**
 1. **Reading-Order-Divergenz** ist die Hauptursache hoher CER bei komplexen Layouts: o_szd.142 hat CER 55%, aber word_overlap 100% — identische Woerter in anderer Reihenfolge (Marginalia, Spalten). `word_overlap` loest dieses Messproblem.
 2. **Seiten-Halluzination:** Flash Lite dupliziert gelegentlich kurze Seiten (o_szd.101); seit v1.4 erkennbar.
-3. **Bleed-Through:** VLM transkribiert durchscheinenden Rueckseitentext; System-Prompt Regel 9 adressiert das.
+3. **Bleed-Through:** VLM transkribiert durchscheinenden Text der anderen Blattseite; System-Prompt Regel 9 schliesst das aus, wird aber nicht immer befolgt (Beispiel `o_szd.2225`, Seiten 2, 4 und 6). Haeufig sind Registerblaetter der Aufsatzablage betroffen. Der Viewer zeigt dafuer den Hinweis „Durchscheinende Schrift“ (`show_through_pages()` in `pipeline/build_viewer_data.py`), wenn die Notiz des Modells durchscheinende oder spiegelverkehrte Schrift nennt und derselbe Text auf einer weiteren Seite des Objekts steht. Seiten ohne solche Notiz findet er nicht, bei `o_szd.2225` etwa die Seiten 2 und 6. Einzelne Treffer sind falsch, etwa die spiegelverkehrten Stempel in `o_szd.150`. Der Hinweis ist kein Qualitaetssignal und setzt `needs_review` nicht.
 4. **VLM-Nondeterminismus:** Dasselbe Objekt liefert je Lauf unterschiedliche CER (o_szd.101: 10% vs. 55%). Temperature 0.1 ist nicht deterministisch genug.
 
 ---
@@ -331,9 +331,9 @@ Methodische Grenze: Claude und Gemini teilen VLM-typische Kurrent-Schwaechen —
 
 Die urspruenglichen Frontend-Anforderungen sind umgesetzt und vom Drei-Status-Modell ueberformt:
 
-- **Katalog:** Spalte "Status" (vormals "Review") zeigt Mensch-geprueft / Agent-geprueft / Ungeprueft; ⚠ markiert "zuerst sichten" (Triage). Eine eigene Qualitaets-/Signale-Spalte gibt es nicht mehr; Filter nach Review-Status inkl. "zuerst sichten".
+- **Katalog:** Spalte "Status" (vormals "Review") zeigt Mensch-geprueft / Agent-geprueft / Ungeprueft; Qualitaetssignale stehen daneben als Hinweis (Triage) mit eigenem Filter.
 - **Objektansicht:** Qualitaetssignale (Marker, Duplikate, Sprachkonsistenz, Leerseiten), Modellkonsensus-Tab und Korrektur-Diff (`edit_history`) erscheinen nur hier.
-- **Prüfstand im Katalog und Donut der Statistik:** drei Status — Gruen = Mensch, Blau = Agent, Grau = Ungeprueft; Amber nur als Triage-Akzent.
+- **Prüfstand im Katalog:** drei Status — Gruen = Mensch, Blau = Agent, Grau = Ungeprueft; Amber nur als Triage-Akzent.
 - **Vergleich und Bearbeitung:** Side-by-Side-Vergleich zweier Transkriptionen bzw. Original vs. Korrektur; Edit-Workflow via `serve.py`-API (POST `/api/edit`, `/api/approve`, `/api/consult`). `gt_verified` setzt nur „GT Verify“. Die fruehere GT-Ansicht mit drei Modellvarianten ist seit dem 2026-12-25 entfernt, die Entwuerfe liegen unter `results/groundtruth/`.
 - **CER-Anzeige:** pro Objekt, wo Referenz (Mensch-geprueft) vorliegt; Farbkodierung gruen <5%, gelb 5–15%, rot >15%.
 

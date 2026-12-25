@@ -136,22 +136,6 @@ def test_nature_of_the_software_is_explained_everywhere(site, page, address):
     assert page.evaluate("document.body.className") == view
 
 
-def test_status_chart_counts_every_object_once(site, page):
-    page.goto(site + "#stats")
-    page.wait_for_selector("#chartReview")
-    parts, total, priority = page.evaluate(
-        """() => {
-            const chart = Chart.getChart('chartReview').data;
-            const first = chart.labels.findIndex(l => l.startsWith('Ungeprüft, zuerst sichten'));
-            return [chart.datasets[0].data.reduce((a, b) => a + b, 0),
-                state.catalog.length, chart.datasets[0].data[first]];
-        }"""
-    )
-    assert parts == total
-    page.goto(site + "#catalog?review_status=priority")
-    sync_api.expect(page.locator("#resultCount")).to_contain_text(f"{priority} von")
-
-
 def test_unknown_object_address_leaves_a_usable_viewer(site, page):
     page.goto(site + VALID)
     sync_api.expect(page.locator("#viewerMeta")).to_contain_text("Reichner")
@@ -957,11 +941,11 @@ def test_correction_of_a_ground_truth_needs_a_new_confirmation(review):
     page.click("#editBtn")
     assert _save(page, "nachträglich korrigiert").ok
     assert _status(review) == "approved"
-    sync_api.expect(context).to_contain_text("danach korrigiert")
+    sync_api.expect(context).to_contain_text("Danach korrigiert")
     sync_api.expect(context).not_to_contain_text("Ground Truth")
     button.click()
     sync_api.expect(context).to_contain_text("Ground Truth")
-    sync_api.expect(context).not_to_contain_text("danach korrigiert")
+    sync_api.expect(context).not_to_contain_text("Danach korrigiert")
     assert _status(review) == "gt_verified"
 
 
@@ -1067,7 +1051,7 @@ def test_query_to_an_expert_is_raised_found_and_settled(review):
     sync_api.expect(page.locator("#viewerContext")).to_contain_text("Mensch-geprüft")
     sync_api.expect(page.locator("#viewerContext")).to_contain_text("Rückfrage offen")
     assert _status(review) == "approved"
-    page.goto(page.url.split("#")[0] + "#catalog?review_status=consult")
+    page.goto(page.url.split("#")[0] + "#catalog?note=consult")
     page.reload()
     sync_api.expect(page.locator("#catalogBody")).to_contain_text("SZ-AAL/B1.124")
 
@@ -1389,30 +1373,31 @@ def test_page_length_warning_stands_on_its_page(site, page):
         assert page.locator("#pageInfo .viewer__page-anomaly").count() == warned
 
 
-def test_statistics_links_show_the_number_they_carry(site, page):
-    page.goto(site + "#catalog?collection=werke")
-    page.wait_for_selector("#catalogBody tr")
-    page.goto(site + "#stats")
-    page.wait_for_selector(".stats-heatmap__cell")
-    links = page.evaluate(
-        """() => [
-            ...[...document.querySelectorAll('.stats-links li')].map(li =>
-                [li.querySelector('a').hash, li.lastChild.data.replace(/\\D/g, '')]),
-            ...[...document.querySelectorAll('a.stats-heatmap__group')].map(a =>
-                [a.hash, a.textContent.match(/\\((\\d+)\\)/)[1]]),
-            ...[...document.querySelectorAll('a.stats-heatmap__cell')].map(a =>
-                [a.hash, a.dataset.tooltip.match(/^\\d+/)[0]]),
-        ]"""
+@pytest.mark.parametrize("address", ["#stats", "#catalog?collection=werke"])
+def test_status_numbers_add_up_to_the_hits_beside_them(site, page, address):
+    page.goto(site + address)  # #stats is the former statistics page, now the catalogue
+    sync_api.expect(page.locator("#catalogBody tr").first).to_be_visible()
+    hits = page.evaluate("state.filteredObjects.length")
+    numbers = page.locator("#statusLegend button").evaluate_all(
+        "all => all.map(b => [b.dataset.status, Number(b.querySelector('strong').textContent.replace(/\\D/g, ''))])"
     )
-    assert len(links) > 20
-    wrong = []
-    for address, number in links:
-        page.goto(site + address)
-        page.wait_for_function("hash => location.hash === hash && !document.getElementById('catalog').classList.contains('is-hidden')", arg=address)
-        shown = page.evaluate("state.filteredObjects.length")
-        if shown != int(number):
-            wrong.append((address, number, shown))
-    assert wrong == []
+    assert sum(number for _, number in numbers) == hits
+    for status, number in numbers:
+        page.click(f"#statusLegend [data-status={status}]")
+        sync_api.expect(page.locator("#resultCount")).to_contain_text(f"{number:,} von".replace(",", "."))
+        assert page.locator("#statusLegend button").count() == len(numbers)
+    page.click("#statusLegend [aria-pressed=true]")
+    assert page.evaluate("state.filteredObjects.length") == hits
+
+
+def test_hits_and_status_stand_in_one_line(site, page):
+    page.set_viewport_size({"width": 1280, "height": 800})
+    page.goto(site)
+    sync_api.expect(page.locator("#statusLegend button").first).to_be_visible()
+    count, *parts = page.locator("#resultCount, #statusLegend button").evaluate_all(
+        "all => all.map(e => { const r = e.getBoundingClientRect(); return (r.top + r.bottom) / 2; })"
+    )
+    assert all(abs(middle - count) < 4 for middle in parts)
 
 
 def test_catalogue_values_are_never_read_as_markup(site, page, repo_root):
@@ -1423,8 +1408,6 @@ def test_catalogue_values_are_never_read_as_markup(site, page, repo_root):
     page.route("**/catalog.json", lambda route: route.fulfill(json=catalog))
     page.goto(site + f"#catalog?q={entry['pid']}")
     page.wait_for_selector("#catalogBody tr")
-    page.goto(site + "#stats")
-    page.wait_for_selector(".stats-heatmap__cell")
     found = page.evaluate("[...document.querySelectorAll('img[src=x]')].map(i => i.className)")
     assert found == []
 
@@ -1434,10 +1417,10 @@ def test_sorting_by_status_follows_the_shown_status(site, page):
     page.wait_for_selector("#catalogBody tr")
     status = page.locator("th.col-review .catalog__sort")
     status.click()
-    first = page.locator("#catalogBody tr").first.locator(".col-review")
-    sync_api.expect(first).to_contain_text("Ungeprüft")
+    first = page.locator("#catalogBody tr").first.locator(".col-review .status-main")
+    sync_api.expect(first).to_have_attribute("aria-label", "Ungeprüft")
     status.click()
-    sync_api.expect(first).to_contain_text("Mensch-geprüft")
+    sync_api.expect(first).to_have_attribute("aria-label", "Mensch-geprüft")
 
 
 def test_page_number_beyond_the_object_shows_its_last_page(site, page):
@@ -1500,7 +1483,7 @@ def test_tooltip_appears_on_keyboard_focus_inside_the_window(site, page):
 
 
 def test_every_view_has_one_main_heading(site, page):
-    for address, view in (("", "catalog"), (VALID, "viewer"), ("#stats", "stats"), ("#help", "help"), ("#about", "about")):
+    for address, view in (("", "catalog"), (VALID, "viewer"), ("#help", "about"), ("#about", "about")):
         page.goto(site + address)
         sync_api.expect(page.locator(f"#{view} h1")).to_have_count(1)
 
@@ -1544,8 +1527,25 @@ def test_badges_name_status_and_priority(site, page):
     ):
         page.goto(site + f"#catalog?q={name.split('_gemini')[0].replace('o_szd', 'o:szd')}")
         cell = page.locator(f'tr[data-id="{name}"] .col-review')
-        sync_api.expect(cell.locator(".badge-review")).to_contain_text(text)
-        sync_api.expect(cell.get_by_label("zuerst sichten")).to_have_count(flags)
+        sync_api.expect(cell.locator(".status-main")).to_have_attribute("aria-label", text)
+        sync_api.expect(cell.locator(".status-note .status--open")).to_have_count(flags)
+
+
+def test_status_stands_in_one_line_with_explained_icons(site, page):
+    """Objects with the most notes used to grow to several lines."""
+    page.goto(site)
+    sync_api.expect(page.locator("#catalogBody tr").first).to_be_visible()
+    most = page.evaluate(
+        "state.catalog.reduce((a, b) => (b.needsReviewReasons || []).length > (a.needsReviewReasons || []).length ? b : a).pid"
+    )
+    for address in (f"q={most}", "review_status=human_verified", "review_status=reviewer_unrecorded"):
+        page.goto(site + f"#catalog?{address}")
+        cells = page.locator("#catalogBody .col-review .status")
+        sync_api.expect(cells.first).to_be_visible()
+        assert max(cells.evaluate_all("all => all.map(e => e.offsetHeight)")) < 30
+        assert page.locator("#catalogBody .status > :not([aria-label]), #catalogBody .status > :not([data-tooltip])").count() == 0
+    drawn = page.locator(".status-icon use").evaluate_all("all => all.every(u => document.querySelector(u.getAttribute('href')))")
+    assert drawn
 
 
 def test_approval_buttons_say_whether_the_text_is_approved(review):
@@ -1553,16 +1553,16 @@ def test_approval_buttons_say_whether_the_text_is_approved(review):
     page.on("dialog", lambda dialog: dialog.accept())
     review.show(CHART, 5)
     approve, verify = page.locator("#approveBtn"), page.locator("#gtVerifyBtn")
-    sync_api.expect(approve).to_have_text("✓ Approve")
+    sync_api.expect(approve).to_have_text("Approve")
     approve.click()
-    sync_api.expect(approve).to_have_text("✓ Freigegeben")
-    sync_api.expect(verify).to_have_text("★ GT Verify")
+    sync_api.expect(approve).to_have_text("Freigegeben")
+    sync_api.expect(verify).to_have_text("GT Verify")
     verify.click()
-    sync_api.expect(verify).to_have_text("★ GT Verified")
+    sync_api.expect(verify).to_have_text("GT Verified")
     page.click("#editBtn")
     page.fill("#transcriptionEdit", "danach getippt")
-    sync_api.expect(approve).to_have_text("✓ Approve")
-    sync_api.expect(verify).to_have_text("★ GT Verify")
+    sync_api.expect(approve).to_have_text("Approve")
+    sync_api.expect(verify).to_have_text("GT Verify")
 
 
 def test_object_without_transcription_cannot_be_corrected_or_approved(review):
@@ -1585,17 +1585,69 @@ def test_filters_list_exactly_the_matching_objects(site, page, site_docs):
     for selector, value, matches in (
         ("#filterCollection", "autographen", lambda o: o["collection"] == "autographen"),
         ("#filterGroup", group, lambda o: (o["classification"] or o["groupLabel"]) == group),
-        ("#filterReviewReason", "language_mismatch", lambda o: "language_mismatch" in o["needsReviewReasons"]),
+        ("#filterNote", "language_mismatch", lambda o: "language_mismatch" in o["needsReviewReasons"]),
     ):
         expected = {o["id"] for o in objects if matches(o)}
         assert 0 < len(expected) < len(objects)
         sync_api.expect(page.locator("#catalogBody tr").first).to_be_visible()
-        if not page.locator(selector).is_visible():
-            page.click("#filterToggle")
         page.select_option(selector, value)
         assert set(page.evaluate("state.filteredObjects.map(o => o.id)")) == expected
         assert set(_listed(page)) <= expected
         page.locator("#activeFilters button").click()
+
+
+@pytest.mark.parametrize(("old", "status", "note"), [
+    ("review_status=priority", "unchecked", "signal"),
+    ("review=1", "unchecked", "signal"),
+    ("review_status=needs_review&reason=language_mismatch", "unchecked", "language_mismatch"),
+    ("review_status=unflagged", "unchecked", ""),
+    ("review_status=consult", "", "consult"),
+    ("review_status=gt_verified", "human_verified", ""),
+    ("note=ground_truth", "", "ground_truth"),
+])
+def test_old_addresses_are_split_into_status_and_note(site, page, old, status, note):
+    page.goto(site + f"#catalog?{old}")
+    sync_api.expect(page.locator("#resultCount")).not_to_be_empty()
+    assert page.evaluate("[state.filters.reviewStatus, state.filters.note]") == [status, note]
+    # A note without a match shows nothing instead of everything.
+    if note == "consult":
+        sync_api.expect(page.locator("#resultCount")).to_have_text("Keine Treffer")
+
+
+def test_details_of_the_object_stay_open_while_turning_pages(site, page):
+    page.goto(site + VALID)
+    _shown_page(page, "1 / 8")
+    details, toggle = page.locator("#contextDetails"), page.locator("#contextToggle")
+    sync_api.expect(details).to_be_hidden()
+    toggle.click()
+    sync_api.expect(details).to_contain_text("8 Seiten")
+    page.click("#nextPageBtn")
+    _shown_page(page, "2 / 8")
+    sync_api.expect(details).to_be_visible()
+    sync_api.expect(toggle).to_have_attribute("aria-expanded", "true")
+
+
+def test_every_icon_exists(site, page):
+    page.goto(site + VALID)
+    _shown_page(page, "1 / 8")
+    missing = """[...document.querySelectorAll('use')].map(u => u.getAttribute('href'))
+        .filter(h => !document.querySelector(h))"""
+    assert page.evaluate(missing) == []
+
+
+def test_help_is_a_part_of_the_project_page(site, page):
+    page.goto(site + "#help")
+    sync_api.expect(page.locator("#helpTitle")).to_be_in_viewport()
+    sync_api.expect(page.locator("#aboutExtent")).to_contain_text("Objekte")
+
+
+def test_project_page_is_readable_on_a_phone(site, page):
+    """The meaning of a status once ran down the page letter by letter."""
+    page.set_viewport_size({"width": 360, "height": 740})
+    page.goto(site + "#about")
+    sync_api.expect(page.locator("#help td").first).to_be_visible()
+    assert page.locator("#help td").evaluate_all("all => Math.min(...all.map(e => e.clientWidth))") > 200
+    assert page.evaluate("document.documentElement.scrollWidth") == 360
 
 
 def test_phone_shows_objects_first_and_keeps_filters_at_hand(site, page):
@@ -1621,8 +1673,8 @@ def test_phone_shows_objects_first_and_keeps_filters_at_hand(site, page):
 
 def test_navigation_marks_the_place_and_keeps_the_filter(site, page):
     page.goto(site + "#catalog?collection=werke")
-    page.click("nav [data-view=stats]")
-    sync_api.expect(page.locator("nav [aria-current=page]")).to_have_text("Statistiken")
+    page.click("nav [data-view=about]")
+    sync_api.expect(page.locator("nav [aria-current=page]")).to_have_text("About")
     page.click("nav [data-view=catalog]")
     sync_api.expect(page.locator("nav [aria-current=page]")).to_have_text("Katalog")
     sync_api.expect(page.locator("#activeFilters")).to_contain_text("Werke")
@@ -1684,3 +1736,19 @@ def test_comparison_shows_the_texts_of_its_page(site, page, site_docs):
         columns = page.locator("#diffContent .diff__column")
         for column, key in ((0, "transcription_a"), (1, "transcription_b")):
             sync_api.expect(columns.nth(column)).to_contain_text(" ".join(texts[number - 1][key].split("\n")[0].split()))
+
+
+def test_show_through_is_a_note_and_ends_when_the_page_is_emptied(site, page):
+    page.goto(site + "#catalog?note=show_through")
+    sync_api.expect(page.locator("#catalogBody tr").first).to_be_visible()
+    assert page.evaluate("state.filteredObjects.every(o => o.showThroughPages.length)")
+    key = page.evaluate("state.filteredObjects.find(o => o.pid === 'o:szd.2225').id")
+    page.goto(site + "#view/o_szd.2225/4")
+    context = page.locator("#viewerContext")
+    sync_api.expect(context).to_contain_text("Durchscheinende Schrift, Seite 4")
+    page.evaluate("""key => {
+        const pages = getViewerObject(key).pages;
+        pages[3].transcription = '';
+        showStoredState(key);
+    }""", key)
+    sync_api.expect(context).not_to_contain_text("Durchscheinende Schrift")

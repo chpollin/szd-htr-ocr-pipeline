@@ -49,7 +49,7 @@ Die Pipeline und ihr Viewer sollen den Nachlass diplomatisch transkribieren, den
 
 - NFR-01: Diplomatische Transkription ohne Normalisierung und ohne Korrektur. Maßstab: Markup nach [[transcription-guidelines]].
 - NFR-02: Tests und Exporte laufen ohne API-Key und ohne lokales Bild-Backup. Maßstab: `python -m pytest tests/ pipeline/`.
-- NFR-03: Der Viewer kommt ohne Laufzeit-CDN und ohne Build-Schritt aus. Maßstab: Chart.js vendored unter `docs/lib/`, `README.md` zur Build-Zeit in HTML gerendert.
+- NFR-03: Der Viewer kommt ohne Laufzeit-CDN und ohne Build-Schritt aus. Maßstab: Schriften unter `docs/lib/fonts/`, Projektseite und Hilfe als HTML in `docs/index.html`.
 - NFR-04: Bilder werden direkt von GAMS geladen, das Repository hält keinen Bildspeicher. Maßstab: `<img src>` auf GAMS-URLs.
 - NFR-05: Eingaben an Vertrauensgrenzen werden validiert und Ausgaben escaped. Maßstab: Bedrohungsmodell in [[architecture]] §Sicherheit.
 
@@ -136,7 +136,11 @@ Zweck. Auffinden und Priorisieren von Objekten.
 
 Datengrundlage. `docs/catalog.json`, gebaut von `pipeline/build_viewer_data.py`.
 
-Interaktion. Filter als deklaratives Registry (`FILTER_DEFS` in `docs/app.js`): Sammlung, Lieferung (`ingestLabel`, Tooltip aus `config.INGEST_INFO`), Bestandseinheit oder Konvolut (nur Korrespondenzen und Briefkonvolute über `config.UNIT_TERMS`; Feld `unit` ist die Signatur ohne letztes Punkt-Segment, `derive_unit()` in `build_viewer_data.py`), Gruppe, Qualität, Status und einzelner Review-Grund. Ein neuer Filter ist ein Registry-Eintrag plus `<select>` in `index.html`. Sichtbar stehen Sammlung, Konvolut, Typ und Status, die übrigen hinter „Weitere Filter“, auf schmalen Bildschirmen alle hinter „Filter“. Gesetzte Filter erscheinen immer über der Tabelle. Über der Suche zeigt ein Balken den Prüfstand mit verlinkten Zahlen. Die Gesamtzahl steht nur über der Tabelle, die Zahlen je Sammlung und Typ stehen in den Filtern. Die Spalte Status zeigt die drei Review-Status als Badge, ⚠ markiert „zuerst sichten"; die Seitenzahl steht als „N S." in der Typ-Spalte.
+Interaktion. Filter als deklaratives Registry (`FILTER_DEFS` in `docs/app.js`): Sammlung, Bestandseinheit oder Konvolut (nur Korrespondenzen und Briefkonvolute über `config.UNIT_TERMS`; Feld `unit` ist die Signatur ohne letztes Punkt-Segment, `derive_unit()` in `build_viewer_data.py`), Typ, Status und Hinweis. Ein neuer Filter ist ein Registry-Eintrag plus `<select>` in `index.html`. Auf schmalen Bildschirmen stehen die Filter hinter einer Schaltfläche. Gesetzte Filter erscheinen immer über der Tabelle. Eine Lieferung findet die Suche nach ihrem Kürzel, nach der Selbsteinschätzung des Modells wird nicht gefiltert, weil sie nicht diskriminiert.
+
+Status und Hinweis sind getrennt modelliert. Der Status sagt, wer ein Objekt geprüft hat. Jedes Objekt hat genau einen der vier Werte aus `STATUS`, bestimmt in `statusOf()`. Ein Hinweis (`NOTES`) sagt, was sonst zu wissen ist, ändert den Status nie und kann mehrfach vorkommen: Qualitätssignal insgesamt oder einzeln, danach korrigiert, Rückfrage offen, Ground Truth. Die gespeicherten Werte von `review.status` sind davon unberührt. Ältere Adressen, die beides in `review_status` mischten oder `reason` nennen, werden übersetzt.
+
+Über der Tabelle stehen in einer Zeile die Trefferzahl und die Zahl der Objekte je Status, darunter ein Balken mit den Anteilen. Diese Zahlen gelten innerhalb der übrigen Filter, ein Klick wählt den Status und behält die anderen Filter. Die Zeile ist zugleich die Legende der Spalte Status, die nur Icons mit Tooltip zeigt. Ein Qualitätssignal ist grau, sobald das Objekt geprüft ist. Im Viewer stehen die Wörter dabei. Die Seitenzahl steht als „N S." in der Typ-Spalte.
 
 Grenzen. Der Katalog aggregiert Objektzustände und berechnet keinen Qualitätsscore.
 
@@ -146,7 +150,9 @@ Zweck. Faksimile und Transkription Seite für Seite vergleichen, lokal korrigier
 
 Datengrundlage. `docs/data/{collection}.json`, Bilder von GAMS.
 
-Interaktion. Objekt- und Seitennavigation getrennt, Layout-Overlay (Taste L), Vergleich mit der Modellfassung (`transcription_llm`) und dem Zweitmodell, Richtlinien-Panel (Taste G) mit §3 von [[transcription-guidelines]] und im Bearbeitungsmodus eine Markup-Leiste, die die Marker regelkonform setzt.
+Interaktion. Objekt- und Seitennavigation getrennt, Layout-Overlay (Taste L), Vergleich mit der Modellfassung (`transcription_llm`) und dem Zweitmodell und im Bearbeitungsmodus eine Markup-Leiste, die die Marker regelkonform setzt. Die Editionsrichtlinien stehen auf der Projektseite.
+
+Anordnung. Eine Zeile über dem Faksimile nennt das Objekt und enthält alle Bedienelemente, sie bricht nur um, wenn der Platz fehlt. Alle Icons kommen aus dem SVG-Sprite in `index.html`. Unter dem Text stehen Prüfstatus, Hinweise und der Vergleich. Umfang, Modell, Notiz und Selbsteinschätzung des Modells sind unter „Details“ eingeklappt, weil sie beim Lesen selten gebraucht werden und die Selbsteinschätzung gute und schlechte Texte nicht unterscheidet.
 
 Fehlende Inhalte. Eine unbekannte Objektadresse zeigt nur den Hinweis „Objekt nicht gefunden“ mit Link zum Katalog. Scans unter `/local-image/` liefert allein `serve.py`. Die öffentliche Ansicht lädt sie weder im Viewer noch als Vorschaubild im Katalog. Der Viewer nennt stattdessen, dass kein öffentliches Faksimile verfügbar ist. Lädt ein Bild von GAMS nicht, steht an seiner Stelle, dass es auf dem Server fehlt oder der Server nicht erreichbar ist.
 
@@ -156,42 +162,23 @@ Nicht gespeicherte Texte. Ein Text liegt nur so lange im Browser, bis `serve.py`
 
 Freigegebener Stand. Eine Freigabe gilt für den Stand, der beim Klick auf dem Bildschirm steht. Hat ihn inzwischen jemand anderes geändert, wird nicht freigegeben, sondern der neue Stand angezeigt. Die nächste Freigabe in diesem Fenster fragt dann nach und nennt die Seiten mit geändertem Text. Erst eine gelungene Freigabe hebt die Nachfrage auf. Eigene Speicherungen desselben Fensters gelten als gesehen. Solange ein Objekt lokal lädt, ist die Ansicht nicht bedienbar, weil noch der vorige Inhalt zu sehen ist.
 
-Grenzen. Speichern und Freigeben nur im lokalen Betrieb. Die Ansicht auf dem Telefon dient dem Suchen und Lesen. Dort entfallen Objektwechsel, Einpassen, Layout-Regionen und Richtlinien.
+Grenzen. Speichern und Freigeben nur im lokalen Betrieb. Die Ansicht auf dem Telefon dient dem Suchen und Lesen. Dort entfallen Objektwechsel, Einpassen und Layout-Regionen.
 
-### Statistik-Dashboard
+### Statistikseite (entfernt)
 
-Zweck. Die Qualität der Transkription akademisch argumentierbar machen. Einzelne Zahlen zeigen Verteilungen, Ausreißer und Zusammenhänge nicht; Standard-Metriken wie CER und WER reichen für historische Dokumente nicht aus (Beyene und Dancy 2026; Levchenko 2025), proxy-basierte Signale und ihre Verteilung tragen weiter. Die Perspektive ist Computational Philology und Digital Scholarly Editing mit Informationsvisualisierung (Yuan et al. 2024); die Metriken müssen für Forschende und Archivar:innen philologisch interpretierbar sein.
-
-Datengrundlage. Client-seitige Aggregation aus `catalog.json` in einem Durchlauf (`computeStatsData()`), ohne Backend. Jedes transkribierte Objekt trägt `quality_signals`, Review-Status und TEI-Metadaten.
-
-Interaktion. Vier Sektionen mit erklärendem Kopf und Quellenangabe, Karten zweispaltig im Grid. Die narrativen Sektionen erklären den jeweiligen Argumentationsschritt; Drill-down läuft über Hash-Navigation in den Katalog. Donuts nutzen eine eigene `donutOptions()` ohne Achsen, getrennt von `chartOptions()`, die Heatmap liegt in einem scrollbaren Container für schmale Viewports.
-
-1. Verifikation. Ein Donut zeigt Mensch-geprüft (grün), Agent-geprüft (blau), „Ungeprüft, ohne Signal" (grau) und „Ungeprüft, zuerst sichten" (amber als Triage-Akzent), nur Segmente größer null; ein Klick auf „Ungeprüft, zuerst sichten" führt zu `#catalog?review_status=priority`. Ein horizontaler Balken zeigt die Anzahl je Review-Grund mit Signal-Precision im Untertitel, ein Klick führt zum gefilterten Katalog.
-2. Textcharakteristik. Median der Zeichen je Inhaltsseite nach Dokumenttyp als horizontaler Balken. Er zeigt die strukturelle Spannweite von Registerblättern mit Stichwortnotizen bis zu dichten Zeitungsausschnitten. Quelle `chars_per_page` → `verification.avgCharsPerPage`.
-3. Signalanalyse. Heatmap als HTML-Tabelle mit dem Anteil der Objekte je Gruppe, die ein Signal auslösen; Gruppenname und Zellen verlinken auf den gefilterten Katalog. Quelle `needs_review_reasons` → `needsReviewReasons`.
-4. Umfang des Bestands. Zahl der Seiten und Zeichen sowie der Objekte je Sammlung und Typ.
+Die Statistikseite ist seit dem 25. Dezember 2026 auf Entscheidung der Projektleitung entfernt. Den Prüfstand zeigt der Balken im Katalog, einzelne Qualitätssignale zeigt der Filter „Hinweise“. Auswertungen je Gruppe und Sammlung gibt `pipeline/quality_report.py` aus. Die frühere Fassung steht in Commit `89ce04d`. Die Adresse `#stats` führt zum Katalog.
 
 Welche Signale `needs_review` auslösen, wie sie definiert sind und welche Precision gemessen wurde, steht in [[transcription-verification]] §2. Informativ ohne Review-Auslösung bleiben `duplicate_pages` und `marker_density`. Für die beiden CER-Berichte wird die Summe der Levenshtein-Distanzen durch die Summe der normalisierten Referenzzeichen geteilt. Bei leerem Nenner ist die Rate undefiniert. Korrigierter Arbeitstext und bestätigte Referenz ergeben unterschiedliche Vergleichsmengen.
 
-Grenzen. Entfernt wurden, weil nicht gegroundet oder transient (Session 22 ff.): Abdeckung und Seitenkomposition als Produktions-Tracking, das DWR-Histogramm nach Entfernung von DWR in v1.5, der Donut der VLM-Konfidenz, die nicht diskriminiert, und Modellkonsensus, der Übereinstimmung statt Korrektheit misst und auf wenigen Objekten beruht. Ein CER-zentriertes Dashboard entfällt, weil nur ein Bruchteil der Objekte CER-Daten hat.
-
-Literatur zum Dashboard:
-
-- Beyene, F.S. und Dancy, C.L. (2026). A Survey of OCR Evaluation Methods and Metrics and the Invisibility of Historical Documents. *FAccT 2026*.
-- Yuan, J. et al. (2024). Visual Analytics for Machine Learning: A Data Perspective Survey. *IEEE TVCG* 30(12).
-- Romein, C.A. et al. (2025). Assessing Advanced Handwritten Text Recognition Engines. *International Journal of Digital Humanities* 7(1), 115–134.
-- Levchenko, M. (2025). Evaluating LLMs for Historical Document OCR. *LM4DH 2025, RANLP*.
-- Priestley, M. et al. (2023). A Survey of Data Quality Requirements That Matter in ML Development Pipelines. *JDIQ* 15(2).
-
 ### Projektseite
 
-Zweck. Die Projektbeschreibung im Viewer lesbar machen. Die Wissensbasis ist seit dem 2026-12-17 kein Teil der veröffentlichten Webansicht und wird auf GitHub verlinkt.
+Zweck. Auf einer Seite erklären, was das Projekt ist, wie die Texte entstehen, was die Zeichen bedeuten (Editionsrichtlinien) und wie man den Viewer bedient. Im Menü heißt sie „About“. Die Wissensbasis ist seit dem 2026-12-17 kein Teil der veröffentlichten Webansicht und wird auf GitHub verlinkt.
 
-Datengrundlage. `docs/data/about.json`, gebaut von `build_about()` aus `README.md`. Verweise auf Dateien des Repositorys führen auf GitHub.
+Datengrundlage. Deutscher Text in `docs/index.html`, Umfang und Zahl der geprüften Objekte aus `catalog.json`. Die README bleibt die technische Anleitung auf GitHub und wird nicht mehr dargestellt.
 
-Interaktion. `#about`. Alte Lesezeichen auf `#knowledge` führen auf die Projektseite.
+Interaktion. `#about`, mit der Hilfe als Abschnitt unter `#help`. Alte Lesezeichen auf `#knowledge` führen auf die Projektseite.
 
-Grenzen. Die Darstellung ist ein Build-Zeit-Abbild; nach Änderungen an `README.md` muss `build_about()` laufen.
+Grenzen. Ändern sich Verfahren oder README, ist die Seite von Hand nachzuziehen.
 
 ## Ausgabeformate
 
@@ -275,3 +262,5 @@ Diese Festlegungen gelten seit dem Aufbau der Pipeline; ihr Datum ist im Einzeln
 | 2026-12-25 | Signale bleiben Stand der Maschinenfassung | Neu berechnete Signale würden die Modellausgabe nicht mehr beschreiben, gegen die sie kalibriert werden |
 | 2026-12-25 | Kein voreingestelltes Transkriptionsmodell | Ein Lauf mit dem abgeschalteten Modell scheitert; die Modellwahl ist eine Entscheidung über Kosten und Qualität |
 | 2026-12-25 | Review-Import aus Browser-Exporten und GT-Ansicht entfernt | Der Prüfserver speichert unmittelbar; beide Wege konnten Text und Status an der Konfliktprüfung vorbei schreiben |
+| 2026-12-25 | Status und Hinweis als getrennte Filter (Projektleitung) | Eine gemeinsame Liste mischte, wer geprüft hat, mit dem, was noch zu tun ist |
+| 2026-12-25 | Hilfe und Projektbeschreibung auf einer deutschen Seite (Projektleitung) | Die dargestellte README war lang, englisch und zum größten Teil Installationsanleitung |

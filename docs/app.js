@@ -25,25 +25,11 @@ const FILTER_DEFS = [
     visible: () => true,
   },
   {
-    key: 'ingest', param: 'ingest', elementId: 'filterIngest',
-    chipLabel: v => v,
-    chipTitle: v => ingestInfo(v),
-    predicate: (o, v) => o.ingestLabel === v,
-    dependsOn: ['collection'],
-    options: source => {
-      const counts = countBy(source, o => o.ingestLabel);
-      return [...counts.keys()].sort().map(l => ({
-        value: l, label: `${l} (${counts.get(l)})`, title: ingestInfo(l),
-      }));
-    },
-    visible: opts => opts.length > 0,
-  },
-  {
     key: 'unit', param: 'unit', elementId: 'filterUnit',
     chipLabel: v => v,
     chipTitle: v => state.filters.collection ? `${unitTerm(state.filters.collection)} ${v}` : '',
     predicate: (o, v) => o.unit === v,
-    dependsOn: ['collection', 'ingest'],
+    dependsOn: ['collection'],
     // only real groupings; singletons stay reachable via search
     options: source => {
       const counts = countBy(source, o => o.unit);
@@ -63,57 +49,31 @@ const FILTER_DEFS = [
       .map(([g, n]) => ({ value: g, label: `${g} (${n.toLocaleString('de')})` })),
     visible: () => true,
   },
-  /* Set by the links of the statistics page, whose rows are prompt groups. The
-     dropdown appears only while the filter is on. */
-  {
-    key: 'prompt', param: 'prompt', elementId: 'filterPrompt',
-    chipLabel: v => `Prompt-Gruppe ${v}`,
-    predicate: (o, v) => o.group === v,
-    dependsOn: [],
-    options: source => [...new Map(source.map(o => [o.group, o.groupLabel]))].sort()
-      .map(([v, label]) => ({ value: v, label: `${v} – ${label}` })),
-    visible: () => !!state.filters.prompt,
-  },
-  {
-    key: 'confidence', param: 'confidence', elementId: 'filterConfidence',
-    chipLabel: v => `Selbsteinschätzung ${CONFIDENCE_LABELS[v] || v}`,
-    predicate: (o, v) => o.confidence === v,
-    dependsOn: [],
-    options: null,
-    visible: () => true,
-  },
+  /* The status answers who checked an object. Every object has exactly one. */
   {
     key: 'reviewStatus', param: 'review_status', elementId: 'filterReviewStatus',
-    chipLabel: v => REVIEW_STATUS_LABELS[v] || v,
-    predicate: (o, v) => reviewStatusPredicate(o, v),
+    chipLabel: v => STATUS[v]?.label || v,
+    predicate: (o, v) => statusOf(o) === v,
     dependsOn: [],
-    options: null,
+    options: () => Object.entries(STATUS).map(([value, { label }]) => ({ value, label })),
     visible: () => state.hasReviewData,
   },
-  /* Triage by single quality signal — "Zuerst sichten" lumps all signals
-     together, but the signals differ in precision (page_length/page_image
-     100%, language 50%), so they need separate work lists. Combinable with
-     the status filter. */
+  /* A note says what else there is to know. An object can have several or none.
+     The signals differ in precision and need separate work lists. */
   {
-    key: 'reviewReason', param: 'reason', elementId: 'filterReviewReason',
-    chipLabel: v => REASON_LABELS[v] || v,
-    chipTitle: v => REASON_TOOLTIPS[v] || '',
-    predicate: (o, v) => (o.needsReviewReasons || []).includes(v),
-    dependsOn: ['collection', 'reviewStatus'],
-    options: source => {
-      const counts = new Map();
-      for (const o of source) {
-        for (const r of o.needsReviewReasons || []) counts.set(r, (counts.get(r) || 0) + 1);
-      }
-      return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([r, n]) => ({
-        value: r, label: `${REASON_LABELS[r] || r} (${n})`, title: REASON_TOOLTIPS[r] || '',
-      }));
-    },
+    key: 'note', param: 'note', elementId: 'filterNote',
+    chipLabel: v => NOTES[v]?.label || v,
+    chipTitle: v => NOTES[v]?.tip || '',
+    predicate: (o, v) => !!NOTES[v]?.matches(o),
+    dependsOn: ['collection', 'unit', 'group', 'reviewStatus'],
+    // A chosen note stays in the list when nothing matches any more, otherwise the filter would silently lapse.
+    options: source => Object.entries(NOTES)
+      .map(([value, { label, tip, matches }]) => ({ value, title: tip, label, n: source.filter(matches).length }))
+      .filter(o => o.n > 0 || o.value === state.filters.note)
+      .map(({ n, label, ...o }) => ({ ...o, label: `${label} (${n.toLocaleString('de')})` })),
     visible: opts => state.hasReviewData && opts.length > 0,
   },
 ];
-
-const CONFIDENCE_LABELS = { high: 'hoch', medium: 'mittel', low: 'niedrig' };
 
 function countBy(list, keyFn) {
   const m = new Map();
@@ -158,7 +118,7 @@ function isReviewerUnrecorded(o) {
 }
 
 /* The status comes from the review block of the result file and from nowhere
-   else. Everything that shows, counts or filters it goes through these four. */
+   else. Everything that shows, counts or filters it goes through statusOf(). */
 function isHumanChecked(o) {
   return !isReviewerUnrecorded(o) && (o.reviewStatus === 'gt_verified' || o.reviewStatus === 'approved');
 }
@@ -167,8 +127,10 @@ function isAgentChecked(o) {
   return o.reviewStatus === 'agent_verified';
 }
 
-function isUnchecked(o) {
-  return !isHumanChecked(o) && !isAgentChecked(o) && !isReviewerUnrecorded(o);
+function statusOf(o) {
+  if (isReviewerUnrecorded(o)) return 'reviewer_unrecorded';
+  if (isHumanChecked(o)) return 'human_verified';
+  return isAgentChecked(o) ? 'agent_verified' : 'unchecked';
 }
 
 /* Takes the review block and the open queries of the result file over into the
@@ -180,18 +142,6 @@ function setCatalogReview(catalogObj, review, openConsult) {
   catalogObj.openConsult = openConsult;
   if (review?.reviewer_recorded === false) catalogObj.reviewerRecorded = false;
   else delete catalogObj.reviewerRecorded;
-}
-
-function reviewStatusPredicate(o, v) {
-  if (v === 'human_verified') return isHumanChecked(o);
-  if (v === 'agent_verified') return isAgentChecked(o);
-  if (v === 'reviewer_unrecorded') return isReviewerUnrecorded(o);
-  if (v === 'unchecked') return isUnchecked(o);
-  if (v === 'priority') return isUnchecked(o) && !!o.needsReview;
-  if (v === 'unflagged') return isUnchecked(o) && !o.needsReview;
-  if (v === 'consult') return !!o.openConsult;
-  if (v === 'corrected') return !!o.correctedSinceApproval;
-  return true;
 }
 
 const SAVE_TIMEOUT_MS = 30000;
@@ -241,20 +191,20 @@ const state = {
   catalogScroll: 0,          // where the list stood when an object was opened
   returnTo: null,            // id of the object left last, marked in the list
   catalogMeta: {},
+  contextOpen: false,
   editMode: false,
   diffMode: false,
   diffTab: 'consensus',
   hasReviewData: false,
   editedTranscriptions: new Map(), // editKey → { transcription, base }, only while not stored in results/
   editing: null,             // { objectId, page, text, base } as the textarea was opened
-  aboutHtml: null,             // loaded from about.json
+
   isLocal: false,             // the review server has answered
   fitMode: 'height',         // 'height' or 'width'
   layoutVisible: false,      // layout region overlay on/off
   reviewer: '',              // Name, unter dem Reviews gespeichert werden
   suggestedReviewer: '',     // git config user.name, from /api/status
   reviewerAsked: false,      // Nachfrage schon abgelehnt? (nicht erneut nerven)
-  statsCharts: [],           // Chart.js instances for stats page (destroyed on re-render)
 };
 
 /* ===== Utilities ===== */
@@ -676,7 +626,6 @@ function updateWorkspaceSummary() {
   }
 }
 
-
 function toggleWorkspaceCollapse(force) {
   const panel = document.getElementById('workspacePanel');
   const body = document.getElementById('workspaceBody');
@@ -751,7 +700,6 @@ function applyWorkspacePanel() {
   }
 }
 
-
 /* ===== Fit Mode ===== */
 
 function loadFitMode() {
@@ -768,7 +716,11 @@ function applyFitMode() {
   panel.classList.toggle('fit-width', state.fitMode === 'width');
   const btn = document.getElementById('navFitBtn');
   if (btn) {
-    btn.dataset.tooltip = state.fitMode === 'height' ? 'Breite einpassen' : 'H\u00f6he einpassen';
+    // The button shows what a click does.
+    const wide = state.fitMode === 'height';
+    btn.setAttribute('aria-label', wide ? 'Breite einpassen' : 'H\u00f6he einpassen');
+    btn.dataset.tooltip = wide ? 'Breite einpassen' : 'H\u00f6he einpassen';
+    btn.innerHTML = icon(wide ? 'fit-width' : 'fit-height');
   }
 }
 
@@ -1032,13 +984,12 @@ function getViewerObject(objectId) {
 
 function parseHash() {
   const hash = location.hash.slice(1);
-  if (hash === 'help') return { view: 'help' };
+  if (hash === 'help') return { view: 'about', section: 'help' };
   if (!hash || hash.startsWith('catalog')) {
     return { view: 'catalog' };
   }
   // Former bookmarks of the knowledge view; the documents are linked from the project page
   if (/^knowledge(\/|$)/.test(hash)) return { view: 'about' };
-  if (hash === 'stats') return { view: 'stats' };
   if (hash === 'about') return { view: 'about' };
   const m = hash.match(/^view\/(.+?)(?:\/(\d+))?$/);
   if (m) return { view: 'viewer', objectId: m[1], page: m[2] ? parseInt(m[2], 10) - 1 : null };
@@ -1072,11 +1023,16 @@ function parseCatalogParams(hash) {
   const params = new URLSearchParams(hash.slice(qIdx + 1));
   for (const def of FILTER_DEFS) state.filters[def.key] = params.get(def.param) || '';
   // legacy URL params
-  if (params.get('review') === '1') state.filters.reviewStatus = 'priority';
+  // Status and notes used to share one filter, and signals and deliveries had their own.
+  let old = params.get('review') === '1' ? 'priority' : state.filters.reviewStatus;
+  if (old === 'needs_review') old = 'priority';
+  if (params.has('reason')) state.filters.note = params.get('reason');
+  if (old === 'priority' && !state.filters.note) state.filters.note = 'signal';
+  if (old === 'corrected' || old === 'consult') state.filters.note = old;
+  const renamed = { gt_verified: 'human_verified', llm_ok: 'unchecked', unflagged: 'unchecked', priority: 'unchecked', corrected: '', consult: '' };
+  state.filters.reviewStatus = renamed[old] ?? old;
   if (params.has('konvolut')) state.filters.unit = params.get('konvolut');
-  const legacyReview = { gt_verified: 'human_verified', llm_ok: 'unchecked', needs_review: 'priority' };
-  if (legacyReview[state.filters.reviewStatus]) state.filters.reviewStatus = legacyReview[state.filters.reviewStatus];
-  state.searchQuery = params.get('q') || '';
+  state.searchQuery = params.get('q') || params.get('ingest') || '';
   const sort = params.get('sort') || 'collection';
   state.sortField = sort === 'needsReview' ? 'status' : sort;
   state.sortAsc = params.get('asc') !== '0';
@@ -1118,11 +1074,7 @@ function route() {
   if (r.view === 'viewer') {
     showViewer(r.objectId, r.page);
   } else if (r.view === 'about') {
-    showAbout();
-  } else if (r.view === 'stats') {
-    showStatsPage();
-  } else if (r.view === 'help') {
-    showHelp();
+    showAbout(r.section);
   } else {
     parseCatalogParams(location.hash.slice(1));
     restoreFilterUI();
@@ -1151,7 +1103,6 @@ function setPressed(button, on) {
 }
 
 function showCatalog() {
-  renderStats(); // approvals since the last visit
   document.body.className = 'view-catalog';
   document.title = 'SZD-HTR — Katalog';
   state.returnTo = state.currentObjectId;
@@ -1251,117 +1202,110 @@ async function openObject(catalogObj, atFirstText) {
 
 /* ===== About ===== */
 
-async function showAbout() {
+function showAbout(section) {
   document.body.className = 'view-about';
   document.title = 'SZD-HTR \u2014 Projekt';
   state.currentObjectId = null;
   state.editMode = false;
   resetDiffMode();
 
-  const el = document.getElementById('aboutContent');
-  if (!state.aboutHtml) {
-    try {
-      const resp = await fetch('data/about.json');
-      if (!resp.ok) throw new Error('About data not found');
-      state.aboutHtml = (await resp.json()).html;
-    } catch {
-      el.innerHTML = '<p>Die Projektbeschreibung konnte nicht geladen werden. Sie steht in der <a href="https://github.com/chpollin/szd-htr-ocr-pipeline#readme">README auf GitHub</a>.</p>';
-      return;
-    }
-  }
-  el.innerHTML = state.aboutHtml;
+  const num = n => n.toLocaleString('de');
+  const pages = state.catalog.reduce((n, o) => n + (Number(o.pageCount) || 0), 0);
+  document.getElementById('aboutExtent').textContent =
+    `Im Katalog stehen ${num(state.catalog.length)} Objekte mit ${num(pages)} Seiten, davon ${num(state.catalog.filter(isHumanChecked).length)} Objekte von Menschen geprüft.`;
+  if (section) document.getElementById(section).scrollIntoView();
 }
 
 /* ===== Review / Quality Signals ===== */
 
-function renderReviewCell(obj) {
-  return reviewBadge(obj) + consultBadge(obj) + reasonChips(obj);
+const STATUS = {
+  unchecked: { icon: 'unchecked', cls: 'unchecked', label: 'Ungeprüft', tip: 'Es gibt nur den Text des Modells, noch niemand hat ihn geprüft' },
+  agent_verified: { icon: 'agent', cls: 'agent', label: 'Agent-geprüft', tip: 'Ein Claude-Vision-Agent hat Bild und Text verglichen. Kann stimmen, ersetzt aber keine menschliche Prüfung' },
+  reviewer_unrecorded: { icon: 'unrecorded', cls: 'unrecorded', label: REVIEWER_UNRECORDED_LABEL, tip: REVIEWER_UNRECORDED_TIP },
+  human_verified: { icon: 'human', cls: 'human', label: 'Mensch-geprüft', tip: 'Von einem Menschen am Faksimile gegengelesen und bei Bedarf korrigiert' },
+};
+
+/* An icon of the sprite in index.html, in the colour of the text around it. */
+function icon(name) {
+  return `<svg class="icon" aria-hidden="true"><use href="#icon-${name}"/></svg>`;
 }
 
-function consultBadge(obj) {
-  if (!obj.openConsult) return '';
-  const label = obj.openConsult === 1 ? 'Rückfrage offen' : `${Number(obj.openConsult)} Rückfragen offen`;
-  return ` <span class="badge-review badge-consult" data-tooltip="Eine Stelle wartet auf jemanden, der die Handschrift kennt. Der Prüfstatus des Objekts gilt unabhängig davon">${label}</span>`;
+function statusIcon({ icon, cls }) {
+  return `<svg class="status-icon status--${cls}" aria-hidden="true"><use href="#icon-${icon}"/></svg>`;
 }
 
-function reviewBadge(obj) {
-  if (isReviewerUnrecorded(obj)) {
-    return `<span class="badge-review badge-review-unrecorded" data-tooltip="${escapeHtml(REVIEWER_UNRECORDED_TIP)}">${escapeHtml(REVIEWER_UNRECORDED_LABEL)}</span>`;
+/* What stands beside the status and never changes it. */
+function statusNotes(obj) {
+  const notes = [];
+  if (NOTES.ground_truth.matches(obj)) notes.push({ icon: 'truth', cls: 'human', ...NOTES.ground_truth });
+  if (NOTES.corrected.matches(obj)) {
+    const lapsed = obj.groundTruthLapsed ? '. Die Bestätigung als Ground Truth gilt nicht mehr und braucht ein neues GT Verify' : '';
+    notes.push({ icon: 'corrected', cls: 'open', label: NOTES.corrected.label, tip: NOTES.corrected.tip + lapsed });
   }
-  if (isHumanChecked(obj)) {
-    const badge = obj.reviewStatus === 'gt_verified'
-      ? '<span class="badge-review badge-review-verified" data-tooltip="Zeichengenau gegen das Faksimile geprüft, Referenz für die Fehlerrate">Mensch-geprüft, Ground Truth</span>'
-      : '<span class="badge-review badge-review-approved" data-tooltip="Von einem Menschen am Faksimile gegengelesen und bei Bedarf korrigiert">Mensch-geprüft</span>';
-    if (!obj.correctedSinceApproval) return badge;
-    const lapsed = obj.groundTruthLapsed ? ' Die Bestätigung als Ground Truth gilt nicht mehr und braucht ein neues GT Verify.' : '';
-    return `${badge} <span class="badge-review badge-review-corrected" data-tooltip="Nach der Freigabe wurde Text korrigiert. Die Freigabe bleibt, für den neuen Text steht sie noch aus.${lapsed}">danach korrigiert</span>`;
+  if (NOTES.consult.matches(obj)) {
+    const label = obj.openConsult === 1 ? NOTES.consult.label : `${Number(obj.openConsult)} Rückfragen offen`;
+    notes.push({ icon: 'consult', cls: 'open', label, tip: NOTES.consult.tip });
   }
-  if (isAgentChecked(obj)) {
-    return `<span class="badge-review badge-review-auto" data-tooltip="Bild-Text-Vergleich durch einen Claude-Vision-Agenten. Kann stimmen, ersetzt aber keine menschliche Prüfung">Agent-geprüft</span>`;
+  if (NOTES.signal.matches(obj)) {
+    const reasons = (obj.needsReviewReasons || []).filter(r => REASON_LABELS[r]);
+    const open = statusOf(obj) === 'unchecked';
+    notes.push({
+      icon: 'signal', cls: open ? 'open' : 'settled',
+      label: reasons.map(r => REASON_LABELS[r]).join(', ') || NOTES.signal.label,
+      tip: [...reasons.map(r => REASON_TOOLTIPS[r]), open ? 'Hier lohnt die Prüfung zuerst' : 'Das Objekt ist schon geprüft'].join('. '),
+    });
   }
-  if (obj.needsReview === undefined) return '';
-  if (obj.needsReview) {
-    return `<span class="badge-review badge-review-unchecked" data-tooltip="Ungeprüft, zuerst sichten. Ein Qualitätssignal hat angeschlagen">Ungeprüft <span class="status-flag" role="img" aria-label="zuerst sichten">⚠</span></span>`;
+  if (NOTES.show_through.matches(obj)) {
+    const pages = showThroughPages(obj);
+    notes.push({
+      icon: 'show-through', cls: statusOf(obj) === 'unchecked' ? 'open' : 'settled',
+      label: `${NOTES.show_through.label}, ${pages.length === 1 ? 'Seite' : 'Seiten'} ${pages.join(', ')}`,
+      tip: NOTES.show_through.tip,
+    });
   }
-  return `<span class="badge-review badge-review-unchecked" data-tooltip="Nur Pipeline-Selbsteinschätzung, noch von niemandem geprüft">Ungeprüft</span>`;
+  return notes;
 }
 
-/* Quality signals as visible chips, not just a tooltip: the triage list has to
-   be readable without hovering. Each chip filters the catalog by that signal. */
-function reasonChips(obj) {
-  const reasons = obj.needsReviewReasons || [];
-  if (reasons.length === 0) return '';
-  const chips = reasons.map(r => {
-    const label = REASON_SHORT_LABELS[r] || REASON_LABELS[r] || r;
-    const tip = REASON_TOOLTIPS[r] || REASON_LABELS[r] || r;
-    return `<button type="button" class="reason-chip" data-reason="${escapeHtml(r)}" data-tooltip="${escapeHtml(tip)}. Klicken, um nur dieses Signal zu zeigen">${escapeHtml(label)}</button>`;
-  }).join('');
-  return `<span class="reason-chips">${chips}</span>`;
+/* The list is as old as the last build. Once the texts are loaded, a page that has been
+   emptied since no longer counts. */
+function showThroughPages(obj) {
+  return (obj.showThroughPages || []).filter(n => !obj.pages || obj.pages[n - 1]?.transcription?.trim());
+}
+
+/* The table shows icons alone, because the line above it names them. The viewer has no
+   such line and room for words. */
+function statusHtml(obj, compact) {
+  if (statusOf(obj) === 'unchecked' && obj.needsReview === undefined) return '';
+  const status = STATUS[statusOf(obj)];
+  const mark = (part, cls) => compact
+    ? `<span class="${cls}" role="img" aria-label="${escapeHtml(part.label)}" data-tooltip="${escapeHtml(`${part.label}. ${part.tip}`)}">${statusIcon(part)}</span>`
+    : `<span class="${cls}" tabindex="0" data-tooltip="${escapeHtml(part.tip)}">${statusIcon(part)} ${escapeHtml(part.label)}</span>`;
+  return `<span class="status">${mark(status, `status-main status--${status.cls}`)}${statusNotes(obj).map(n => mark(n, 'status-note')).join('')}</span>`;
 }
 
 /* ===== Checking status above the catalogue ===== */
 
-function renderStats() {
-  const el = document.getElementById('catalogStats');
-  if (state.catalog.length === 0 || !state.hasReviewData) return;
-
-  const total = state.catalog.length;
-  const count = value => state.catalog.filter(o => reviewStatusPredicate(o, value)).length;
+/* Counts within the other filters, so that the numbers belong to the hits beside
+   them. A chosen status leaves the others in sight and one click away. */
+function renderCheckingStatus() {
+  if (!state.hasReviewData) return;
+  const list = matchingObjects('reviewStatus');
+  const chosen = state.filters.reviewStatus;
+  const counts = countBy(list, statusOf);
   const num = n => n.toLocaleString('de');
-  const priority = count('priority');
-  const segments = [
-    { value: 'unchecked', label: 'Ungeprüft', cls: 'curation-seg--unreviewed', tip: `Nur Selbsteinschätzung des Modells. ${priority} davon sind nach den Qualitätssignalen zuerst zu sichten` },
-    { value: 'agent_verified', label: 'Agent-geprüft', cls: 'curation-seg--agent', tip: 'Ein Claude-Vision-Agent hat Bild und Text verglichen. Kann stimmen, ersetzt aber keine menschliche Prüfung' },
-    { value: 'reviewer_unrecorded', label: REVIEWER_UNRECORDED_LABEL, cls: 'curation-seg--unrecorded', tip: REVIEWER_UNRECORDED_TIP },
-    { value: 'human_verified', label: 'Mensch-geprüft', cls: 'curation-seg--approved', tip: 'Von einem Menschen am Faksimile gegengelesen und bei Bedarf korrigiert' },
-  ].map(s => ({ ...s, count: count(s.value) })).filter(s => s.count > 0);
-  const share = s => `${(s.count / total * 100).toLocaleString('de', { maximumFractionDigits: 1 })} %`;
-  el.innerHTML = `
-    <h2 class="sr-only">Prüfstand</h2>
-    <div class="curation-bar" aria-hidden="true">${segments.map(s =>
-      `<span class="curation-seg ${s.cls}" style="flex:${s.count}" data-tooltip="${escapeHtml(`${s.label}: ${num(s.count)} (${share(s)})`)}"></span>`).join('')}</div>
-    <div class="curation-legend">${segments.map(s => `<a class="curation-legend-item" href="#catalog?review_status=${s.value}" data-tooltip="${escapeHtml(`${share(s)} der Objekte. ${s.tip}`)}">
-        <span class="curation-legend-swatch ${s.cls}"></span>
+  const segments = Object.entries(STATUS).map(([value, status]) => ({ ...status, value, count: counts.get(value) || 0 })).filter(s => s.count > 0);
+  const share = s => `${(s.count / list.length * 100).toLocaleString('de', { maximumFractionDigits: 1 })} %`;
+
+  document.getElementById('statusBar').innerHTML = segments.map(s =>
+    `<span class="curation-seg status--${s.cls}" style="flex:${s.count}" data-tooltip="${escapeHtml(`${s.label}: ${num(s.count)} (${share(s)})`)}"></span>`).join('');
+  const legend = document.getElementById('statusLegend');
+  const focused = legend.contains(document.activeElement) ? document.activeElement.dataset.status : null;
+  legend.innerHTML = segments.map(s => `<button type="button" class="curation-legend-item" data-status="${s.value}" aria-pressed="${s.value === chosen}" data-tooltip="${escapeHtml(`${share(s)}. ${s.tip}`)}">
+        ${statusIcon(s)}
         <strong>${num(s.count)}</strong>
         <span class="curation-legend-label">${escapeHtml(s.label)}</span>
-      </a>`).join('')}</div>`;
-  el.classList.remove('is-hidden');
-}
-
-/* Counts of the holdings, for the statistics page. */
-function extentHtml() {
-  const num = n => n.toLocaleString('de');
-  const item = (n, label) => `<span class="stats-extent__item"><strong>${num(n)}</strong> ${escapeHtml(label)}</span>`;
-  const sum = key => state.catalog.reduce((n, o) => n + (Number(o[key]) || 0), 0);
-  const per = keyFn => [...countBy(state.catalog, keyFn)].sort((a, b) => b[1] - a[1]);
-  const totalChars = state.catalog.reduce((n, o) => n + (o.verification?.totalChars || 0), 0);
-  const row = (label, items) => `<dt>${label}</dt><dd>${items}</dd>`;
-  return `<dl class="stats-extent">
-    ${row('Seiten', item(sum('pageCount'), 'Seiten') + item(sum('contentPages'), 'mit Text')
-      + item(sum('blankPages'), 'leer oder ohne Antwort des Modells') + item(totalChars, 'Zeichen'))}
-    ${row('Sammlung', per(o => o.collection).map(([c, n]) => item(n, collectionLabel(c))).join(''))}
-    ${row('Typ', per(o => o.classification || o.groupLabel || '?').map(([g, n]) => item(n, g)).join(''))}
-  </dl>`;
+      </button>`).join('');
+  if (focused) legend.querySelector(`[data-status="${focused}"]`)?.focus();
 }
 
 /* ===== Catalog Rendering ===== */
@@ -1374,17 +1318,23 @@ function statusRank(o) {
   return o.needsReview ? 0 : 1;
 }
 
-function applyFilters() {
+/* Objects matching the search and the filters, leaving out the filter `except`. */
+function matchingObjects(except) {
   let list = state.catalog;
 
   for (const def of FILTER_DEFS) {
-    const v = state.filters[def.key];
+    const v = def.key !== except && state.filters[def.key];
     if (v) list = list.filter(o => def.predicate(o, v));
   }
   if (state.searchQuery) {
     const words = foldText(state.searchQuery).split(/\s+/).filter(Boolean);
     list = list.filter(o => words.every(word => o.searchText.includes(word)));
   }
+  return list;
+}
+
+function applyFilters() {
+  let list = matchingObjects();
 
   // Sort
   const field = state.sortField;
@@ -1421,6 +1371,7 @@ function renderUnsavedNotice() {
 function renderCatalog() {
   renderUnsavedNotice();
   applyFilters();
+  renderCheckingStatus();
 
   const total = state.filteredObjects.length;
   const totalPages = Math.max(1, Math.ceil(total / ITEMS_PER_PAGE));
@@ -1459,7 +1410,7 @@ function renderCatalog() {
         <td class="col-collection">${escapeHtml(collectionLabel(obj.collection))}</td>
         <td class="col-group"${obj.objecttyp ? ` data-tooltip="${escapeHtml(obj.objecttyp)}"` : ''}>${escapeHtml(obj.classification || obj.groupLabel)} <span class="cell-sub" data-tooltip="${escapeHtml(pagesTip)}">${escapeHtml(obj.pageCount || '?')} S.</span></td>
         <td class="col-lang">${escapeHtml(obj.lang)}</td>
-        <td class="col-review">${renderReviewCell(obj)}</td>
+        <td class="col-review">${statusHtml(obj, true)}</td>
       </tr>`;
     }
     tbody.innerHTML = html;
@@ -1509,11 +1460,6 @@ function renderCatalog() {
 
   updateCatalogURL();
 }
-
-/* Three statuses (operator decision 2026-06-10): human-checked counts as
-   verified and ground-truth-capable; "priority" is a triage hint within
-   unchecked, not a status. Stored review.status values stay unchanged. */
-const REVIEW_STATUS_LABELS = { human_verified: 'Mensch-gepr\u00fcft', reviewer_unrecorded: REVIEWER_UNRECORDED_LABEL, agent_verified: 'Agent-gepr\u00fcft', unchecked: 'Ungepr\u00fcft', unflagged: 'Ungepr\u00fcft, ohne Signal', priority: 'Zuerst sichten', corrected: 'Nach der Freigabe korrigiert', consult: 'R\u00fcckfrage offen' };
 
 /* Trefferzahl ueber der Tabelle. Ungefiltert nur die Gesamtzahl, gefiltert
    zusaetzlich der Bezug darauf ("340 von 2.486 Objekten") — ohne den Bezug
@@ -1684,21 +1630,12 @@ function renderViewerContext(obj) {
   const pageNotes = isUnanswered(page) ? '' : page?.notes || '';
   const confNotes = obj.confidenceNotes || '';
 
-  // Document info
-  const docItems = [
-    escapeHtml(collectionLabel(obj.collection)),
-    escapeHtml(obj.classification || obj.groupLabel),
-    pi ? `<span class="badge badge-prompt" tabindex="0" data-tooltip="${escapeHtml(pi.tip)}">Prompt ${pi.letter}</span>` : '',
-    escapeHtml(obj.lang),
-    `<span class="viewer__ctx-model">${escapeHtml(obj.model)}</span>`,
-  ].filter(Boolean).map(item => `<span>${item}</span>`).join(', ');
-
   // Quality
   const uncertain = v.uncertainCount || 0;
   const illegible = v.illegibleCount || 0;
   const qualItems = [];
 
-  qualItems.push(reviewBadge(obj) + consultBadge(obj));
+  qualItems.push(statusHtml(obj));
 
   // Markers
   if (uncertain > 0 || illegible > 0) {
@@ -1709,19 +1646,8 @@ function renderViewerContext(obj) {
     qualItems.push(`<span class="badge badge-markers ${cls}">${parts.join(', ')}</span>`);
   }
 
-  // Volume
-  // Counted here, because the quality signals describe the text before a correction.
-  const texts = (obj.pages || []).map(p => p.transcription || '');
-  const chars = texts.reduce((n, text) => n + text.length, 0);
-  if (chars) {
-    const words = texts.reduce((n, text) => n + (text.match(/\S+/g) || []).length, 0);
-    qualItems.push(`<span class="viewer__ctx-dim">${chars.toLocaleString('de')} Zeichen, ${words.toLocaleString('de')} Wörter</span>`);
-  }
-
-  if (obj.hiddenTextPages) {
-    const n = obj.hiddenTextPages.length;
-    qualItems.push(`<span class="viewer__ctx-dim">${n === 1 ? 'Aufnahme' : 'Aufnahmen'} ${escapeHtml(obj.hiddenTextPages.join(', '))} mit Farbkarte und Text ausgeblendet</span>`);
-  }
+  const unanswered = (obj.pages || []).filter(isUnanswered).length;
+  if (unanswered) qualItems.push(`<span>${unanswered} ${unanswered === 1 ? 'Seite' : 'Seiten'} ohne Antwort des Modells</span>`);
 
   // Consensus
   const consensus = consensusSummary(obj);
@@ -1734,29 +1660,49 @@ function renderViewerContext(obj) {
   // The stored name of an unrecorded review was set by the tool, so the badge
   // above is the whole statement and no name is shown.
   if (obj.review?.status && !isReviewerUnrecorded(obj)) {
-    reviewHtml = `<span class="viewer__ctx-dim">${isAgentChecked(obj) ? 'Geprüft von' : 'Freigegeben von'} ${escapeHtml(obj.review.reviewed_by || '?')}${obj.review.reviewed_at ? ', ' + new Date(obj.review.reviewed_at).toLocaleDateString('de-AT') : ''}</span>`;
+    reviewHtml = `<span>${isAgentChecked(obj) ? 'Geprüft von' : 'Freigegeben von'} ${escapeHtml(obj.review.reviewed_by || '?')}${obj.review.reviewed_at ? ', ' + new Date(obj.review.reviewed_at).toLocaleDateString('de-AT') : ''}</span>`;
   }
 
-  // Build notes section
-  let notesHtml = '';
-  if (pageNotes || confNotes) {
-    const parts = [];
-    if (pageNotes) parts.push(`<div><strong>Notiz des Modells zur Seite:</strong> ${escapeHtml(pageNotes)}</div>`);
-    if (confNotes && confNotes !== pageNotes) parts.push(`<div><strong>Selbsteinschätzung des Modells zum Objekt:</strong> ${escapeHtml(confNotes)}</div>`);
-    notesHtml = `<div class="viewer__ctx-notes">${parts.join('')}</div>`;
-  }
+  // Everything else is needed now and then and stays folded.
+  const details = [
+    ['Objekt', [collectionLabel(obj.collection), obj.classification || obj.groupLabel, obj.lang].filter(Boolean).join(', ')],
+    ['Umfang', extentText(obj)],
+    ['Transkribiert mit', [obj.model, pi && `Anweisung ${pi.letter} (${pi.label})`].filter(Boolean).join(', ')],
+    ['Notiz des Modells zur Seite', pageNotes],
+    // It does not tell good texts from bad ones, see the evaluation.
+    ['Selbsteinschätzung des Modells', confNotes !== pageNotes && confNotes],
+  ].filter(([, text]) => text);
 
   renderQueries(obj);
   ctx.innerHTML = `
-    ${notesHtml}
-    <div class="viewer__ctx-row">
-      <span>${docItems}</span>
-      ${consHtml ? `<span class="viewer__ctx-section">${consHtml}</span>` : ''}
-      ${reviewHtml ? `<span class="viewer__ctx-section">${reviewHtml}</span>` : ''}
-    </div>
     <div class="viewer__ctx-row">
       ${qualItems.join(' ')}
-    </div>`;
+      ${reviewHtml}
+      ${consHtml}
+      <button type="button" class="viewer__ctx-toggle" id="contextToggle" aria-expanded="${state.contextOpen}" aria-controls="contextDetails">Details</button>
+    </div>
+    <dl class="viewer__ctx-details${state.contextOpen ? '' : ' is-hidden'}" id="contextDetails">
+      ${details.map(([term, text]) => `<div><dt>${term}</dt><dd>${escapeHtml(text)}</dd></div>`).join('')}
+    </dl>`;
+}
+
+/* Characters are counted here, because the quality signals describe the text before
+   a correction. Colour charts are left out of pages[], their number comes from the signals. */
+function extentText(obj) {
+  const num = n => n.toLocaleString('de');
+  const pages = obj.pages || [];
+  const texts = pages.map(p => p.transcription || '');
+  const chars = texts.reduce((n, text) => n + text.length, 0);
+  const words = texts.reduce((n, text) => n + (text.match(/\S+/g) || []).length, 0);
+  const charts = Number(obj.quality_signals?.color_chart_pages) || 0;
+  const blank = pages.filter(p => p.type === 'blank' && !isUnanswered(p)).length;
+  const withText = obj.hiddenTextPages || [];
+  return [
+    `${num(pages.length)} ${pages.length === 1 ? 'Seite' : 'Seiten'}${blank ? `, davon ${num(blank)} leer` : ''}`,
+    chars && `${num(chars)} Zeichen, ${num(words)} Wörter`,
+    charts && `${num(charts)} ${charts === 1 ? 'Aufnahme' : 'Aufnahmen'} mit Farbkarte ausgeblendet`
+      + (withText.length ? `, davon mit Text: Aufnahme ${withText.join(', ')}` : ''),
+  ].filter(Boolean).join('. ');
 }
 
 function renderViewerNav() {
@@ -1787,23 +1733,12 @@ function renderViewerNav() {
     agreementDot = ` <span class="viewer__page-agreement agreement-${escapeHtml(compared.agreement)}" tabindex="0" role="img" aria-label="${escapeHtml(label)}" data-tooltip="${escapeHtml(label)}"></span>`;
   }
 
-  // Colour charts are left out of pages[], so their number comes from the signals.
-  const unanswered = pages.filter(isUnanswered).length;
-  const blankCount = pages.filter(p => p.type === 'blank').length - unanswered;
-  const chartCount = Number(qs?.color_chart_pages) || 0;
-  const parts = [
-    chartCount > 0 && `${total + chartCount} Scans, davon ${chartCount} mit Farbskala ausgeblendet`,
-    blankCount > 0 && `${blankCount} leer`,
-    unanswered > 0 && `${unanswered} ohne Antwort`,
-  ].filter(Boolean);
-  const scanInfo = parts.length ? ` <span class="viewer__scan-info">(${parts.join(', ')})</span>` : '';
-
   const pageInfoEl = document.getElementById('pageInfo');
   const hadFocus = pageInfoEl.contains(document.activeElement);
   const number = `<span class="viewer__nav-unit">Seite</span> ${total ? state.currentPage + 1 : 0} / ${total}`;
   pageInfoEl.innerHTML = (total > 1
     ? `<button type="button" class="viewer__page-current" data-tooltip="Klicken, um zu einer Seite zu springen">${number}</button>`
-    : `<span class="viewer__page-current">${number}</span>`) + typeBadge + agreementDot + anomalyMark + scanInfo;
+    : `<span class="viewer__page-current">${number}</span>`) + typeBadge + agreementDot + anomalyMark;
   if (hadFocus) pageInfoEl.querySelector('button')?.focus();
   document.getElementById('prevPageBtn').disabled = state.currentPage === 0;
   document.getElementById('nextPageBtn').disabled = state.currentPage >= total - 1;
@@ -2049,16 +1984,6 @@ function applyMarkup(kind) {
   // wechsel oder Verlassen des Edit-Modus uebernommen.
 }
 
-function toggleGuidelines(force) {
-  const panel = document.getElementById('guidelinesPanel');
-  const btn = document.getElementById('guidelinesBtn');
-  if (!panel) return;
-  const show = force !== undefined ? force : panel.classList.contains('is-hidden');
-  panel.classList.toggle('is-hidden', !show);
-  setPressed(btn, show);
-  if (show) panel.scrollTop = 0;
-}
-
 function hasTranscribedPages(obj) {
   if (!obj) return false;
   if (obj.hasTranscribedPages === false) return false;
@@ -2270,7 +2195,7 @@ function updateEditButtons() {
   const consensus = currentObj && consensusSummary(currentObj);
   const corrected = !!currentObj && hasCorrections(currentObj);
   diffBtn.disabled = !consensus && !corrected;
-  diffBtn.innerHTML = `&#8700; Vergleich${consensus ? ` <span class="diff-btn__status diff-btn__status--${escapeHtml(consensus.cls)}">CER ${escapeHtml(consensus.cer)}</span>` : ''}`;
+  diffBtn.innerHTML = `${icon('compare')} Vergleich${consensus ? ` <span class="diff-btn__status diff-btn__status--${escapeHtml(consensus.cls)}">CER ${escapeHtml(consensus.cer)}</span>` : ''}`;
   diffBtn.dataset.tooltip = [
     corrected && 'Korrekturen gegenüber dem Text des Modells zeigen.',
     consensus && consensus.tip,
@@ -2284,7 +2209,7 @@ function updateEditButtons() {
   approveBtn.classList.toggle('is-hidden', !state.isLocal);
   approveBtn.disabled = !editable || human;
   approveBtn.classList.toggle('approved', human);
-  approveBtn.innerHTML = human ? '&#10003; Freigegeben' : '&#10003; Approve';
+  approveBtn.innerHTML = `${icon('human')} ${human ? 'Freigegeben' : 'Approve'}`;
   approveBtn.dataset.tooltip = why || (human
     ? 'Dieser Text ist freigegeben. Nach einer Korrektur ist eine neue Freigabe möglich'
     : 'Objekt freigeben: alle Seiten am Faksimile gegengelesen. Speichert offene Texte mit');
@@ -2294,7 +2219,7 @@ function updateEditButtons() {
   gtVerifyBtn.classList.toggle('is-hidden', !state.isLocal);
   gtVerifyBtn.disabled = !editable || groundTruth;
   gtVerifyBtn.classList.toggle('approved', groundTruth);
-  gtVerifyBtn.innerHTML = groundTruth ? '&#9733; GT Verified' : '&#9733; GT Verify';
+  gtVerifyBtn.innerHTML = `${icon('truth')} ${groundTruth ? 'GT Verified' : 'GT Verify'}`;
   gtVerifyBtn.dataset.tooltip = why || 'Als Ground Truth bestätigen: jede Seite zeichengenau gegen das Faksimile geprüft. Zählt als Referenz für die Fehlerrate';
 
   const queryBtn = document.getElementById('queryBtn');
@@ -2889,17 +2814,7 @@ function withdrawApproval(objectId) {
   });
 }
 
-/* ===== Help View ===== */
-
-function showHelp() {
-  document.body.className = 'view-help';
-  document.title = 'SZD-HTR \u2014 Hilfe';
-  state.currentObjectId = null;
-  state.editMode = false;
-  resetDiffMode();
-}
-
-/* ===== Stats Page ===== */
+/* ===== Quality signals ===== */
 
 const REASON_LABELS = {
   transcription_failed: 'Transkription fehlgeschlagen',
@@ -2908,16 +2823,6 @@ const REASON_LABELS = {
   page_length_anomaly: 'Auffällige Seitenlänge',
   page_image_mismatch: 'Seitenzahl weicht ab',
   language_mismatch: 'Sprache weicht ab',
-};
-const REASON_KEYS = Object.keys(REASON_LABELS);
-/* short forms for the chips in the catalog row (the cell is narrow) */
-const REASON_SHORT_LABELS = {
-  transcription_failed: 'Kein Text',
-  transcription_partial: 'Unvollständig',
-  page_assignment_unclear: 'Zuordnung',
-  page_length_anomaly: 'Seitenlänge',
-  page_image_mismatch: 'Seitenzahl',
-  language_mismatch: 'Sprache',
 };
 const REASON_TOOLTIPS = {
   transcription_failed: 'Die Modellantwort war nicht auswertbar. Das Objekt hat keinen Text und muss neu transkribiert werden',
@@ -2928,270 +2833,17 @@ const REASON_TOOLTIPS = {
   language_mismatch: 'Erkannte Sprache weicht von der TEI-Sprachangabe ab',
 };
 
-const CHART_FONT = "'Source Sans 3', sans-serif";
-const CHART_COLORS = {
-  burgundyAlpha: 'rgba(99, 26, 52, 0.7)',
-  success: '#2d6a2d',
-  warningOrange: '#c47a20',
-  agentBlue: '#1e5a8a',
-  muted: '#E0D8CC',
-  gold: '#C2A360',
+/* Beside the status, in the order of the filter. */
+const NOTES = {
+  signal: { label: 'Mit Qualitätssignal', tip: 'Ein Programm hat am Text etwas Auffälliges gefunden', matches: o => !!o.needsReview },
+  ...Object.fromEntries(Object.keys(REASON_LABELS).map(r => [r, {
+    label: REASON_LABELS[r], tip: REASON_TOOLTIPS[r], matches: o => (o.needsReviewReasons || []).includes(r),
+  }])),
+  show_through: { label: 'Durchscheinende Schrift', tip: 'Vermutlich hat das Modell Schrift mitgelesen, die von der anderen Blattseite durchscheint. Der Hinweis findet nicht alle Fälle', matches: o => showThroughPages(o).length > 0 },
+  corrected: { label: 'Danach korrigiert', tip: 'Nach der Prüfung wurde Text korrigiert. Der Status bleibt, für den neuen Text steht die Prüfung noch aus', matches: o => !!o.correctedSinceApproval && statusOf(o) !== 'unchecked' },
+  consult: { label: 'Rückfrage offen', tip: 'Eine Stelle wartet auf jemanden, der die Handschrift kennt', matches: o => !!o.openConsult },
+  ground_truth: { label: 'Ground Truth', tip: 'Zeichen für Zeichen am Faksimile geprüft, Referenz für die Fehlerrate', matches: o => isHumanChecked(o) && o.reviewStatus === 'gt_verified' },
 };
-
-function showStatsPage() {
-  document.body.className = 'view-stats';
-  document.title = 'SZD-HTR \u2014 Statistiken';
-  state.currentObjectId = null;
-  state.editMode = false;
-  resetDiffMode();
-  renderStatsPage();
-}
-
-function computeStatsData() {
-  const d = { total: state.catalog.length, needsReview: 0, reasonCounts: {}, byGroup: {}, groupReasonMatrix: {} };
-  for (const o of state.catalog) {
-    if (o.needsReview) d.needsReview++;
-    const g = o.group || '?';
-    d.byGroup[g] ??= { count: 0, label: o.groupLabel || g };
-    d.byGroup[g].count++;
-    d.groupReasonMatrix[g] ??= {};
-    for (const r of o.needsReviewReasons || []) {
-      d.reasonCounts[r] = (d.reasonCounts[r] || 0) + 1;
-      d.groupReasonMatrix[g][r] = (d.groupReasonMatrix[g][r] || 0) + 1;
-    }
-  }
-  return d;
-}
-
-/* Links under a chart: the numbers of the chart, reachable by keyboard. */
-function statsLinks(elementId, entries) {
-  document.getElementById(elementId).innerHTML = entries.map(e =>
-    `<li>${e.color ? `<span class="stats-links__swatch" style="background:${e.color}"></span>` : ''}<a href="#${escapeHtml(e.hash)}">${escapeHtml(e.label)}</a> ${e.count.toLocaleString('de')}</li>`).join('');
-}
-
-function chartOptions(overrides) {
-  const base = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: { display: false },
-      tooltip: { backgroundColor: '#2D2D2D', titleFont: { family: CHART_FONT }, bodyFont: { family: CHART_FONT } },
-    },
-    scales: {
-      x: { ticks: { font: { family: CHART_FONT, size: 11 }, color: '#6B6B6B' }, grid: { color: '#EDE8DF' } },
-      y: { ticks: { font: { family: CHART_FONT, size: 11 }, color: '#6B6B6B' }, grid: { color: '#EDE8DF' } },
-    },
-  };
-  if (overrides) Object.assign(base, overrides);
-  return base;
-}
-
-function axisTitle(text) {
-  return { display: true, text, font: { family: CHART_FONT, size: 12 } };
-}
-
-function donutOptions() {
-  return {
-    responsive: true,
-    maintainAspectRatio: false,
-    cutout: '55%',
-    plugins: {
-      legend: { display: false },
-      tooltip: { backgroundColor: '#2D2D2D', titleFont: { family: CHART_FONT }, bodyFont: { family: CHART_FONT } },
-    },
-  };
-}
-
-function renderStatsPage() {
-  for (const c of state.statsCharts) c.destroy();
-  state.statsCharts = [];
-
-  const grid = document.getElementById('statsGrid');
-  if (!grid || state.catalog.length === 0) return;
-
-  const d = computeStatsData();
-  const reasonEntries = Object.entries(d.reasonCounts).sort((a, b) => b[1] - a[1]);
-  const signalTotal = reasonEntries.reduce((s, e) => s + e[1], 0);
-
-  const subtitle = document.querySelector('.stats-page__subtitle');
-  if (subtitle) subtitle.textContent = `Prüfstand und Qualit\u00e4tssignale von ${d.total.toLocaleString('de')} Objekten. Ein Klick auf eine Zahl zeigt genau diese Objekte im Katalog.`;
-
-  // How much of the handwriting group consists of index sheets with few words
-  const handwritten = state.catalog.filter(o => o.group === 'A');
-  const sheets = handwritten.filter(o => o.classification === 'Registerblätter').length;
-  const sheetShare = Math.round(sheets / handwritten.length * 100);
-
-  // Compute chars-per-page per group for Textcharakteristik
-  const groupChars = {};
-  for (const obj of state.catalog) {
-    const g = obj.group ? `${obj.group} \u2013 ${obj.groupLabel}` : 'Unbekannt';
-    if (!groupChars[g]) groupChars[g] = { chars: [], pages: 0, objects: 0 };
-    groupChars[g].objects++;
-    const cpp = obj.verification?.avgCharsPerPage;
-    if (cpp > 0) groupChars[g].chars.push(cpp);
-    groupChars[g].pages += obj.contentPages || 0;
-  }
-
-  const charsPerGroup = medianCharsPerGroup(groupChars);
-  const charsText = `Median der Zeichen pro Inhaltsseite. ${charsPerGroup.map(e => `${e.group}: ${e.median}`).join(', ')}`;
-
-  grid.innerHTML = `
-    <div class="stats-section">
-      <div class="stats-section__header">
-        <h2 class="stats-section__title">1. Prüfstand</h2>
-        <p class="stats-section__desc">Mensch-geprüft, Agent-geprüft oder ungeprüft. Eigens gezählt werden Freigaben, bei denen nicht festgehalten ist, wer geprüft hat. Die Qualitätssignale sagen, was zuerst zu sichten ist.</p>
-        <p class="stats-section__source">Quelle: <code>serve.py</code> (Prüfserver) + <code>quality_signals.py</code> \u2192 <code>catalog.json</code> (reviewStatus, needsReview)</p>
-      </div>
-      <div class="stats-section__grid">
-        <div class="stats-card">
-          <h3 class="stats-card__title">Prüfstatus</h3>
-          <div class="stats-card__subtitle">Verteilung der Objekte nach Prüfstatus.</div>
-          <div class="stats-card__chart-wrap stats-card__chart-wrap--donut"><canvas id="chartReview" aria-hidden="true"></canvas></div>
-          <ul class="stats-links" id="reviewLinks"></ul>
-        </div>
-        <div class="stats-card">
-          <h3 class="stats-card__title">Qualitätssignale</h3>
-          <div class="stats-card__subtitle">${signalTotal} Signale bei ${d.needsReview} Objekten.</div>
-          <div class="stats-card__chart-wrap stats-card__chart-wrap--hbar"><canvas id="chartReasons" aria-hidden="true"></canvas></div>
-          <ul class="stats-links" id="reasonLinks"></ul>
-        </div>
-      </div>
-    </div>
-
-    <div class="stats-section">
-      <div class="stats-section__header">
-        <h2 class="stats-section__title">2. Textcharakteristik</h2>
-        <p class="stats-section__desc">Textdichte pro Inhaltsseite nach Dokumenttyp. Registerblätter, ${sheetShare} % der Gruppe Handschrift, enthalten meist nur Stichwörter. Zeitungsausschnitte sind textdicht.</p>
-        <p class="stats-section__source">Quelle: <code>quality_signals.py</code> (chars_per_page) \u2192 <code>catalog.json</code> (verification.avgCharsPerPage)</p>
-      </div>
-      <div class="stats-section__grid">
-        <div class="stats-card stats-card--wide">
-          <h3 class="stats-card__title">Zeichen pro Inhaltsseite nach Dokumenttyp</h3>
-          <div class="stats-card__subtitle">Median der durchschnittlichen Zeichenzahl pro Inhaltsseite.</div>
-          <div class="stats-card__chart-wrap stats-card__chart-wrap--hbar"><canvas id="chartCharsPerPage" role="img" aria-label="${escapeHtml(charsText)}"></canvas></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="stats-section">
-      <div class="stats-section__header">
-        <h2 class="stats-section__title">3. Signalanalyse</h2>
-        <p class="stats-section__desc">Bei welchen Dokumenttypen die Qualitätssignale anschlagen.</p>
-        <p class="stats-section__source">Quelle: <code>quality_signals.py</code> (needs_review_reasons) \u2192 <code>catalog.json</code> (needsReviewReasons)</p>
-      </div>
-      <div class="stats-section__grid">
-        <div class="stats-card stats-card--wide">
-          <h3 class="stats-card__title">Qualit\u00e4tssignale nach Dokumenttyp</h3>
-          <div class="stats-card__subtitle">Anteil der Objekte einer Gruppe, bei denen das Signal anschl\u00e4gt.</div>
-          <div id="heatmapContainer"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="stats-section">
-      <div class="stats-section__header">
-        <h2 class="stats-section__title">4. Umfang des Bestands</h2>
-      </div>
-      ${extentHtml()}
-    </div>
-  `;
-
-  renderHeatmap(d);
-  renderReviewDonut();
-  renderReasonsChart(d);
-  renderCharsPerPageChart(charsPerGroup);
-}
-
-function renderReviewDonut() {
-  const segments = [
-    ['human_verified', 'Mensch-geprüft', CHART_COLORS.success],
-    ['reviewer_unrecorded', REVIEWER_UNRECORDED_LABEL, CHART_COLORS.gold],
-    ['agent_verified', 'Agent-geprüft', CHART_COLORS.agentBlue],
-    ['unflagged', 'Ungeprüft, ohne Signal', CHART_COLORS.muted],
-    ['priority', 'Ungeprüft, zuerst sichten', CHART_COLORS.warningOrange],
-  ].map(([value, label, color]) => ({
-    label, color,
-    hash: `catalog?review_status=${value}`,
-    count: state.catalog.filter(o => reviewStatusPredicate(o, value)).length,
-  })).filter(s => s.count > 0);
-  statsLinks('reviewLinks', segments);
-  if (typeof Chart === 'undefined') return;
-  const opts = donutOptions();
-  opts.onClick = (_, elems) => { if (elems.length) navigate(segments[elems[0].index].hash); };
-  state.statsCharts.push(new Chart(document.getElementById('chartReview'), {
-    type: 'doughnut',
-    data: { labels: segments.map(s => s.label), datasets: [{ data: segments.map(s => s.count), backgroundColor: segments.map(s => s.color) }] },
-    options: opts,
-  }));
-}
-
-function medianCharsPerGroup(groupChars) {
-  return Object.entries(groupChars)
-    .filter(([, v]) => v.chars.length > 0)
-    .map(([g, v]) => {
-      const sorted = v.chars.slice().sort((a, b) => a - b);
-      return { group: g, median: Math.round(sorted[Math.floor(sorted.length / 2)]), objects: v.objects, pages: v.pages };
-    })
-    .sort((a, b) => b.median - a.median);
-}
-
-function renderCharsPerPageChart(entries) {
-  if (typeof Chart === 'undefined') return;
-  const opts = chartOptions({ indexAxis: 'y' });
-  opts.scales.x.title = axisTitle('Zeichen pro Inhaltsseite (Median)');
-  opts.plugins.tooltip.callbacks = {
-    label: item => `${item.raw} Zeichen (${entries[item.dataIndex].objects} Objekte, ${entries[item.dataIndex].pages} Seiten)`,
-  };
-  state.statsCharts.push(new Chart(document.getElementById('chartCharsPerPage'), {
-    type: 'bar',
-    data: {
-      labels: entries.map(e => e.group),
-      datasets: [{ label: 'Zeichen pro Seite', data: entries.map(e => e.median), backgroundColor: CHART_COLORS.burgundyAlpha }],
-    },
-    options: opts,
-  }));
-}
-
-function renderReasonsChart(d) {
-  const entries = Object.entries(d.reasonCounts).sort((a, b) => b[1] - a[1])
-    .map(([r, count]) => ({ label: REASON_LABELS[r] || r, count, hash: `catalog?reason=${encodeURIComponent(r)}` }));
-  statsLinks('reasonLinks', entries);
-  if (typeof Chart === 'undefined' || !entries.length) return;
-  const opts = chartOptions({ indexAxis: 'y' });
-  opts.scales.x.title = axisTitle('Anzahl');
-  opts.onClick = (_, elems) => { if (elems.length) navigate(entries[elems[0].index].hash); };
-  state.statsCharts.push(new Chart(document.getElementById('chartReasons'), {
-    type: 'bar',
-    data: {
-      labels: entries.map(e => e.label),
-      datasets: [{ label: 'Objekte', data: entries.map(e => e.count), backgroundColor: CHART_COLORS.burgundyAlpha }],
-    },
-    options: opts,
-  }));
-}
-
-function renderHeatmap(d) {
-  const container = document.getElementById('heatmapContainer');
-  if (!container) return;
-  const groups = Object.keys(d.byGroup).sort();
-  if (groups.length === 0) { container.innerHTML = ''; return; }
-
-  const headerCells = REASON_KEYS.map(r => `<th scope="col">${REASON_LABELS[r]}</th>`).join('');
-  const rows = groups.map(g => {
-    const total = d.byGroup[g].count;
-    const matrix = d.groupReasonMatrix[g] || {};
-    const cells = REASON_KEYS.map(r => {
-      const count = matrix[r] || 0;
-      if (count === 0) return '<td><span class="stats-heatmap__cell stats-heatmap__cell--zero">\u2014</span></td>';
-      const pct = Math.round(count / total * 100);
-      const alpha = Math.min(0.45, pct / 100 * 0.9); // light enough for dark text
-      return `<td><a href="#catalog?prompt=${encodeURIComponent(g)}&amp;reason=${encodeURIComponent(r)}" class="stats-heatmap__cell" style="background:rgba(99,26,52,${alpha.toFixed(2)})" data-tooltip="${count} von ${total} Objekten. ${escapeHtml(REASON_TOOLTIPS[r] || REASON_LABELS[r])}">${pct || 'unter 1'} %</a></td>`;
-    }).join('');
-    return `<tr><td><a href="#catalog?prompt=${encodeURIComponent(g)}" class="stats-heatmap__group">${escapeHtml(g)} \u2013 ${escapeHtml(d.byGroup[g].label)} (${total})</a></td>${cells}</tr>`;
-  }).join('');
-
-  container.innerHTML = `<div class="stats-heatmap-wrap"><table class="stats-heatmap"><thead><tr><th scope="col">Gruppe</th>${headerCells}</tr></thead><tbody>${rows}</tbody></table></div>`;
-}
 
 /* ===== Event Handlers ===== */
 
@@ -3217,6 +2869,16 @@ function initEvents() {
       renderCatalog();
     });
   }
+
+  // A second click on the chosen status shows all again.
+  document.getElementById('statusLegend').addEventListener('click', e => {
+    const status = e.target.closest('button')?.dataset.status;
+    if (!status) return;
+    state.filters.reviewStatus = state.filters.reviewStatus === status ? '' : status;
+    state.catalogPage = 0;
+    restoreFilterUI();
+    renderCatalog();
+  });
 
   // Active filter chips: delegate click for remove/reset
   document.getElementById('activeFilters').addEventListener('click', e => {
@@ -3254,17 +2916,6 @@ function initEvents() {
   // The title is a link; the rest of the row is a larger target for the pointer.
   const catalogBody = document.getElementById('catalogBody');
   catalogBody.addEventListener('click', e => {
-    const chip = e.target.closest('.reason-chip');
-    if (chip) {
-      // filter by this signal instead of opening the object
-      e.stopPropagation();
-      state.filters.reviewReason = chip.dataset.reason;
-      state.catalogPage = 0;
-      restoreFilterUI();
-      renderCatalog();
-      document.querySelector('.catalog__filter-chip[data-filter="reviewReason"]').focus();
-      return;
-    }
     const row = e.target.closest('tr[data-id]');
     if (row && !e.target.closest('a')) navigate(viewHash(row.dataset.id));
   });
@@ -3297,9 +2948,7 @@ function initEvents() {
   document.getElementById('prevObjBtn').addEventListener('click', () => changeViewerObject(-1));
   document.getElementById('nextObjBtn').addEventListener('click', () => changeViewerObject(1));
 
-  // Viewer: Editionsrichtlinien + Markup-Leiste
-  document.getElementById('guidelinesBtn')?.addEventListener('click', () => toggleGuidelines());
-  document.getElementById('guidelinesCloseBtn')?.addEventListener('click', () => toggleGuidelines(false));
+  // Viewer: Markup-Leiste
   document.getElementById('markupBar')?.addEventListener('click', e => {
     const btn = e.target.closest('[data-markup]');
     if (btn) applyMarkup(btn.dataset.markup);
@@ -3334,6 +2983,13 @@ function initEvents() {
   });
 
   document.getElementById('queryBtn').addEventListener('click', () => openQueryDialog());
+  document.getElementById('viewerContext').addEventListener('click', e => {
+    const toggle = e.target.closest('#contextToggle');
+    if (!toggle) return;
+    state.contextOpen = !state.contextOpen;
+    toggle.setAttribute('aria-expanded', String(state.contextOpen));
+    document.getElementById('contextDetails').classList.toggle('is-hidden', !state.contextOpen);
+  });
   document.getElementById('viewerQueries').addEventListener('click', e => {
     const button = e.target.closest('[data-resolve]');
     if (button) openQueryDialog(button.dataset.resolve);
@@ -3443,13 +3099,8 @@ function initEvents() {
       if (e.key === '0') { e.preventDefault(); imgViewReset(); }
       if (e.key === 'r' || e.key === 'R') { e.preventDefault(); imgViewRotate(); }
       if (e.key === 'l' || e.key === 'L') { e.preventDefault(); toggleLayoutOverlay(); }
-      if (e.key === 'g' || e.key === 'G') { e.preventDefault(); toggleGuidelines(); }
       if (e.key === 'Escape') {
-        const guidelinesOpen =
-          !document.getElementById('guidelinesPanel')?.classList.contains('is-hidden');
-        if (guidelinesOpen) {
-          toggleGuidelines(false);
-        } else if (state.editMode) {
+        if (state.editMode) {
           saveCurrentEdit();
           state.editMode = false;
           renderViewerPage();
@@ -3459,11 +3110,8 @@ function initEvents() {
       }
     }
 
-    // Escape from about/help views
+    // Escape from the project page
     if (document.body.classList.contains('view-about') && e.key === 'Escape') {
-      navigate(buildCatalogHash());
-    }
-    if (document.body.classList.contains('view-help') && e.key === 'Escape') {
       navigate(buildCatalogHash());
     }
   });
@@ -3545,7 +3193,6 @@ async function init() {
 
   state.hasReviewData = state.catalog.some(o => o.needsReview !== undefined);
   initReviewer();
-  renderStats();
   // An object reloaded or opened again belongs to the list it was opened from.
   try { parseCatalogParams(sessionStorage.getItem(SS_CATALOG_KEY) || ''); } catch { /* ignore */ }
   updateFilterOptions();

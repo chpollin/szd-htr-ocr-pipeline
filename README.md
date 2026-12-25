@@ -1,16 +1,14 @@
 # SZD-HTR
 
-Transcription and review of the Stefan Zweig estate.
+Transcription and review of the Stefan Zweig estate at the [Literaturarchiv Salzburg](https://www.literaturarchiv.at/), an experimental sub-project of [Stefan Zweig Digital](https://stefanzweig.digital/).
 
-Experiment. SZD-HTR is a research prototype developed with coding agents. It transcribes the digitised facsimiles of the Stefan Zweig estate with a vision language model and shows each transcription beside its facsimile with its review status. The larger part of the holdings is unreviewed machine transcription and a small part is agent-checked or human-checked, which the viewer shows per object. It is not a finished or supported product, and its results need checking before any reuse. Feedback belongs in the [issues of the repository](https://github.com/chpollin/szd-htr-ocr-pipeline/issues).
+**[Live viewer and catalogue](https://chpollin.github.io/szd-htr-ocr-pipeline/)**
 
-VLM-based handwritten text recognition (HTR) and OCR for the Stefan Zweig estate at the [Literaturarchiv Salzburg](https://www.literaturarchiv.at/), an experimental sub-project of [Stefan Zweig Digital](https://stefanzweig.digital/).
+A vision language model transcribes the digitised manuscripts, letters, typescripts and personal documents. The viewer shows each transcription beside its facsimile and says for every object how far it has been checked. People correct and approve the text in the same viewer, run locally.
 
-**[Live Viewer & Catalogue](https://chpollin.github.io/szd-htr-ocr-pipeline/)** shows all transcriptions with facsimile comparison, quality signals and search.
+SZD-HTR is a research prototype developed with coding agents, not a finished or supported product. Most transcriptions are unreviewed machine output and need checking before any reuse. It is also an experiment in how far Promptotyping can build a complete Digital Humanities pipeline, see [How this was built](#how-this-was-built) and [`knowledge/editorial-methodology.md`](knowledge/editorial-methodology.md). Feedback belongs in the [issues](https://github.com/chpollin/szd-htr-ocr-pipeline/issues).
 
-## Purpose
-
-The project turns the digitised facsimiles of the estate (manuscripts, correspondence, typescripts, personal documents) into machine-readable text, shows on every object how far that text has been checked, and lets people correct and approve it beside the facsimile. It is also a methodological experiment in how far AI-assisted Promptotyping can build a complete Digital Humanities pipeline, see [How this was built](#how-this-was-built). The conceptual account is in [`knowledge/editorial-methodology.md`](knowledge/editorial-methodology.md).
+## Start
 
 What do you want to do?
 
@@ -42,17 +40,17 @@ Transcription is diplomatic, without normalisation. Markup: `[?]` uncertain, `[.
 
 Every object records how far it has been checked and by which instance. Four tiers live in the `review` block of the result JSON. They are stored states, never derived from a score.
 
-| Tier | `review.status` | Source | Visual |
-|---|---|---|---|
-| 0 | `gt_verified` | Character-exact human verification against the facsimile, ground-truth capable | dark green |
-| 1 | `approved` | Human expert review in the workspace | green |
-| 2 | `agent_verified` | Claude Vision sub-agent compares each page against its image | slate |
-| 3 | no `review` block | Machine transcription only, not yet checked | gray, amber when flagged |
+| Tier | `review.status` | Source |
+|---|---|---|
+| 0 | `gt_verified` | Character-exact human verification against the facsimile, ground-truth capable |
+| 1 | `approved` | Human expert review in the workspace |
+| 2 | `agent_verified` | Claude Vision sub-agent compares each page against its image |
+| 3 | no `review` block | Machine transcription only, not yet checked |
 
 A correction never sets a tier. Saving stores the text, and only Approve or GT Verify makes an object human-checked. What a later correction does to a tier that is already set:
 
 - An unchecked object stays unchecked.
-- An approved object stays approved, with the name and time of that approval. The viewer adds "danach korrigiert" (corrected since) until someone approves it again.
+- An approved object stays approved, with the name and time of that approval. The viewer adds the note "Danach korrigiert" (corrected since) until someone approves it again.
 - A `gt_verified` object falls back to `approved`, because the confirmed characters have changed, until someone confirms it again with GT Verify.
 - An agent-checked object stays agent-checked and is marked as corrected since.
 
@@ -64,7 +62,7 @@ Some early approvals carry `reviewer_recorded: false`. Until July 2026 the revie
 
 Machine states survive human correction. On the first edit of a page, `pipeline/serve.py` writes the raw model output once into `transcription_llm` and appends an entry to that page's `edit_history` carrying the text before the change, the timestamp, and a `source` field that separates human from agent corrections. `transcription` holds the current working text. Because the machine state is preserved, every human correction doubles as a CER measurement against the raw output (`pipeline/report_cer_from_edits.py`, report in `reports/cer-from-edits.md`).
 
-There is no single confidence value. The checking tier, the model's own categorical confidence (`result.confidence`, high/medium/low) and the rule-based quality signals remain separate fields in the data and separate filters in the viewer. Nothing in the pipeline combines them into one number. Categorical rather than numeric confidence was an early project decision, taken because the models do not assess their own output reliably on a numeric scale.
+There is no single confidence value. The checking tier, the model's own categorical confidence (`result.confidence`, high/medium/low) and the rule-based quality signals remain separate fields in the data. The viewer filters by tier and by signal, not by the self-assessment. Nothing in the pipeline combines them into one number. Categorical rather than numeric confidence was an early project decision, taken because the models do not assess their own output reliably on a numeric scale.
 
 Live counts per tier are in `docs/catalog.json`; the tests pinning the transitions are in `tests/test_trust_tiers.py`.
 
@@ -82,7 +80,7 @@ The corpus consists of the digitised objects of five collections, with metadata 
 
 The material is predominantly German, with smaller English, French, Italian and Spanish shares according to the TEI metadata. Facsimiles are high-resolution JPEGs served via [GAMS](https://gams.uni-graz.at/) (University of Graz) and do not need to be stored locally.
 
-The transcriptions and their underlying facsimiles derive from the Stefan Zweig estate held by the Literaturarchiv Salzburg (Paris Lodron University of Salzburg). Those rights remain with the archive.
+The rights in the facsimiles and in the transcriptions derived from them remain with the Literaturarchiv Salzburg (Paris Lodron University of Salzburg). For part of the holdings, above all the letter convolutes SZ-AAL, they are not settled yet.
 
 ## Use
 
@@ -110,7 +108,7 @@ Open <http://localhost:8000>. Above the catalogue stands a line "Arbeitsbereich"
 The interface is in German. The labels are given as they stand on the buttons.
 
 1. Set your name under "Prüfname festlegen". It is stored with every correction and approval. The server only suggests the name from `SZD_REVIEWER` or the Git configuration, and nothing is approved until you have confirmed it once in this browser.
-2. Open an object, choose "Bearbeiten" and correct the text page by page against the facsimile. "Richtlinien" shows the markup rules.
+2. Open an object, choose "Bearbeiten" and correct the text page by page against the facsimile. The markup bar inserts the marks, "About" explains them.
 3. "Speichern" stores the page in `results/`. Turning the page or leaving the edit mode stores it as well. This is no approval, and the text of the model is kept.
 4. "Approve" states that you have compared the whole object with the facsimile. "GT Verify" states that the text is exact to the character and can serve as reference. Both store open changes first. "Freigabe zurücknehmen" withdraws an approval.
 5. "Rückfrage" marks a passage of the page for somebody who knows the handwriting.
@@ -217,7 +215,7 @@ Checking is layered. Verification runs automated tests, and rule-based quality s
 
 - Code (pipeline, viewer, tooling): [MIT](LICENSE).
 - Documentation, knowledge documents, and other textual content: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- Third-party research data: the transcriptions and their underlying digitised facsimiles derive from the Stefan Zweig estate held by the Literaturarchiv Salzburg (Paris Lodron University of Salzburg); those rights remain with the archive.
+- Transcriptions and facsimiles: see [Data and rights](#data-and-rights).
 
 Citation metadata is in [`CITATION.cff`](CITATION.cff) and [`codemeta.json`](codemeta.json).
 

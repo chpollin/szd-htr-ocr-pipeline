@@ -37,7 +37,7 @@ The knowledge base lives in `knowledge/` and is written in German, a project dec
 - Invent nothing. Figures come from code, result data or `reports/`, transcription rules from `knowledge/transcription-guidelines.md`. Ask when knowledge is missing.
 - Truth hierarchy. Code and result data precede `knowledge/`, `knowledge/` precedes `reports/`. Report contradictions instead of letting them diverge silently.
 - No volatile figures in this file or in knowledge documents. Current figures come from `python pipeline/transcribe.py --all --dry-run` and `docs/catalog.json`. Future work belongs in `knowledge/plan.md`, dated measurement and audit reports in `reports/`.
-- After changing `README.md`, rebuild the project page with `build_about()` (see Commands), because the viewer renders it. `knowledge/` is linked on GitHub and never built into `docs/`.
+- The project page with the help is written in German in `docs/index.html` (`#about`). When `README.md` or a rule it describes changes, check it too. `README.md` and `knowledge/` are linked on GitHub and never built into `docs/`.
 
 ## Design principles
 
@@ -89,7 +89,6 @@ python pipeline/publish.py
 
 # Viewer data
 python pipeline/build_viewer_data.py                                                   # everything
-cd pipeline && python -c "from build_viewer_data import build_about; build_about()"  # about.json only
 
 # Exports (--all renews what no longer matches results/; --new also writes missing ones, check the rights first)
 python pipeline/export_page_json.py --all [--dry-run]           # Page-JSON v0.2, needed before TEI
