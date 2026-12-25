@@ -37,6 +37,14 @@ Die Übergaben mit Beispielen und Empfehlung stehen in `reports/uebergabe-2026-1
 
 ## Einträge
 
+### 2026-12-25 Hinweis zum Experiment als Teil der Kopfzeile
+
+- Anlass. Rückmeldung der Projektleitung zur veröffentlichten Seite. Die Plakette „Entwickelt mit Claude Code“ und der Absatz über dem Katalog sollen zusammen als „Agentic Research Software“ erscheinen, der Untertitel der Kopfzeile entfällt.
+- Geändert. Neben dem Titel steht in jeder Ansicht „Agentic Research Software“ mit Tooltip. Ein Klick öffnet den vollständigen Hinweis. Das ersetzt den am 2026-11-10 festgelegten Ort über dem Katalog, der Absatz im README bleibt. Auf dem Telefon fehlte die Plakette, das neue Element ist dort sichtbar.
+- Geändert. `freeze_tei_inputs.py` und [[tei-working-edition]] nennen statt des aufgelösten Arbeitsordners SZD-split den Commit 21da2ddb aus `chpollin/SZD`.
+- Korrigiert. Ein Browsertest fiel unter Last gelegentlich durch, weil der Browser fast so lange stillstand, wie der Test wartete. Die Wartezeit der Browsertests ist verlängert.
+- Belege. `tests/test_viewer_browser.py`, Ansicht bei 1280 und 360 Pixel Breite.
+
 ### 2026-12-25 Werkzeug geprüft, überarbeitet und abgeschlossen
 
 - Anlass. Auftrag der Projektleitung, Pipeline, Prüfserver, Viewer, Exporte, Tests und Dokumentation als fertiges Werkzeug abzuschließen.

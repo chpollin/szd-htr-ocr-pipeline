@@ -24,6 +24,8 @@ from quality_signals import UNANSWERED_NOTE
 from result_files import read_json, revision, write_json
 
 sync_api = pytest.importorskip("playwright.sync_api")
+# On a busy machine the browser at times stands still for almost the default five seconds.
+sync_api.expect.set_options(timeout=20_000)
 
 SUFFIX = "_gemini-3.1-flash-lite-preview"
 VALID = f"#view/o_szd.701{SUFFIX}/1"
@@ -113,6 +115,21 @@ def test_viewer_buttons_lie_inside_a_phone_screen(site, page):
             .map(b => b.id)"""
     )
     assert outside == []
+
+
+@pytest.mark.parametrize("address", ["#catalog", VALID])
+def test_nature_of_the_software_is_explained_everywhere(site, page, address):
+    """The only place that calls the results unchecked prototype output, also on a phone."""
+    page.set_viewport_size(PHONE)
+    page.goto(site + address)
+    note = page.locator("#aboutSoftware")
+    sync_api.expect(note).to_be_hidden()
+    page.get_by_role("button", name="Agentic Research Software").focus()
+    page.keyboard.press("Enter")
+    sync_api.expect(note).to_contain_text("vor jeder Weiterverwendung zu prüfen")
+    sync_api.expect(note.locator("a")).to_be_in_viewport()
+    page.keyboard.press("Escape")
+    sync_api.expect(note).to_be_hidden()
 
 
 def test_status_chart_counts_every_object_once(site, page):

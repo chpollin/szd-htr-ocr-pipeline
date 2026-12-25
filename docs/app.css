@@ -225,29 +225,39 @@ a:hover { color: var(--sz-burgundy-dark); }
   gap: 0.6rem;
 }
 
-.site-header__subtitle {
-  font-size: 0.72rem;
-  opacity: 0.85;
+.site-header__about {
   font-family: var(--font-sans);
-  letter-spacing: 0.02em;
-  font-style: italic;
-}
-
-.site-header__badge {
-  font-family: var(--font-sans);
-  font-size: 0.6rem;
-  color: rgba(255, 255, 255, 0.8);
-  letter-spacing: 0.03em;
-  padding: 0.15rem 0.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 3px;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.9);
+  background: none;
+  border: none;
+  padding: 0.25rem 0;
+  cursor: pointer;
   white-space: nowrap;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
 }
 
-.site-header__badge strong {
-  color: var(--sz-white);
-  font-weight: 600;
+.site-header__about:hover { color: var(--sz-white); text-decoration-style: solid; }
+.site-header__about:focus-visible { outline: 2px solid var(--sz-white); outline-offset: 2px; }
+
+/* In the top layer, so it is placed against the window, below the header. */
+.about-software {
+  position: fixed;
+  inset: calc(var(--header-height) + 0.4rem) auto auto 1.25rem;
+  max-width: min(26rem, calc(100vw - 2.5rem));
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--sz-border);
+  border-radius: 6px;
+  background: var(--sz-white);
+  color: var(--sz-text);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
 }
+
+.about-software p + p { margin-top: 0.6rem; }
+.about-software a { text-decoration: underline; text-underline-offset: 2px; }
 
 .site-header__nav {
   display: flex;
@@ -350,16 +360,6 @@ body.view-stats #help { display: none; }
 
 /* Stats bar */
 /* Standing notice on the first view: plain text, no box, so it reads as part of the page. */
-.catalog__notice {
-  max-width: 60rem;
-  margin-bottom: 1rem;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--sz-text-light);
-}
-.catalog__notice strong { color: var(--sz-text); font-weight: 600; }
-.catalog__notice a { color: var(--sz-burgundy); text-decoration: underline; text-underline-offset: 2px; }
-
 .catalog__stats {
   background: var(--sz-white);
   border: 1px solid var(--sz-border);
@@ -2718,10 +2718,9 @@ main:focus { outline: none; }
   .site-header__catalog-nav { flex-wrap: wrap; gap: 0.1rem 0.8rem; }
   .site-header__nav a,
   .site-header__nav button { font-size: 0.75rem; letter-spacing: 0.04em; }
+  .about-software { top: 5rem; } /* below both rows of the header */
   /* Outside the viewer the title already links to the catalogue. */
   body:not(.view-viewer) .site-header__back { display: none; }
-  .site-header__subtitle { display: none; }
-  .site-header__badge { display: none; }
 
   .help-page, .about, .stats-page { padding: 0.75rem; }
   .help-page__content, .about__content { padding: 1rem; overflow-wrap: anywhere; }
