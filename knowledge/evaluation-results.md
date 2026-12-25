@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-verification"
 status: active
 created: 2026-12-17
-updated: 2026-12-23
+updated: 2026-12-25
 authors: [Christopher Pollin]
 type: concept
 related:
@@ -42,9 +42,15 @@ Die Projekt-Reviewer:in hat 42 Objekte am Faksimile geprüft und freigegeben, n�
 
 Für Zweigs Handschrift liegen damit acht von der Projekt-Reviewer:in geprüfte Briefe vor. Die CER der Modellfassung gegen ihren geprüften Text beträgt 2,6 %, ohne die drei nachgetragenen Sammlerstempel 1,7 %. Das ist eine CER gegen eine menschlich korrigierte Referenz. Sie ist vermutlich eine Untergrenze, denn die Prüfende hatte die Modellfassung vor sich, die Auswahl folgt editorischen Prioritäten, und übersehene Lesefehler zählen als richtig. Die Rate vermischt außerdem Lesefehler mit Auslassungen wie Stempeln und Briefköpfen. Die Prompt-Gruppe bezeichnet auch nicht verlässlich die Schrift, denn die drei genannten Drucke stehen in der Gruppe `handschrift`.
 
-Bei Zweigs Handschrift liegt eine weitere Grenze. Die Projekt-Reviewer:in hält im [Issue zur Expertenrückfrage](https://github.com/chpollin/szd-htr-ocr-pipeline/issues/2) fest, dass sie einzelne Passagen schwer oder gar nicht lesen kann, und nennt zwei Personen für Rückfragen. Das betrifft einzelne Stellen und stellt ihre übrigen Prüfungen nicht in Frage. Bei `o:szd.2215` ist der Druck freigegeben, während handschriftliche Zusätze offen sind. Der Objektstatus zeigt das nicht an.
+Bei Zweigs Handschrift liegt eine weitere Grenze. Die Projekt-Reviewer:in hält im [Issue zur Expertenrückfrage](https://github.com/chpollin/szd-htr-ocr-pipeline/issues/2) fest, dass sie einzelne Passagen schwer oder gar nicht lesen kann, und nennt zwei Personen für Rückfragen. Das betrifft einzelne Stellen und stellt ihre übrigen Prüfungen nicht in Frage. Bei `o:szd.2215` ist der Druck freigegeben, während handschriftliche Zusätze offen sind. Der Objektstatus zeigt das nicht an. Seit dem 2026-12-25 lassen sich solche Stellen als Rückfrage markieren ([[specification]]).
 
 Eine zusätzliche blinde Vergleichstranskription wurde am 2026-12-17 erwogen und verworfen, weil dafür niemand zur Verfügung steht. Berichtet wird die CER gegen die menschlich korrigierte Referenz, mit Umfang, Auswahl und dem Hinweis, dass die Prüfung an der Modellfassung erfolgte.
+
+### Herkunft der früher genannten Korpus-CER
+
+Das im Juli 2026 verfasste Manuskript nannte eine Korpus-CER von 0,962 Prozent (56 Seiten, 40 Objekte) als Rate gegen menschliche Korrekturen. Diese Bezeichnung ist falsch. Ein Audit vom 2026-10-30 ergab, dass alle 56 Seiten auf agentischen Korrekturen beruhen und das Skript die Korrekturquellen damals nicht trennte. Der Neulauf vom selben Tag ergab 0,948 Prozent für agentisch korrigierte Seiten (56 Seiten, 40 Objekte) und 11,875 Prozent für menschlich korrigierte Seiten (34 Seiten, 23 Objekte). 27 menschlich geprüfte Objekte ohne gespeicherte Änderungen lagen außerhalb dieser Auswertung. Die beiden Raten umfassen verschiedene Seiten, und beide zählen nur Seiten mit Korrekturen. Sie messen daher weder denselben Bestand noch die Erkennungsleistung des Modells. Der heutige Stand mit getrennten Quellen steht in `reports/cer-from-edits.md`, die Rate über alle menschlich geprüften Seiten im vorigen Abschnitt.
+
+Nicht dokumentiert sind Gesamtzahl der Token, Kosten und Dauer des Produktionslaufs. Die Ergebnisdateien enthalten diese Angaben nicht.
 
 ## 9. Fehlertypologie
 
@@ -118,7 +124,7 @@ Bei fremdsprachigen Dokumenten fehlt teils Kontextwissen fuer Vokale und Ortsnam
 
 *Entdeckt in Session 20, Root Cause und Fix in Phase A.*
 
-**Root Cause**: `run_sample_batch.py` hatte `--max-images` mit Default 5; das initiale Sample kappte alle Objekte auf 5 Bilder, und `transcribe.py --all` uebersprang sie spaeter (skip-if-exists). Das Chunking war **nicht** der Fehler. `diagnose_truncation.py` fand 97 betroffene Objekte: 24 `max5_truncated`, 18 `vlm_mismatch` (VLM lieferte weniger Seiten), 26 `zero_pages` (API-Fehler). **Fix**: Default auf 0 (kein Limit); `transcribe.py` speichert `metadata.input_image_count_total` zur Erkennung; Re-Transkription mit `--force --chunk-size 20`.
+**Root Cause**: `run_sample_batch.py` (seit 2026-12-25 geloescht) hatte `--max-images` mit Default 5; das initiale Sample kappte alle Objekte auf 5 Bilder, und `transcribe.py --all` uebersprang sie spaeter (skip-if-exists). Das Chunking war **nicht** der Fehler. `diagnose_truncation.py` fand 97 betroffene Objekte: 24 `max5_truncated`, 18 `vlm_mismatch` (VLM lieferte weniger Seiten), 26 `zero_pages` (API-Fehler). **Fix**: Default auf 0 (kein Limit); `transcribe.py` speichert `metadata.input_image_count_total` zur Erkennung; Re-Transkription mit `--force --chunk-size 20`.
 
 The two edits for `o_szd.1888` describe the approved five-page version at `0c5cd1c`. Compare the first and third pages of `results/werke/o_szd.1888_gemini-3.1-flash-lite-preview.json` immediately before and after `dcfaa23`. The expanded version omits the negation and restores the earlier word division. Both readings persist in the Page-JSON and TEI at `a9bccaa`. In `results/groundtruth/o_szd.1888_gt_draft.json` the first page has `consensus_3of3` even though one variant lacks the negation. The criterion in `pipeline/generate_gt.py` is pairwise character error below two percent across the normalized page. It allows disagreement at a specific word.
 
@@ -132,12 +138,19 @@ Das Problem der Zeilenzuordnung war bereits im Prüfbericht vom 2. April 2026 ve
 
 Die isolierte Gegenprüfung verbindet den METS-Bestand 1475 mit der Katalog-PID 1338 über drei paarweise bytegleiche Bilder. Die Arbeitsfassung von 1338 ordnet die Zahl der Oktoberzeile zu und behandelt die Farbaufnahme als weitere Ansicht. Beide Lesungen beziehen sich auf dieselbe Bildgrundlage. Vor einer Aggregation sind die Zeilenzuordnung, die Zahl der Aufnahmen und die Stückidentität getrennt zu prüfen. Der Fall belegt die mögliche Auswirkung einer Zeilenverschiebung. Häufigkeit, Ursache und Schwere im Vergleich zu anderen Fehlerarten wurden damit nicht gemessen.
 
+
+### 9.9 Text neben dem falschen Scan (Schweregrad: hoch)
+
+Das Modell bekam die Scans eines Objekts gemeinsam und nummerierte die Seiten selbst. Wo es leere Seiten übersprang oder weiterzählte, rückten die folgenden Texte auf einen anderen Scan. Belegt am Bild ist das bei `o_szd.215` und `o_szd.2284` (Sichtprüfung durch Agenten, 2026-12-25, nicht menschlich bestätigt). Bei weiteren Objekten nennt die Antwort des Modells mehr oder andere Seiten, als Scans vorliegen, die Zuordnung ist dort ungeprüft. Diese Objekte tragen den Grund `page_assignment_unclear`, und Texte, die keinem Scan zugeordnet werden konnten, stehen in der Ergebnisdatei unter `result.unassigned_pages`. Unter ihnen sind mit `o_szd.2213` und `o_szd.2217` zwei freigegebene und mit `o_szd.2264` und `o_szd.2322` zwei agentisch geprüfte Objekte.
+
+Neue Läufe verlangen vom Modell je Seite den Namen des Bildes und ordnen danach zu. Der Bestand wird erst durch einen Neulauf oder eine Korrektur am Bild richtig. Das Signal findet nur Fälle, in denen die Nummern der Antwort nicht zu den Scans passen. Eine Verschiebung bei unauffälligen Nummern bleibt unerkannt.
+
 ---
 
 ## 10. Agententranskription als zweiter Erzeuger: Pilot 2026-11-10
 
 Geprueft wurde, ob Claude-Code-Subagenten fehlende Seiten anstelle des Pipeline-Modells transkribieren koennen. Jeder Agent bekam den System-Prompt und die Gruppen-Instruktion im Wortlaut der Pipeline, den gespeicherten Objektkontext, Zusatzregeln aus [[transcription-guidelines]] und den bekannten Fehlerklassen (§9, Fehlersammlung Befunde 2 bis 5) und las nur lokale Ableitungen der Backup-Scans. Blind neu transkribiert wurden fuenf freigegebene Seiten (`o_szd.2213`, `o_szd.2296`, `o_szd.1083`, `o_szd.2846` je S. 1 mit Opus, `o_szd.100` S. 1 mit Sonnet).
 
-Ergebnis gegen die freigegebene Fassung, Normalisierung nach [[transcription-guidelines]] §5, zeichengewichtete Levenshtein-CER: Agenten 6,1 Prozent, fruehere Gemini-Ausgabe 1,1 Prozent. Drei Einschraenkungen bestimmen die Deutung. Die Referenzen sind korrigierte Gemini-Ausgabe, uebernommene Lesungen und Konventionen (Klammeretiketten fuer Unterschriften, Zeileneinzug) zaehlen deshalb gegen jeden anderen Erzeuger. Mindestens zwei Referenzen enthalten sichtbare Lesefehler, an denen die Agentenlesung naeher am Bild liegt (`o_szd.1083`, `o_szd.2846`, Sichtpruefung der Session, nicht menschlich bestaetigt). `evaluate.cer()` misst mit `SequenceMatcher`, dessen Junk-Heuristik bei langen Texten die Ausrichtung verliert und CER-Werte ueber 1 erzeugt; fuer Vergleiche zwischen Erzeugern ist die Levenshtein-Distanz zu verwenden. Zusaetzlich trat eine bekannte Fehlerart auf, Ziffern-Normalisierung von Schreibmaschinen-„o“ zu „0“ (`o_szd.121`, Sonnet).
+Ergebnis gegen die freigegebene Fassung, Normalisierung nach [[transcription-guidelines]] §5, zeichengewichtete Levenshtein-CER: Agenten 6,1 Prozent, fruehere Gemini-Ausgabe 1,1 Prozent. Drei Einschraenkungen bestimmen die Deutung. Die Referenzen sind korrigierte Gemini-Ausgabe, uebernommene Lesungen und Konventionen (Klammeretiketten fuer Unterschriften, Zeileneinzug) zaehlen deshalb gegen jeden anderen Erzeuger. Mindestens zwei Referenzen enthalten sichtbare Lesefehler, an denen die Agentenlesung naeher am Bild liegt (`o_szd.1083`, `o_szd.2846`, Sichtpruefung der Session, nicht menschlich bestaetigt). Gemessen wurde mit Levenshtein-Distanz, weil `evaluate.cer()` damals auf `SequenceMatcher` beruhte, dessen Junk-Heuristik bei langen Texten die Ausrichtung verliert und CER-Werte ueber 1 erzeugt. Seit dem 2026-12-25 rechnet `evaluate.cer()` selbst mit Levenshtein-Distanz. Die gespeicherten Konsensusdateien (`*_consensus.json`) stammen vom alten Mass und bleiben als Beleg unveraendert. Einzelne Einstufungen fielen mit dem neuen Mass anders aus, bei `o_szd.2217` etwa `consensus_verified` statt `consensus_moderate`. Zusaetzlich trat eine bekannte Fehlerart auf, Ziffern-Normalisierung von Schreibmaschinen-„o“ zu „0“ (`o_szd.121`, Sonnet).
 
 Das Weiterkriterium war damit nicht erfuellt, kein Agentenergebnis steht im Datenbestand. Ein belastbarer Vergleich braucht Referenzseiten, die nicht aus Gemini-Ausgabe hervorgegangen sind.

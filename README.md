@@ -10,9 +10,16 @@ VLM-based handwritten text recognition (HTR) and OCR for the Stefan Zweig estate
 
 ## Purpose
 
-The pipeline produces machine-readable text from the digitised facsimiles of the estate (manuscripts, correspondence, typescripts, personal documents) using a Gemini vision language model. The stored results come from `gemini-3.1-flash-lite-preview`, which is still the default in `pipeline/config.py`. The provider has since switched this model off, so a new transcription needs another model in `HTR_MODEL` (see [`knowledge/plan.md`](knowledge/plan.md)). The project is also a methodological experiment in how far AI-assisted Promptotyping carries a complete Digital Humanities pipeline, see [How this was built](#how-this-was-built).
+The project turns the digitised facsimiles of the estate (manuscripts, correspondence, typescripts, personal documents) into machine-readable text, shows on every object how far that text has been checked, and lets people correct and approve it beside the facsimile. It is also a methodological experiment in how far AI-assisted Promptotyping can build a complete Digital Humanities pipeline, see [How this was built](#how-this-was-built). The conceptual account is in [`knowledge/editorial-methodology.md`](knowledge/editorial-methodology.md).
 
-A July 2026 research synthesis is retained in [`paper/PAPER.md`](paper/PAPER.md), with its evidence base in [`paper/PAPER-FINDINGS.md`](paper/PAPER-FINDINGS.md). The manuscript is a historical research artefact and has no active submission target. The maintained conceptual account lives in [`knowledge/editorial-methodology.md`](knowledge/editorial-methodology.md).
+What do you want to do?
+
+| Task | Needs | Start here |
+|---|---|---|
+| Read and search the transcriptions | a browser | [Live viewer](https://chpollin.github.io/szd-htr-ocr-pipeline/) |
+| Correct and approve transcriptions | Git, Python | [Set up the review tool](#set-up-the-review-tool) |
+| Export Page-JSON, METS/MODS, PAGE XML, TEI | Git, Python, for some formats the image backup | [Export](#export) |
+| Transcribe objects | additionally the image backup, a key and a model of the Gemini API | [Transcribe](#transcribe) |
 
 ### Checking a transcription against the facsimile
 
@@ -42,6 +49,15 @@ Every object records how far it has been checked and by which instance. Four tie
 | 2 | `agent_verified` | Claude Vision sub-agent compares each page against its image | slate |
 | 3 | no `review` block | Machine transcription only, not yet checked | gray, amber when flagged |
 
+A correction never sets a tier. Saving stores the text, and only Approve or GT Verify makes an object human-checked. What a later correction does to a tier that is already set:
+
+- An unchecked object stays unchecked.
+- An approved object stays approved, with the name and time of that approval. The viewer adds "danach korrigiert" (corrected since) until someone approves it again.
+- A `gt_verified` object falls back to `approved`, because the confirmed characters have changed, until someone confirms it again with GT Verify.
+- An agent-checked object stays agent-checked and is marked as corrected since.
+
+Apart from the tier, a page can carry queries to somebody who knows the handwriting (`consult` in the result file). A query says which passage is open and keeps its answer. An approved object can have open queries.
+
 Some early approvals carry `reviewer_recorded: false`. Until July 2026 the review tool entered a fixed name, so the data do not show who checked these objects. They keep their stored tier, the viewer shows and counts them separately, and they are left out of the human-checked count and the error rate until someone approves them again under their own name.
 
 `needs_review` from the quality signals is not a tier. It is a triage hint inside tier 3, set by the rule-based signals, and it says what to look at first rather than how reliable a text is. The display layer (`docs/app.js`) groups tiers 0 and 1 as "human-checked"; the stored values keep them apart.
@@ -50,7 +66,7 @@ Machine states survive human correction. On the first edit of a page, `pipeline/
 
 There is no single confidence value. The checking tier, the model's own categorical confidence (`result.confidence`, high/medium/low) and the rule-based quality signals remain separate fields in the data and separate filters in the viewer. Nothing in the pipeline combines them into one number. Categorical rather than numeric confidence was an early project decision, taken because the models do not assess their own output reliably on a numeric scale.
 
-Tier 0 is implemented end to end, as the GT Verify action in the viewer and as an accepted status in the review API. Live counts per tier are in `docs/catalog.json`; the tests pinning the transitions are in `tests/test_trust_tiers.py`.
+Live counts per tier are in `docs/catalog.json`; the tests pinning the transitions are in `tests/test_trust_tiers.py`.
 
 ## Data and rights
 
@@ -70,116 +86,127 @@ The transcriptions and their underlying facsimiles derive from the Stefan Zweig 
 
 ## Use
 
-### Setup
+### Set up the review tool
 
-Python 3.10+ (tested with 3.11). Transcription requires a [Google AI API key](https://ai.google.dev/).
+The public site is read-only. Run locally, the same viewer becomes the review tool. It needs no API key and no images on your computer, because the facsimiles come from GAMS over the internet. You need [Git](https://git-scm.com/) and [Python](https://www.python.org/downloads/) 3.10 or newer (tested with 3.11). A guide in German for Windows, with troubleshooting, is in [`SETUP-REVIEW.md`](SETUP-REVIEW.md).
+
+```bash
+git clone https://github.com/chpollin/szd-htr-ocr-pipeline.git
+cd szd-htr-ocr-pipeline
+python -m venv .venv
+```
+
+Activate the environment, on Windows (PowerShell) with `.venv\Scripts\Activate.ps1`, on macOS and Linux with `source .venv/bin/activate`. Repeat this in every new terminal. On macOS and Linux the command before activation may be `python3`.
 
 ```bash
 pip install -r requirements.txt
-# Create .env with: GOOGLE_API_KEY=AIza...
-```
-
-### Tests
-
-No API key and no local image backup are needed.
-
-```bash
-pip install -r requirements-dev.txt
-python -m pytest tests/ pipeline/
-```
-
-`tests/` covers the schema of the exported Page-JSON, the trust-tier transitions of the review API, the assignment of text, scan and page, the viewer data against the results, the salvage logic, the error rate from corrections and the published project page. Where Playwright with Chromium is installed, it also opens the viewer in a browser, public and with the review server. `pipeline/test_*.py` holds the older regression checks, among them those for the TEI export, the marker converter, the collection assignment and the quality signals. `.github/workflows/tests.yml` runs the same command on every push.
-
-### Pipeline
-
-```bash
-# Transcribe a single object
-python pipeline/transcribe.py o_szd.161 -c lebensdokumente
-
-# Transcribe an entire collection
-python pipeline/transcribe.py -c lebensdokumente
-
-# Transcribe everything
-python pipeline/transcribe.py --all
-
-# Dry run (list without API calls)
-python pipeline/transcribe.py --all --dry-run
-
-# Rebuild viewer data
-python pipeline/build_viewer_data.py
-
-# Local dev server with review API
 python pipeline/serve.py
 ```
 
-Results are stored as JSON in `results/{collection}/`. Exports exist as Page-JSON v0.2 (internal working format with descriptive metadata), METS/MODS + PAGE XML (archival exchange format, compatible with GAMS, Transkribus, eScriptorium, OCR-D) and TEI for the edition ([`knowledge/teicrafter-integration.md`](knowledge/teicrafter-integration.md)). Pipeline script documentation: [`pipeline/README.md`](pipeline/README.md). Result file documentation: [`results/README.md`](results/README.md).
+Open <http://localhost:8000>. Above the catalogue stands a line "Arbeitsbereich" (workspace), which the public site does not have. If the port is taken, start with `--port 5501` and open that port. Stop the server with Ctrl+C.
 
-### Publication
+### Correct and approve
 
-The viewer is published on GitHub Pages from `docs/` and redeployed automatically on every push to `main`. The public site is the read-only proto-edition.
+The interface is in German. The labels are given as they stand on the buttons.
 
-### Running locally for editing
+1. Set your name under "Prüfname festlegen". It is stored with every correction and approval. The server only suggests the name from `SZD_REVIEWER` or the Git configuration, and nothing is approved until you have confirmed it once in this browser.
+2. Open an object, choose "Bearbeiten" and correct the text page by page against the facsimile. "Richtlinien" shows the markup rules.
+3. "Speichern" stores the page in `results/`. This is no approval, and the text of the model is kept.
+4. "Approve" states that you have compared the whole object with the facsimile. "GT Verify" states that the text is exact to the character and can serve as reference. Both store open changes first. "Freigabe zurücknehmen" withdraws an approval.
+5. "Rückfrage" marks a passage of the page for somebody who knows the handwriting.
 
-The same static viewer that serves the read-only proto-edition on GitHub Pages becomes an editorial workspace when run locally. No additional code or separate tool is involved, only the deployment context changes. This is the architectural core of the project: the public site is a subset of the local site, reached by disabling the editing controls. Step-by-step instructions for reviewers are in [`SETUP-REVIEW.md`](SETUP-REVIEW.md) and, as a command-only version, [`SETUP-REVIEW-KURZ.md`](SETUP-REVIEW-KURZ.md).
+If somebody else has changed the object in the meantime, the tool refuses to overwrite it, shows the new state and keeps your text in the browser. Text that is not stored yet also survives a reload, and the catalogue lists the objects concerned.
 
-```bash
-pip install -r requirements.txt
-python pipeline/serve.py              # serves at http://localhost:8000
-python pipeline/serve.py --port 5501  # alternative port
-```
+### Publish corrections
 
-Opening `http://localhost:8000` shows an Editorial Workspace panel above the catalogue, which is hidden on GitHub Pages. It is collapsed to one line with the uncommitted changes, the last commit and the name under which reviews are saved. Edits made in this mode are written directly to the pipeline JSONs in `results/{collection}/`, not to browser `localStorage`.
-
-Expanded, the panel makes the Git-based workflow visible in three cells:
-
-- Recent Activity lists the latest commits touching `results/`, fetched live from the GitHub API, and links each row to the commit on GitHub.
-- Uncommitted counts modified files under `results/`. It turns amber when edits are pending and green when the working tree is clean, backed by `GET /api/git-status`.
-- Quick Actions offers copy-to-clipboard commands for the standard loop: commit edits, rebuild viewer data, export METS/MODS, pull latest.
-
-The project page (public and local) renders this README and closes with the section Verifiable artefacts, which makes the project's methodological decisions and evidence inspectable:
-
-- Knowledge base links to the index and the main documents in `knowledge/` on GitHub.
-- Research Journal links to `knowledge/journal.md`.
-- Exports & Artefacts links to `results/`, to the METS/MODS + PAGE-XML architecture and to the Page-JSON v0.2 format specification.
-
-#### Review workflow
-
-1. Open an object in the viewer.
-2. Click Edit to correct transcription errors page by page.
-3. Use Approve for expert review or GT Verify for a checked reference. Agent verification is a recorded status. The viewer has no Agent Verify button. Before editing, check that each page number is unique in the source JSON. See [the duplicate at 351](knowledge/data.md).
-4. Check the Editorial Progress bar on the catalog page, whose counts shift as reviews accumulate.
-5. Commit and push the changed JSONs:
+Write access to the repository is needed, otherwise work in a fork and open a pull request. The panel under "Arbeitsbereich" offers these commands for copying.
 
 ```bash
-git add results/
-git commit -m "Correct the transcription of <object-id>"
+python pipeline/build_viewer_data.py
+git add results docs/catalog.json docs/data
+git commit -m "Correct o_szd.161: pages 2 to 4"
+git pull --rebase
 git push
 ```
 
-The next GitHub Pages deploy carries the curated edits into the public proto-edition. The Editorial Progress bar groups the tiers described under [Trust tiers](#trust-tiers-and-verification-provenance) into the displayed states, from unchecked machine transcription on the left through agent-checked to human-checked on the right, with approvals whose reviewer was not recorded as a segment of their own. This follows Vogeler's concentric edition model (2025): one artefact, multiple editorial states, curation that deepens incrementally.
+The first command carries the corrections into the files the public site reads. GitHub Pages publishes `docs/` on every push to `main`. Before each session, fetch the work of the others with `git pull`. If the rebase stops with a conflict in `docs/`, take either side, finish the rebase and run `build_viewer_data.py` again, since these files are generated. A conflict in `results/` means that two people changed the same object and has to be resolved by comparing both texts.
 
-#### API endpoints (local only)
+### Export
 
-`pipeline/serve.py` exposes these endpoints. The viewer treats itself as local, and calls them, when the host is `localhost` or `127.0.0.1` or the page is opened as a file:
+```bash
+python pipeline/export_page_json.py o_szd.161 -c lebensdokumente
+python pipeline/export_mets.py o_szd.161 -c lebensdokumente
+python pipeline/export_pagexml.py o_szd.161 -c lebensdokumente
+python pipeline/export_tei.py o_szd.161 -c lebensdokumente
+```
 
-- `POST /api/edit` saves an edited transcription for a page and sets `reviewStatus=approved`
-- `POST /api/approve` marks an object as reviewed (`approved`, `agent_verified`, or `gt_verified`)
-- `GET  /api/object` returns the current page texts and review state of one object from `results/`; the viewer takes them over when it opens an object locally
-- `GET  /api/status` suggests the reviewer name from the Git configuration
-- `POST /api/rebuild` rebuilds the viewer data; the viewer does not call it
-- `GET  /api/git-status` returns count and filenames of uncommitted changes under `results/`
+With `--all` in place of the object, a script renews every export that no longer matches its result file, and `--dry-run` only lists them. Run this after corrections, because exports are separate files and keep the older text. An object that has no export of a format yet is written only when you name it or add `--new`. For part of the holdings the rights are not settled, so check them first. Export Page-JSON before TEI, which is built from it.
 
-On the public site editing and approval are disabled. The same interface and code base serve both roles, and the address under which the viewer runs decides which one is active. A check that the review server answers is an open requirement (FR-08 in [`knowledge/specification.md`](knowledge/specification.md)).
+| Format | Purpose | Written to |
+|---|---|---|
+| Page-JSON v0.2 | internal working format with descriptive metadata, [schema](schemas/page-json-v0.2.json) | `results/{collection}/{id}_page.json` |
+| METS/MODS | archival container for GAMS, Transkribus, eScriptorium and OCR-D | `results/{collection}/{id}_mets.xml` |
+| PAGE XML 2019 | text and layout per page | `results/{collection}/{id}_page/` |
+| TEI | edition in teiCrafter ([`knowledge/teicrafter-integration.md`](knowledge/teicrafter-integration.md)) | `results/{collection}/{id}.tei.xml` |
+
+### Transcribe
+
+A new transcription needs three things in addition. Copy `.env.example` to `.env` and enter them there.
+
+- `SZD_BACKUP_ROOT`, the folder with the image backup of the SZD facsimiles. It is not public, and access goes through the project.
+- `GOOGLE_API_KEY`, a [key of the Gemini API](https://ai.google.dev/). Calls are charged.
+- `HTR_MODEL`, the model. There is no default, because the provider has switched off `gemini-3.1-flash-lite-preview`, from which the stored results come. The choice of a successor is open ([`knowledge/plan.md`](knowledge/plan.md)).
+
+```bash
+pip install -r requirements-transcription.txt
+
+python pipeline/transcribe.py --all --incomplete --dry-run   # what lacks text, without a call
+python pipeline/transcribe.py o_szd.161 -c lebensdokumente    # one object
+python pipeline/transcribe.py --all --incomplete              # only what lacks text
+```
+
+An object that has a result is skipped, whichever model it came from. `--incomplete` selects the results with unread scans or an unclear assignment of text to scan, `--force` also the complete ones. An object that somebody has corrected, checked or annotated is never transcribed again, and a run that reads fewer pages than the stored result leaves it in place. After the first run with a new model, add its name to `STORED_MODELS` in `pipeline/config.py`, so that other computers find the results. Then rebuild the viewer data.
+
+The scripts are described in [`pipeline/README.md`](pipeline/README.md), the result files in [`results/README.md`](results/README.md).
+
+### Tests
+
+No API key and no image backup are needed.
+
+```bash
+pip install -r requirements-dev.txt
+python -m playwright install chromium   # for the browser tests, skipped without it
+python -m pytest tests/ pipeline/
+```
+
+The tests cover the review server and its tiers, two people saving at the same time, the viewer in a real browser (public and with the review server), the transcription run with a simulated model, the exports, and the viewer data against the results. `.github/workflows/tests.yml` runs the same command on every push.
+
+### Review API
+
+`pipeline/serve.py` answers on this computer only. The viewer calls it when it is opened under `localhost` or `127.0.0.1`.
+
+| Endpoint | Function |
+|---|---|
+| `GET /api/object` | current page texts, review state, queries and `revision` of one object |
+| `GET /api/states` | review state of all objects |
+| `GET /api/status` | suggested reviewer name |
+| `GET /api/git-status` | uncommitted files under `results/` |
+| `POST /api/edit` | store corrected texts, sets no tier |
+| `POST /api/approve` | set `approved`, `gt_verified` or `agent_verified`, or withdraw an approval |
+| `POST /api/consult` | raise or settle a query |
+
+A `POST` needs the header `Content-Type: application/json`. `/api/edit` and `/api/approve` also need `expected_revision`, the `revision` from `/api/object`. If the object has changed since, the server answers 409 and stores nothing. The fields are described at the top of [`pipeline/serve.py`](pipeline/serve.py).
 
 ## How this was built
 
 The repository was built with [Promptotyping](https://dhcraft.org/Promptotyping/), an iterative method in which a domain expert directs a coding agent through maintained project knowledge. The project lead defined requirements, evaluated results and took directional decisions without writing the code; from July 2026 the project reviewer at the University of Salzburg also corrected transcriptions and committed changes, partly through the agent. The harness was Claude Code. The Co-Authored-By trailers of the commits name Claude Opus 4.6 for the build phase from March to April 2026, and Claude Opus 4.8, Claude Fable 5, Claude Opus 5 and Claude Opus 5.5 for later work; commits without a trailer do not record whether an agent was involved (`git log --format='%h %(trailers:key=Co-Authored-By,valueonly)'`). The project knowledge lives in German in [`knowledge/`](knowledge/INDEX.md), and [`CLAUDE.md`](CLAUDE.md) is the agent's entry point.
 
-Checking is layered. Verification runs automated tests on schema, trust-tier transitions and salvage logic, and rule-based quality signals flag objects for review. Agentic review compares each page with its facsimile in a vision agent that records `agent_verified`, and adversarial multi-agent reviews have audited pipeline stages such as the TEI marker conversion. Scholarly validation lies with the project reviewer, who checks transcriptions against the facsimiles; only humans set `approved` and `gt_verified`, and the reviewer's observations stand as `[J]` paragraphs in [`knowledge/review-findings.md`](knowledge/review-findings.md). Commit `6f06c8e` is the state before the knowledge base was aligned with the Promptotyping document templates on 2026-10-28. The episodes in which a verification layer caught or missed an error are recorded in [`knowledge/journal.md`](knowledge/journal.md).
+Checking is layered. Verification runs automated tests, and rule-based quality signals flag objects for review. Agentic review compares each page with its facsimile in a vision agent that records `agent_verified`, and adversarial multi-agent reviews have audited pipeline stages such as the TEI marker conversion. Scholarly validation lies with the project reviewer, who checks transcriptions against the facsimiles; only humans set `approved` and `gt_verified`, and the reviewer's observations stand as `[J]` paragraphs in [`knowledge/review-findings.md`](knowledge/review-findings.md). Commit `6f06c8e` is the state before the knowledge base was aligned with the Promptotyping document templates on 2026-10-28. The episodes in which a verification layer caught or missed an error are recorded in [`knowledge/journal.md`](knowledge/journal.md).
 
 ## Limits
 
-- Transcription runs on a proprietary preview model behind a paid API, and its output varies between runs at the configured temperature (`knowledge/transcription-verification.md`, section 4.3). Re-running the pipeline does not reproduce the stored results. The committed result files, including the raw model output, are the record.
+- Transcription depends on proprietary models behind a paid API. The model of the stored results is switched off, and the output of such models varies between runs at the configured temperature (`knowledge/transcription-verification.md`, section 4.3). Re-running the pipeline does not reproduce the stored results. The committed result files, including the raw model output, are the record.
+- For some objects the text may stand beside the wrong scan, because the model skipped blank pages. The viewer names this as "page_assignment_unclear" on the object; see `knowledge/evaluation-results.md` §9.9.
 - Human-verified reference text is scarce. Only part of the ground-truth drafts has been reviewed, so error rates rest on a small human-checked base and on agent checks, which are a model checking a model. The reviewers corrected the model output while seeing it, so a character error rate against their text is probably a lower bound. Current tier counts are in `docs/catalog.json`.
 - The model's self-assessed confidence does not discriminate reliably, and recurring error types (Kurrent letter confusions, invented words instead of `[?]`, tabular linearisation, repetition loops) are described in `knowledge/transcription-verification.md` §2 and `knowledge/evaluation-results.md` §9.
 - Open work, among it rerunning incomplete transcriptions and calibrating the quality signals against ground truth, is tracked in [`knowledge/plan.md`](knowledge/plan.md).

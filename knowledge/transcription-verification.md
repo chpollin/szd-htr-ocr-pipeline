@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-verification"
 status: active
 created: 2026-04-01
-updated: 2026-12-23
+updated: 2026-12-25
 authors: [Christopher Pollin]
 type: concept
 related:
@@ -219,13 +219,14 @@ Das `confidence`-Feld ("high"/"medium"/"low") ist eine VLM-Selbsteinschaetzung a
 
 Ersatz: automatisch berechenbare Textstatistik-Signale, nach der Transkription ohne weiteren API-Call berechnet (`quality_signals.py`). Sie messen keine Korrektheit, sondern priorisieren menschlichen Review-Aufwand (Triage "zuerst sichten" innerhalb des Status Ungeprueft).
 
-### 2.2 Signalkatalog (v1.7, Stand des Codes)
+### 2.2 Signalkatalog (v1.8, Stand des Codes)
 
-`quality_signals.py` klassifiziert zunaechst jede Seite (`page.type`: `content`/`blank`/`color_chart`, aus Notes + Textlaenge) und ergaenzt fehlende Seiten (`_fill_missing_pages()`: VLM-Seitenzaehlung wird auf die Bildanzahl synchronisiert, Luecken als Leerseiten aufgefuellt — behebt die Seiten-Bild-Desynchronisation, 41 Objekte backfilled). Ausgenommen sind Platzhalter fuer Scans, die ans Modell gingen, aber ohne Transkription zurueckkamen (Notes beginnen mit `Chunk-Fehler` oder `Nicht transkribiert`): Sie sind ungelesen, nicht leer, und gelten seit v1.7 als `content`. Signale rechnen nur auf Content-Seiten, wo sinnvoll.
+`quality_signals.py` klassifiziert zunaechst jede Seite (`page.type`: `content`/`blank`/`color_chart`, aus Notes + Textlaenge) und zaehlt Leerseiten nicht als Inhalt. Fehlende Seiten fuellte bis v1.7 `_fill_missing_pages()` als Leerseiten auf. Das verdeckte ungelesene und verschobene Seiten. Seit v1.8 ordnet `transcribe.py` jede Seite einem Scan zu und kennzeichnet Scans ohne Antwort. Keine Leerseiten sind Platzhalter fuer Scans, die ans Modell gingen, aber ohne Transkription zurueckkamen (Notes beginnen mit `Chunk-Fehler` oder `Nicht transkribiert`): Sie sind ungelesen, nicht leer, und gelten seit v1.7 als `content`. Signale rechnen nur auf Content-Seiten, wo sinnvoll.
 
-| Signal | Berechnung (v1.7) | Rolle | Empirische Precision* |
+| Signal | Berechnung (v1.8) | Rolle | Empirische Precision* |
 |---|---|---|---|
 | `transcription_status` | `failed`: `result` hat nur `raw` (Antwort nicht auswertbar, kein Text); `partial`: mindestens ein Platzhalter-Scan (`untranscribed_pages`); sonst `complete` | → needs_review (`transcription_failed` / `transcription_partial`) | kein Schaetzwert, sondern ein Befund — jeder Treffer braucht einen Neulauf |
+| `page_assignment_unclear` | Die Antwort nennt mehr Seiten als Scans oder Nummern, die zu keinem Scan passen (`unassigned_pages`) | → needs_review | kein Schaetzwert; ob ein Text wirklich am falschen Scan steht, zeigt erst der Bildvergleich ([[evaluation-results]] §9.9) |
 | `page_length_anomaly` | Content-Seite mit 0 < Zeichen < 10% des Medians; Umschlag-/Adressseiten ausgenommen (Notes-Erkennung, v1.6) | → needs_review | 100% (2/2) auf Session-21-Set; im Brief-Set SZ-AAL waren 7/28 Flags Umschlag-False-Positives (Agent-Triage 2026-06-10) |
 | `page_image_mismatch` | `n_pages != n_images` ODER >75% der Content-Seiten leer | → needs_review | 100% (3/3) |
 | `language_mismatch` | Stoppwort-Heuristik (Top-20 DE/FR/EN) vs. TEI-Sprache; nur bei ≥50 Woertern und klarer Erkennung | → needs_review | 50% (4/8) — misst eher Metadaten-Inkonsistenz |
@@ -236,7 +237,7 @@ Ersatz: automatisch berechenbare Textstatistik-Signale, nach der Transkription o
 
 \* Evaluation gegen 62 agent-verifizierte Objekte (Session 21).
 
-`needs_review` ist die Disjunktion der vier aktiven Kriterien; `needs_review_reasons` listet die Ausloeser. Alle Felder (inkl. Zaehlwerte, `page_types`, `chars_per_page`, Sprachfelder) stehen im Ergebnis-JSON unter `quality_signals` — massgeblich ist der Code, nicht eine Schema-Kopie hier.
+`needs_review` ist die Disjunktion der aktiven Kriterien; `needs_review_reasons` listet die Ausloeser. Alle Felder (inkl. Zaehlwerte, `page_types`, `chars_per_page`, Sprachfelder) stehen im Ergebnis-JSON unter `quality_signals` — massgeblich ist der Code, nicht eine Schema-Kopie hier.
 
 ### 2.3 Kalibrierungsgeschichte
 
@@ -248,6 +249,7 @@ Ersatz: automatisch berechenbare Textstatistik-Signale, nach der Transkription o
 | v1.5 (Session 22) | DWR entfernt, `marker_density` und `duplicate_pages` aus needs_review entfernt, Anomalie-Schwelle 20% → 10% des Medians, Sprachsignal-Guards | ~25–27% (330/1328) |
 | v1.6 (Session 26) | Umschlag-/Adressseiten von `page_length_anomaly` ausgenommen (legitim kurz; in Briefbestaenden Haupt-False-Positive: kurze Adressseite gegen Median langer Briefseiten) | 43 Flags weniger ueber alle Sammlungen, kein neues |
 | v1.7 (2026-09-25) | `transcription_status`: Totalausfaelle und ungelesene Scans als eigene Kategorie; Platzhalter-Scans nicht mehr als Leerseite klassifiziert. Nur die 67 betroffenen Objekte neu berechnet (`backfill_quality_signals.py --incomplete-only`), alle anderen bleiben v1.6 | 16 failed, 51 partial (1.675 ungelesene Scans) |
+| v1.8 (2026-12-25) | `page_assignment_unclear`; automatisches Auffuellen fehlender Seiten entfernt. Neu berechnet nur Objekte, die den Grund neu erhalten (`backfill_quality_signals.py --new-reason`) | 40 Objekte neu gekennzeichnet |
 
 Lehre: Schwellenwerte ohne empirische Kalibrierung sind zu aggressiv; jedes Signal muss gegen verifizierte Objekte auf Precision geprueft werden, bevor es Review-Aufwand erzeugen darf.
 
@@ -331,9 +333,8 @@ Die urspruenglichen Frontend-Anforderungen sind umgesetzt und vom Drei-Status-Mo
 
 - **Katalog:** Spalte "Status" (vormals "Review") zeigt Mensch-geprueft / Agent-geprueft / Ungeprueft; ⚠ markiert "zuerst sichten" (Triage). Eine eigene Qualitaets-/Signale-Spalte gibt es nicht mehr; Filter nach Review-Status inkl. "zuerst sichten".
 - **Objektansicht:** Qualitaetssignale (Marker, Duplikate, Sprachkonsistenz, Leerseiten), Modellkonsensus-Tab und Korrektur-Diff (`edit_history`) erscheinen nur hier.
-- **Editorial Progress und Stats-Donut:** drei Status — Gruen = Mensch, Blau = Agent, Grau = Ungeprueft; Amber nur als Triage-Akzent.
-- **Diff/Edit:** Side-by-Side-Vergleich zweier Transkriptionen bzw. Original vs. Korrektur; Edit-Workflow via `serve.py`-API (POST `/api/approve`, `/api/edit`).
-- **GT-Review-Modus:** 3-Varianten-Ansicht der GT-Drafts mit Source-Badges und Approve (setzt `gt_verified`).
+- **Prüfstand im Katalog und Donut der Statistik:** drei Status — Gruen = Mensch, Blau = Agent, Grau = Ungeprueft; Amber nur als Triage-Akzent.
+- **Vergleich und Bearbeitung:** Side-by-Side-Vergleich zweier Transkriptionen bzw. Original vs. Korrektur; Edit-Workflow via `serve.py`-API (POST `/api/edit`, `/api/approve`, `/api/consult`). `gt_verified` setzt nur „GT Verify“. Die fruehere GT-Ansicht mit drei Modellvarianten ist seit dem 2026-12-25 entfernt, die Entwuerfe liegen unter `results/groundtruth/`.
 - **CER-Anzeige:** pro Objekt, wo Referenz (Mensch-geprueft) vorliegt; Farbkodierung gruen <5%, gelb 5–15%, rot >15%.
 
 ---
@@ -428,7 +429,7 @@ Alle Korrekturen — vom Agenten wie vom Menschen (`serve.py`) — werden mit `e
 }]
 ```
 
-Retroaktive Migration: `backfill_edit_history.py`. Frontend: `renderEditDiffView()` in `app.js`.
+Die fruehen Agent-Korrekturen wurden 2026 aus der Git-Historie nachgetragen. Frontend: `renderEditDiffView()` in `app.js`.
 
 ---
 

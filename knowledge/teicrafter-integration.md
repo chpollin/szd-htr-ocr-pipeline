@@ -250,10 +250,12 @@ nutzbaren Transkriptionstext und klaert die Ursache, schreibt
 `reports/coverage-gaps.json` und gibt den fertigen Re-Transkriptions-Befehl aus
 (loest ihn aber NICHT selbst aus — Kosten-/Lane-Entscheidung des Operators):
 
-- **34 leeres Page-JSON** (`pages[]==[]`): das OCR-Ergebnis ist ebenfalls leer,
+Den jeweiligen Umfang nennt der Bericht.
+
+- **Leeres Page-JSON** (`pages[]==[]`): das OCR-Ergebnis ist ebenfalls leer,
   obwohl Bilder vorhanden sind → **stille Transkriptions-Fehlschlaege**, per
-  `python pipeline/transcribe.py {id} -c {col} --force` behebbar.
-- **6 alle Seiten blank**: reine Faksimile-/Leervorlage, nichts zu transkribieren.
+  `python pipeline/transcribe.py {id} -c {col} --incomplete` behebbar.
+- **Alle Seiten blank**: reine Faksimile-/Leervorlage, nichts zu transkribieren.
 
 ```bash
 python pipeline/diagnose_coverage.py      # Report + Konsolen-Summary + Retry-Befehle

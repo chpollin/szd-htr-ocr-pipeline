@@ -14,7 +14,7 @@ template:
 status: active
 language: de
 created: 2026-10-28
-updated: 2026-12-23
+updated: 2026-12-25
 authors: [Christopher Pollin]
 knowledge-sources:
   institutions:
@@ -44,7 +44,7 @@ Grundlage sind die Faksimile-Scans und die zugehörigen Metadaten aus dem lokale
 
 ## Übergeordneter Kontext
 
-Das Projekt ist ein experimentelles Teilprojekt von [Stefan Zweig Digital](https://stefanzweig.digital/), der digitalen Erschließung des Nachlasses durch das Literaturarchiv Salzburg auf der GAMS-Infrastruktur der Universität Graz. Die Transkriptionsergebnisse sind als Eingabe für das DIA-XAI-Pilotprojekt und einen geplanten Verifikationsantrag vorgesehen, deren Schnittstelle [[dia-xai-integration]] beschreibt. Die nachgelagerte TEI-Annotation übernimmt teiCrafter als separates Repository, angebunden über [[teicrafter-integration]].
+Das Projekt ist ein experimentelles Teilprojekt von [Stefan Zweig Digital](https://stefanzweig.digital/), der seit Juni 2018 öffentlichen digitalen Erschließung des Nachlasses durch das Literaturarchiv Salzburg auf der GAMS-Infrastruktur der Universität Graz. Die Transkriptionsergebnisse sind als Eingabe für das DIA-XAI-Pilotprojekt und einen geplanten Verifikationsantrag vorgesehen, deren Schnittstelle [[dia-xai-integration]] beschreibt. Die nachgelagerte TEI-Annotation übernimmt teiCrafter als separates Repository, angebunden über [[teicrafter-integration]].
 
 Methodische Referenzen aus derselben Projektfamilie sind [zbz-ocr-tei](https://github.com/DigitalHumanitiesCraft/zbz-ocr-tei) für LLM-OCR gedruckter Texte mit Batch-Verarbeitung und Qualitätsscreening, [coOCR HTR](https://github.com/DigitalHumanitiesCraft/co-ocr-htr) für browserbasierte HTR mit Expert-in-the-Loop-Validierung und [teiCrafter](https://github.com/DigitalHumanitiesCraft/teiCrafter) für die TEI-Annotation.
 

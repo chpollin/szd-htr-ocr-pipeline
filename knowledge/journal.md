@@ -15,7 +15,7 @@ template:
 status: active
 language: de
 created: 2026-03-30
-updated: 2026-12-24
+updated: 2026-12-25
 authors: [Christopher Pollin]
 related:
   - "[[plan]]"
@@ -27,20 +27,28 @@ related:
 
 ## Open
 
-- Fachredaktion. Bei der Volpone-Notiz die Zuordnung zur Zeile „Okt 37“ und die Lesung der Währungszeichen an Bild 1 prüfen. Bild 3 zeigt dieselbe Seite mit Farbkarte. Die Katalogbeziehung zwischen 1338 und 1475 bleibt bis zur Prüfung der Ingest-Geschichte offen. Belege in [[transcription-verification]] §9.8.
-- Katalogredaktion. Bei 878, 883 und 1757 die abweichenden Verweise auf den Aufbewahrungsort anhand von `authority-check-v2.json` und SZDSTA.1 prüfen. Für die Bildpositionen gilt die Bildlektüre ab candidate-v7. Die Zuordnung von SZDAUT bleibt offen. Die gemeinsame Edition braucht noch das verbindliche Projektprofil und eine fachliche Prüfung der einzelnen Stücke.
+Die Übergaben mit Beispielen und Empfehlung stehen in `reports/uebergabe-2026-12-25.md`, die angenommene Arbeit in [[plan]].
 
-- Projektleitung. Die README nennt unter „API endpoints“ noch nicht, dass `POST` den Content-Type `application/json` verlangt. Eine Änderung der README erfordert einen neuen Aufbau von `docs/data/about.json`. Der Sachstand steht in [[architecture]], Sicherheit.
-- Projektleitung. `handle_edit()` in `serve.py` setzt mit jeder Korrektur einer Seite das ganze Objekt auf `approved`. Ein ungeprüftes Objekt gilt danach als freigegeben, und `gt_verified` wird zurückgestuft. Zu entscheiden ist, welchen Status eine Seitenkorrektur setzt.
-- Speicherschutz. Den Konflikt erkennt `serve.py` nur an `review.reviewed_at`. Ändert ein Skript den Text einer Ergebnisdatei, ohne diesen Zeitpunkt zu erneuern, bleibt die Änderung unbemerkt und kann überschrieben werden.
-- [ ] Unabhängige Prüfung des Speicherwegs (Agent, 2026-12-24, Stand 79dc1d3), Restpunkte ohne Textverlust im Viewer:
-  - Eine gehaltene Eingabetaste auf „Approve“ oder „GT Verify“ löst den Knopf wiederholt aus. Ob sie auch die Nachfrage bestätigt, ist ungeprüft. Tastenwiederholungen auf den beiden Knöpfen ignorieren.
-  - Scheitert das erste Laden eines Objekts, fehlt die Nachfrage, wenn der später geladene Stand vom zuerst gezeigten abweicht.
-  - `/api/edit` und `/api/approve` haben im Viewer kein Zeitlimit, eine hängende Speicherung sperrt ihr Objekt.
-  - Ein in einem Fenster verworfener Text kann aus einem anderen Fenster als offener Eintrag zurückkehren.
-  - Scheitert nach einem Konflikt auch das Neuladen, sagt die Meldung trotzdem, das Objekt sei neu geladen.
+- Fachredaktion. Bei der Volpone-Notiz die Zuordnung zur Zeile „Okt 37“ und die Lesung der Währungszeichen an Bild 1 prüfen. Bild 3 zeigt dieselbe Seite mit Farbkarte. Die Katalogbeziehung zwischen 1338 und 1475 bleibt bis zur Prüfung der Ingest-Geschichte offen. Belege in [[evaluation-results]] §9.8.
+- Katalogredaktion. Bei 878, 883 und 1757 die abweichenden Verweise auf den Aufbewahrungsort anhand von `authority-check-v2.json` und SZDSTA.1 prüfen. Für die Bildpositionen gilt die Bildlektüre ab candidate-v7. Die Zuordnung von SZDAUT bleibt offen. Die gemeinsame Edition braucht noch das verbindliche Projektprofil und eine fachliche Prüfung der einzelnen Stücke.
+- Projekt-Reviewer:in. Bei 2213, 2217, 2264 und 2322 am Bild prüfen, ob jeder Text beim richtigen Scan steht ([[evaluation-results]] §9.9).
+- Projekt-Reviewer:in. Drei editorische Entscheidungen zu Abbildungen, Text am Bildrand und Umstellungen, dazu Stempel und Randnotizen.
+- Projektleitung. Modellwahl, Schlüssel und Kostenfreigabe für den Neulauf ([[plan]] 4b), Tag, Release und Zenodo, Kommentare zu den Issues 1 und 2.
 
 ## Einträge
+
+### 2026-12-25 Werkzeug geprüft, überarbeitet und abgeschlossen
+
+- Anlass. Auftrag der Projektleitung, Pipeline, Prüfserver, Viewer, Exporte, Tests und Dokumentation als fertiges Werkzeug abzuschließen.
+- Befund. Eine Seitenkorrektur gab das ganze Objekt frei. Änderungen durch Skripte ohne neuen Zeitstempel blieben beim Speichern unbemerkt. `transcribe.py` nummerierte Seiten nach der Zählung des Modells, bei einem Teil der Objekte steht Text deshalb neben einem falschen oder unklaren Scan ([[evaluation-results]] §9.9). `evaluate.cer()` maß bei langen Texten falsch. Page-JSON und METS vieler korrigierter Objekte zeigten den Text vor der Korrektur.
+- Entschieden (Projektleitung). Eine Korrektur speichert nur den Text. Das Repository enthält kein Manuskript.
+- Entschieden (Agent). Status nach einer Korrektur, Rückfragen als Feld `consult`, Signale als Stand der Maschinenfassung und kein voreingestelltes Modell. Begründungen im Entscheidungslog von [[specification]].
+- Korrigiert. Die Korpus-CER von 0,962 Prozent beruht auf agentischen Korrekturen. Die Berichtigung stand bisher nur im Journal und im Manuskript und steht jetzt in [[evaluation-results]].
+- Geändert. Konfliktprüfung über einen Fingerabdruck, Freigabe zurücknehmen, Rückfragen (Issue 2), Zuordnung über Bildnamen und `--incomplete`, Schutz menschlicher Arbeit vor einem Neulauf, Schema mit `gt_verified`, veraltete Exporte erneuert. Entfernt sind der Review-Import aus Browser-Exporten, die GT-Ansicht und fünf abgeschlossene Migrationsskripte. Die Skripte der TEI-Arbeitsfassung liegen unter `pipeline/edition/`. `SETUP-REVIEW-KURZ.md` ist in `SETUP-REVIEW.md` aufgegangen.
+- Verworfen. Signale nach Korrekturen neu zu berechnen und bestehende Seitenzuordnungen ohne Bildvergleich zu ändern.
+- Unverändert. Transkriptionstexte und vergebene Freigaben.
+- Übergabe. Der Ordner `paper/` ist gelöscht, letzte Fassung in `feae6dc`. Sein Projektwissen steht in [[editorial-methodology]], [[evaluation-results]] und [[project]]. Offenes nach Zuständigkeit in `reports/uebergabe-2026-12-25.md`.
+- Belege. `54c3778` und die folgenden Commits dieses Tages, `tests/test_save_path.py`, `tests/test_trust_tiers.py`, `tests/test_transcribe.py`, `tests/test_exports.py`, `tests/test_viewer_browser.py`.
 
 ### 2026-12-24 Nachfrage nach fremder Änderung
 

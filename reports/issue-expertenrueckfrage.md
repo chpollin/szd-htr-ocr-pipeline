@@ -10,6 +10,9 @@ Vorschlag Labels: enhancement
 
 Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-10-30, aus dem Gegenlesen am Faksimile.
 
+> **Umgesetzt am 2026-12-25** als Liste `consult` neben dem Prüfstatus, je Seite, ohne Adressatenfeld, lesbar auch auf der
+> öffentlichen Seite. Beschreibung in `knowledge/specification.md`, Rückfragen. Die CER berücksichtigt offene Rückfragen nicht.
+
 ## Bedarf
 
 Beim Redigieren gibt es Passagen, die ich schwer oder gar nicht lesen kann, weil ich Stefan

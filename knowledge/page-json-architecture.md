@@ -338,7 +338,7 @@ Vorgesehene, noch nicht umgesetzte Rückrichtung für einen Import aus Transkrib
 
 ### 6.3 Pipeline-Format → Page-JSON
 
-Die folgende Zuordnung beschreibt die angestrebte Übernahme. Beim Prüfstatus gibt es eine Abweichung. Das Schema v0.2 lässt den Status `gt_verified` nicht zu, den die Ergebnisdateien verwenden ([[plan]]).
+Die folgende Zuordnung beschreibt die Übernahme durch `export_page_json.py`. Der Prüfstatus geht mit allen Werten einschließlich `gt_verified` in das Page-JSON ein.
 
 | Pipeline-JSON | Page-JSON |
 |---|---|

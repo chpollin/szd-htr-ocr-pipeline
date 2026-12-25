@@ -79,7 +79,7 @@ Einstieg in die Wissensbasis der SZD OCR/HTR Pipeline für einen Coding-Agenten 
 
 ### Frühere Dateinamen
 
-Die Wissensbasis wurde am 2026-10-28 nach den Promptotyping-Vorlagen vereinheitlicht. **[J]**-Absätze und das Manuskript unter `paper/` verwenden die früheren Namen, ebenso das Journal vor seiner Verdichtung (`3d7f216`); `aliases:` im Frontmatter führen sie auf das aktuelle Dokument.
+Die Wissensbasis wurde am 2026-10-28 nach den Promptotyping-Vorlagen vereinheitlicht. **[J]**-Absätze verwenden die früheren Namen, ebenso das Journal vor seiner Verdichtung (`3d7f216`); `aliases:` im Frontmatter führen sie auf das aktuelle Dokument.
 
 | Früherer Name | Aktuelles Dokument |
 |---|---|
@@ -101,7 +101,6 @@ Die Wissensbasis wurde am 2026-10-28 nach den Promptotyping-Vorlagen vereinheitl
 
 - `knowledge/` enthält die dauerhaft gepflegten Promptotyping Documents einschließlich des Journals mit dem Abschnitt `## Open`.
 - `reports/` ist die Ablagezone für datierte Berichte, Audits und Befundlisten, die nicht fortgeschrieben werden. Sie entspricht der Zone `snapshots/` der Konvention; der Name ist im Repository etabliert und wird von Skripten beschrieben. Messwerte und Stichtagsbefunde liegen hier, ihre gültige Deutung in `knowledge/`.
-- `paper/` hält das Forschungsmanuskript vom Juli 2026 mit seiner Evidenzbasis als eingefrorenes Forschungsartefakt.
 - `data/` hält die TEI-Metadaten als übernommenes Quellmaterial; die Faksimiles liegen im lokalen Backup außerhalb des Repositorys.
 - `results/`, `docs/catalog.json` und `docs/data/` sind von der Pipeline erzeugte Artefakte; `results/README.md` beschreibt ihren Aufbau.
 
@@ -174,5 +173,4 @@ Verwendet in [[data]].
 
 - [CLAUDE.md](../CLAUDE.md), Action-Layer für Agenten
 - [README.md, Abschnitt How this was built](../README.md#how-this-was-built), Methode, beteiligte Modelle, Verifikationsschichten und bekannte Grenzen für Lesende von außen
-- [paper/README.md](../paper/README.md), Einordnung des Manuskripts vom Juli 2026
 - [results/README.md](../results/README.md), Aufbau der Ergebnisdateien

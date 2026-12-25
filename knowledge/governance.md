@@ -9,7 +9,7 @@ method:
   url: "https://dhcraft.org/Promptotyping/"
 status: active
 created: 2026-08-07
-updated: 2026-12-17
+updated: 2026-12-25
 type: concept
 related:
   - "[[transcription-verification]]"
@@ -21,11 +21,12 @@ related:
 
 ## Entscheidungsbefugnisse
 
-- `approved` und `gt_verified` setzen ausschließlich Menschen, nachdem sie das Objekt am Faksimile gegengelesen haben. Ein Agent setzt diese Status nicht, auch nicht im Auftrag. Technisch abgesichert ist bisher nur, dass der Bearbeitungspfad der Review-API keinen Agent-Status beanspruchen kann (`tests/test_trust_tiers.py`); die übrige Grenze ist Arbeitsregel.
+- `approved` und `gt_verified` setzen ausschließlich Menschen, nachdem sie das Objekt am Faksimile gegengelesen haben. Ein Agent setzt diese Status nicht, auch nicht im Auftrag. Eine Korrektur setzt nie einen Status, auch keine menschliche. Freigegeben wird nur über „Approve“ oder „GT Verify“, und beide verlangen im Viewer einen von der prüfenden Person bestätigten Namen (`tests/test_trust_tiers.py`, `tests/test_viewer_browser.py`). Wer die Review-API unmittelbar aufruft, könnte die Grenze umgehen, sie bleibt dort Arbeitsregel.
+- Eine Freigabe zurücknehmen darf, wer sie auch setzen darf. Ein Agentenlauf ersetzt keine menschliche Freigabe, `serve.py` lehnt das ab.
 - `agent_verified` setzt nur die Agent-Verifikation und schreibt dabei Modellkennung, Befunde und Änderungsquelle mit ([[transcription-verification]] §8).
 - Absätze mit **[J]** stammen von der Projekt-Reviewer:in und werden von Agenten weder umformuliert noch korrigiert. Eine abweichende Nachprüfung steht als **[C]**-Absatz darunter ([[review-findings]]).
 - Das Review-Modell, das Label-Vokabular, editorische Regeln in [[transcription-guidelines]] und Modellwechsel entscheidet die Projektleitung; Agenten bereiten diese Entscheidungen mit nachrechenbaren Befunden vor und führen sie in [[plan]] als offen.
-- Vergangene Journaleinträge werden nur in einer Verdichtung nach der Vorlage Journal umgeschrieben, die ihren Vorgängerstand nennt. Das eingefrorene Manuskript unter `paper/` wird nicht umgeschrieben.
+- Vergangene Journaleinträge werden nur in einer Verdichtung nach der Vorlage Journal umgeschrieben, die ihren Vorgängerstand nennt.
 
 ## Expert-in-the-Loop: Wo ist welche Expertise nötig?
 
@@ -112,7 +113,7 @@ Das ist kein Modellfehler, sondern eine **unbesetzte Rolle**: Niemand hat entsch
 ## 6. Offene Fragen
 
 1. Gibt es im SZD-Umfeld ueberhaupt Kurrent-Kompetenz mit Kapazitaet, oder muss das Ziel fuer die Handschriften-Gruppen von "geprueft" auf "als ungeprueft gekennzeichnet" gesenkt werden?
-   **[C]** Teilantwort 2026-12-17: Nach dem [Issue zur Expertenrueckfrage](https://github.com/chpollin/szd-htr-ocr-pipeline/issues/2) kennen zwei Personen im Umfeld Zweigs Hand. Kapazitaet fuer eine eigene Transkription besteht nach Auskunft der Projektleitung nicht. Die Projekt-Reviewer:in kennt die Hand aus ihren Pruefungen und fragt nur bei einzelnen Stellen nach. Die noetige Kompetenz ist dort die Vertrautheit mit Zweigs Hand, allgemeine Kurrent-Kenntnis deckt sie nicht ab. Befunde in [[evaluation-results]], Abschnitt „Reichweite der menschlichen Pruefungen".
+   **[C]** Teilantwort 2026-12-17: Nach dem [Issue zur Expertenrueckfrage](https://github.com/chpollin/szd-htr-ocr-pipeline/issues/2) kennen zwei Personen im Umfeld Zweigs Hand. Einzelne Stellen lassen sich seit dem 2026-12-25 im Viewer als Rueckfrage markieren ([[specification]], Rückfragen). Kapazitaet fuer eine eigene Transkription besteht nach Auskunft der Projektleitung nicht. Die Projekt-Reviewer:in kennt die Hand aus ihren Pruefungen und fragt nur bei einzelnen Stellen nach. Die noetige Kompetenz ist dort die Vertrautheit mit Zweigs Hand, allgemeine Kurrent-Kenntnis deckt sie nicht ab. Befunde in [[evaluation-results]], Abschnitt „Reichweite der menschlichen Pruefungen".
 2. Ist ein zweistufiges Approve sinnvoll (Transkription geprueft / Sachverhalt geprueft) oder ueberfrachtet das den Workflow?
 3. Kann die Agent-Verifikation ([[transcription-verification]] §8) palaeographisch schwierige Seiten wenigstens *vorsortieren*, damit die knappe Kurrent-Zeit nicht auf einfache Seiten faellt?
 4. Wer entscheidet das Label-Vokabular — und wird es geschlossen (nur definierte Labels erlaubt) oder offen mit Konvertierungsliste?

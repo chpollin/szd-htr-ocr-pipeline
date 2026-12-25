@@ -11,7 +11,7 @@ Prompt-System der VLM-Transkription in Schichten. Ein Objekt-Prompt ersetzt, wo 
 | 2 (Ersatz) — Objekt | `objects/{object_id}.md` | Anweisungen für ein einzelnes Objekt |
 | 3 — Kontext | `context_template.md` | Objektspezifische Metadaten aus TEI (zur Laufzeit generiert) |
 
-### Gruppen (9 Stueck)
+### Gruppen
 
 | Gruppe | Prompt | Sammlungen | Hauptmerkmal |
 |---|---|---|---|
@@ -33,18 +33,18 @@ Scripts die den regulaeren Datenfluss bilden (Transkription → Enrichment → E
 |---|---|
 | `config.py` | Pfade, API-Key, Sammlungs-Mapping, Konstanten |
 | `tei_context.py` | TEI-Parser: extrahiert Metadaten, generiert Kontext, ordnet Gruppen zu |
-| `transcribe.py` | Batch-CLI: Einzel-/Sammlungs-/Gesamtmodus mit Rate-Limit-Retry |
+| `transcribe.py` | Batch-CLI: Einzel-/Sammlungs-/Gesamtmodus, `--incomplete` fuer unvollstaendige Ergebnisse |
+| `result_files.py` | Ergebnisdateien finden, lesen und in einem Schritt ersetzen, Fingerabdruck fuer die Konfliktpruefung |
 | `quality_signals.py` | Qualitaetssignale und page.type, Katalog in `knowledge/transcription-verification.md` §2 |
 | `verify.py` | Modellkonsensus: Gemini Flash Lite + Flash 3 + Claude Judge |
 | `evaluate.py` | CER/WER-Berechnung mit Normalisierung (knowledge/transcription-guidelines.md §5) |
 | `build_viewer_data.py` | Baut `catalog.json` + `data/{collection}.json` aus enriched Ergebnis-JSONs |
-| `serve.py` | Lokaler Dev-Server mit Review-API (Approve/Edit) |
+| `serve.py` | Lokaler Pruefserver: Korrekturen, Freigaben, Rueckfragen |
 | `reviewer.py` | Name der pruefenden Person fuer schreibende Zugriffe auf `results/` |
-| `import_reviews.py` | Expert-Review Write-Back (Frontend-Export → Pipeline-JSON) |
 
 ## Export
 
-Ausgabeformate sind Page-JSON v0.2 (internes Arbeitsformat), METS/MODS + PAGE XML (Archiv- und Austauschformat) und TEI für die Edition.
+Ausgabeformate sind Page-JSON v0.2 (internes Arbeitsformat), METS/MODS + PAGE XML (Archiv- und Austauschformat) und TEI für die Edition. Alle Export-Scripts erneuern vorhandene Exporte, die nicht mehr zur Ergebnisdatei passen. Fehlende schreiben sie nur fuer ein genanntes Objekt oder mit `--new`.
 
 | Script | Funktion |
 |---|---|
@@ -75,33 +75,25 @@ Verfahren und Reichweite stehen in `knowledge/transcription-verification.md`.
 | `freeze_confirmed_reference.py` | Menschlich bestaetigte Texte als Vergleichsfassung einfrieren |
 | `score_frozen_regions.py` | Archivierte und neue Lesungen auf denselben Textregionen vergleichen |
 
-## TEI-Arbeitsfassung und Scan-Pruefung
+## Diagnose
 
-Diese Scripts bauen und pruefen die isolierte TEI-Arbeitsfassung. Aufrufe, Reihenfolge und Grenzen stehen in `knowledge/tei-working-edition.md`. Sie schreiben nicht in die Transkriptionen unter `results/`.
+| Script | Funktion |
+|---|---|
+| `diagnose_truncation.py` | Vergleicht Seitenzahlen mit den Bildern im Backup, Ausgabe auf stdout oder `--json` |
+| `diagnose_coverage.py` | Findet Objekte ohne nutzbaren Text und unterscheidet Fehlschlag und Leervorlage, ohne API-Call |
+| `quality_report.py` | Statistiken pro Gruppe und Sammlung |
+| `audit_scan_inventory.py` | Vergleicht erwartete Bildpositionen mit dem Backup |
+| `backfill_quality_signals.py` | Signale nach einer Regelaenderung neu berechnen; `--new-reason` schreibt nur Objekte, die einen Grund neu erhalten |
 
-- Scan-Inventar und Bilder: `audit_scan_inventory.py`, `check_review_images.py`, `check_review_overlap.py`, `triage_unread_scans.py`
-- Eingaben und Kandidaten: `freeze_tei_inputs.py`, `tei_ingest_sources.py`, `build_tei_review.py`, `refine_tei_review.py`, `continue_tei_review.py`, `apply_scan_readings.py`, `rebind_witnesses.py`
-- Textzeugen: `tei_scan_witnesses.py`, `reconcile_witnesses.py`, `compare_witnesses.py`, `compare_edition_snapshots.py`
-- Pruefung: `validate_tei_review.py`, `audit_tei_layers.py`, `tei_embedded_rules.py`, `check_review_authorities.py`, `check_sent_controls.py`
-- Pruefauftraege und Berichte: `tei_review_report.py`, `review_open_positions.py`, `review_page_evidence.py`, `review_scan_sequence.py`
+## Belege einzelner Ergebnisse
 
-## Diagnose & Werkzeuge
+Diese Scripts erzeugten Ergebnisse, auf die sich die Wissensbasis beruft. Fuer den Betrieb des Werkzeugs sind sie nicht noetig.
 
-Einmal- oder Gelegenheits-Scripts fuer Analyse, Reparatur und Batch-Steuerung:
-
-| Script | Funktion | Status |
-|---|---|---|
-| `diagnose_truncation.py` | Vergleicht Seitenzahlen in JSONs mit Backup-Bildern, findet Truncation | Aktiv — Output auf stdout oder `--json` |
-| `diagnose_coverage.py` | Findet Objekte ohne nutzbaren Text und unterscheidet Fehlschlag und Leervorlage, ohne API-Call | Aktiv |
-| `fraktur_postprocess.py` | Woerterbuch-basierte Fraktur-Korrektur (f↔s etc.), nur Vorschlaege | Prototyp — 38% Precision, brauchbar als Flagging-Tool |
-| `quality_report.py` | Aggregierte Statistiken pro Gruppe/Sammlung (CLI + JSON) | Aktiv |
-| `run_sample_batch.py` | Gezielter Batch: fuellt jede Gruppe auf 10 auf | Erledigt (Sample komplett) |
-| `generate_gt.py` | 3-Modell-GT-Pipeline (Flash Lite + Flash + Pro) | Aktiv — Entwuerfe unter `results/groundtruth/` |
-| `backfill_page_types.py` | Stempelt page.type auf bestehende JSONs | Einmal-Migration, erledigt |
-| `backfill_quality_signals.py` | Recompute quality_signals nach Schwellenwert-Aenderungen (`--incomplete-only`: nur partial/failed) | Bei Bedarf |
-| `salvage_raw_results.py` | Vollstaendige Seiten aus abgebrochenen Modellantworten (`result.raw`) uebernehmen, ohne API-Call | Einmal-Migration, erledigt 2026-09-25 |
-| `backfill_transcription_llm.py` | Setzt `transcription_llm` auf schon bearbeiteten Seiten | Einmal-Migration, erledigt |
-| `backfill_edit_history.py` | Retroaktives edit_history-Patching aus Git-History | Einmal-Migration, erledigt |
+| Script | Beleg |
+|---|---|
+| `generate_gt.py` | Drei-Modell-Entwuerfe unter `results/groundtruth/`, braucht API-Zugang |
+| `fraktur_postprocess.py` | Woerterbuchvorschlaege fuer Fraktur, Praezision zu gering fuer automatische Korrekturen (`knowledge/evaluation-results.md` §9.1), braucht `pip install pyspellchecker` |
+| `edition/` | Isolierte TEI-Arbeitsfassung und Scan-Pruefung. Aufrufe, Reihenfolge und Grenzen in `knowledge/tei-working-edition.md`. Schreibt nicht nach `results/` |
 
 ## Tests
 

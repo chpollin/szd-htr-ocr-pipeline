@@ -15,7 +15,7 @@ template:
 status: active
 language: de
 created: 2026-10-28
-updated: 2026-12-24
+updated: 2026-12-25
 authors: [Christopher Pollin]
 knowledge-sources:
   standards:
@@ -34,14 +34,14 @@ related:
 
 # Architecture
 
-Die Pipeline ist eine Folge flacher Python-Skripte, die Faksimiles mit TEI-Kontext an ein VLM geben, das Ergebnis als JSON ablegen, regelbasiert anreichern und daraus deterministisch Viewer-Daten und Archivformate erzeugen. Die tragende Entscheidung ist die Trennung zwischen aufgezeichneten Ergebnissen, die ohne Modellzugriff lesbar und exportierbar bleiben, und den veränderlichen Inferenzdiensten. Das Arbeitsformat Page-JSON beschreibt [[page-json-architecture]], die Layout-Stufe [[layout-analysis-architecture]], den Export nach teiCrafter [[teicrafter-integration]].
+Die Pipeline ist eine Folge flacher Python-Skripte, die Faksimiles mit TEI-Kontext an ein VLM geben, das Ergebnis als JSON ablegen, regelbasiert anreichern und daraus deterministisch Viewer-Daten und Archivformate erzeugen. Grundlegend ist die Trennung zwischen aufgezeichneten Ergebnissen, die ohne Modellzugriff lesbar und exportierbar bleiben, und den veränderlichen Inferenzdiensten. Das Arbeitsformat Page-JSON beschreibt [[page-json-architecture]], die Layout-Stufe [[layout-analysis-architecture]], den Export nach teiCrafter [[teicrafter-integration]].
 
 ## Stack
 
 | Komponente | Wahl | Begründung |
 |---|---|---|
 | Sprache | Python 3.10+ (getestet mit 3.11) | flache Skript-Pipeline ohne Installation |
-| VLM (Transkription) | Gemini 3.1 Flash Lite (Preview), `HTR_MODEL` | günstig, schnell, multimodal |
+| VLM (Transkription) | Gemini-Modell nach `HTR_MODEL`, Bestand mit Gemini 3.1 Flash Lite (Preview) | günstig, schnell, multimodal; das Modell des Bestands ist abgeschaltet |
 | Layout | Ensemble aus Docling, Surya und Gemini 3 Flash, `HTR_LAYOUT_MODEL` | Regionenerkennung mit VLM-Merger, Details in [[layout-analysis-architecture]] |
 | SDK | `google-genai` | offizielles SDK der Transkriptions-API |
 | TEI-Parser | `xml.etree.ElementTree` (Standardbibliothek) | eigene, vertrauenswürdige TEI-Dateien |
@@ -50,21 +50,24 @@ Die Pipeline ist eine Folge flacher Python-Skripte, die Faksimiles mit TEI-Konte
 | Schriften | Source Sans 3, Source Serif 4 und JetBrains Mono als WOFF2 unter `docs/lib/fonts/` | keine Anfrage an einen Schriftdienst, Herkunft und Lizenzen in `docs/lib/fonts/README.md` |
 | Projektseite | `markdown` rendert `README.md` zur Build-Zeit nach `docs/data/about.json` | keine Laufzeit-Dependencies im Viewer |
 
-In `requirements.txt` sind `google-genai`, `python-dotenv`, `markdown` und `pyyaml` exakt gepinnt. `pyyaml` importiert derzeit kein Skript. `pyspellchecker`, `docling` und `surya-ocr` tragen nur eine Untergrenze. Testabhängigkeiten stehen in `requirements-dev.txt`. Konfiguration über `.env`:
+Die Abhängigkeiten sind nach Aufgabe getrennt. `requirements.txt` genügt zum Prüfen, Ansehen und Exportieren, `requirements-transcription.txt` ergänzt das SDK der Transkriptions-API, `requirements-layout.txt` Docling und Surya mit PyTorch, `requirements-dev.txt` die Tests. Alles außer den Layout- und Testwerkzeugen ist exakt gepinnt. Konfiguration über `.env`, Vorlage `.env.example`. Prüfen und Exportieren brauchen keinen dieser Werte:
 
 | Variable | Pflicht | Default | Beschreibung |
 |---|---|---|---|
-| `GOOGLE_API_KEY` | Ja | | Gemini-API-Key |
-| `HTR_MODEL` | Nein | `gemini-3.1-flash-lite-preview` | Modell-ID der Transkription. Der Anbieter hat das voreingestellte Modell abgeschaltet, ein neuer Lauf braucht hier einen anderen Wert ([[plan]] 4b) |
+| `SZD_REVIEWER` | Nein | `git config user.name` | Vorschlag für den Prüfnamen |
+| `GOOGLE_API_KEY` | für Modellläufe | | Gemini-API-Key |
+| `HTR_MODEL` | für Transkriptionsläufe | | Modell-ID der Transkription, ohne Vorgabe ([[plan]] 4b). Vorhandene Ergebnisse werden über `STORED_MODELS` in `config.py` gefunden |
 | `HTR_LAYOUT_MODEL` | Nein | `gemini-3-flash-preview` | Modell-ID des Layout-Mergers |
 | `SZD_BACKUP_ROOT` | Nein | `~/Documents/PROJECTS/szd-backup/data` | Pfad zum lokalen Backup |
 | `HTR_BATCH_DELAY` | Nein | `2.0` | Sekunden zwischen API-Calls |
+| `HTR_CHUNK_SIZE` | Nein | `20` | Bilder je API-Call |
 
 ## Komponenten
 
 | Komponente | Zweck | Schnittstelle |
 |---|---|---|
 | `config.py` | Pfade, API-Key, Sammlungs-Mapping, Konstanten | Modulimport |
+| `result_files.py` | Ergebnisdateien finden, lesen, in einem Schritt ersetzen, Fingerabdruck `revision` | Modulimport, von allen lesenden und schreibenden Skripten |
 | `tei_context.py` | TEI-Parser, `resolve_group()`, `format_context()`, `parse_tei_full_metadata()` | Modulimport |
 | `transcribe.py` | Batch-CLI für Einzelobjekt, Sammlung oder Gesamtbestand | CLI, schreibt `results/` |
 | `quality_signals.py` | Seitentypen, Signale, `transcription_status`, `needs_review` | Modulimport, Backfill-Skripte |
@@ -78,10 +81,9 @@ In `requirements.txt` sind `google-genai`, `python-dotenv`, `markdown` und `pyya
 | `export_tei.py`, `marker_enrich.py` | teiCrafter-ladbares TEI mit Marker-Anreicherung | CLI, siehe [[teicrafter-integration]] |
 | `build_viewer_data.py` | `catalog.json`, `data/{collection}.json`, `about.json` | CLI, `build()` und `build_about()` |
 | `serve.py` | lokaler Dev-Server mit Review-API | HTTP auf 127.0.0.1 |
-| `import_reviews.py` | Review-Import aus Frontend-Exporten | CLI |
 | `docs/app.js` | Routing, Katalog, Viewer, Bearbeitung, Diff, Statistik, Projektseite | Browser |
 
-Diagnose- und Einmalskripte (`diagnose_truncation.py`, `fraktur_postprocess.py`, `quality_report.py`, `backfill_*.py`, `salvage_raw_results.py`, `run_sample_batch.py`) beschreibt `pipeline/README.md`.
+Diagnosewerkzeuge und die Auswertungen, die einzelne Ergebnisse belegen, beschreibt `pipeline/README.md`. Die Skripte der einmaligen TEI-Arbeitsfassung liegen getrennt unter `pipeline/edition/`. Abgeschlossene Migrationsskripte sind seit dem 2026-12-25 gelöscht, ihr letzter Stand steht in der Git-Historie (`d636e5c`).
 
 ## Datenfluss
 
@@ -109,9 +111,10 @@ Diagnose- und Einmalskripte (`diagnose_truncation.py`, `fraktur_postprocess.py`,
                 ▼
  ┌─────────────────────────────────────┐
  │  3. VLM-Transkription               │
- │     Gemini 3.1 Flash Lite (t=0.1)   │
+ │     Modell aus HTR_MODEL (t=0.1)    │
  │     Input: alle Bilder + Prompt     │
  │     Output: JSON {pages[], conf.}   │
+ │     • Zuordnung ueber Bildnamen     │
  │     • Chunking: >20 Bilder          │
  │     • Exponential Backoff (429)     │
  │     • JSON-Sanitisierung, Salvage   │
@@ -135,8 +138,8 @@ Diagnose- und Einmalskripte (`diagnose_truncation.py`, `fraktur_postprocess.py`,
         │               ▼                    │
         │       export_page_json.py          ▼
         │       → *_page.json          serve.py (lokal)
-        │               │              POST /api/approve, /api/edit, GET /api/object
-        │                              → review, edit_history
+        │               │              POST /api/edit, /api/approve, /api/consult
+        │                              → edit_history, review, consult
         │       export_pagexml.py (aus OCR und Layout)
         │       → *_page/page_NNN.xml
         │               │
@@ -175,7 +178,7 @@ Validierungspunkte liegen nach Stufe 3 (Parser mit Sanitisierung und Salvage vol
 
 | Modell/Service | Rolle | Provider | Endpunkt |
 |---|---|---|---|
-| Gemini 3.1 Flash Lite (Preview) | Transkription, Temperatur 0.1 | Google | Gemini API über `google-genai` |
+| Gemini 3.1 Flash Lite (Preview), abgeschaltet | Transkription des Bestands, Temperatur 0.1 | Google | Gemini API über `google-genai` |
 | Gemini 3 Flash (Preview) | Layout-Merger, Konsensus-Modell B | Google | Gemini API |
 | Gemini Pro | drittes Modell der GT-Pipeline | Google | Gemini API |
 | Claude | Judge im Modellkonsensus, Vision-Agent der Agent-Verifikation | Anthropic | Claude Code, Agent-Läufe |
@@ -248,15 +251,15 @@ Die Anwendung hat zwei Betriebskontexte mit unterschiedlicher Angriffsfläche.
 | | GitHub Pages (öffentlich) | Lokaler Dev-Server (`serve.py`) |
 |---|---|---|
 | Zugang | jeder im Internet | nur localhost (127.0.0.1) |
-| Schreibzugriff | keiner (statische Dateien) | POST-Endpoints (approve, edit, rebuild) |
+| Schreibzugriff | keiner (statische Dateien) | POST-Endpoints (edit, approve, consult) |
 | Authentifizierung | entfällt | keine |
 | Daten | `catalog.json`, `data/*.json` einschließlich `about.json`, committed und öffentlich | dieselben plus die Pipeline-JSONs in `results/` |
-| Bearbeitung | in der Oberfläche deaktiviert über die `isLocal`-Prüfung | aktiv |
+| Bearbeitung | in der Oberfläche deaktiviert, solange `GET /api/status` nicht antwortet | aktiv |
 | CORS | entfällt (GitHub setzt eigene Header) | nur die eigene Adresse des Servers |
 
 Alle Daten sind öffentliche Archivmaterialien, die bereits auf GAMS publiziert sind. Die ausgelieferten Dateien enthalten keine Nutzerdaten und keine Credentials; API-Keys liegen nur in `.env`, die gitignored ist und nie committet wurde.
 
-Die Maßnahmen an den Vertrauensgrenzen sind eine Content-Security-Policy als Meta-Tag in `docs/index.html`, `escapeHtml()` für jede interpolierte Zeichenkette einschließlich einfacher Anführungszeichen, eine Regex-Whitelist für `object_id` und eine Sammlungs-Whitelist in `_validate_ids()` von `serve.py`, CORS nur für die eigene Adresse mit Prüfung des Host-Headers (`_check_host()`) und exakt gepinnte Abhängigkeiten. `POST` verlangt den Content-Type `application/json` und lehnt einen fremden Origin ab. Skripte ohne Origin-Header sind zugelassen, müssen den Content-Type aber setzen. Alle Antworten verbieten das Einbetten in fremde Seiten (`X-Frame-Options`, `frame-ancestors`), weil ein eingebetteter Viewer Klicks mit dem eigenen Origin senden würde. Akzeptierte Restrisiken sind fehlende Schema-Validierung beim CLI-Import von Reviews und der `SimpleHTTPRequestHandler` als Dev-Server. `serve.py` bearbeitet Schreibzugriffe nacheinander und ersetzt eine Ergebnisdatei erst, wenn die neue Fassung vollständig in einer temporären Datei steht. Die Sperre gilt innerhalb des Servers, nicht gegenüber `import_reviews.py` und anderen Skripten. Befunde, Prioritäten, Fix-Stand und Prüfmethode der Sicherheitsanalyse vom 2. April 2026 stehen in `reports/security-review-2026-04-02.md`.
+Die Maßnahmen an den Vertrauensgrenzen sind eine Content-Security-Policy als Meta-Tag in `docs/index.html`, `escapeHtml()` für jede interpolierte Zeichenkette einschließlich einfacher Anführungszeichen, eine Regex-Whitelist für `object_id` und eine Sammlungs-Whitelist in `_validate_ids()` von `serve.py`, CORS nur für die eigene Adresse mit Prüfung des Host-Headers (`_check_host()`) und exakt gepinnte Abhängigkeiten. `POST` verlangt den Content-Type `application/json` und lehnt einen fremden Origin ab. Skripte ohne Origin-Header sind zugelassen, müssen den Content-Type aber setzen. Alle Antworten verbieten das Einbetten in fremde Seiten (`X-Frame-Options`, `frame-ancestors`), weil ein eingebetteter Viewer Klicks mit dem eigenen Origin senden würde. Akzeptiertes Restrisiko ist der `SimpleHTTPRequestHandler` als Dev-Server. `serve.py` bearbeitet Schreibzugriffe nacheinander und ersetzt eine Ergebnisdatei erst, wenn die neue Fassung vollständig in einer temporären Datei steht. Die Sperre gilt innerhalb des Servers. Gegenüber anderen Skripten vergleicht er unmittelbar vor dem Ersetzen den Dateiinhalt mit dem gelesenen Stand und lehnt bei Abweichung ab. Zwischen diesem Vergleich und dem Ersetzen bleibt ein sehr kurzer ungeschützter Moment. Befunde, Prioritäten, Fix-Stand und Prüfmethode der Sicherheitsanalyse vom 2. April 2026 stehen in `reports/security-review-2026-04-02.md`.
 
 ## Barrierefreiheit
 
@@ -268,17 +271,20 @@ Der Viewer setzt sichtbare Fokuszustände über `:focus-visible` für Suche, Fil
 szd-htr/
 ├── CLAUDE.md                        ← Action-Layer für Agenten
 ├── README.md                        ← Projektüberblick, Trust tiers, How this was built
-├── requirements.txt                 ← google-genai, python-dotenv, markdown, pyyaml
-├── requirements-dev.txt             ← pytest, jsonschema (nur Tests)
-├── .env                             ← API-Keys (nicht committet)
+├── SETUP-REVIEW.md                  ← Einrichtung des Prüfwerkzeugs unter Windows (deutsch)
+├── requirements.txt                 ← Prüfen, Ansehen, Exportieren
+├── requirements-transcription.txt   ← zusätzlich für Modellläufe
+├── requirements-layout.txt          ← zusätzlich für die Layoutanalyse
+├── requirements-dev.txt             ← zusätzlich für die Tests
+├── .env.example                     ← Vorlage für .env (nicht committet)
 ├── .github/ISSUE_TEMPLATE/          ← Evaluationshaken zum Antrag (Label `antrag-eval`)
 ├── .github/workflows/tests.yml      ← Tests bei jedem Push, ohne Deployment
-├── paper/                           ← eingefrorenes Forschungsmanuskript vom Juli 2026
 ├── reports/                         ← datierte Mess-, Prüf- und Befundberichte
-├── tests/                           ← pytest: Schema, Trust tiers, Salvage, Seitenzuordnung, Viewer-Daten gegen Ergebnisse, Viewer und Prüfwerkzeug im Browser (nur mit Playwright)
+├── tests/                           ← pytest: Speicherweg, Trust tiers, Transkriptionslauf, Exporte, Viewer-Daten, Viewer im Browser
 ├── schemas/                         ← JSON-Schemas für Page-JSON und Layout
 ├── pipeline/                        ← Skripte und Prompts, Details in pipeline/README.md
-│   └── prompts/                     ← System-, Gruppen-, Layout- und Objekt-Prompts
+│   ├── prompts/                     ← System-, Gruppen-, Layout- und Objekt-Prompts
+│   └── edition/                     ← Skripte der einmaligen TEI-Arbeitsfassung
 ├── data/                            ← TEI-XML-Metadaten der fünf Sammlungen
 ├── results/                         ← Pipeline-Ergebnisse, Aufbau in results/README.md
 │   └── groundtruth/                 ← GT-Drafts aus dem Drei-Modell-Konsensus
@@ -294,9 +300,8 @@ szd-htr/
 |---|---|
 | `knowledge/` | dauerhaft gepflegte Promptotyping Documents |
 | `reports/` | datierte Berichte und Snapshots, die nicht fortgeschrieben werden |
-| `paper/` | eingefrorenes Forschungsartefakt |
 | `results/`, `docs/data/`, `docs/catalog.json` | erzeugte Artefakte der Pipeline |
 
 ## Build und Deployment
 
-Lokale Entwicklung läuft über `python pipeline/serve.py` (Port 8000, `--port`, `--rebuild`), der den Viewer ausliefert und die Review-API bereitstellt. `python pipeline/build_viewer_data.py` baut Katalog, Sammlungsdaten und Projektseite neu; `build_about()` allein erneuert nur `docs/data/about.json`. GitHub Pages liefert `docs/` bei jedem Push auf `main` aus. Tests laufen mit `python -m pytest tests/ pipeline/` ohne API-Key und ohne Bild-Backup, bei jedem Push auch als GitHub-Workflow. Dort entfällt `tests/test_tei_corpus_review.py`, weil die Belege dafür nur lokal liegen.
+Lokale Entwicklung läuft über `python pipeline/serve.py` (Port 8000, `--port`, `--rebuild`), der den Viewer ausliefert und die Review-API bereitstellt. `python pipeline/build_viewer_data.py` baut Katalog, Sammlungsdaten und Projektseite neu; `build_about()` allein erneuert nur `docs/data/about.json`. GitHub Pages liefert `docs/` bei jedem Push auf `main` aus. Tests laufen mit `python -m pytest tests/ pipeline/` ohne API-Key und ohne Bild-Backup, bei jedem Push auch als GitHub-Workflow. Dort laufen auch die Browsertests mit Chromium. Es entfällt nur `tests/test_tei_corpus_review.py`, weil die Belege dafür nur lokal liegen.

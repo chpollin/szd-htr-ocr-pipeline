@@ -21,14 +21,16 @@ soweit ermittelt) · Umfang (wie viele Objekte) · Folgen · Vorschlag.
 
 ## 1 — Objekte ohne Seiten zeigen kein Faksimile, obwohl GAMS es ausliefert
 
-Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-08-26 · Status: teilweise behoben — **Anzeige behoben in** `624c6e0` (2026-10-19), Freigabe-Sperre und Katalog-Kategorie offen
+Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-08-26
+
+Status: behoben. Anzeige in `624c6e0` (2026-10-19), Sperre der Freigabe ohne Seiten in `7b1e247` (2026-12-16), Signal „Transkription fehlgeschlagen“ im Katalogfilter. Den Text liefert erst ein Neulauf
 
 > **Nachtrag 2026-10-19.** Erneut aufgefallen an `o:szd.202` („A great lesson from a great man“,
 > 13 Scans). Nach dem Salvage vom 2026-09-25 sind noch **16 Objekte** betroffen, nicht mehr 34.
 > `build_viewer_data.py` legt für ein Objekt ganz ohne Seiten jetzt je Scan einen Platzhalter
 > `"Nicht transkribiert: …"` an. Der Viewer zeigt damit alle Faksimiles mit dem vorhandenen Badge
 > „Nicht transkribiert“ statt „Kein Bild verfügbar“. `results/` ist unverändert. Offen bleiben
-> aus dem Vorschlag unten der Guard in `handle_approve()`/`handle_edit()` und die eigene
+> damals aus dem Vorschlag unten der Guard in `handle_approve()`/`handle_edit()` und die eigene
 > Katalog-Kategorie. Den Text liefert erst ein Neulauf (API-Key + Backup).
 
 ### Symptom
@@ -107,7 +109,9 @@ Totalausfälle — vollständige Liste, Ausfallarten je Objekt und Salvage-Poten
 
 ## 2 — Abbildungen werden in eckigen Klammern beschrieben, ohne dass es dafür eine Regel gibt
 
-Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-10-02 · Status: offen — **editorische Entscheidung nötig**
+Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-10-02
+
+Status: **editorische Entscheidung offen**, Beispiele und Empfehlung in `reports/uebergabe-2026-12-25.md`
 
 ### Symptom
 
@@ -193,7 +197,9 @@ prüfen. Steckt die Bildunterschrift in der Klammer, sie als normalen Text herau
 
 ## 3 — Text, der in Detailaufnahmen am Bildrand abgeschnitten ist, wird aus anderen Bildern ergänzt
 
-Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-10-19 · Status: offen — **editorische Entscheidung nötig**
+Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-10-19
+
+Status: **editorische Entscheidung offen**, Beispiele und Empfehlung in `reports/uebergabe-2026-12-25.md`
 
 ### Symptom
 
@@ -262,7 +268,9 @@ Zuerst entscheiden, dann umsetzen:
 
 ## 4 — Inhaltlich falscher Text bei Konfidenz „high“, ohne dass ein Signal anschlägt
 
-Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-10-19 · Status: offen
+Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-10-19
+
+Status: als Grenze dokumentiert (2026-12-25), kein Signal erkennt flüssig umgedichteten Text, Vorschlag in `knowledge/plan.md`, Qualitätssignale
 
 ### Symptom
 
@@ -344,7 +352,9 @@ den Werken.
 
 ## 5 — Randnotizen, Bleistiftzusätze und Stempel fehlen im Transkriptionstext
 
-Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-10-19 · Status: offen — **Widerspruch zwischen Prompts und Annotationsprotokoll**
+Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-10-19
+
+Status: **editorische Entscheidung offen**, Empfehlung in `reports/uebergabe-2026-12-25.md`
 
 ### Symptom
 
@@ -411,7 +421,9 @@ Schreibweise statt `[Stempel:]`). Fehlende Randnotizen lassen sich ohne Bildverg
 
 ## 6 — Keine Notation für Umstellungen und Korrekturzeichen des Setzers
 
-Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-10-19 · Status: offen — **editorische Entscheidung nötig**
+Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-10-19
+
+Status: **editorische Entscheidung offen**, Beispiele und Empfehlung in `reports/uebergabe-2026-12-25.md`
 
 ### Symptom
 
@@ -471,7 +483,9 @@ Aufsatzablage (laut `group_f_korrekturfahne.md`).
 
 ## 7 — Umlaute und ß als Zeichensalat („Ã¶sterreichischen“) nach Agent-Verifikation
 
-Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-10-30 · Status: **Daten repariert** (2026-10-30), Ursache im Agent-Workflow offen
+Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-10-30
+
+Status: behoben. Daten repariert am 2026-10-30, `tests/test_mojibake.py` erkennt neue Fälle (`7b1e247`)
 
 ### Symptom
 
@@ -525,7 +539,9 @@ aus `0f5bc7a`. `edit_history` bleibt unverändert und dokumentiert den verdorben
 
 ## 8 — Speichern aus einer veralteten Ansicht überschreibt den neueren Stand still
 
-Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-10-30 · Status: offen
+Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-10-30
+
+Status: behoben in `7b1e247`, `d850d79`, `475adb6` und `54c3778` (2026-12-16 bis 2026-12-25), eine Speicherung aus einer veralteten Ansicht wird abgelehnt und der Text bleibt erhalten
 
 ### Symptom
 

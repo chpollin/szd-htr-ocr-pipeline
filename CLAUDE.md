@@ -33,9 +33,9 @@ The knowledge base lives in `knowledge/` and is written in German, a project dec
 
 - Open points. Read `## Open` at the top of `knowledge/journal.md` at every session start. Check source and current target of each point you use, integrate durable content first, write the journal record, then remove the point from `## Open`.
 - Journal. Write one entry per coherent transition at the top of `knowledge/journal.md`, newest first, with the fields of the journal template (Anlass, Befund, Entschieden, Korrigiert, Geändert, Belege) and at least one commit or other evidence. Past entries change only in a compaction that follows the template and records its parent commit.
-- Authority. Only humans set `approved` and `gt_verified`. Paragraphs marked **[J]** (observations of the project reviewer) are never reworded. The full rules are in `knowledge/governance.md`.
+- Authority. Only humans set `approved` and `gt_verified`, through Approve and GT Verify. A correction stores text and never sets a tier. Paragraphs marked **[J]** (observations of the project reviewer) are never reworded. The full rules are in `knowledge/governance.md`.
 - Invent nothing. Figures come from code, result data or `reports/`, transcription rules from `knowledge/transcription-guidelines.md`. Ask when knowledge is missing.
-- Truth hierarchy. Code and result data precede `knowledge/`, `knowledge/` precedes `reports/` and `paper/`. Report contradictions instead of letting them diverge silently.
+- Truth hierarchy. Code and result data precede `knowledge/`, `knowledge/` precedes `reports/`. Report contradictions instead of letting them diverge silently.
 - No volatile figures in this file or in knowledge documents. Current figures come from `python pipeline/transcribe.py --all --dry-run` and `docs/catalog.json`. Future work belongs in `knowledge/plan.md`, dated measurement and audit reports in `reports/`.
 - After changing `README.md`, rebuild the project page with `build_about()` (see Commands), because the viewer renders it. `knowledge/` is linked on GitHub and never built into `docs/`.
 
@@ -56,7 +56,6 @@ What this project does not do:
 
 What you must not do:
 
-- change `paper/PAPER.md` or `paper/PAPER-FINDINGS.md`, which stay frozen at their July 2026 state
 - rewrite past journal entries outside a template compaction, or reword **[J]** paragraphs
 
 ## Known limits
@@ -70,28 +69,30 @@ Before dependent steps, check the available tools, runtimes and connections. A m
 ### Commands
 
 ```bash
-# Setup (.env needs GOOGLE_API_KEY; further variables in knowledge/architecture.md)
+# Setup for reviewing, viewing and exporting
 pip install -r requirements.txt
 
-# Transcription (results go to results/{collection}/{object_id}_{model}.json; existing ones are skipped without --force)
+# Transcription (needs requirements-transcription.txt, and in .env GOOGLE_API_KEY, HTR_MODEL and SZD_BACKUP_ROOT;
+# paid API calls, only with the approval of the project lead)
 python pipeline/transcribe.py o_szd.161 -c lebensdokumente     # single object
 python pipeline/transcribe.py -c werke                          # collection
 python pipeline/transcribe.py --all --dry-run                   # list without API calls
-# Further options: --group, --limit N, --max-images N, --chunk-size N, --delay 2.0, --force
+python pipeline/transcribe.py --all --incomplete --dry-run      # what lacks text
+# Existing results are skipped without --incomplete or --force, human work always.
+# Further options: --group, --limit N, --max-images N, --chunk-size N, --delay 2.0
 
 # Local dev server with review API
 python pipeline/serve.py [--port 5501] [--rebuild]
-
-# Review import (CLI alternative)
-python pipeline/import_reviews.py path/to/export.json [--dry-run] [--reviewer "Name"]
 
 # Viewer data
 python pipeline/build_viewer_data.py                                                   # everything
 cd pipeline && python -c "from build_viewer_data import build_about; build_about()"  # about.json only
 
-# Exports
-python pipeline/export_page_json.py --all [--force]             # Page-JSON v0.2
+# Exports (--all renews what no longer matches results/; --new also writes missing ones, check the rights first)
+python pipeline/export_page_json.py --all [--dry-run]           # Page-JSON v0.2, needed before TEI
 python pipeline/export_mets.py --all [--dry-run]                # METS/MODS
+python pipeline/export_pagexml.py --all [--dry-run]             # PAGE XML
+python pipeline/export_tei.py --all [--dry-run]                 # TEI
 ```
 
 Tests run without an API key or local image backup and are mandatory before every commit:
@@ -101,7 +102,7 @@ pip install -r requirements-dev.txt
 python -m pytest tests/ pipeline/
 ```
 
-`tests/` checks Page-JSON against `schemas/page-json-v0.2.json`, the trust-tier transitions of `serve.py`, the salvage logic, the assignment of text, scan and page, the viewer data against the results and, where Playwright with Chromium is installed, the viewer in a browser, public and with the review server. A change under `results/` therefore needs rebuilt viewer data before the tests pass. `pipeline/test_*.py` are older regression tests that also run standalone. `.github/workflows/tests.yml` runs the same command on every push.
+`tests/` checks the save path and trust-tier transitions of `serve.py`, the transcription run with a simulated model, the exports against `results/` and the schema, the viewer data against the results and, where Playwright with Chromium is installed (required in CI), the viewer in a browser, public and with the review server. A change under `results/` therefore needs rebuilt viewer data and exports before the tests pass. `pipeline/test_*.py` are older regression tests that also run standalone. `.github/workflows/tests.yml` runs the same command on every push.
 
 ### Conventions
 

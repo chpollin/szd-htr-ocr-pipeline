@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-domain-knowledge"
 status: active
 created: 2026-08-21
-updated: 2026-12-12
+updated: 2026-12-25
 authors: [Christopher Pollin]
 type: concept
 related:
@@ -25,11 +25,13 @@ related:
 
 # Editoriales und epistemisches Modell der SZD-HTR-Pipeline
 
-Dieses Dokument haelt die fachliche Synthese zur Rolle des Viewers, zum Status der Transkriptionen und zur Nachvollziehbarkeit agentischer Arbeit. Das im Juli 2026 verfasste Manuskript unter `paper/` bleibt als datierter Forschungsstand erhalten. Seit dem 21. August 2026 besteht fuer dieses Manuskript kein Einreichungsziel. Seine dauerhaft gueltigen Projekterkenntnisse werden hier und in den jeweils spezialisierten Wissensdokumenten gepflegt.
+Dieses Dokument haelt die fachliche Synthese zur Rolle des Viewers, zum Status der Transkriptionen und zur Nachvollziehbarkeit agentischer Arbeit. Ein im Juli 2026 verfasstes Manuskript wird seit dem 21. August 2026 nicht eingereicht und liegt seit dem 25. Dezember 2026 nicht mehr im Repository. Seine letzte Fassung steht in der Git-Historie (`feae6dc`, Ordner `paper/`). Seine dauerhaft gueltigen Projekterkenntnisse werden hier und in den jeweils spezialisierten Wissensdokumenten gepflegt.
 
 ## Editioneller Status als Objekteigenschaft
 
 Der oeffentliche Viewer erschliesst Faksimiles, maschinelle Transkriptionen, Metadaten und Qualitaetssignale in einer recherchierbaren Oberflaeche. Die im Forschungsmanuskript herangezogene Bezeichnung als Proto-Edition beschreibt diesen Zwischenstand. Sie beansprucht keine einheitliche editorische Reife fuer den gesamten Korpus.
+
+Der Begriff stammt von Vogeler (2022) und bezeichnet dort eine veroeffentlichbare Zwischenform aus archivischer Tiefenerschliessung und Faksimile, die den Anspruch einer kritischen Edition ausdruecklich zurueckstellt. Vogeler (2025) erweitert ihn zur konzentrischen Edition mit fuenf Ringen, naemlich Digitalisierung, Tiefenerschliessung, Protoedition, artifizielle Edition und kritische Edition, die ein Projekt von aussen nach innen durchlaeuft, soweit Mittel und Forschungsinteresse es erlauben. Eine maschinelle Transkription gehoert in den Ring der artifiziellen Edition. Sie sieht aus wie ein edierter Text, beruht aber auf gelernten Wahrscheinlichkeiten. Der gespeicherte Pruefstatus macht je Objekt lesbar, wie weit der Weg nach innen gegangen ist. Die Einordnung in die Ringe ist eine eigene Uebertragung auf dieses Projekt.
 
 Die editorische Reife wird je Objekt im `review`-Block des Ergebnis-JSON festgehalten. `gt_verified` und `approved` bezeichnen menschlich gepruefte Texte, `agent_verified` einen Bild-Text-Vergleich durch einen Vision-Agenten. Ein fehlender `review`-Block bezeichnet eine ungepruefte Modelltranskription. `needs_review` priorisiert Objekte innerhalb dieser letzten Gruppe und trifft keine Aussage ueber einen erreichten Pruefstatus.
 
@@ -68,7 +70,7 @@ Die agentische Entwicklung stuetzt sich auf einen versionierten Wissensbestand. 
 
 Der Agent tritt im Projekt in zwei unterscheidbaren Rollen auf. Als Entwicklungsinstanz erzeugt und veraendert er Pipeline, Interface und Dokumentation. Als Verifikationsinstanz vergleicht er Faksimile und Transkription. Die zweite Rolle schreibt ihren Modellnamen, Befunde und Aenderungsquelle in die Ergebnisdaten. Eine Agentenpruefung bleibt dadurch von menschlicher Autorisierung unterscheidbar.
 
-Ein Modellaufruf liefert keinen lesbaren internen Entscheidungsweg. Das Repository dokumentiert deshalb die pruefbaren Transformationen um diesen Schritt herum.
+Ein Modellaufruf liefert keinen lesbaren internen Entscheidungsweg, den Forschende pruefen koennten. Das Repository dokumentiert deshalb die pruefbaren Transformationen um diesen Schritt herum.
 
 | Transformation | Dokumentierter Nachweis | Pruefbarkeit |
 |---|---|---|
@@ -86,8 +88,13 @@ Auch die aus Korrekturen berechnete Character Error Rate hat eine begrenzte Reic
 
 Die oeffentliche Anwendung, die Ergebnisdaten und die Exporte koennen ohne erneuten Modellaufruf erhalten und geprueft werden. Page-JSON bewahrt den internen Arbeitsstand; METS/MODS und PAGE XML bilden den institutionellen Austauschpfad. Die Exportstufen sind deterministisch und von der Transkriptions-API getrennt.
 
-Eine vollstaendige Neuberechnung der Transkription und der VLM-basierten Layoutanalyse bleibt an proprietaere Modelle, ihre Verfuegbarkeit und ihr Laufzeitverhalten gebunden. Selbst bei gleicher Modellkennung ist ein identischer Output nicht garantiert. Der Reproduzierbarkeitsanspruch gilt fuer die aufgezeichneten Ergebnisse und die deterministischen Transformationen. Modellinferenz bleibt unter Anbieter- und Modellwechsel veraenderlich. Die technische Auspraegung dieser Grenze steht in [[architecture]].
+Eine vollstaendige Neuberechnung der Transkription und der VLM-basierten Layoutanalyse bleibt an proprietaere Modelle, ihre Verfuegbarkeit und ihr Laufzeitverhalten gebunden. Selbst bei gleicher Modellkennung ist ein identischer Output nicht garantiert. Der Reproduzierbarkeitsanspruch gilt fuer die aufgezeichneten Ergebnisse und die deterministischen Transformationen. Modellinferenz bleibt unter Anbieter- und Modellwechsel veraenderlich. Das Projekt erzeugt damit dauerhafte statische Ergebnisse mit einer gemieteten Faehigkeit. Die Abschaltung des Transkriptionsmodells im Mai 2026 hat die Ergebnisse nicht beruehrt, einen Neulauf aber bis zur Wahl eines anderen Modells unmoeglich gemacht. Die technische Auspraegung dieser Grenze steht in [[architecture]].
 
 ## Quellenhierarchie
 
-Der aktuelle Code und die Ergebnisdaten belegen das implementierte Verhalten. Die spezialisierten Dokumente unter `knowledge/` erklaeren Verfahren und Entscheidungen. `paper/PAPER.md` und `paper/PAPER-FINDINGS.md` dokumentieren den Projektstand vom Juli 2026 und bleiben fuer die dort ausgearbeitete Theorie und Bibliografie erhalten. Spaetere Projektentscheidungen werden in [[plan]] und [[journal]] fortgeschrieben.
+Der aktuelle Code und die Ergebnisdaten belegen das implementierte Verhalten. Die spezialisierten Dokumente unter `knowledge/` erklaeren Verfahren und Entscheidungen. Spaetere Projektentscheidungen werden in [[plan]] und [[journal]] fortgeschrieben.
+
+## Literatur
+
+- Vogeler, G. (2022). Edition – Protoedition – Reproduktion: Der digitale Wandel. *Geschichte in Wissenschaft und Unterricht* 73(9/10), 498–511.
+- Vogeler, G. (2025). Die Konzentrische Edition. In: U. Rasche et al. (Hg.), *Der kaiserliche Reichshofrat*. Köln: Böhlau. DOI: 10.7788/9783412530563.489
