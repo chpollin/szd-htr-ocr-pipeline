@@ -63,9 +63,20 @@ const FILTER_DEFS = [
       .sort().map(g => ({ value: g, label: g })),
     visible: () => true,
   },
+  /* Set by the links of the statistics page, whose rows are prompt groups. The
+     dropdown appears only while the filter is on. */
+  {
+    key: 'prompt', param: 'prompt', elementId: 'filterPrompt',
+    chipLabel: v => `Prompt-Gruppe ${v}`,
+    predicate: (o, v) => o.group === v,
+    dependsOn: [],
+    options: source => [...new Map(source.map(o => [o.group, o.groupLabel]))].sort()
+      .map(([v, label]) => ({ value: v, label: `${v} – ${label}` })),
+    visible: () => !!state.filters.prompt,
+  },
   {
     key: 'confidence', param: 'confidence', elementId: 'filterConfidence',
-    chipLabel: v => v,
+    chipLabel: v => `Selbsteinschätzung ${CONFIDENCE_LABELS[v] || v}`,
     predicate: (o, v) => o.confidence === v,
     dependsOn: [],
     options: null,
@@ -101,6 +112,8 @@ const FILTER_DEFS = [
     visible: opts => state.hasReviewData && opts.length > 0,
   },
 ];
+
+const CONFIDENCE_LABELS = { high: 'hoch', medium: 'mittel', low: 'niedrig' };
 
 function countBy(list, keyFn) {
   const m = new Map();
@@ -175,17 +188,17 @@ function reviewStatusPredicate(o, v) {
   if (v === 'reviewer_unrecorded') return isReviewerUnrecorded(o);
   if (v === 'unchecked') return isUnchecked(o);
   if (v === 'priority') return isUnchecked(o) && !!o.needsReview;
+  if (v === 'unflagged') return isUnchecked(o) && !o.needsReview;
   if (v === 'consult') return !!o.openConsult;
   if (v === 'corrected') return !!o.correctedSinceApproval;
   return true;
 }
 
-
-
 const SAVE_TIMEOUT_MS = 30000;
 const LS_KEY = 'szd-htr-edits';
 const LS_FIT_KEY = 'szd-htr-fit-mode';
 const LS_REVIEWER_KEY = 'szd-htr-reviewer';
+const SS_CATALOG_KEY = 'szd-htr-catalog';
 
 const PROMPT_INFO = {
   handschrift:        { letter: 'A', label: 'Handschrift',        tip: 'Handschriftliche Dokumente (Tageb\u00fccher, Notizbücher, Manuskripte). Kurrent/Latein gemischt, violette Tinte, h\u00e4ufige Abk\u00fcrzungen.' },
@@ -199,15 +212,17 @@ const PROMPT_INFO = {
   korrespondenz:      { letter: 'I', label: 'Korrespondenz',      tip: 'Briefe, Postkarten, Telegramme. Briefstruktur erhalten (Datum/Anrede/Schluss), Abk\u00fcrzungen aufl\u00f6sen.' },
 };
 
-// Modellkonsensus = automatischer Cross-Model-Vergleich (2 VLMs transkribieren unabhaengig, Uebereinstimmung wird gemessen)
-const CONSENSUS_SHORT = { consensus_verified: 'Verifiz.', consensus_moderate: 'Moderat', consensus_review: 'Abweichung', consensus_divergent: 'Divergent' };
+/* Modellkonsensus compares the texts of two models. It says how far they agree,
+   not whether they are right. The category also counts shared words, so it does
+   not follow from the CER alone (compute_consensus in pipeline/verify.py). */
 const CONSENSUS_LABELS = { consensus_verified: 'Verifiziert', consensus_moderate: 'Moderat', consensus_review: 'Abweichung', consensus_divergent: 'Divergent' };
 const CONSENSUS_TOOLTIPS = {
-  consensus_verified: 'Beide VLMs lesen praktisch denselben Text (CER < 3%)',
-  consensus_moderate: 'Beide VLMs lesen \u00e4hnlichen Text mit kleinen Abweichungen (CER < 10%)',
-  consensus_review: 'Die beiden VLMs weichen st\u00e4rker voneinander ab (CER \u2265 10%)',
-  consensus_divergent: 'Die beiden VLMs lesen fundamental verschiedenen Text'
+  consensus_verified: 'Beide Modelle lesen praktisch denselben Text',
+  consensus_moderate: 'Beide Modelle lesen ähnlichen Text mit kleinen Abweichungen',
+  consensus_review: 'Die beiden Modelle weichen stärker voneinander ab',
+  consensus_divergent: 'Die beiden Modelle lesen verschiedenen Text',
 };
+const AGREEMENT_LABELS = { high: 'Verifiziert', moderate: 'Moderat', low: 'Abweichung' };
 
 /* ===== State ===== */
 
@@ -222,13 +237,14 @@ const state = {
   searchQuery: '',
   sortField: 'collection',
   sortAsc: true,
-  filters: { collection: '', ingest: '', unit: '', group: '', confidence: '', reviewStatus: '', reviewReason: '' },
+  filters: Object.fromEntries(FILTER_DEFS.map(def => [def.key, ''])),
+  catalogScroll: 0,          // where the list stood when an object was opened
+  returnTo: null,            // id of the object left last, marked in the list
   catalogMeta: {},
   editMode: false,
   diffMode: false,
   diffTab: 'consensus',
   hasReviewData: false,
-  hasConsensusData: false,
   editedTranscriptions: new Map(), // editKey → { transcription, base }, only while not stored in results/
   editing: null,             // { objectId, page, text, base } as the textarea was opened
   aboutHtml: null,             // loaded from about.json
@@ -243,14 +259,35 @@ const state = {
 
 /* ===== Utilities ===== */
 
-function escapeHtml(text) {
-  if (!text) return '';
-  return text
+function escapeHtml(value) {
+  return String(value ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#x27;');
+}
+
+/* Search form of a text: lower case, without diacritics. Umlauts are also kept
+   in their written-out form, so "Büro", "Buro" and "Buero" find the same. */
+function foldText(text) {
+  return String(text ?? '').normalize('NFD').toLowerCase().replace(/ß/g, 'ss').replace(/\p{M}/gu, '');
+}
+
+function searchForms(text) {
+  const spelled = String(text ?? '').normalize('NFC').toLowerCase()
+    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue');
+  return `${foldText(text)} ${foldText(spelled)}`;
+}
+
+/* The id without the model name. Addresses use it, so that a link survives a
+   new run with another model. */
+function bareId(id) {
+  return id.split('_').slice(0, 2).join('_');
+}
+
+function percent(fraction) {
+  return `${(fraction * 100).toLocaleString('de', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
 }
 
 /* ===== Transkriptions-Markup =====
@@ -285,7 +322,7 @@ function renderMarkupLine(line) {
   const note = line.match(/^(\s*)\[(Stempel|Poststempel|Marginalie):\s?(.*)\]\s*$/);
   if (note) {
     const kind = note[2];
-    return `${note[1]}<span class="tm tm-note" title="${kind}">${note[3]}</span>`;
+    return `${note[1]}<span class="tm tm-note" data-tooltip="${kind}">${note[3]}</span>`;
   }
 
   // Gedrehter Text (Protokoll §3.7): [quer: X] = 90°, [kopf: X] = 180°.
@@ -296,7 +333,7 @@ function renderMarkupLine(line) {
     const quer = rot[2].toLowerCase() === 'quer';
     const sym = quer ? '↻' : '⇅';
     const label = quer ? 'quer geschrieben (90°)' : 'kopfstehend (180°)';
-    return `${rot[1]}<span class="tm tm-rot" title="${label}"><span class="tm-rot__sym">${sym}</span>${rot[3]}</span>`;
+    return `${rot[1]}<span class="tm tm-rot" data-tooltip="${label}"><span class="tm-rot__sym">${sym}</span>${rot[3]}</span>`;
   }
 
   let s = line;
@@ -307,25 +344,25 @@ function renderMarkupLine(line) {
     let core = tok;
     while (core && MARKUP_TRAIL.includes(core[core.length - 1])) core = core.slice(0, -1);
     if (!core) return full;
-    return `<span class="tm tm-unclear" title="unsichere Lesung">${core}</span>${tok.slice(core.length)}`;
+    return `<span class="tm tm-unclear" data-tooltip="unsichere Lesung">${core}</span>${tok.slice(core.length)}`;
   });
 
   // [...N...] / [...] — unleserliche Passage, Klammer bleibt sichtbar
   s = s.replace(/\[\.{3}(\d+)\.{3}\]/g,
-    (_, n) => `<span class="tm tm-gap" title="unleserlich, ca. ${n} Zeichen">[…${n}…]</span>`);
-  s = s.replace(/\[\.{3}\]/g, '<span class="tm tm-gap" title="unleserlich">[…]</span>');
+    (_, n) => `<span class="tm tm-gap" data-tooltip="unleserlich, ca. ${n} Zeichen">[…${n}…]</span>`);
+  s = s.replace(/\[\.{3}\]/g, '<span class="tm tm-gap" data-tooltip="unleserlich">[…]</span>');
 
   // ~~x~~ — Tilgung, nur bei ausbalancierten Markern
   if ((s.match(/~~/g) || []).length % 2 === 0) {
-    s = s.replace(/~~([^~[\]{}]+?)~~/g, '<del class="tm tm-del" title="gestrichen">$1</del>');
+    s = s.replace(/~~([^~[\]{}]+?)~~/g, '<del class="tm tm-del" data-tooltip="gestrichen">$1</del>');
   }
 
   // {x} — Einfuegung, nur wo marker_enrich.py sie auch als <add> exportieren wuerde
   s = s.replace(/\{([^{}~[\]]+)\}/g, (full, payload, offset) => {
     if (!markupIsRealInsertion(s, payload, offset, full.length)) {
-      return `<span class="tm tm-brace" title="Geschweifte Klammer — wird nicht als Einfügung exportiert">${full}</span>`;
+      return `<span class="tm tm-brace" data-tooltip="Geschweifte Klammer, wird nicht als Einfügung exportiert">${full}</span>`;
     }
-    return `<ins class="tm tm-add" title="Einfügung (über der Zeile oder am Rand)">${payload}</ins>`;
+    return `<ins class="tm tm-add" data-tooltip="Einfügung (über der Zeile oder am Rand)">${payload}</ins>`;
   });
 
   return s;
@@ -365,6 +402,63 @@ function showToast(message, durationMs = 2000) {
   el.classList.add('visible');
   clearTimeout(el._timer);
   el._timer = setTimeout(() => el.classList.remove('visible'), durationMs);
+}
+
+/* ===== Tooltips =====
+   One element for all texts in data-tooltip, placed inside the window. It shows
+   on hover, on keyboard focus and, for parts that do nothing else, on a tap. */
+
+let tooltipTarget = null;
+let tooltipTimer;
+
+function initTooltips() {
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType === 'touch') return;
+    const target = e.target.closest('[data-tooltip]');
+    if (target === tooltipTarget) return;
+    hideTooltip();
+    if (target) scheduleTooltip(target, 400);
+  });
+  document.addEventListener('focusin', e => {
+    const target = e.target.closest('[data-tooltip]');
+    if (target && e.target.matches(':focus-visible')) scheduleTooltip(target, 0);
+  });
+  document.addEventListener('focusout', hideTooltip);
+  document.addEventListener('keydown', e => { if (e.key !== 'Tab') hideTooltip(); });
+  document.addEventListener('scroll', hideTooltip, { passive: true, capture: true });
+  document.addEventListener('click', e => {
+    const target = e.target.closest('[data-tooltip]');
+    const again = target === tooltipTarget;
+    hideTooltip();
+    if (e.pointerType === 'touch' && target && !again && !target.closest('a, button, input, select, tr')) {
+      scheduleTooltip(target, 0);
+    }
+  });
+}
+
+function scheduleTooltip(target, delay) {
+  hideTooltip();
+  tooltipTarget = target;
+  tooltipTimer = setTimeout(() => {
+    if (!target.isConnected || !target.dataset.tooltip) return;
+    const el = document.getElementById('tooltip');
+    (target.closest('dialog') || document.body).append(el);
+    el.textContent = target.dataset.tooltip;
+    el.classList.remove('is-hidden');
+    target.setAttribute('aria-describedby', 'tooltip');
+    const at = target.getBoundingClientRect();
+    const { width, height } = el.getBoundingClientRect();
+    const left = at.left + at.width / 2 - width / 2;
+    el.style.left = `${Math.max(8, Math.min(left, document.documentElement.clientWidth - width - 8))}px`;
+    el.style.top = `${at.top - height - 8 > 0 ? at.top - height - 8 : Math.min(at.bottom + 8, innerHeight - height - 8)}px`;
+  }, delay);
+}
+
+function hideTooltip() {
+  clearTimeout(tooltipTimer);
+  tooltipTarget?.removeAttribute('aria-describedby');
+  tooltipTarget = null;
+  document.getElementById('tooltip').classList.add('is-hidden');
 }
 
 /* ===== Local Detection ===== */
@@ -426,22 +520,22 @@ function ensureReviewer(needed = false) {
 }
 
 function promptReviewerChange() {
-  const input = prompt('Reviewer-Name fuer diesen Browser:', state.reviewer || '');
+  const input = prompt('Name für Korrekturen und Freigaben in diesem Browser:', state.reviewer || '');
   if (input === null) return;
   const clean = setReviewer(input);
   state.reviewerAsked = false;
-  showToast(clean ? `Reviews werden als "${clean}" gespeichert` : 'Reviewer-Name geloescht');
+  showToast(clean ? `Änderungen werden unter „${clean}“ gespeichert` : 'Name gelöscht');
 }
 
 function renderReviewerChip() {
   const el = document.getElementById('workspaceReviewer');
   if (!el) return;
   const name = state.reviewer;
-  el.textContent = name ? `Reviewer: ${name}` : 'Reviewer festlegen →';
+  el.textContent = name ? `Prüfname: ${name}` : 'Prüfname festlegen';
   el.classList.toggle('is-unset', !name);
-  el.title = name
-    ? `Reviews werden als "${name}" gespeichert. Klicken zum Aendern.`
-    : 'Noch kein Reviewer-Name gesetzt. Klicken zum Festlegen.';
+  el.dataset.tooltip = name
+    ? 'Unter diesem Namen werden Korrekturen und Freigaben gespeichert und veröffentlicht. Klicken zum Ändern'
+    : 'Unter diesem Namen werden Korrekturen und Freigaben gespeichert. Klicken zum Festlegen';
 }
 
 /* ===== Editorial Workspace Panel (local-only, collapsed by default) =====
@@ -464,27 +558,27 @@ function relativeTime(iso) {
   const t = new Date(iso).getTime();
   if (!t) return '';
   const diff = (Date.now() - t) / 1000;
-  if (diff < 60) return 'just now';
-  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-  if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
-  return new Date(iso).toISOString().slice(0, 10);
+  if (diff < 60) return 'gerade eben';
+  if (diff < 3600) return `vor ${Math.floor(diff / 60)} Min.`;
+  if (diff < 86400) return `vor ${Math.floor(diff / 3600)} Std.`;
+  if (diff < 604800) return `vor ${Math.floor(diff / 86400)} T.`;
+  return new Date(iso).toLocaleDateString('de-AT');
 }
 
 async function fetchRecentCommits() {
   const listEl = document.getElementById('workspaceActivity');
   if (!listEl) return;
-  listEl.innerHTML = '<li class="workspace__activity-loading">Loading recent commits\u2026</li>';
+  listEl.innerHTML = '<li class="workspace__activity-loading">Lade letzte Commits…</li>';
   try {
     const resp = await fetch(GITHUB_COMMITS_URL, { headers: { 'Accept': 'application/vnd.github+json' } });
     if (resp.status === 403) {
-      listEl.innerHTML = '<li class="workspace__activity-empty">GitHub API rate limit reached \u2014 try again later.</li>';
+      listEl.innerHTML = '<li class="workspace__activity-empty">Das Abfragelimit von GitHub ist erreicht. Bitte später erneut versuchen.</li>';
       return;
     }
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const commits = await resp.json();
     if (!Array.isArray(commits) || commits.length === 0) {
-      listEl.innerHTML = '<li class="workspace__activity-empty">No commits touching results/ yet.</li>';
+      listEl.innerHTML = '<li class="workspace__activity-empty">Noch keine Commits zu results/.</li>';
       return;
     }
     // Cache the most recent commit for summary-line + banner-chip reuse.
@@ -492,11 +586,11 @@ async function fetchRecentCommits() {
     workspaceStatus.lastCommit = {
       iso: first.commit?.author?.date || '',
       sha: (first.sha || '').slice(0, 7),
-      author: first.commit?.author?.name || 'unknown',
+      author: first.commit?.author?.name || 'unbekannt',
     };
     listEl.innerHTML = commits.map(c => {
       const msg = ((c.commit && c.commit.message) || '').split('\n')[0];
-      const author = (c.commit && c.commit.author && c.commit.author.name) || 'unknown';
+      const author = (c.commit && c.commit.author && c.commit.author.name) || 'unbekannt';
       const when = (c.commit && c.commit.author && c.commit.author.date) || '';
       const sha = (c.sha || '').slice(0, 7);
       const url = c.html_url || '#';
@@ -504,13 +598,13 @@ async function fetchRecentCommits() {
         <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="workspace__commit-link">
           <span class="workspace__commit-when">${escapeHtml(relativeTime(when))}</span>
           <span class="workspace__commit-msg">${escapeHtml(msg)}</span>
-          <span class="workspace__commit-meta">${escapeHtml(author)} \u00b7 <code>${escapeHtml(sha)}</code></span>
+          <span class="workspace__commit-meta">${escapeHtml(author)}, <code>${escapeHtml(sha)}</code></span>
         </a>
       </li>`;
     }).join('');
     updateWorkspaceSummary();
   } catch (err) {
-    listEl.innerHTML = `<li class="workspace__activity-empty">Could not reach GitHub API (${escapeHtml(err.message || 'offline')}).</li>`;
+    listEl.innerHTML = `<li class="workspace__activity-empty">GitHub ist nicht erreichbar (${escapeHtml(err.message || 'offline')}).</li>`;
   }
 }
 
@@ -528,24 +622,24 @@ async function fetchGitStatus() {
       updateWorkspaceSummary();
       return;
     }
-    const n = data.modified || 0;
+    const n = Number(data.modified) || 0;
     workspaceStatus.uncommitted = n;
     const cls = n > 0 ? 'workspace__uncommitted--dirty' : 'workspace__uncommitted--clean';
     const files = (data.files || []).slice(0, 3).map(f => `<code>${escapeHtml(f)}</code>`).join(' ');
-    const extra = data.truncated ? ` <span class="workspace__uncommitted-more">+ more</span>` : '';
+    const extra = data.truncated ? ` <span class="workspace__uncommitted-more">und weitere</span>` : '';
     el.className = `workspace__uncommitted ${cls}`;
     if (n === 0) {
       el.innerHTML = `<div class="workspace__uncommitted-big">0</div>
-        <div class="workspace__uncommitted-note">Working tree clean under <code>results/</code>.</div>`;
+        <div class="workspace__uncommitted-note">Keine offenen Änderungen unter <code>results/</code>.</div>`;
     } else {
       el.innerHTML = `<div class="workspace__uncommitted-big">${n}</div>
-        <div class="workspace__uncommitted-note">file${n === 1 ? '' : 's'} modified under <code>results/</code>${extra}</div>
+        <div class="workspace__uncommitted-note">${n === 1 ? 'Datei' : 'Dateien'} unter <code>results/</code> geändert${extra}</div>
         <div class="workspace__uncommitted-files">${files}</div>`;
     }
     updateWorkspaceSummary();
   } catch (err) {
     el.innerHTML = `<div class="workspace__uncommitted-big">\u2014</div>
-      <div class="workspace__uncommitted-note">Git status unavailable.</div>`;
+      <div class="workspace__uncommitted-note">Der Git-Stand ist nicht abrufbar.</div>`;
     workspaceStatus.uncommitted = null;
     updateWorkspaceSummary();
   }
@@ -558,23 +652,23 @@ function updateWorkspaceSummary() {
   const sumA = document.getElementById('workspaceSummaryActivity');
   if (sumU) {
     if (workspaceStatus.uncommitted === null) {
-      sumU.textContent = 'status unavailable';
+      sumU.textContent = 'Git-Stand nicht abrufbar';
       sumU.className = 'workspace__summary-uncommitted';
     } else if (workspaceStatus.uncommitted === 0) {
-      sumU.textContent = 'working tree clean';
+      sumU.textContent = 'keine offenen Änderungen';
       sumU.className = 'workspace__summary-uncommitted workspace__summary-uncommitted--clean';
     } else {
       const n = workspaceStatus.uncommitted;
-      sumU.textContent = `${n} uncommitted`;
+      sumU.textContent = `${n} ohne Commit`;
       sumU.className = 'workspace__summary-uncommitted workspace__summary-uncommitted--dirty';
     }
   }
   if (sumA) {
     if (workspaceStatus.lastCommit && workspaceStatus.lastCommit.iso) {
       const when = relativeTime(workspaceStatus.lastCommit.iso);
-      sumA.textContent = `last commit ${when}`;
+      sumA.textContent = `letzter Commit ${when}`;
     } else {
-      sumA.textContent = 'last commit —';
+      sumA.textContent = 'letzter Commit unbekannt';
     }
   }
 }
@@ -630,9 +724,9 @@ function initWorkspaceActions() {
       const cmd = cmdBtn.dataset.cmd || '';
       try {
         await navigator.clipboard.writeText(cmd);
-        showToast('Command copied to clipboard');
+        showToast('Befehl kopiert');
       } catch {
-        showToast('Copy failed \u2014 select command manually');
+        showToast('Kopieren nicht möglich, bitte den Befehl von Hand markieren');
       }
     }
   });
@@ -685,10 +779,20 @@ function toggleFitMode() {
 
 /* ===== localStorage ===== */
 
+/* Entries as stored. After a run with another model the object has a new id; the
+   text typed before belongs to the same object and is read under the new one. */
+function parseEdits(raw) {
+  return JSON.parse(raw || '[]').map(([key, edit]) => {
+    const split = key.lastIndexOf(':');
+    const obj = resolveObject(key.slice(0, split));
+    return [obj ? obj.id + key.slice(split) : key, edit];
+  });
+}
+
 function readStoredEdits() {
   try {
     // Older versions kept stored texts as well, marked as saved.
-    return JSON.parse(localStorage.getItem(LS_KEY) || '[]').filter(([, edit]) => !edit.saved);
+    return parseEdits(localStorage.getItem(LS_KEY)).filter(([, edit]) => !edit.saved);
   } catch { return []; }
 }
 
@@ -717,8 +821,8 @@ const notKept = new Set();
    state in the other window; then this window keeps its own entry. */
 function dropSettledEdits({ key, oldValue, newValue }) {
   if (key !== LS_KEY || !oldValue || !newValue) return;
-  const before = new Set(JSON.parse(oldValue).map(entry => JSON.stringify(entry)));
-  const left = JSON.parse(newValue).map(([k, edit]) => JSON.stringify([k, edit.transcription]));
+  const before = new Set(parseEdits(oldValue).map(entry => JSON.stringify(entry)));
+  const left = parseEdits(newValue).map(([k, edit]) => JSON.stringify([k, edit.transcription]));
   const pages = new Set();
   for (const [k, edit] of [...state.editedTranscriptions]) {
     if (!before.has(JSON.stringify([k, edit])) || left.includes(JSON.stringify([k, edit.transcription]))) continue;
@@ -758,6 +862,23 @@ async function loadCatalog() {
   state.catalog = data.objects || [];
   state.collections = data.collections || [];
   state.catalogMeta = data.meta || {};
+  objectsById.clear();
+  for (const o of state.catalog) {
+    o.searchText = searchForms([o.titleClean || o.label, o.signature, o.pid, bareId(o.id), o.ingestLabel].join(' '));
+    objectsById.set(o.id, o).set(bareId(o.id), o);
+  }
+}
+
+const objectsById = new Map();
+
+/* The catalogue entry for an id with or without a model name, also when the
+   object has been transcribed by another model since. */
+function resolveObject(id) {
+  return objectsById.get(id) || objectsById.get(bareId(id));
+}
+
+function viewHash(objectId, page) {
+  return `view/${bareId(objectId)}${page === undefined ? '' : `/${page + 1}`}`;
 }
 
 async function loadCollectionData(collection) {
@@ -777,8 +898,9 @@ async function refreshCatalogStates() {
     const resp = await fetch('/api/states', { cache: 'no-store', signal: AbortSignal.timeout(60000) });
     const answer = await resp.json();
     if (!answer.ok) throw new Error(answer.error);
+    const states = new Map(Object.entries(answer.objects).map(([id, stored]) => [bareId(id), stored]));
     for (const o of state.catalog) {
-      const stored = answer.objects[o.id];
+      const stored = states.get(bareId(o.id));
       setCatalogReview(o, stored?.review, stored?.openConsult || 0);
     }
   } catch {
@@ -822,6 +944,8 @@ async function refreshFromResults(catalogObj) {
     if (page.transcription !== stored.transcription) {
       delete page.original;
       detail.unseenPages?.add(i + 1);
+      // Not in the built files yet, but needed to show what was corrected.
+      page.transcription_llm ??= page.transcription;
     }
     page.transcription = stored.transcription;
     page.notes = stored.notes;
@@ -892,15 +1016,15 @@ function parseHash() {
   const hash = location.hash.slice(1);
   if (hash === 'help') return { view: 'help' };
   if (!hash || hash.startsWith('catalog')) {
-    return { view: 'catalog', objectId: null, page: 0 };
+    return { view: 'catalog' };
   }
   // Former bookmarks of the knowledge view; the documents are linked from the project page
   if (/^knowledge(\/|$)/.test(hash)) return { view: 'about' };
   if (hash === 'stats') return { view: 'stats' };
   if (hash === 'about') return { view: 'about' };
   const m = hash.match(/^view\/(.+?)(?:\/(\d+))?$/);
-  if (m) return { view: 'viewer', objectId: m[1], page: m[2] ? parseInt(m[2], 10) - 1 : 0 };
-  return { view: 'catalog', objectId: null, page: 0 };
+  if (m) return { view: 'viewer', objectId: m[1], page: m[2] ? parseInt(m[2], 10) - 1 : null };
+  return { view: 'catalog' };
 }
 
 function navigate(hash) {
@@ -921,22 +1045,24 @@ function buildCatalogHash() {
   return qs ? 'catalog?' + qs : '';
 }
 
+/* An address with a query shows exactly what it names. Filters it leaves out are
+   off, otherwise a link would show another set than the one it stands for.
+   Without a query the list stays as it was. */
 function parseCatalogParams(hash) {
   const qIdx = hash.indexOf('?');
   if (qIdx === -1) return;
   const params = new URLSearchParams(hash.slice(qIdx + 1));
-  for (const def of FILTER_DEFS) {
-    if (params.has(def.param)) state.filters[def.key] = params.get(def.param);
-  }
+  for (const def of FILTER_DEFS) state.filters[def.key] = params.get(def.param) || '';
   // legacy URL params
   if (params.get('review') === '1') state.filters.reviewStatus = 'priority';
   if (params.has('konvolut')) state.filters.unit = params.get('konvolut');
   const legacyReview = { gt_verified: 'human_verified', llm_ok: 'unchecked', needs_review: 'priority' };
   if (legacyReview[state.filters.reviewStatus]) state.filters.reviewStatus = legacyReview[state.filters.reviewStatus];
-  if (params.has('q')) state.searchQuery = params.get('q');
-  if (params.has('sort')) state.sortField = params.get('sort');
-  if (params.has('asc')) state.sortAsc = params.get('asc') !== '0';
-  if (params.has('page')) state.catalogPage = Math.max(0, parseInt(params.get('page'), 10) - 1);
+  state.searchQuery = params.get('q') || '';
+  const sort = params.get('sort') || 'collection';
+  state.sortField = sort === 'needsReview' ? 'status' : sort;
+  state.sortAsc = params.get('asc') !== '0';
+  state.catalogPage = Math.max(0, (parseInt(params.get('page'), 10) || 1) - 1);
 }
 
 function restoreFilterUI() {
@@ -955,12 +1081,19 @@ function updateCatalogURL() {
   if (currentHash !== newHash) {
     history.replaceState(null, '', '#' + newHash);
   }
+  // For the way back from an object that has been reloaded.
+  try { sessionStorage.setItem(SS_CATALOG_KEY, newHash); } catch { /* ignore */ }
 }
 
 function route() {
   saveCurrentEdit(); // the address can change while a text is being typed
+  hideTooltip();
+  if (document.body.classList.contains('view-catalog')) state.catalogScroll = window.scrollY;
   const r = parseHash();
-  if (r.view === 'viewer' && r.objectId) {
+  if (r.view !== 'catalog' && !(r.view === 'viewer' && resolveObject(r.objectId)?.id === state.currentObjectId)) {
+    window.scrollTo(0, 0);
+  }
+  if (r.view === 'viewer') {
     showViewer(r.objectId, r.page);
   } else if (r.view === 'about') {
     showAbout();
@@ -973,13 +1106,13 @@ function route() {
     restoreFilterUI();
     showCatalog();
     renderCatalog();
+    restoreCatalogPlace();
   }
 }
 
 function resetDiffMode() {
   if (!state.diffMode) return;
   state.diffMode = false;
-  state.diffTab = 'consensus';
   const diffPanel = document.getElementById('diffPanel');
   const textPanel = document.getElementById('textPanel');
   const labelRight = document.getElementById('panelLabelRight');
@@ -987,35 +1120,48 @@ function resetDiffMode() {
   if (diffPanel) diffPanel.classList.add('is-hidden');
   if (textPanel) textPanel.classList.remove('is-hidden');
   if (labelRight) labelRight.textContent = 'Transkription';
-  if (diffBtn) diffBtn.classList.remove('active');
-  // Reset tab visuals
-  document.querySelectorAll('.diff__tab').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.diffTab === 'consensus');
-  });
-  // The headers follow the tab, otherwise a reopened diff shows the edits header over consensus content.
-  document.getElementById('diffHeaderConsensus').classList.remove('is-hidden');
-  document.getElementById('diffHeaderEdits').classList.add('is-hidden');
+  setPressed(diffBtn, false);
+}
+
+function setPressed(button, on) {
+  button.classList.toggle('active', on);
+  button.setAttribute('aria-pressed', String(on));
 }
 
 function showCatalog() {
   renderStats(); // approvals since the last visit
   document.body.className = 'view-catalog';
   document.title = 'SZD-HTR — Katalog';
+  state.returnTo = state.currentObjectId;
   state.currentObjectId = null;
   state.editMode = false;
   resetDiffMode();
-  requestAnimationFrame(() => document.getElementById('searchInput')?.focus());
 }
 
-async function showViewer(objectId, page) {
+/* Back from an object the list stands where it was, on the object just left. */
+function restoreCatalogPlace() {
+  const row = state.returnTo && document.querySelector(`#catalogBody tr[data-id="${CSS.escape(state.returnTo)}"]`);
+  if (!row) {
+    document.getElementById('searchInput').focus();
+    return;
+  }
+  window.scrollTo(0, state.catalogScroll);
+  row.querySelector('a').focus({ preventScroll: true });
+  const { top, bottom } = row.getBoundingClientRect();
+  if (top < 60 || bottom > innerHeight) row.scrollIntoView({ block: 'center' });
+}
+
+/* page is null when the address names none. */
+async function showViewer(address, page) {
+  const catalogObj = resolveObject(address);
+  const objectId = catalogObj?.id || address;
   document.body.className = 'view-viewer';
   state.currentObjectId = objectId;
-  state.currentPage = page || 0;
+  state.currentPage = page ?? 0;
   state.editMode = false;
   resetDiffMode();
 
   const viewer = document.getElementById('viewer');
-  const catalogObj = state.catalog.find(o => o.id === objectId);
   // Until the object is loaded the previous one is on the screen, while the
   // buttons and the address already mean the new one.
   viewer.inert = state.isLocal && !!catalogObj;
@@ -1025,19 +1171,19 @@ async function showViewer(objectId, page) {
     document.body.classList.add('view-viewer--unknown');
     document.title = 'SZD-HTR — Objekt nicht gefunden';
     document.getElementById('viewerMeta').innerHTML =
-      '<p>Objekt nicht gefunden. Unter dieser Adresse steht kein Objekt im <a class="viewer__meta-link" href="#catalog">Katalog</a>.</p>';
+      '<h1 class="viewer__meta-title">Objekt nicht gefunden</h1><p>Unter dieser Adresse steht kein Objekt im <a class="viewer__meta-link" href="#catalog">Katalog</a>.</p>';
     return;
   }
 
   try {
-    await openObject(catalogObj);
+    await openObject(catalogObj, page === null);
   } finally {
     // Another object may be loading by now.
     if (state.currentObjectId === objectId) viewer.inert = false;
   }
 }
 
-async function openObject(catalogObj) {
+async function openObject(catalogObj, atFirstText) {
   const objectId = catalogObj.id;
   document.title = `SZD-HTR — ${catalogObj.titleClean || catalogObj.label}`;
 
@@ -1048,7 +1194,7 @@ async function openObject(catalogObj) {
       await loadCollectionData(catalogObj.collection);
     } catch {
       document.getElementById('viewerPanels').classList.remove('loading-data');
-      renderReadMode('Fehler beim Laden der Daten.', null, false);
+      renderReadMode('Fehler beim Laden der Daten.', false);
       return;
     }
     document.getElementById('viewerPanels').classList.remove('loading-data');
@@ -1057,16 +1203,16 @@ async function openObject(catalogObj) {
   await enqueue(objectId, () => refreshFromResults(catalogObj));
   if (state.currentObjectId !== objectId) return;
 
-  // Skip blank/color_chart pages at start — jump to first content page
-  if (state.currentPage === 0) {
-    const viewObj = getViewerObject(objectId);
-    if (viewObj && viewObj.pages) {
-      const firstContentIdx = viewObj.pages.findIndex(p => !p.type || p.type === 'content');
-      if (firstContentIdx > 0) {
-        state.currentPage = firstContentIdx;
-        history.replaceState(null, '', `#view/${objectId}/${firstContentIdx + 1}`);
-      }
-    }
+  const pages = getViewerObject(objectId)?.pages || [];
+  const asked = state.currentPage;
+  if (atFirstText) {
+    state.currentPage = Math.max(0, pages.findIndex(p => !p.type || p.type === 'content'));
+  } else {
+    // An address can name a page the object does not have.
+    state.currentPage = Math.min(Math.max(asked, 0), Math.max(pages.length - 1, 0));
+  }
+  if (state.currentPage !== asked) {
+    history.replaceState(null, '', '#' + viewHash(objectId, state.currentPage));
   }
 
   renderViewerMeta(getViewerObject(objectId) || catalogObj);
@@ -1124,11 +1270,11 @@ function reviewBadge(obj) {
     return `${badge} <span class="badge-review badge-review-corrected" data-tooltip="Nach der Freigabe wurde Text korrigiert. Die Freigabe bleibt, für den neuen Text steht sie noch aus.${lapsed}">danach korrigiert</span>`;
   }
   if (isAgentChecked(obj)) {
-    return `<span class="badge-review badge-review-auto" data-tooltip="Bild-Text-Vergleich durch einen Claude-Vision-Agenten — kann stimmen, ersetzt aber keine menschliche Prüfung">Agent-geprüft</span>`;
+    return `<span class="badge-review badge-review-auto" data-tooltip="Bild-Text-Vergleich durch einen Claude-Vision-Agenten. Kann stimmen, ersetzt aber keine menschliche Prüfung">Agent-geprüft</span>`;
   }
   if (obj.needsReview === undefined) return '';
   if (obj.needsReview) {
-    return `<span class="badge-review badge-review-unchecked" data-tooltip="Ungeprüft, zuerst sichten — von den Qualitätssignalen zur Sichtung priorisiert">Ungeprüft <span class="status-flag">⚠</span></span>`;
+    return `<span class="badge-review badge-review-unchecked" data-tooltip="Ungeprüft, zuerst sichten. Ein Qualitätssignal hat angeschlagen">Ungeprüft <span class="status-flag" role="img" aria-label="zuerst sichten">⚠</span></span>`;
   }
   return `<span class="badge-review badge-review-unchecked" data-tooltip="Nur Pipeline-Selbsteinschätzung, noch von niemandem geprüft">Ungeprüft</span>`;
 }
@@ -1141,152 +1287,76 @@ function reasonChips(obj) {
   const chips = reasons.map(r => {
     const label = REASON_SHORT_LABELS[r] || REASON_LABELS[r] || r;
     const tip = REASON_TOOLTIPS[r] || REASON_LABELS[r] || r;
-    return `<button type="button" class="reason-chip" data-reason="${escapeHtml(r)}" data-tooltip="${escapeHtml(tip)} — klicken, um nur dieses Signal zu zeigen">${escapeHtml(label)}</button>`;
+    return `<button type="button" class="reason-chip" data-reason="${escapeHtml(r)}" data-tooltip="${escapeHtml(tip)}. Klicken, um nur dieses Signal zu zeigen">${escapeHtml(label)}</button>`;
   }).join('');
   return `<span class="reason-chips">${chips}</span>`;
 }
-
-/* ===== Quality Rendering ===== */
-
 
 /* ===== Stats Dashboard ===== */
 
 function renderStats() {
   const el = document.getElementById('catalogStats');
-  if (!el || state.catalog.length === 0) return;
+  if (state.catalog.length === 0) return;
+  const wasOpen = !!document.querySelector('#statsDetails.open');
 
   const total = state.catalog.length;
+  const perCol = countBy(state.catalog, o => o.collection);
+  const perGroup = countBy(state.catalog, o => o.classification || o.groupLabel || '?');
+  const perConfidence = countBy(state.catalog, o => o.confidence);
+  const perConsensus = countBy(state.catalog, o => o.consensusCategory);
+  const sum = key => state.catalog.reduce((n, o) => n + (Number(o[key]) || 0), 0);
+  const totalChars = state.catalog.reduce((n, o) => n + (o.verification?.totalChars || 0), 0);
+  const count = value => state.catalog.filter(o => reviewStatusPredicate(o, value)).length;
+  const num = n => n.toLocaleString('de');
+  const item = (n, label) => `<span class="catalog__stats-bar-item"><strong>${num(n)}</strong> ${escapeHtml(label)}</span>`;
 
-  // Aggregate all statistics in a single pass
-  const perCol = {};
-  for (const col of state.collections) perCol[col] = 0;
-  const perGroup = {};
-  const confDist = { high: 0, medium: 0, low: 0 };
-  let humanCount = 0, agentCount = 0, unrecordedCount = 0, uncheckedCount = 0, priorityCount = 0;
-  let totalPages = 0, totalContentPages = 0, totalBlankPages = 0;
-  let totalChars = 0;
-  let dwrSum = 0, dwrCount = 0;
-  let consensusCount = 0;
-  const consCatDist = {};
-
-  for (const o of state.catalog) {
-    perCol[o.collection] = (perCol[o.collection] || 0) + 1;
-    const g = o.classification || o.groupLabel || '?';
-    perGroup[g] = (perGroup[g] || 0) + 1;
-    // mutually exclusive, same priority as renderReviewCell
-    if (isReviewerUnrecorded(o)) unrecordedCount++;
-    else if (isHumanChecked(o)) humanCount++;
-    else if (o.reviewStatus === 'agent_verified') agentCount++;
-    else if (o.needsReview !== undefined) { uncheckedCount++; if (o.needsReview) priorityCount++; }
-    if (o.confidence) confDist[o.confidence] = (confDist[o.confidence] || 0) + 1;
-    totalPages += o.pageCount || 0;
-    totalContentPages += o.contentPages || 0;
-    totalBlankPages += o.blankPages || 0;
-    totalChars += (o.verification || {}).totalChars || 0;
-    if (o.dwrScore > 0) { dwrSum += o.dwrScore; dwrCount++; }
-    if (o.consensusCategory) {
-      consensusCount++;
-      consCatDist[o.consensusCategory] = (consCatDist[o.consensusCategory] || 0) + 1;
-    }
-  }
-
-  const avgDwr = dwrCount > 0 ? Math.round((dwrSum / dwrCount) * 100) : 0;
-
-  // Summary line: chips for collections
-  const colChips = state.collections.map(c => {
-    const label = collectionLabel(c);
-    return `<span class="catalog__stats-chip"><strong>${perCol[c]}</strong> ${escapeHtml(label)}</span>`;
-  }).join('');
-
-
-  // Detail section: groups
-  const groupEntries = Object.entries(perGroup).sort((a, b) => b[1] - a[1]);
-  const groupItems = groupEntries.map(([g, n]) =>
-    `<span class="catalog__stats-bar-item"><strong>${n}</strong> ${escapeHtml(g)}</span>`
+  const colChips = state.collections.map(c =>
+    `<span class="catalog__stats-chip"><strong>${num(perCol.get(c) || 0)}</strong> ${escapeHtml(collectionLabel(c))}</span>`
   ).join('');
+  const groupItems = [...perGroup].sort((a, b) => b[1] - a[1]).map(([g, n]) => item(n, g)).join('');
+  const confItems = [['high', 'clean'], ['medium', 'some'], ['low', 'many']]
+    .filter(([c]) => perConfidence.has(c))
+    .map(([c, cls]) => `<span class="catalog__stats-bar-item"><span class="badge badge-markers-${cls}">${num(perConfidence.get(c))}</span> ${CONFIDENCE_LABELS[c]}</span>`)
+    .join('');
 
-  // Confidence distribution
-  const confItems = ['high', 'medium', 'low'].map(c => {
-    if (!confDist[c]) return '';
-    const cls = c === 'high' ? 'badge-markers-clean' : c === 'medium' ? 'badge-markers-some' : 'badge-markers-many';
-    return `<span class="catalog__stats-bar-item"><span class="badge ${cls}">${confDist[c]}</span> ${c}</span>`;
-  }).filter(Boolean).join('');
+  const pages = sum('pageCount');
+  const blank = sum('blankPages');
+  const pageItems = item(pages, 'Seiten') + item(sum('contentPages'), 'mit Text')
+    + item(blank, 'leer oder ohne Antwort des Modells') + item(totalChars, 'Zeichen');
 
-  // Page stats
-  const colorChartPages = totalPages - totalContentPages - totalBlankPages;
-  const pageItems = `
-    <span class="catalog__stats-bar-item"><strong>${totalPages.toLocaleString('de')}</strong> Seiten</span>
-    <span class="catalog__stats-bar-item"><strong>${totalContentPages.toLocaleString('de')}</strong> Inhalt</span>
-    <span class="catalog__stats-bar-item"><strong>${totalBlankPages.toLocaleString('de')}</strong> Leer</span>
-    ${colorChartPages > 0 ? `<span class="catalog__stats-bar-item"><strong>${colorChartPages}</strong> Farbskala</span>` : ''}
-    <span class="catalog__stats-bar-item"><strong>${totalChars.toLocaleString('de')}</strong> Zeichen</span>`;
+  const compared = [...perConsensus.values()].reduce((a, b) => a + b, 0);
+  const consItems = [...perConsensus].map(([cat, n]) => item(n, CONSENSUS_LABELS[cat] || cat)).join('');
 
-  // Review stats
-  let reviewItems = '';
-  if (state.hasReviewData) {
-    reviewItems = `<span class="catalog__stats-bar-item"><strong>${humanCount}</strong> Mensch-geprüft</span>
-      ${unrecordedCount > 0 ? `<span class="catalog__stats-bar-item"><strong>${unrecordedCount}</strong> ${escapeHtml(REVIEWER_UNRECORDED_LABEL)}</span>` : ''}
-      <span class="catalog__stats-bar-item"><strong>${agentCount}</strong> Agent-geprüft</span>
-      <span class="catalog__stats-bar-item"><strong>${uncheckedCount}</strong> Ungeprüft, davon <strong>${priorityCount}</strong> zuerst sichten</span>`;
-  }
-
-  // DWR + Consensus
-  const dwrItem = dwrCount > 0
-    ? `<span class="catalog__stats-bar-item"><strong>${avgDwr}%</strong> \u00D8 DWR (${dwrCount} Objekte)</span>`
-    : '';
-
-  let consItems = '';
-  if (consensusCount > 0) {
-    const cats = Object.entries(consCatDist).map(([cat, n]) =>
-      `<span class="catalog__stats-bar-item"><strong>${n}</strong> ${CONSENSUS_LABELS[cat] || cat}</span>`
-    ).join('');
-    consItems = `<span class="catalog__stats-bar-item"><strong>${consensusCount}</strong> / ${total} mit Modellkonsensus</span>${cats}`;
-  }
-
+  const priority = count('priority');
   const segments = [
-    { key: 'unchecked', count: uncheckedCount, label: 'Ungeprüft', cls: 'curation-seg--unreviewed', tip: `Nur Pipeline-Selbsteinschätzung; ${priorityCount} davon von den Qualitätssignalen zur Sichtung priorisiert` },
-    { key: 'agent', count: agentCount, label: 'Agent-geprüft', cls: 'curation-seg--agent', tip: 'Claude-Vision-Agent hat Bild und Transkript verglichen — kann stimmen, ersetzt keine menschliche Prüfung' },
-    ...(unrecordedCount > 0 ? [{ key: 'unrecorded', count: unrecordedCount, label: REVIEWER_UNRECORDED_LABEL, cls: 'curation-seg--unrecorded', tip: REVIEWER_UNRECORDED_TIP }] : []),
-    { key: 'human', count: humanCount, label: 'Mensch-geprüft', cls: 'curation-seg--approved', tip: 'Am Faksimile gegengelesen und bei Bedarf korrigiert — gilt als verifiziert (Ground-Truth-fähig)' }
-  ];
-  const curTotal = segments.reduce((s, x) => s + x.count, 0);
-  const curationBarSegments = curTotal > 0
-    ? segments.map(s => s.count > 0
-        ? `<span class="curation-seg ${s.cls}" style="flex:${s.count}" data-tooltip="${escapeHtml(s.label)}: ${s.count} (${Math.round(s.count / curTotal * 100)}%) — ${escapeHtml(s.tip)}"></span>`
-        : ''
-      ).join('')
-    : '';
-  const curationLegend = curTotal > 0
-    ? segments.map(s => {
-        const pct = Math.round(s.count / curTotal * 100);
-        return `<span class="curation-legend-item" data-tooltip="${escapeHtml(s.tip)}">
-          <span class="curation-legend-swatch ${s.cls}"></span>
-          <strong>${s.count}</strong>
-          <span class="curation-legend-label">${s.label}</span>
-          <span class="curation-legend-pct">${pct}\u202F%</span>
-        </span>`;
-      }).join('')
-    : '';
-  const curationBlock = state.hasReviewData && curTotal > 0 ? `
+    { value: 'unchecked', label: 'Ungeprüft', cls: 'curation-seg--unreviewed', tip: `Nur Selbsteinschätzung des Modells. ${priority} davon sind nach den Qualitätssignalen zuerst zu sichten` },
+    { value: 'agent_verified', label: 'Agent-geprüft', cls: 'curation-seg--agent', tip: 'Ein Claude-Vision-Agent hat Bild und Text verglichen. Kann stimmen, ersetzt aber keine menschliche Prüfung' },
+    { value: 'reviewer_unrecorded', label: REVIEWER_UNRECORDED_LABEL, cls: 'curation-seg--unrecorded', tip: REVIEWER_UNRECORDED_TIP },
+    { value: 'human_verified', label: 'Mensch-geprüft', cls: 'curation-seg--approved', tip: 'Von einem Menschen am Faksimile gegengelesen und bei Bedarf korrigiert' },
+  ].map(s => ({ ...s, count: count(s.value) })).filter(s => s.count > 0);
+  const share = s => `${(s.count / total * 100).toLocaleString('de', { maximumFractionDigits: 1 })} %`;
+  const curationBlock = state.hasReviewData ? `
     <div class="catalog__stats-curation">
-      <div class="catalog__stats-curation-head">
-        <span class="catalog__stats-section-label">Editorial Progress</span>
-      </div>
-      <div class="curation-bar" role="img" aria-label="Editorial Progress: ${uncheckedCount} ungeprüft (${priorityCount} zuerst sichten), ${agentCount} Agent-geprüft, ${unrecordedCount} freigegeben ohne festgehaltene Prüfende, ${humanCount} Mensch-geprüft">${curationBarSegments}</div>
-      <div class="curation-legend">${curationLegend}</div>
+      <h2 class="catalog__stats-section-label">Prüfstand</h2>
+      <div class="curation-bar" aria-hidden="true">${segments.map(s =>
+        `<span class="curation-seg ${s.cls}" style="flex:${s.count}" data-tooltip="${escapeHtml(`${s.label}: ${num(s.count)} (${share(s)})`)}"></span>`).join('')}</div>
+      <div class="curation-legend">${segments.map(s => `<a class="curation-legend-item" href="#catalog?review_status=${s.value}" data-tooltip="${escapeHtml(s.tip)}">
+          <span class="curation-legend-swatch ${s.cls}"></span>
+          <strong>${num(s.count)}</strong>
+          <span class="curation-legend-label">${escapeHtml(s.label)}</span>
+          <span class="curation-legend-pct">${share(s)}</span>
+        </a>`).join('')}</div>
     </div>` : '';
 
-  // Summary: only Total + collection chips. Review states live in Editorial Progress
-  // above; Modellkonsensus in Details below. Avoid duplication.
   el.innerHTML = `${curationBlock}
     <div class="catalog__stats-summary">
-      <span class="catalog__stats-total">${total} Objekte</span>
+      <span class="catalog__stats-total">${num(total)} Objekte</span>
       <div class="catalog__stats-chips">${colChips}</div>
-      <button type="button" class="catalog__stats-toggle" id="statsToggle" aria-expanded="false">Details &#9662;</button>
+      <button type="button" class="catalog__stats-toggle" id="statsToggle" aria-expanded="false" aria-controls="statsDetails"></button>
     </div>
     <div class="catalog__stats-details" id="statsDetails">
       <div class="catalog__stats-section">
-        <div class="catalog__stats-section-label">Seiten &amp; Umfang</div>
+        <div class="catalog__stats-section-label">Seiten und Umfang</div>
         <div class="catalog__stats-bar">${pageItems}</div>
       </div>
       <div class="catalog__stats-section">
@@ -1294,23 +1364,34 @@ function renderStats() {
         <div class="catalog__stats-bar">${groupItems}</div>
       </div>
       <div class="catalog__stats-section">
-        <div class="catalog__stats-section-label">Konfidenz</div>
+        <div class="catalog__stats-section-label">Selbsteinschätzung des Modells</div>
         <div class="catalog__stats-bar">${confItems}</div>
       </div>
-      ${reviewItems ? `<div class="catalog__stats-section">
-        <div class="catalog__stats-section-label">Review</div>
-        <div class="catalog__stats-bar">${reviewItems}${dwrItem ? ` ${dwrItem}` : ''}</div>
-      </div>` : ''}
-      ${consItems ? `<div class="catalog__stats-section">
-        <div class="catalog__stats-section-label" data-tooltip="Zwei VLMs (Gemini Flash Lite + Flash) transkribieren dasselbe Objekt unabh\u00e4ngig voneinander. Die \u00dcbereinstimmung wird als CER zwischen den beiden Ergebnissen gemessen und als Kategorie (Verifiziert &lt; 3 %, Moderat &lt; 10 %, Abweichung, Divergent) abgelegt. Indikator f\u00fcr VLM-Stabilit\u00e4t, kein menschliches Review.">Modellkonsensus (Cross-Model) <span class="info-mark" aria-hidden="true">\u24d8</span></div>
-        <div class="catalog__stats-bar">${consItems}</div>
+      ${compared ? `<div class="catalog__stats-section">
+        <div class="catalog__stats-section-label" tabindex="0" data-tooltip="Ein zweites Modell hat dieselben Scans unabhängig transkribiert. Verglichen wird, wie weit die beiden Texte übereinstimmen, bei vielen Objekten nur auf den ersten Seiten. Das ist keine Prüfung am Faksimile">Modellkonsensus <span class="info-mark" aria-hidden="true">ⓘ</span></div>
+        <div class="catalog__stats-bar">${item(compared, `von ${num(total)} Objekten mit einem zweiten Modell verglichen`)}${consItems}</div>
       </div>` : ''}
     </div>`;
-
+  toggleStatsDetails(wasOpen);
   el.classList.remove('is-hidden');
 }
 
+function toggleStatsDetails(open) {
+  const toggle = document.getElementById('statsToggle');
+  document.getElementById('statsDetails').classList.toggle('open', open);
+  toggle.innerHTML = open ? 'Weniger &#9652;' : 'Details &#9662;';
+  toggle.setAttribute('aria-expanded', String(open));
+}
+
 /* ===== Catalog Rendering ===== */
+
+/* Order of the shown status, least checked first. */
+function statusRank(o) {
+  if (isReviewerUnrecorded(o)) return 3;
+  if (isHumanChecked(o)) return o.correctedSinceApproval ? 4 : o.reviewStatus === 'gt_verified' ? 6 : 5;
+  if (isAgentChecked(o)) return 2;
+  return o.needsReview ? 0 : 1;
+}
 
 function applyFilters() {
   let list = state.catalog;
@@ -1320,13 +1401,8 @@ function applyFilters() {
     if (v) list = list.filter(o => def.predicate(o, v));
   }
   if (state.searchQuery) {
-    const q = state.searchQuery.toLowerCase();
-    list = list.filter(o =>
-      (o.titleClean || '').toLowerCase().includes(q) ||
-      (o.signature || '').toLowerCase().includes(q) ||
-      (o.pid || '').toLowerCase().includes(q) ||
-      (o.ingestLabel || '').toLowerCase().includes(q)
-    );
+    const words = foldText(state.searchQuery).split(/\s+/).filter(Boolean);
+    list = list.filter(o => words.every(word => o.searchText.includes(word)));
   }
 
   // Sort
@@ -1336,9 +1412,7 @@ function applyFilters() {
     if (field === 'classification') {
       return o.classification || o.groupLabel || '';
     }
-    if (field === 'needsReview') {
-      return o.needsReview ? 1 : 0;
-    }
+    if (field === 'status') return statusRank(o);
     return o[field] ?? '';
   };
   list = [...list].sort((a, b) => {
@@ -1358,8 +1432,8 @@ function renderUnsavedNotice() {
   el.classList.toggle('is-hidden', !state.isLocal || !ids.size);
   el.innerHTML = `Nicht gespeicherte Texte in diesem Browser: ${[...ids].map(id => {
     const obj = state.catalog.find(o => o.id === id);
-    const page = unsavedPages(id)[0] + 1;
-    return obj ? `<a href="#view/${escapeHtml(id)}/${page}">${escapeHtml(obj.titleClean || obj.label)}</a>` : escapeHtml(id);
+    const page = unsavedPages(id)[0];
+    return obj ? `<a href="#${escapeHtml(viewHash(id, page))}">${escapeHtml(obj.titleClean || obj.label)}</a>` : escapeHtml(id);
   }).join(', ')}`;
 }
 
@@ -1390,17 +1464,19 @@ function renderCatalog() {
     for (const obj of pageItems) {
       const titleFull = escapeHtml(obj.titleClean || obj.label);
       const ingestTip = ingestInfo(obj.ingestLabel)
-        || `Lieferung ${obj.ingestLabel}${obj.pidStatus ? ' — noch nicht im GAMS (Platzhalter-PID)' : ''}`;
+        || `Lieferung ${obj.ingestLabel}${obj.pidStatus ? ', noch nicht im GAMS (Platzhalter-PID)' : ''}`;
       const ingestBadge = obj.ingestLabel
-        ? `<span class="badge-ingest" data-tooltip="${escapeHtml(ingestTip)}" style="display:inline-block;margin-right:.4em;padding:.05em .45em;border-radius:.6em;background:#7a1f3d;color:#fff;font-size:.68em;font-weight:600;vertical-align:middle;letter-spacing:.02em;">${escapeHtml(obj.ingestLabel)}</span>`
+        ? `<span class="badge-ingest" data-tooltip="${escapeHtml(ingestTip)}">${escapeHtml(obj.ingestLabel)}</span>`
         : '';
-      html += `<tr data-id="${escapeHtml(obj.id)}" tabindex="0">
+      const unclear = (obj.needsReviewReasons || []).includes('page_assignment_unclear');
+      const pagesTip = `${obj.contentPages || 0} Seiten mit Text, ${obj.blankPages || 0} ${unclear ? 'leer oder ohne Antwort des Modells' : 'leer'}`;
+      html += `<tr data-id="${escapeHtml(obj.id)}">
         <td class="col-thumb">${obj.thumbnail && (state.isLocal || !obj.thumbnail.startsWith('/local-image/')) ? `<img src="${escapeHtml(obj.thumbnail)}" loading="lazy" alt="">` : ''}</td>
-        <td class="col-title" data-tooltip="${escapeHtml(obj.title)}">${ingestBadge}${titleFull}</td>
+        <td class="col-title" data-tooltip="${escapeHtml(obj.title)}">${ingestBadge}<a href="#${escapeHtml(viewHash(obj.id))}">${titleFull}</a></td>
         <td class="col-sig">${escapeHtml(obj.signature)}</td>
         <td class="col-pid">${escapeHtml(obj.pid)}</td>
-        <td class="col-collection">${collectionLabel(obj.collection)}</td>
-        <td class="col-group" data-tooltip="${escapeHtml(obj.objecttyp || '')}">${escapeHtml(obj.classification || obj.groupLabel)} <span class="cell-sub" data-tooltip="${obj.contentPages || obj.pageCount || 0} Inhalt, ${obj.blankPages || 0} Leer">${obj.pageCount || '?'} S.</span></td>
+        <td class="col-collection">${escapeHtml(collectionLabel(obj.collection))}</td>
+        <td class="col-group"${obj.objecttyp ? ` data-tooltip="${escapeHtml(obj.objecttyp)}"` : ''}>${escapeHtml(obj.classification || obj.groupLabel)} <span class="cell-sub" data-tooltip="${escapeHtml(pagesTip)}">${escapeHtml(obj.pageCount || '?')} S.</span></td>
         <td class="col-lang">${escapeHtml(obj.lang)}</td>
         <td class="col-review">${renderReviewCell(obj)}</td>
       </tr>`;
@@ -1413,8 +1489,14 @@ function renderCatalog() {
   const endIdx = Math.min(start + ITEMS_PER_PAGE, total);
   info.textContent = total > 0 ? `${start + 1}–${endIdx} von ${total}` : '';
 
-  document.getElementById('prevPage').disabled = state.catalogPage === 0;
-  document.getElementById('nextPage').disabled = state.catalogPage >= totalPages - 1;
+  const prev = document.getElementById('prevPage');
+  const next = document.getElementById('nextPage');
+  const focused = document.activeElement;
+  prev.disabled = state.catalogPage === 0;
+  next.disabled = state.catalogPage >= totalPages - 1;
+  // A button that has just been switched off would drop the keyboard focus.
+  if (focused === prev && prev.disabled) next.focus();
+  if (focused === next && next.disabled) prev.focus();
 
   const pagesEl = document.getElementById('paginationPages');
   pagesEl.textContent = total > 0 ? `Seite ${state.catalogPage + 1} / ${totalPages}` : '';
@@ -1450,7 +1532,7 @@ function renderCatalog() {
 /* Three statuses (operator decision 2026-06-10): human-checked counts as
    verified and ground-truth-capable; "priority" is a triage hint within
    unchecked, not a status. Stored review.status values stay unchanged. */
-const REVIEW_STATUS_LABELS = { human_verified: 'Mensch-gepr\u00fcft', reviewer_unrecorded: REVIEWER_UNRECORDED_LABEL, agent_verified: 'Agent-gepr\u00fcft', unchecked: 'Ungepr\u00fcft', priority: 'Zuerst sichten', corrected: 'Nach der Freigabe korrigiert', consult: 'R\u00fcckfrage offen' };
+const REVIEW_STATUS_LABELS = { human_verified: 'Mensch-gepr\u00fcft', reviewer_unrecorded: REVIEWER_UNRECORDED_LABEL, agent_verified: 'Agent-gepr\u00fcft', unchecked: 'Ungepr\u00fcft', unflagged: 'Ungepr\u00fcft, ohne Signal', priority: 'Zuerst sichten', corrected: 'Nach der Freigabe korrigiert', consult: 'R\u00fcckfrage offen' };
 
 /* Trefferzahl ueber der Tabelle. Ungefiltert nur die Gesamtzahl, gefiltert
    zusaetzlich der Bezug darauf ("340 von 2.486 Objekten") — ohne den Bezug
@@ -1493,22 +1575,21 @@ function renderActiveFilters() {
       });
     }
   }
+  const hadFocus = el.contains(document.activeElement);
   if (chips.length === 0) {
     el.innerHTML = '';
+    if (hadFocus) document.getElementById('searchInput').focus();
     return;
   }
   let html = chips.map(c => {
-    const tip = c.title ? `${escapeHtml(c.title)} \u2014 Klick entfernt den Filter` : 'Filter entfernen';
-    return `<button type="button" class="catalog__filter-chip" data-filter="${c.key}" title="${tip}">${escapeHtml(c.label)} <span class="catalog__filter-chip-x">\u00d7</span></button>`;
+    const tip = c.title ? `${escapeHtml(c.title)}. Klicken entfernt den Filter` : 'Filter entfernen';
+    return `<button type="button" class="catalog__filter-chip" data-filter="${c.key}" data-tooltip="${tip}">${escapeHtml(c.label)} <span class="catalog__filter-chip-x" aria-hidden="true">\u00d7</span></button>`;
   }).join('');
   if (chips.length > 1) {
-    html += `<button type="button" class="catalog__filter-chip catalog__filter-chip--reset" data-filter="reset-all" title="Alle Filter zur\u00fccksetzen">Alle zur\u00fccksetzen</button>`;
+    html += `<button type="button" class="catalog__filter-chip catalog__filter-chip--reset" data-filter="reset-all">Alle zur\u00fccksetzen</button>`;
   }
   el.innerHTML = html;
-}
-
-function initCatalogFilters() {
-  updateFilterOptions();
+  if (hadFocus) el.querySelector('button').focus();
 }
 
 /* Rebuild all filter dropdowns from FILTER_DEFS: narrow the option source
@@ -1558,7 +1639,7 @@ function renderViewerMeta(obj) {
   const meta = document.getElementById('viewerMeta');
   meta.innerHTML = `
     <div class="viewer__meta-item">
-      <span class="viewer__meta-value viewer__meta-title">${escapeHtml(obj.titleClean || obj.label)}</span>
+      <h1 class="viewer__meta-title">${escapeHtml(obj.titleClean || obj.label)}</h1>
     </div>
     <div class="viewer__meta-item">
       <span class="viewer__meta-label">Sig.</span>
@@ -1567,11 +1648,48 @@ function renderViewerMeta(obj) {
     ${obj.unit && obj.unit !== obj.signature && hasUnitTerm(obj.collection) ? `
     <div class="viewer__meta-item">
       <span class="viewer__meta-label">${escapeHtml(unitTerm(obj.collection))}</span>
-      <a class="viewer__meta-link" href="#catalog?collection=${encodeURIComponent(obj.collection)}&unit=${encodeURIComponent(obj.unit)}" title="Alle Objekte aus ${escapeHtml(obj.unit)} im Katalog zeigen">${escapeHtml(obj.unit)}</a>
+      <a class="viewer__meta-link" href="#catalog?collection=${encodeURIComponent(obj.collection)}&unit=${encodeURIComponent(obj.unit)}" data-tooltip="Alle Objekte aus ${escapeHtml(obj.unit)} im Katalog zeigen">${escapeHtml(obj.unit)}</a>
     </div>` : ''}
     <div class="viewer__meta-item">
-      <a class="viewer__meta-link" href="${gamsUrl}" target="_blank" rel="noopener">${escapeHtml(obj.pid)}</a>
+      <a class="viewer__meta-link" href="${escapeHtml(gamsUrl)}" target="_blank" rel="noopener">${escapeHtml(obj.pid)}</a>
     </div>`;
+}
+
+/* The model sent nothing for this scan and the page was filled up. Neither a
+   model nor a human has said that it is blank. */
+function isUnanswered(page) {
+  return /^Leerseite \(automatisch erg(ae|ä)nzt\)/.test(page?.notes || '') && !page.transcription?.trim();
+}
+
+/* Comparison data of a shown page. Consensus pages count every scan, the viewer
+   leaves out colour charts. */
+function comparedPage(consensus, page, i) {
+  const index = (page?.page_position ?? i + 1) - 1;
+  return consensus.pages?.find(p => p.page === index);
+}
+
+function wasCompared(p) {
+  return !!p && p.agreement !== 'skipped' && !!(p.transcription_a || p.transcription_b);
+}
+
+/* What the comparison of the object measured, and on how many of its pages. */
+function consensusSummary(obj) {
+  const { consensus } = obj;
+  if (!consensus) return null;
+  const compared = obj.pages.filter((p, i) => wasCompared(comparedPage(consensus, p, i))).length;
+  if (!compared) return null;
+  const hidden = consensus.pages.filter(wasCompared).length - compared;
+  // Two early files carry no effective value.
+  const cer = percent(consensus.content_pages ? consensus.effective_cer : consensus.overall_cer);
+  const total = obj.pages.length;
+  const scope = `CER ${cer} auf ${compared} von ${total} ${total === 1 ? 'Seite' : 'Seiten'}`;
+  return {
+    cls: consensus.category.replace('consensus_', ''),
+    label: CONSENSUS_LABELS[consensus.category] || consensus.category,
+    cer,
+    scope,
+    tip: `${CONSENSUS_TOOLTIPS[consensus.category] || 'Vergleich zweier Modelle'}. Gemessen ist die Zeichenabweichung (CER) zwischen den Texten zweier Modelle: ${scope}${hidden > 0 ? `, dazu ${hidden} ausgeblendete Aufnahme${hidden > 1 ? 'n' : ''}` : ''}. Das sagt nichts darüber, ob der Text stimmt`,
+  };
 }
 
 function renderViewerContext(obj) {
@@ -1583,17 +1701,17 @@ function renderViewerContext(obj) {
 
   // Notes (per-page) and confidence notes (per-object)
   const page = (obj.pages || [])[state.currentPage];
-  const pageNotes = page?.notes || '';
+  const pageNotes = isUnanswered(page) ? '' : page?.notes || '';
   const confNotes = obj.confidenceNotes || '';
 
   // Document info
   const docItems = [
-    collectionLabel(obj.collection),
+    escapeHtml(collectionLabel(obj.collection)),
     escapeHtml(obj.classification || obj.groupLabel),
-    pi ? `<span class="badge badge-prompt" data-tooltip="${escapeHtml(pi.tip)}">Prompt ${pi.letter}</span>` : '',
+    pi ? `<span class="badge badge-prompt" tabindex="0" data-tooltip="${escapeHtml(pi.tip)}">Prompt ${pi.letter}</span>` : '',
     escapeHtml(obj.lang),
     `<span class="viewer__ctx-model">${escapeHtml(obj.model)}</span>`,
-  ].filter(Boolean).join(' \u00b7 ');
+  ].filter(Boolean).map(item => `<span>${item}</span>`).join(', ');
 
   // Quality
   const uncertain = v.uncertainCount || 0;
@@ -1613,51 +1731,42 @@ function renderViewerContext(obj) {
 
   // Volume
   if (qs?.total_chars) {
-    qualItems.push(`<span class="viewer__ctx-dim">${qs.total_chars.toLocaleString('de')} Z., ${qs.total_words || '?'} W.</span>`);
-  }
-
-  // Blank pages
-  if (qs?.blank_pages > 0) {
-    qualItems.push(`<span class="viewer__ctx-dim">Leer ${qs.blank_pages} / ${(qs.content_pages || 0) + qs.blank_pages}</span>`);
+    qualItems.push(`<span class="viewer__ctx-dim">${Number(qs.total_chars).toLocaleString('de')} Zeichen, ${Number(qs.total_words || 0).toLocaleString('de')} Wörter</span>`);
   }
 
   if (obj.hiddenTextPages) {
     const n = obj.hiddenTextPages.length;
-    qualItems.push(`<span class="viewer__ctx-dim">${n === 1 ? 'Aufnahme' : 'Aufnahmen'} ${obj.hiddenTextPages.join(', ')} mit Farbkarte und Text ausgeblendet</span>`);
+    qualItems.push(`<span class="viewer__ctx-dim">${n === 1 ? 'Aufnahme' : 'Aufnahmen'} ${escapeHtml(obj.hiddenTextPages.join(', '))} mit Farbkarte und Text ausgeblendet</span>`);
   }
 
   // Consensus
-  let consHtml = '';
-  if (obj.consensus) {
-    const cat = obj.consensus.category || '';
-    const catLabel = CONSENSUS_LABELS[cat] || cat.replace('consensus_', '');
-    const cerPct = ((obj.consensus.effective_cer || 0) * 100).toFixed(1);
-    const cls = 'badge-consensus-' + cat.replace('consensus_', '');
-    consHtml = `<span class="badge badge-consensus ${cls}" data-tooltip="${CONSENSUS_TOOLTIPS[cat] || ''}">Modellkonsensus: ${catLabel} \u00b7 ${cerPct}%</span>`;
-  }
+  const consensus = consensusSummary(obj);
+  const consHtml = consensus
+    ? `<span class="badge badge-consensus badge-consensus-${escapeHtml(consensus.cls)}" tabindex="0" data-tooltip="${escapeHtml(consensus.tip)}">Modellkonsensus: ${escapeHtml(consensus.label)}, ${escapeHtml(consensus.scope)}</span>`
+    : '';
 
   // Review info
   let reviewHtml = '';
   // The stored name of an unrecorded review was set by the tool, so the badge
   // above is the whole statement and no name is shown.
   if (obj.review?.status && !isReviewerUnrecorded(obj)) {
-    reviewHtml = `<span class="viewer__ctx-dim">${isAgentChecked(obj) ? 'Agent-Pr\u00fcfung' : 'Freigegeben von'} ${escapeHtml(obj.review.reviewed_by || '?')}${obj.review.reviewed_at ? ', ' + new Date(obj.review.reviewed_at).toLocaleDateString('de-AT') : ''}</span>`;
+    reviewHtml = `<span class="viewer__ctx-dim">${isAgentChecked(obj) ? 'Geprüft von' : 'Freigegeben von'} ${escapeHtml(obj.review.reviewed_by || '?')}${obj.review.reviewed_at ? ', ' + new Date(obj.review.reviewed_at).toLocaleDateString('de-AT') : ''}</span>`;
   }
 
   // Build notes section
   let notesHtml = '';
   if (pageNotes || confNotes) {
     const parts = [];
-    if (pageNotes) parts.push(`<span data-tooltip="VLM-generierte Seitenbeschreibung">${escapeHtml(pageNotes)}</span>`);
-    if (confNotes && confNotes !== pageNotes) parts.push(`<span data-tooltip="VLM-generierte Konfidenzeinsch\u00e4tzung">${escapeHtml(confNotes)}</span>`);
-    notesHtml = `<div class="viewer__ctx-notes">${parts.join(' \u2014 ')}</div>`;
+    if (pageNotes) parts.push(`<div><strong>Notiz des Modells zur Seite:</strong> ${escapeHtml(pageNotes)}</div>`);
+    if (confNotes && confNotes !== pageNotes) parts.push(`<div><strong>Selbsteinschätzung des Modells zum Objekt:</strong> ${escapeHtml(confNotes)}</div>`);
+    notesHtml = `<div class="viewer__ctx-notes">${parts.join('')}</div>`;
   }
 
   renderQueries(obj);
   ctx.innerHTML = `
     ${notesHtml}
     <div class="viewer__ctx-row">
-      <span class="viewer__ctx-section">${docItems}</span>
+      <span>${docItems}</span>
       ${consHtml ? `<span class="viewer__ctx-section">${consHtml}</span>` : ''}
       ${reviewHtml ? `<span class="viewer__ctx-section">${reviewHtml}</span>` : ''}
     </div>
@@ -1674,47 +1783,44 @@ function renderViewerNav() {
   const total = pages.length;
 
   const qs = obj.quality_signals;
-  const anomalies = qs?.page_length_anomalies || [];
-  const isAnomaly = anomalies.includes(state.currentPage);
-  const anomalyMark = isAnomaly ? ` <span class="viewer__page-anomaly" data-tooltip="Seitenl\u00e4nge weicht stark vom Median ab">\u26A0</span>` : '';
-
-  // Page type badge for non-content pages
   const page = pages[state.currentPage];
-  const pageType = page?.type || 'content';
+  // The signal counts every scan, the viewer leaves out colour charts.
+  const isAnomaly = (qs?.page_length_anomalies || []).includes((page?.page_position ?? state.currentPage + 1) - 1);
+  const anomalyMark = isAnomaly ? ' <span class="viewer__page-anomaly" tabindex="0" role="img" aria-label="Auffällige Seitenlänge" data-tooltip="Die Textlänge dieser Seite weicht stark von der mittleren Seitenlänge des Objekts ab">⚠</span>' : '';
+
   let typeBadge = '';
   // Scans sent to the model but returned without text (quality_signals UNTRANSCRIBED_PREFIXES)
   const untranscribed = /^(Chunk-Fehler|Nicht transkribiert)/.test(page?.notes || '');
-  if (untranscribed) typeBadge = ' <span class="badge-page-type badge-page-missing" data-tooltip="Dieser Scan kam ohne Transkription zurück — nicht leer, sondern ungelesen. Braucht einen Neulauf.">Nicht transkribiert</span>';
-  else if (pageType === 'blank') typeBadge = ' <span class="badge-page-type badge-page-blank">Leer</span>';
-  else if (pageType === 'color_chart') typeBadge = ' <span class="badge-page-type badge-page-chart">Farbskala</span>';
+  if (untranscribed) typeBadge = ' <span class="badge-page-type badge-page-missing" tabindex="0" data-tooltip="Dieser Scan kam ohne Transkription zurück. Er ist nicht leer, sondern ungelesen und braucht einen neuen Lauf">Nicht transkribiert</span>';
+  else if (isUnanswered(page)) typeBadge = ' <span class="badge-page-type badge-page-missing">Ohne Antwort</span>';
+  else if (page?.type === 'blank') typeBadge = ' <span class="badge-page-type badge-page-blank">Leer</span>';
 
   // Per-page consensus agreement dot
   let agreementDot = '';
-  if (obj?.consensus?.pages) {
-    const cp = obj.consensus.pages[state.currentPage];
-    if (cp && cp.agreement) {
-      const cerLabel = cp.cer !== null && cp.cer !== undefined ? `, CER ${(cp.cer * 100).toFixed(1)}%` : '';
-      const agreeLabel = { verified: 'Verifiziert', moderate: 'Moderat', review: 'Abweichung', divergent: 'Divergent', skipped: '\u00dcbersprungen' }[cp.agreement] || cp.agreement;
-      agreementDot = ` <span class="viewer__page-agreement agreement-${cp.agreement}" data-tooltip="Modellkonsensus: ${agreeLabel}${cerLabel}"></span>`;
-    }
+  const compared = obj.consensus && comparedPage(obj.consensus, page, state.currentPage);
+  if (wasCompared(compared)) {
+    const label = `Modellkonsensus auf dieser Seite: ${AGREEMENT_LABELS[compared.agreement] || compared.agreement}, CER ${percent(pageCer(compared))}`;
+    agreementDot = ` <span class="viewer__page-agreement agreement-${escapeHtml(compared.agreement)}" tabindex="0" role="img" aria-label="${escapeHtml(label)}" data-tooltip="${escapeHtml(label)}"></span>`;
   }
 
-  // Scan overview: use quality_signals for accurate counts (color_chart pages filtered from pages[])
-  let scanInfo = '';
-  const blankCount = qs?.blank_pages || pages.filter(p => p.type === 'blank').length;
-  const chartCount = qs?.color_chart_pages || 0;
-  const originalScans = total + chartCount;
-  if (blankCount > 0 || chartCount > 0) {
-    const parts = [];
-    if (chartCount > 0) parts.push(`${originalScans} Scans`);
-    if (blankCount > 0) parts.push(`${blankCount} leer`);
-    if (chartCount > 0) parts.push(`${chartCount} Farbskala`);
-    scanInfo = ` <span class="viewer__scan-info" data-tooltip="${parts.join(', ')}">(${parts.join(', ')})</span>`;
-  }
+  // Colour charts are left out of pages[], so their number comes from the signals.
+  const unanswered = pages.filter(isUnanswered).length;
+  const blankCount = pages.filter(p => p.type === 'blank').length - unanswered;
+  const chartCount = Number(qs?.color_chart_pages) || 0;
+  const parts = [
+    chartCount > 0 && `${total + chartCount} Scans, davon ${chartCount} mit Farbskala ausgeblendet`,
+    blankCount > 0 && `${blankCount} leer`,
+    unanswered > 0 && `${unanswered} ohne Antwort`,
+  ].filter(Boolean);
+  const scanInfo = parts.length ? ` <span class="viewer__scan-info">(${parts.join(', ')})</span>` : '';
 
   const pageInfoEl = document.getElementById('pageInfo');
-  pageInfoEl.innerHTML = `<span class="viewer__nav-unit">Seite</span><span class="viewer__page-info-text">${state.currentPage + 1} / ${total}${typeBadge}${agreementDot}${anomalyMark}${scanInfo}</span>`;
-  pageInfoEl.style.cursor = total > 1 ? 'pointer' : '';
+  const hadFocus = pageInfoEl.contains(document.activeElement);
+  const number = `<span class="viewer__nav-unit">Seite</span> ${total ? state.currentPage + 1 : 0} / ${total}`;
+  pageInfoEl.innerHTML = (total > 1
+    ? `<button type="button" class="viewer__page-current" data-tooltip="Klicken, um zu einer Seite zu springen">${number}</button>`
+    : `<span class="viewer__page-current">${number}</span>`) + typeBadge + agreementDot + anomalyMark + scanInfo;
+  if (hadFocus) pageInfoEl.querySelector('button')?.focus();
   document.getElementById('prevPageBtn').disabled = state.currentPage === 0;
   document.getElementById('nextPageBtn').disabled = state.currentPage >= total - 1;
 
@@ -1736,7 +1842,7 @@ function activatePageJumpInput() {
 
   const el = document.getElementById('pageInfo');
   el.innerHTML = `<span class="viewer__nav-unit">Seite</span><input type="number" class="viewer__page-jump" id="pageJumpInput"
-    min="1" max="${total}" value="${state.currentPage + 1}" />`;
+    min="1" max="${total}" value="${state.currentPage + 1}" aria-label="Seite von 1 bis ${total}" />`;
 
   const input = document.getElementById('pageJumpInput');
   input.focus();
@@ -1744,6 +1850,7 @@ function activatePageJumpInput() {
 
   const ac = new AbortController();
   const restore = () => { ac.abort(); renderViewerNav(); };
+  const restoreFocus = () => el.querySelector('button')?.focus();
 
   input.addEventListener('keydown', e => {
     if (e.key === 'Enter') {
@@ -1755,20 +1862,22 @@ function activatePageJumpInput() {
       } else {
         renderViewerNav();
       }
+      restoreFocus();
     }
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); restore(); }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); restore(); restoreFocus(); }
   });
   input.addEventListener('blur', restore, { once: true, signal: ac.signal });
 }
 
 function renderViewerPage() {
+  hideTooltip();
   const obj = getViewerObject(state.currentObjectId);
   if (!obj) return;
 
   // Bildansicht nur bei einem echten Seiten- oder Objektwechsel zuruecksetzen.
   // renderViewerPage() laeuft auch beim Umschalten Lese-/Edit-Modus und nach
   // jedem Undo — ein Reset an dieser Stelle warf eine eingestellte Drehung weg,
-  // sobald man auf "Edit" klickte. Die Drehung ueberlebt zusaetzlich den
+  // sobald man auf "Bearbeiten" klickte. Die Drehung ueberlebt zusaetzlich den
   // Seitenwechsel innerhalb eines Objekts: quer eingescannte Konvolute sind
   // in aller Regel durchgehend quer, Zoom und Pan werden trotzdem neu gesetzt.
   const viewKey = `${state.currentObjectId}:${state.currentPage}`;
@@ -1786,7 +1895,6 @@ function renderViewerPage() {
   const spinner = document.getElementById('imgSpinner');
   if (img && spinner) {
     const imgUrl = (obj.images && obj.images[state.currentPage]) || '';
-    img.classList.remove('zoomed');
     img.classList.add('is-hidden');
     spinner.textContent = 'Lade Bild…';
     spinner.className = 'viewer__img-spinner';
@@ -1802,7 +1910,7 @@ function renderViewerPage() {
         spinner.className = 'viewer__img-error';
       };
       img.src = imgUrl;
-      img.alt = `${obj.titleClean || obj.label} — Seite ${state.currentPage + 1}`;
+      img.alt = `${obj.titleClean || obj.label}, Seite ${state.currentPage + 1}`;
     } else {
       // A scan still loading for the previous page must not appear here.
       img.onload = img.onerror = null;
@@ -1845,7 +1953,11 @@ function renderPageText(obj) {
       base: edited ? edited.base : obj.revision,
     };
   } else {
-    renderReadMode(text, null, isPageEdited(obj, state.currentPage));
+    renderReadMode(text, isPageEdited(obj, state.currentPage));
+  }
+  if (isUnanswered(page)) {
+    document.querySelector('.viewer__transcription-wrap').insertAdjacentHTML('afterbegin',
+      '<p class="viewer__page-notice">Das Modell hat zu diesem Scan keine Antwort gegeben. Die Seite ist als leer ergänzt, auf dem Scan kann trotzdem Text stehen. Der Text der übrigen Seiten kann um Seiten verschoben stehen.</p>');
   }
 }
 
@@ -1858,7 +1970,7 @@ function hasTypedText() {
   return document.getElementById('transcriptionEdit').value !== state.editing.text;
 }
 
-function renderReadMode(transcription, notes, isEdited) {
+function renderReadMode(transcription, isEdited) {
   const wrap = document.querySelector('.viewer__transcription-wrap');
   if (!wrap) return;
   const label = isEdited ? '<span class="viewer__modified-label">bearbeitet</span> ' : '';
@@ -1873,6 +1985,7 @@ function renderEditMode(transcription) {
   wrap.innerHTML = '<textarea class="viewer__transcription-edit" id="transcriptionEdit"></textarea>';
   const textarea = document.getElementById('transcriptionEdit');
   textarea.value = transcription || '';
+  textarea.setAttribute('aria-label', `Transkription der Seite ${state.currentPage + 1}`);
   // An approval no longer covers the text once somebody types.
   textarea.addEventListener('input', () => {
     updateEditButtons();
@@ -1889,7 +2002,7 @@ function renderEditMode(transcription) {
    Regel beim Tippen aus dem Gedaechtnis rekonstruiert werden muss. */
 const MARKUP_ACTIONS = {
   strike:      { wrap: ['~~', '~~'], placeholder: 'gestrichener Text' },
-  insert:      { wrap: ['{', '}'], placeholder: 'eingefuegter Text' },
+  insert:      { wrap: ['{', '}'], placeholder: 'eingefügter Text' },
   quer:        { wrap: ['[quer: ', ']'], placeholder: 'quer geschriebener Text' },
   kopf:        { wrap: ['[kopf: ', ']'], placeholder: 'kopfstehender Text' },
   uncertain:   { append: '[?]' },
@@ -1946,6 +2059,7 @@ function applyMarkup(kind) {
   ta.value = next;
   ta.focus();
   ta.setSelectionRange(selStart, selEnd);
+  ta.dispatchEvent(new Event('input')); // kept and shown as unsaved like typed text
   // Bewusst kein saveCurrentEdit() — sonst ginge pro Markup-Klick ein Write ins
   // Pipeline-JSON. Wie getippter Text wird die Aenderung bei Ctrl+S, Seiten-
   // wechsel oder Verlassen des Edit-Modus uebernommen.
@@ -1957,8 +2071,7 @@ function toggleGuidelines(force) {
   if (!panel) return;
   const show = force !== undefined ? force : panel.classList.contains('is-hidden');
   panel.classList.toggle('is-hidden', !show);
-  btn?.classList.toggle('active', show);
-  btn?.setAttribute('aria-pressed', String(show));
+  setPressed(btn, show);
   if (show) panel.scrollTop = 0;
 }
 
@@ -2002,7 +2115,7 @@ async function saveCurrentEdit() {
 }
 
 function saveAndReport() {
-  saveCurrentEdit().then(stored => { if (stored) showToast('Gespeichert (JSON)'); });
+  saveCurrentEdit().then(stored => { if (stored) showToast('Gespeichert'); });
   updateEditButtons();
 }
 
@@ -2076,7 +2189,7 @@ async function sendReview(objectId, pageIndices, reviewerName, status) {
         : 'Das Objekt wurde inzwischen geändert, der neue Stand ließ sich aber nicht laden. Bitte die Seite neu laden.';
       if (!edits.length) return `Nicht freigegeben: ${now} Bitte vor der Freigabe erneut prüfen.`;
       if (!stillUnsaved()) return `Dein Text ist bereits gespeichert. ${now}`;
-      return `Konflikt (409): ${now} ${whereTextIsKept()} Um ihn zu übernehmen, kopieren, im Edit-Modus „↶ Seite“ wählen und in den aktuellen Text einarbeiten.`;
+      return `Konflikt (409): ${now} ${whereTextIsKept()} Um ihn zu übernehmen, kopieren, im Bearbeitungsmodus „Seite zurücksetzen“ wählen und in den aktuellen Text einarbeiten.`;
     },
   });
   if (!answer) return null;
@@ -2084,7 +2197,10 @@ async function sendReview(objectId, pageIndices, reviewerName, status) {
   ownSaves.set(`${objectId}|${expected}`, answer.revision);
   for (const [i, edit] of edits) {
     const page = detail.pages[i];
-    if (page.transcription !== edit.transcription) page.original ??= page.transcription;
+    if (page.transcription !== edit.transcription) {
+      page.original ??= page.transcription;
+      page.transcription_llm ??= page.transcription;
+    }
     page.transcription = edit.transcription;
     if (page.original === page.transcription) delete page.original;
     // A text typed on during the request is an entry of its own and stays unsaved.
@@ -2114,6 +2230,7 @@ function showStoredState(objectId) {
 }
 
 function updateEditButtons() {
+  const focused = document.activeElement;
   const editBtn = document.getElementById('editBtn');
   const editSaveBtn = document.getElementById('editSaveBtn');
   const undoPageBtn = document.getElementById('editUndoPageBtn');
@@ -2132,7 +2249,7 @@ function updateEditButtons() {
   editBtn.dataset.tooltip = editBlockedReason(currentObj)
     || (state.editMode ? 'Zurück zur Leseansicht. Der Text wird gespeichert' : 'Transkription bearbeiten');
 
-  editBtn.classList.toggle('active', state.editMode);
+  setPressed(editBtn, state.editMode);
   indicator.classList.toggle('visible', objCount > 0);
 
   // Show save/undo only in edit mode
@@ -2144,45 +2261,27 @@ function updateEditButtons() {
   document.getElementById('markupBar')
     ?.classList.toggle('is-hidden', !(state.editMode && state.isLocal));
 
-  // Edit status bar
-  if (statusBar) {
-    if (objCount > 0) {
-      const pageLabel = objCount === 1 ? 'Seite' : 'Seiten';
-      statusBar.innerHTML = `
-        <span class="viewer__edit-status-icon">&#9998;</span>
-        <span class="viewer__edit-status-text">
-          <strong>${objCount} ${pageLabel}</strong> bearbeitet an diesem Objekt${unsavedCount ? `, davon ${unsavedCount} nicht gespeichert` : ''}
-        </span>
-        <span class="viewer__edit-status-storage">JSON · results/</span>`;
-      statusBar.classList.remove('is-hidden');
-    } else {
-      statusBar.classList.add('is-hidden');
-    }
-  }
+  // A switched-off button cannot be focused, so the reason also stands in the bar.
+  const why = editBlockedReason(currentObj);
+  const notice = state.isLocal && currentObj && why ? escapeHtml(why)
+    : objCount > 0 ? `<strong>${objCount} ${objCount === 1 ? 'Seite' : 'Seiten'}</strong> an diesem Objekt bearbeitet${unsavedCount ? `, davon ${unsavedCount} nicht gespeichert` : ''}` : '';
+  if (statusBar.innerHTML !== notice) statusBar.innerHTML = notice;
+  statusBar.classList.toggle('is-hidden', !notice);
 
-  // Diff button: show inline consensus status when available
   const diffBtn = document.getElementById('diffBtn');
-  if (diffBtn) {
-    const consensus = state.currentObjectId ? getConsensusData(state.currentObjectId) : null;
-    const hasConsensus = consensus && consensus.pages && consensus.pages.length > 0;
-    diffBtn.disabled = !hasConsensus;
-    if (hasConsensus) {
-      const cerPct = ((consensus.effective_cer || 0) * 100).toFixed(1);
-      const agrPct = Math.round((1 - (consensus.effective_cer || 0)) * 100);
-      const catShort = (consensus.category || '').replace('consensus_', '');
-      diffBtn.innerHTML = `&#8700; Diff <span class="diff-btn__status diff-btn__status--${catShort}">${agrPct}%</span>`;
-      diffBtn.dataset.tooltip = `Modellkonsensus: ${CONSENSUS_LABELS[consensus.category] || catShort} \u00b7 CER ${cerPct}%`;
-    } else {
-      diffBtn.innerHTML = '&#8700; Diff';
-      diffBtn.dataset.tooltip = 'Kein Modellkonsensus-Vergleich verf\u00fcgbar';
-    }
-  }
+  const consensus = currentObj && consensusSummary(currentObj);
+  const corrected = !!currentObj && hasCorrections(currentObj);
+  diffBtn.disabled = !consensus && !corrected;
+  diffBtn.innerHTML = `&#8700; Vergleich${consensus ? ` <span class="diff-btn__status diff-btn__status--${escapeHtml(consensus.cls)}">CER ${escapeHtml(consensus.cer)}</span>` : ''}`;
+  diffBtn.dataset.tooltip = [
+    corrected && 'Korrekturen gegenüber dem Text des Modells zeigen.',
+    consensus && consensus.tip,
+  ].filter(Boolean).join(' ') || 'Kein Vergleich möglich: Das Objekt ist nicht korrigiert und nicht mit einem zweiten Modell verglichen';
 
   // Approval: the buttons show the stored status and are idle while it covers the text.
   const editable = canEdit(currentObj);
   const unsettled = unsavedCount > 0 || hasOpenTypedText();
   const human = !!currentObj && isHumanChecked(currentObj) && !currentObj.correctedSinceApproval && !unsettled;
-  const why = editBlockedReason(currentObj);
   const approveBtn = document.getElementById('approveBtn');
   approveBtn.classList.toggle('is-hidden', !state.isLocal);
   approveBtn.disabled = !editable || human;
@@ -2206,6 +2305,11 @@ function updateEditButtons() {
 
   document.getElementById('withdrawBtn').classList.toggle('is-hidden',
     !(state.isLocal && editable && ['approved', 'gt_verified'].includes(currentObj.reviewStatus)));
+
+  // A button that has just been switched off would drop the keyboard focus.
+  if (focused?.matches('.viewer__action-btn') && (focused.disabled || focused.classList.contains('is-hidden'))) {
+    document.getElementById('viewerMeta').focus();
+  }
 }
 
 function hasOpenTypedText() {
@@ -2237,7 +2341,7 @@ function renderQueries(obj) {
   const day = iso => new Date(iso).toLocaleDateString('de-AT');
   el.innerHTML = queries.length ? `<h2 class="viewer__queries-title">Rückfragen zur Handschrift</h2><ul>${queries.map(q => {
     const i = obj.pages.findIndex(p => p.page_position === q.page_position);
-    const where = i < 0 ? '' : `<a href="#view/${escapeHtml(obj.id)}/${i + 1}">Seite ${i + 1}</a>: `;
+    const where = i < 0 ? '' : `<a href="#${escapeHtml(viewHash(obj.id, i))}">Seite ${i + 1}</a>: `;
     const outcome = q.resolved_at
       ? `<span class="viewer__query-answer">Erledigt am ${escapeHtml(day(q.resolved_at))}: ${escapeHtml(q.answer)}</span>`
       : `<strong>offen</strong> seit ${escapeHtml(day(q.requested_at))}${canEdit(obj)
@@ -2350,25 +2454,21 @@ function imgViewRotationTransform() {
     + ` translate(${-ww / 2}px, ${-wh / 2}px)`;
 }
 
+/* Zooms towards the pointer, or towards the middle for buttons and keys. */
 function imgViewZoom(delta, clientX, clientY) {
-  const panel = document.getElementById('imgPanel');
-  const img = document.getElementById('faksimile');
-  if (!panel || !img) return;
+  const rect = document.getElementById('imgPanel').getBoundingClientRect();
+  const cx = clientX === undefined ? rect.width / 2 : clientX - rect.left;
+  const cy = clientY === undefined ? rect.height / 2 : clientY - rect.top;
 
   const oldScale = imgView.scale;
   const factor = delta > 0 ? imgView.ZOOM_STEP : 1 / imgView.ZOOM_STEP;
   imgView.scale = Math.min(imgView.MAX_SCALE, Math.max(imgView.MIN_SCALE, oldScale * factor));
+  // 1.25 and 0.8 do not multiply to exactly 1, and scale 1 means "not zoomed".
+  if (Math.abs(imgView.scale - 1) < 0.001) imgView.scale = 1;
 
-  // Zoom toward cursor position
-  if (clientX !== undefined && clientY !== undefined) {
-    const rect = panel.getBoundingClientRect();
-    const cx = clientX - rect.left;
-    const cy = clientY - rect.top;
-    const ratio = imgView.scale / oldScale;
-    imgView.panX = cx - ratio * (cx - imgView.panX);
-    imgView.panY = cy - ratio * (cy - imgView.panY);
-  }
-
+  const ratio = imgView.scale / oldScale;
+  imgView.panX = cx - ratio * (cx - imgView.panX);
+  imgView.panY = cy - ratio * (cy - imgView.panY);
   imgViewApply();
 }
 
@@ -2418,22 +2518,21 @@ function syncLayoutOverlayPosition() {
   svg.style.height = renderH + 'px';
 }
 
+const LAYOUT_LABELS = { paragraph: 'Absatz', heading: 'Überschrift', list: 'Liste', table: 'Tabelle', marginalia: 'Marginalie' };
+
 function renderLayoutOverlay() {
   const svg = document.getElementById('layoutOverlay');
   const panel = document.getElementById('imgPanel');
   if (!svg) return;
 
-  if (!state.layoutVisible) {
-    svg.classList.add('is-hidden');
-    panel?.querySelector('.viewer__layout-legend')?.remove();
-    return;
-  }
-
   const obj = getViewerObject(state.currentObjectId);
   const page = obj?.pages?.[state.currentPage];
   const regions = page?.layout_regions || [];
+  const btn = document.getElementById('navLayoutBtn');
+  btn.disabled = !regions.length && !state.layoutVisible;
+  btn.dataset.tooltip = regions.length ? 'Layout-Regionen (L)' : NO_REGIONS;
 
-  if (!regions.length) {
+  if (!regions.length || !state.layoutVisible) {
     svg.classList.add('is-hidden');
     panel?.querySelector('.viewer__layout-legend')?.remove();
     return;
@@ -2445,30 +2544,38 @@ function renderLayoutOverlay() {
   let html = '';
   const typesUsed = new Set();
   for (const r of regions) {
-    const [x, y, w, h] = r.bbox;
-    const cls = `layout-region--${r.type}`;
+    const [x, y, w, h] = r.bbox.map(Number);
+    const type = escapeHtml(r.type);
+    const order = escapeHtml(r.reading_order);
+    const cls = `layout-region--${type}`;
     typesUsed.add(r.type);
-    html += `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${cls}"><title>${escapeHtml(r.label || r.type)} (${r.type}, #${r.reading_order})</title></rect>`;
-    html += `<text x="${x + 0.5}" y="${y + 2}" class="layout-region-label">${r.reading_order}</text>`;
+    html += `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${cls}"><title>${escapeHtml(r.label || LAYOUT_LABELS[r.type] || r.type)} (${escapeHtml(LAYOUT_LABELS[r.type] || r.type)}, Nr. ${order})</title></rect>`;
+    html += `<text x="${x + 0.5}" y="${y + 2}" class="layout-region-label">${order}</text>`;
   }
   svg.innerHTML = html;
 
   // Legend
   panel?.querySelector('.viewer__layout-legend')?.remove();
-  const typeLabels = { paragraph: 'Paragraph', heading: 'Heading', list: 'Liste', table: 'Tabelle', marginalia: 'Marginalie' };
   let legend = '<div class="viewer__layout-legend">';
-  for (const t of ['paragraph', 'heading', 'list', 'table', 'marginalia']) {
+  for (const t of Object.keys(LAYOUT_LABELS)) {
     if (!typesUsed.has(t)) continue;
-    legend += `<span class="viewer__layout-legend-item"><span class="viewer__layout-legend-swatch swatch--${t}"></span>${typeLabels[t]}</span>`;
+    legend += `<span class="viewer__layout-legend-item"><span class="viewer__layout-legend-swatch swatch--${t}"></span>${LAYOUT_LABELS[t]}</span>`;
   }
   legend += '</div>';
   panel?.insertAdjacentHTML('beforeend', legend);
 }
 
+const NO_REGIONS = 'Zu dieser Seite gibt es keine Layout-Regionen';
+
 function toggleLayoutOverlay() {
+  if (!state.layoutVisible && document.getElementById('navLayoutBtn').disabled) {
+    showToast(NO_REGIONS);
+    return;
+  }
   state.layoutVisible = !state.layoutVisible;
   const btn = document.getElementById('navLayoutBtn');
-  btn?.classList.toggle('viewer__nav-btn--layout-active', state.layoutVisible);
+  btn.classList.toggle('viewer__nav-btn--layout-active', state.layoutVisible);
+  btn.setAttribute('aria-pressed', String(state.layoutVisible));
   renderLayoutOverlay();
 }
 
@@ -2543,6 +2650,7 @@ function initImgViewEvents() {
         touchDist = newDist;
       }
     } else if (e.touches.length === 1 && imgView.isDragging) {
+      e.preventDefault(); // the page itself scrolls on small screens
       imgView.panX = imgView.panStartX + (e.touches[0].clientX - imgView.dragStartX);
       imgView.panY = imgView.panStartY + (e.touches[0].clientY - imgView.dragStartY);
       imgViewApply();
@@ -2555,288 +2663,166 @@ function initImgViewEvents() {
   });
 }
 
-/* ===== Diff View (Cross-Model Verification) ===== */
+/* ===== Comparison: second model, or the corrections ===== */
 
-// Word-level LCS diff
+/* Word-level diff (longest common subsequence). A line break is a token of its
+   own, so that the columns keep the lines of the page. */
 function diffWords(textA, textB) {
-  const wordsA = (textA || '').split(/(\s+)/);
-  const wordsB = (textB || '').split(/(\s+)/);
-
-  // LCS on non-whitespace tokens
-  const tokA = wordsA.filter(w => w.trim());
-  const tokB = wordsB.filter(w => w.trim());
-
+  const tokA = (textA || '').match(/\n|\S+/g) || [];
+  const tokB = (textB || '').match(/\n|\S+/g) || [];
   const m = tokA.length;
   const n = tokB.length;
 
-  // DP table for LCS
   const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
   for (let i = 1; i <= m; i++) {
     for (let j = 1; j <= n; j++) {
-      if (tokA[i - 1] === tokB[j - 1]) {
-        dp[i][j] = dp[i - 1][j - 1] + 1;
-      } else {
-        dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
-      }
+      dp[i][j] = tokA[i - 1] === tokB[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
     }
   }
 
-  // Backtrack
   const ops = [];
   let i = m, j = n;
   while (i > 0 || j > 0) {
     if (i > 0 && j > 0 && tokA[i - 1] === tokB[j - 1]) {
-      ops.unshift({ type: 'match', wordA: tokA[i - 1], wordB: tokB[j - 1] });
+      ops.push({ type: 'match', word: tokA[i - 1] });
       i--; j--;
     } else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) {
-      ops.unshift({ type: 'insert', wordB: tokB[j - 1] });
-      j--;
+      ops.push({ type: 'insert', word: tokB[--j] });
     } else {
-      ops.unshift({ type: 'delete', wordA: tokA[i - 1] });
-      i--;
+      ops.push({ type: 'delete', word: tokA[--i] });
     }
   }
-
-  return ops;
+  return ops.reverse();
 }
 
-function computeDiffStats(ops) {
-  let matches = 0, divergent = 0;
-  for (const op of ops) {
-    if (op.type === 'match') matches++;
-    else divergent++;
-  }
-  const total = matches + divergent;
-  const pct = total > 0 ? Math.round((matches / total) * 100) : 100;
-  return { matches, divergent, total, agreementPct: pct };
+/* Both texts side by side. sides name heading, colour class and what a marked
+   word means. */
+function diffColumns(ops, sides, matchLabel) {
+  const column = ({ heading, cls, label }, own) => {
+    const text = ops.filter(op => op.type === 'match' || op.type === own).map(op => {
+      if (op.word === '\n') return '\n';
+      return op.type === 'match'
+        ? `${escapeHtml(op.word)} `
+        : `<span class="diff__word diff__word--${cls}" data-tooltip="${label}">${escapeHtml(op.word)}</span> `;
+    }).join('');
+    return `<div class="diff__column"><h2 class="diff__column-header">${escapeHtml(heading)}</h2>${text}</div>`;
+  };
+  const key = (cls, label) => `<span class="diff__legend-item"><span class="diff__legend-swatch diff__legend-swatch--${cls}"></span> ${label}</span>`;
+  return `
+    <div class="diff__side-by-side">${column(sides[0], 'delete')}${column(sides[1], 'insert')}</div>
+    <div class="diff__legend">${key(sides[0].cls, sides[0].label)}${key(sides[1].cls, sides[1].label)}${key('match', matchLabel)}</div>`;
 }
 
-function getConsensusData(objectId) {
-  const obj = getViewerObject(objectId);
-  return obj?.consensus || null;
+function countWords(ops, type) {
+  return ops.filter(op => op.type === type && op.word !== '\n').length;
+}
+
+/* The smaller of the two values decides about the agreement of a page, because
+   another reading order alone is no disagreement (pipeline/verify.py). */
+function pageCer(p) {
+  return Math.min(p.cer, p.cer_orderless ?? p.cer);
 }
 
 function renderDiffView() {
-  const diffPanel = document.getElementById('diffPanel');
-  const diffContent = document.getElementById('diffContent');
-  const diffStats = document.getElementById('diffStats');
-  if (!diffPanel || !diffContent) return;
+  const obj = getViewerObject(state.currentObjectId);
+  const summary = consensusSummary(obj);
+  document.querySelectorAll('.diff__tab').forEach(btn => {
+    setPressed(btn, btn.dataset.diffTab === state.diffTab);
+    btn.disabled = btn.dataset.diffTab === 'edits' ? !hasCorrections(obj) : !summary;
+  });
+  document.getElementById('panelLabelRight').textContent =
+    state.diffTab === 'edits' ? 'Korrekturen' : 'Vergleich zweier Modelle';
+  const show = (stats, content) => {
+    document.getElementById('diffStats').innerHTML = stats;
+    document.getElementById('diffContent').innerHTML = content;
+  };
+  const page = obj.pages[state.currentPage];
+  if (state.diffTab === 'edits') show(...correctionsView(page));
+  else show(...consensusView(obj, page, summary));
+}
 
-  // Update tab availability
-  const editsTab = document.querySelector('[data-diff-tab="edits"]');
-  if (editsTab) {
-    editsTab.disabled = !hasAnyEditHistory(state.currentObjectId);
+function consensusView(obj, page, summary) {
+  if (!summary) return ['', '<p class="placeholder-message">Dieses Objekt ist nicht mit einem zweiten Modell verglichen.</p>'];
+  const overall = `<span data-tooltip="${escapeHtml(summary.tip)}" tabindex="0">Objekt: ${escapeHtml(summary.scope)}</span>`;
+  const { consensus } = obj;
+  const compared = comparedPage(consensus, page, state.currentPage);
+  if (!wasCompared(compared)) {
+    return [overall, '<p class="placeholder-message">Diese Seite ist nicht verglichen.</p>'];
   }
+  const ops = diffWords(compared.transcription_a, compared.transcription_b);
+  return [
+    `<span>Diese Seite: CER ${percent(pageCer(compared))}</span>
+     <span>${countWords(ops, 'match')} Wörter gleich, ${countWords(ops, 'delete')} nur in A, ${countWords(ops, 'insert')} nur in B</span>
+     ${overall}`,
+    diffColumns(ops, [
+      { heading: `A: ${consensus.model_a || 'Modell A'}`, cls: 'only-a', label: 'Nur in A' },
+      { heading: `B: ${consensus.model_b || 'Modell B'}`, cls: 'only-b', label: 'Nur in B' },
+    ], 'In beiden gleich'),
+  ];
+}
 
-  // Route to edit diff if that tab is active
-  if (state.diffTab === 'edits') {
-    renderEditDiffView();
-    return;
-  }
+/* The text of the model before anybody corrected it. Only the first correction
+   keeps it in transcription_llm; older files have it in the edit history. */
+function machineText(page) {
+  return page.transcription_llm ?? page.edit_history?.[0]?.original_transcription;
+}
 
-  const consensus = getConsensusData(state.currentObjectId);
-  if (!consensus || !consensus.pages) {
-    diffContent.innerHTML = '<div class="placeholder-message">Kein Modellkonsensus-Vergleich für dieses Objekt verfügbar.</div>';
-    if (diffStats) diffStats.innerHTML = '';
-    return;
-  }
+function isPageCorrected(page) {
+  const machine = machineText(page);
+  return !!page.edit_history?.length || (machine !== undefined && machine !== page.transcription);
+}
 
-  const pageData = consensus.pages[state.currentPage];
-  if (!pageData || pageData.agreement === 'skipped') {
-    const reason = pageData?.agreement === 'skipped' ? 'Seite übersprungen (leer/Farbskala).' : 'Keine Daten für diese Seite.';
-    diffContent.innerHTML = `<div class="placeholder-message">${reason}</div>`;
-    if (diffStats) diffStats.innerHTML = '';
-    return;
-  }
+function hasCorrections(obj) {
+  return (obj.pages || []).some(isPageCorrected);
+}
 
-  const textA = pageData.transcription_a || '';
-  const textB = pageData.transcription_b || '';
-
-  if (!textA && !textB) {
-    diffContent.innerHTML = '<div class="placeholder-message">Keine Transkription auf dieser Seite.</div>';
-    if (diffStats) diffStats.innerHTML = '';
-    return;
-  }
-
-  const ops = diffWords(textA, textB);
-  const stats = computeDiffStats(ops);
-
-  // CER info for this page
-  const cerInfo = pageData.cer !== null && pageData.cer !== undefined
-    ? `<span>CER ${(pageData.cer * 100).toFixed(1)}%</span>` : '';
-  const overallCer = consensus.effective_cer !== undefined
-    ? `<span data-tooltip="Character Error Rate \u00fcber alle Seiten">Gesamt-CER: ${(consensus.effective_cer * 100).toFixed(1)}%</span>` : '';
-
-  diffStats.innerHTML = `
-    <span class="diff__stats-agreement">${stats.agreementPct}% Übereinstimmung</span>
-    <span>${stats.matches} gleich, <span class="diff__stats-divergent">${stats.divergent} abweichend</span></span>
-    ${cerInfo}${overallCer}`;
-
-  // Provider labels from consensus data
-  const nameA = consensus.model_a || 'Modell A';
-  const nameB = consensus.model_b || 'Modell B';
-
-  // Build side-by-side columns
-  let htmlA = '';
-  let htmlB = '';
-
-  for (const op of ops) {
-    if (op.type === 'match') {
-      const escaped = escapeHtml(op.wordA);
-      htmlA += `<span class="diff__word diff__word--match">${escaped}</span> `;
-      htmlB += `<span class="diff__word diff__word--match">${escaped}</span> `;
-    } else if (op.type === 'delete') {
-      htmlA += `<span class="diff__word diff__word--only-a" data-tooltip="Nur in A">${escapeHtml(op.wordA)}</span> `;
-    } else if (op.type === 'insert') {
-      htmlB += `<span class="diff__word diff__word--only-b" data-tooltip="Nur in B">${escapeHtml(op.wordB)}</span> `;
-    }
-  }
-
-  diffContent.innerHTML = `
-    <div class="diff__side-by-side">
-      <div class="diff__column">
-        <div class="diff__column-header">A — ${escapeHtml(nameA)}</div>
-        ${htmlA}
-      </div>
-      <div class="diff__column">
-        <div class="diff__column-header">B — ${escapeHtml(nameB)}</div>
-        ${htmlB}
-      </div>
-    </div>
-    <div class="diff__legend">
-      <span class="diff__legend-item"><span class="diff__legend-swatch diff__legend-swatch--a"></span> Nur in A</span>
-      <span class="diff__legend-item"><span class="diff__legend-swatch diff__legend-swatch--b"></span> Nur in B</span>
-      <span class="diff__legend-item"><span class="diff__legend-swatch diff__legend-swatch--match"></span> Übereinstimmung</span>
-    </div>`;
+function correctionsView(page) {
+  if (!isPageCorrected(page)) return ['', '<p class="placeholder-message">Diese Seite ist nicht korrigiert.</p>'];
+  const ops = diffWords(machineText(page), page.transcription);
+  const by = (page.edit_history || []).map(entry => {
+    const who = `${entry.source === 'agent' ? 'Agent' : 'Mensch'}: ${entry.edited_by || 'Name nicht festgehalten'}`;
+    return entry.edited_at ? `${who}, ${new Date(entry.edited_at).toLocaleDateString('de-AT')}` : who;
+  });
+  const source = by.length ? by.join('; ') : 'Seit dem letzten Aufbau der Viewer-Daten geändert';
+  const removed = countWords(ops, 'delete');
+  const added = countWords(ops, 'insert');
+  return [
+    `<span>${removed} ${removed === 1 ? 'Wort' : 'Wörter'} entfernt, ${added} hinzugefügt, ${countWords(ops, 'match')} unverändert</span>`,
+    `<p class="diff__edit-meta">${escapeHtml(source)}</p>${diffColumns(ops, [
+      { heading: 'Text des Modells', cls: 'edit-old', label: 'Entfernt' },
+      { heading: 'Aktueller Text', cls: 'edit-new', label: 'Hinzugefügt' },
+    ], 'Unverändert')}`,
+  ];
 }
 
 function toggleDiffMode() {
-  // Exit edit mode if active
   if (state.editMode) {
     saveCurrentEdit();
     state.editMode = false;
     renderViewerPage();
-    updateEditButtons();
   }
-
   if (state.diffMode) {
     resetDiffMode();
     return;
   }
-
   state.diffMode = true;
-  // Hide only text panel; image panel stays visible
+  state.diffTab = consensusSummary(getViewerObject(state.currentObjectId)) ? 'consensus' : 'edits';
   document.getElementById('textPanel').classList.add('is-hidden');
-  document.getElementById('panelLabelRight').textContent = 'Diff (Cross-Model)';
   document.getElementById('diffPanel').classList.remove('is-hidden');
-  document.getElementById('diffBtn').classList.add('active');
-
-  // Update provider labels from consensus data
-  const consensus = getConsensusData(state.currentObjectId);
-  if (consensus) {
-    const labelA = document.querySelector('.diff__provider-a');
-    const labelB = document.querySelector('.diff__provider-b');
-    if (labelA) labelA.textContent = `A: ${consensus.model_a || 'Modell A'}`;
-    if (labelB) labelB.textContent = `B: ${consensus.model_b || 'Modell B'}`;
-  }
-
+  setPressed(document.getElementById('diffBtn'), true);
   renderDiffView();
 }
 
 function switchDiffTab(tab) {
   state.diffTab = tab;
-  document.querySelectorAll('.diff__tab').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.diffTab === tab);
-  });
-  document.getElementById('diffHeaderConsensus').classList.toggle('is-hidden', tab !== 'consensus');
-  document.getElementById('diffHeaderEdits').classList.toggle('is-hidden', tab !== 'edits');
   renderDiffView();
-}
-
-function getEditHistory(objectId, pageIndex) {
-  const obj = getViewerObject(objectId);
-  if (!obj || !obj.pages) return null;
-  const page = obj.pages[pageIndex];
-  if (!page || !page.edit_history || page.edit_history.length === 0) return null;
-  return page.edit_history;
-}
-
-function hasAnyEditHistory(objectId) {
-  const obj = getViewerObject(objectId);
-  if (!obj || !obj.pages) return false;
-  return obj.pages.some(p => p.edit_history && p.edit_history.length > 0);
-}
-
-function renderEditDiffView() {
-  const diffContent = document.getElementById('diffContent');
-  const diffStatsEdits = document.getElementById('diffStatsEdits');
-  if (!diffContent) return;
-
-  const history = getEditHistory(state.currentObjectId, state.currentPage);
-  if (!history || history.length === 0) {
-    diffContent.innerHTML = '<div class="placeholder-message">Keine Korrekturen auf dieser Seite.</div>';
-    if (diffStatsEdits) diffStatsEdits.innerHTML = '';
-    return;
-  }
-
-  // Use the first (oldest) edit_history entry as the original
-  const entry = history[0];
-  const obj = getViewerObject(state.currentObjectId);
-  const currentText = obj.pages[state.currentPage]?.transcription || '';
-  const originalText = entry.original_transcription || '';
-
-  const ops = diffWords(originalText, currentText);
-  const stats = computeDiffStats(ops);
-
-  // Meta info
-  const source = entry.source === 'agent' ? 'Agent' : 'Mensch';
-  const editedBy = entry.edited_by || 'Unbekannt';
-  const editedAt = entry.edited_at ? new Date(entry.edited_at).toLocaleDateString('de-AT') : '';
-
-  if (diffStatsEdits) {
-    diffStatsEdits.innerHTML = `
-      <span class="diff__stats-divergent">${stats.divergent} Änderung${stats.divergent !== 1 ? 'en' : ''}</span>
-      <span>${stats.matches} unverändert</span>`;
-  }
-
-  // Build side-by-side
-  let htmlA = '', htmlB = '';
-  for (const op of ops) {
-    if (op.type === 'match') {
-      const escaped = escapeHtml(op.wordA);
-      htmlA += `<span class="diff__word diff__word--match">${escaped}</span> `;
-      htmlB += `<span class="diff__word diff__word--match">${escaped}</span> `;
-    } else if (op.type === 'delete') {
-      htmlA += `<span class="diff__word diff__word--edit-old" data-tooltip="Entfernt">${escapeHtml(op.wordA)}</span> `;
-    } else if (op.type === 'insert') {
-      htmlB += `<span class="diff__word diff__word--edit-new" data-tooltip="Hinzugefügt">${escapeHtml(op.wordB)}</span> `;
-    }
-  }
-
-  diffContent.innerHTML = `
-    <div class="diff__edit-meta">Korrigiert von <strong>${escapeHtml(editedBy)}</strong> (${source})${editedAt ? ' am ' + editedAt : ''}</div>
-    <div class="diff__side-by-side">
-      <div class="diff__column">
-        <div class="diff__column-header">Original (VLM)</div>
-        ${htmlA}
-      </div>
-      <div class="diff__column">
-        <div class="diff__column-header">Korrigiert</div>
-        ${htmlB}
-      </div>
-    </div>
-    <div class="diff__legend">
-      <span class="diff__legend-item"><span class="diff__legend-swatch diff__legend-swatch--edit-old"></span> Entfernt</span>
-      <span class="diff__legend-item"><span class="diff__legend-swatch diff__legend-swatch--edit-new"></span> Korrigiert</span>
-      <span class="diff__legend-item"><span class="diff__legend-swatch diff__legend-swatch--match"></span> Unverändert</span>
-    </div>`;
 }
 
 /* ===== Approvals ===== */
 
 function gtVerifyObject(objectId) {
   const obj = getViewerObject(objectId);
-  const contentPages = obj.pages.filter(p => p.type === 'content').length;
+  const contentPages = obj.pages.filter(p => (p.type || 'content') === 'content').length;
   const open = obj.openConsult ? `\n\nAchtung: ${obj.openConsult} Rückfrage(n) an diesem Objekt sind noch offen.` : '';
   if (!confirm(`GT Verify: ${contentPages} Seiten mit Text als Ground Truth bestätigen?\n\nDas setzt den höchsten Prüfstatus (gt_verified). Nur verwenden, wenn alle Seiten zeichengenau gegen das Faksimile geprüft sind.${open}`)) return;
   approveObject(objectId, 'gt_verified');
@@ -2904,37 +2890,36 @@ function showHelp() {
 const REASON_LABELS = {
   transcription_failed: 'Transkription fehlgeschlagen',
   transcription_partial: 'Transkription unvollständig',
-  page_length_anomaly: 'Seitenl\u00e4ngen-Anomalie',
-  page_image_mismatch: 'Bild-Text-Mismatch',
-  language_mismatch: 'Sprach-Mismatch',
+  page_assignment_unclear: 'Zuordnung unklar',
+  page_length_anomaly: 'Auffällige Seitenlänge',
+  page_image_mismatch: 'Seitenzahl weicht ab',
+  language_mismatch: 'Sprache weicht ab',
 };
 const REASON_KEYS = Object.keys(REASON_LABELS);
 /* short forms for the chips in the catalog row (the cell is narrow) */
 const REASON_SHORT_LABELS = {
   transcription_failed: 'Kein Text',
   transcription_partial: 'Unvollständig',
+  page_assignment_unclear: 'Zuordnung',
   page_length_anomaly: 'Seitenlänge',
-  page_image_mismatch: 'Bild-Text',
+  page_image_mismatch: 'Seitenzahl',
   language_mismatch: 'Sprache',
 };
 const REASON_TOOLTIPS = {
-  transcription_failed: 'Die Modellantwort war nicht auswertbar — das Objekt hat keinen Text und muss neu transkribiert werden',
-  transcription_partial: 'Einzelne Scans kamen ohne Transkription zurück (Chunk-Fehler oder abgebrochene Modellantwort) — sie sind nicht leer, sondern ungelesen und müssen neu transkribiert werden',
-  page_length_anomaly: 'Einzelne Seiten weichen stark von der mittleren Textlänge des Objekts ab — Hinweis auf Abbruch oder übersehenen Text (Precision 100%)',
-  page_image_mismatch: 'Anzahl transkribierter Seiten weicht von der Anzahl Faksimile-Bilder ab (Precision 100%)',
-  language_mismatch: 'Erkannte Sprache weicht von der TEI-Sprachangabe ab (Precision 50%)',
+  transcription_failed: 'Die Modellantwort war nicht auswertbar. Das Objekt hat keinen Text und muss neu transkribiert werden',
+  transcription_partial: 'Einzelne Scans kamen ohne Transkription zurück (Chunk-Fehler oder abgebrochene Modellantwort). Sie sind nicht leer, sondern ungelesen und müssen neu transkribiert werden',
+  page_assignment_unclear: 'Das Modell hat zu einzelnen Scans nichts geantwortet. Die Seiten sind als leer ergänzt, der Text kann um Seiten verschoben stehen',
+  page_length_anomaly: 'Einzelne Seiten weichen stark von der mittleren Textlänge des Objekts ab, ein Hinweis auf Abbruch oder übersehenen Text',
+  page_image_mismatch: 'Anzahl transkribierter Seiten weicht von der Anzahl Faksimile-Bilder ab',
+  language_mismatch: 'Erkannte Sprache weicht von der TEI-Sprachangabe ab',
 };
 
 const CHART_FONT = "'Source Sans 3', sans-serif";
 const CHART_COLORS = {
   burgundyAlpha: 'rgba(99, 26, 52, 0.7)',
   success: '#2d6a2d',
-  successDark: '#1a6b1a',
-  successMid: '#4a8f4a',
-  warning: '#8a6914',
   warningOrange: '#c47a20',
   agentBlue: '#1e5a8a',
-  danger: '#a0522d',
   muted: '#E0D8CC',
   gold: '#C2A360',
 };
@@ -2949,99 +2934,25 @@ function showStatsPage() {
 }
 
 function computeStatsData() {
-  const d = {
-    total: 0,
-    contentPages: 0,
-    totalPages: 0,
-    blankPages: 0,
-    totalChars: 0,
-    needsReview: 0,
-    dwrHistogram: new Array(8).fill(0),
-    dwrCount: 0,
-    dwrSum: 0,
-    reasonCounts: {},
-    byGroup: {},
-    groupReasonMatrix: {},
-    // Coverage
-    perCollection: {},
-    pagesByCollection: {},
-    // Review tiers
-    gtVerifiedCount: 0,
-    approvedCount: 0,
-    unrecordedCount: 0,
-    agentCount: 0,
-    llmOkCount: 0,
-    priorityCount: 0,
-    // Confidence
-    confDist: { high: 0, medium: 0, low: 0 },
-    // Consensus
-    consensusCount: 0,
-    consCatDist: {},
-    consensusCerBins: new Array(5).fill(0),
-  };
-
+  const d = { total: state.catalog.length, needsReview: 0, reasonCounts: {}, byGroup: {}, groupReasonMatrix: {} };
   for (const o of state.catalog) {
-    d.total++;
-    d.contentPages += o.contentPages || 0;
-    d.blankPages += o.blankPages || 0;
-    d.totalPages += o.pageCount || 0;
-    d.totalChars += (o.verification || {}).totalChars || 0;
     if (o.needsReview) d.needsReview++;
-
-    // DWR histogram (8 bins: 0.0-0.1 ... 0.7+)
-    if (o.dwrScore != null && o.dwrScore > 0) {
-      d.dwrCount++;
-      d.dwrSum += o.dwrScore;
-      d.dwrHistogram[Math.min(7, Math.floor(o.dwrScore * 10))]++;
-    }
-
-    // Collection
-    const col = o.collection;
-    d.perCollection[col] = (d.perCollection[col] || 0) + 1;
-    if (!d.pagesByCollection[col]) d.pagesByCollection[col] = { content: 0, blank: 0, other: 0 };
-    d.pagesByCollection[col].content += o.contentPages || 0;
-    d.pagesByCollection[col].blank += o.blankPages || 0;
-    d.pagesByCollection[col].other += (o.pageCount || 0) - (o.contentPages || 0) - (o.blankPages || 0);
-
-    // Review tiers
-    if (isReviewerUnrecorded(o)) d.unrecordedCount++;
-    else if (o.reviewStatus === 'gt_verified') d.gtVerifiedCount++;
-    else if (o.reviewStatus === 'approved') d.approvedCount++;
-    else if (o.reviewStatus === 'agent_verified') d.agentCount++;
-    else if (o.needsReview) d.priorityCount++;
-    else d.llmOkCount++;
-
-    // Confidence
-    const conf = o.confidence || '';
-    if (conf === 'high') d.confDist.high++;
-    else if (conf === 'medium') d.confDist.medium++;
-    else if (conf === 'low') d.confDist.low++;
-
-    // Consensus
-    if (o.consensusCategory) {
-      d.consensusCount++;
-      d.consCatDist[o.consensusCategory] = (d.consCatDist[o.consensusCategory] || 0) + 1;
-    }
-    if (o.consensusCer != null) {
-      const cer = o.consensusCer * 100;
-      const bin = cer < 3 ? 0 : cer < 5 ? 1 : cer < 10 ? 2 : cer < 20 ? 3 : 4;
-      d.consensusCerBins[bin]++;
-    }
-
-    // Group + reasons (single pass)
     const g = o.group || '?';
-    if (!d.byGroup[g]) d.byGroup[g] = { count: 0, label: o.groupLabel || g };
+    d.byGroup[g] ??= { count: 0, label: o.groupLabel || g };
     d.byGroup[g].count++;
-
-    if (o.needsReviewReasons && o.needsReviewReasons.length > 0) {
-      if (!d.groupReasonMatrix[g]) d.groupReasonMatrix[g] = {};
-      for (const r of o.needsReviewReasons) {
-        d.reasonCounts[r] = (d.reasonCounts[r] || 0) + 1;
-        d.groupReasonMatrix[g][r] = (d.groupReasonMatrix[g][r] || 0) + 1;
-      }
+    d.groupReasonMatrix[g] ??= {};
+    for (const r of o.needsReviewReasons || []) {
+      d.reasonCounts[r] = (d.reasonCounts[r] || 0) + 1;
+      d.groupReasonMatrix[g][r] = (d.groupReasonMatrix[g][r] || 0) + 1;
     }
   }
   return d;
+}
+
+/* Links under a chart: the numbers of the chart, reachable by keyboard. */
+function statsLinks(elementId, entries) {
+  document.getElementById(elementId).innerHTML = entries.map(e =>
+    `<li>${e.color ? `<span class="stats-links__swatch" style="background:${e.color}"></span>` : ''}<a href="#${escapeHtml(e.hash)}">${escapeHtml(e.label)}</a> ${e.count.toLocaleString('de')}</li>`).join('');
 }
 
 function chartOptions(overrides) {
@@ -3065,18 +2976,13 @@ function axisTitle(text) {
   return { display: true, text, font: { family: CHART_FONT, size: 12 } };
 }
 
-function formatNum(n) { return n.toLocaleString('de'); }
-function formatChars(n) {
-  return n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + '\u00a0Mio.' : formatNum(n);
-}
-
-function donutOptions(legendPos) {
+function donutOptions() {
   return {
     responsive: true,
     maintainAspectRatio: false,
     cutout: '55%',
     plugins: {
-      legend: { display: true, position: legendPos || 'bottom', labels: { font: { family: CHART_FONT, size: 11 }, padding: 12, usePointStyle: true, pointStyle: 'circle' } },
+      legend: { display: false },
       tooltip: { backgroundColor: '#2D2D2D', titleFont: { family: CHART_FONT }, bodyFont: { family: CHART_FONT } },
     },
   };
@@ -3094,7 +3000,12 @@ function renderStatsPage() {
   const signalTotal = reasonEntries.reduce((s, e) => s + e[1], 0);
 
   const subtitle = document.querySelector('.stats-page__subtitle');
-  if (subtitle) subtitle.textContent = `Qualit\u00e4tsmetriken f\u00fcr ${d.total} transkribierte Objekte.`;
+  if (subtitle) subtitle.textContent = `Prüfstand und Qualit\u00e4tssignale von ${d.total.toLocaleString('de')} Objekten. Ein Klick auf eine Zahl zeigt genau diese Objekte im Katalog.`;
+
+  // How much of the handwriting group consists of index sheets with few words
+  const handwritten = state.catalog.filter(o => o.group === 'A');
+  const sheets = handwritten.filter(o => o.classification === 'Registerblätter').length;
+  const sheetShare = Math.round(sheets / handwritten.length * 100);
 
   // Compute chars-per-page per group for Textcharakteristik
   const groupChars = {};
@@ -3107,23 +3018,28 @@ function renderStatsPage() {
     groupChars[g].pages += obj.contentPages || 0;
   }
 
+  const charsPerGroup = medianCharsPerGroup(groupChars);
+  const charsText = `Median der Zeichen pro Inhaltsseite. ${charsPerGroup.map(e => `${e.group}: ${e.median}`).join(', ')}`;
+
   grid.innerHTML = `
     <div class="stats-section">
       <div class="stats-section__header">
-        <h2 class="stats-section__title">1. Verifikation</h2>
-        <p class="stats-section__desc">Drei Status: Mensch-geprüft (gilt als verifiziert, Ground-Truth-fähig), Agent-geprüft, Ungeprüft. Eigens gezählt werden Freigaben, bei denen nicht festgehalten ist, wer geprüft hat. Qualitätssignale priorisieren die Sichtung.</p>
-        <p class="stats-section__source">Quelle: <code>serve.py</code> (Review-API) + <code>quality_signals.py</code> \u2192 <code>catalog.json</code> (reviewStatus, needsReview)</p>
+        <h2 class="stats-section__title">1. Prüfstand</h2>
+        <p class="stats-section__desc">Mensch-geprüft, Agent-geprüft oder ungeprüft. Eigens gezählt werden Freigaben, bei denen nicht festgehalten ist, wer geprüft hat. Die Qualitätssignale sagen, was zuerst zu sichten ist.</p>
+        <p class="stats-section__source">Quelle: <code>serve.py</code> (Prüfserver) + <code>quality_signals.py</code> \u2192 <code>catalog.json</code> (reviewStatus, needsReview)</p>
       </div>
       <div class="stats-section__grid">
         <div class="stats-card">
-          <div class="stats-card__title">Review-Status</div>
-          <div class="stats-card__subtitle">Verteilung der ${d.total} Objekte nach Verifikationsstufe.</div>
-          <div class="stats-card__chart-wrap stats-card__chart-wrap--donut"><canvas id="chartReview"></canvas></div>
+          <h3 class="stats-card__title">Prüfstatus</h3>
+          <div class="stats-card__subtitle">Verteilung der Objekte nach Prüfstatus.</div>
+          <div class="stats-card__chart-wrap stats-card__chart-wrap--donut"><canvas id="chartReview" aria-hidden="true"></canvas></div>
+          <ul class="stats-links" id="reviewLinks"></ul>
         </div>
         <div class="stats-card">
-          <div class="stats-card__title">Review-Gr\u00fcnde</div>
-          <div class="stats-card__subtitle">${signalTotal} Signale bei ${d.needsReview} Objekten. Precision: Seitenl\u00e4nge 100%, Bild-Text 100%, Sprache 50%.</div>
-          <div class="stats-card__chart-wrap stats-card__chart-wrap--hbar"><canvas id="chartReasons"></canvas></div>
+          <h3 class="stats-card__title">Qualitätssignale</h3>
+          <div class="stats-card__subtitle">${signalTotal} Signale bei ${d.needsReview} Objekten.</div>
+          <div class="stats-card__chart-wrap stats-card__chart-wrap--hbar"><canvas id="chartReasons" aria-hidden="true"></canvas></div>
+          <ul class="stats-links" id="reasonLinks"></ul>
         </div>
       </div>
     </div>
@@ -3131,14 +3047,14 @@ function renderStatsPage() {
     <div class="stats-section">
       <div class="stats-section__header">
         <h2 class="stats-section__title">2. Textcharakteristik</h2>
-        <p class="stats-section__desc">Textdichte pro Inhaltsseite nach Dokumenttyp. Registerblaetter (Gruppe A, 73% der Handschrift) enthalten nur Stichwortnotizen; Zeitungsausschnitte sind textdicht.</p>
+        <p class="stats-section__desc">Textdichte pro Inhaltsseite nach Dokumenttyp. Registerblätter, ${sheetShare} % der Gruppe Handschrift, enthalten meist nur Stichwörter. Zeitungsausschnitte sind textdicht.</p>
         <p class="stats-section__source">Quelle: <code>quality_signals.py</code> (chars_per_page) \u2192 <code>catalog.json</code> (verification.avgCharsPerPage)</p>
       </div>
       <div class="stats-section__grid">
         <div class="stats-card stats-card--wide">
-          <div class="stats-card__title">Zeichen pro Inhaltsseite nach Dokumenttyp</div>
+          <h3 class="stats-card__title">Zeichen pro Inhaltsseite nach Dokumenttyp</h3>
           <div class="stats-card__subtitle">Median der durchschnittlichen Zeichenzahl pro Inhaltsseite.</div>
-          <div class="stats-card__chart-wrap stats-card__chart-wrap--hbar"><canvas id="chartCharsPerPage"></canvas></div>
+          <div class="stats-card__chart-wrap stats-card__chart-wrap--hbar"><canvas id="chartCharsPerPage" role="img" aria-label="${escapeHtml(charsText)}"></canvas></div>
         </div>
       </div>
     </div>
@@ -3146,91 +3062,88 @@ function renderStatsPage() {
     <div class="stats-section">
       <div class="stats-section__header">
         <h2 class="stats-section__title">3. Signalanalyse</h2>
-        <p class="stats-section__desc">Welche Dokumenttypen l\u00f6sen welche Quality Signals aus? Zeigt systematische Qualit\u00e4tsunterschiede.</p>
+        <p class="stats-section__desc">Bei welchen Dokumenttypen die Qualitätssignale anschlagen.</p>
         <p class="stats-section__source">Quelle: <code>quality_signals.py</code> (needs_review_reasons) \u2192 <code>catalog.json</code> (needsReviewReasons)</p>
       </div>
       <div class="stats-section__grid">
         <div class="stats-card stats-card--wide">
-          <div class="stats-card__title">Qualit\u00e4tssignale nach Dokumenttyp</div>
-          <div class="stats-card__subtitle">Anteil Objekte pro Gruppe, die das jeweilige Signal ausl\u00f6sen (%).</div>
+          <h3 class="stats-card__title">Qualit\u00e4tssignale nach Dokumenttyp</h3>
+          <div class="stats-card__subtitle">Anteil der Objekte einer Gruppe, bei denen das Signal anschl\u00e4gt.</div>
           <div id="heatmapContainer"></div>
         </div>
       </div>
     </div>
   `;
 
-  if (typeof Chart === 'undefined') return;
-  renderReviewDonut(d);
-  renderReasonsChart(d);
-  renderCharsPerPageChart(groupChars);
   renderHeatmap(d);
+  renderReviewDonut();
+  renderReasonsChart(d);
+  renderCharsPerPageChart(charsPerGroup);
 }
 
-function renderReviewDonut(d) {
-  const ctx = document.getElementById('chartReview');
-  if (!ctx) return;
+function renderReviewDonut() {
   const segments = [
-    { label: 'Mensch-geprüft', value: d.gtVerifiedCount + d.approvedCount, color: CHART_COLORS.success },
-    { label: REVIEWER_UNRECORDED_LABEL, value: d.unrecordedCount, color: CHART_COLORS.gold },
-    { label: 'Agent-geprüft', value: d.agentCount, color: CHART_COLORS.agentBlue },
-    { label: 'Ungeprüft, ohne Signal', value: d.llmOkCount, color: CHART_COLORS.muted },
-    { label: 'Ungeprüft, zuerst sichten', value: d.priorityCount, color: CHART_COLORS.warningOrange },
-  ].filter(s => s.value > 0);
-  const opts = donutOptions('bottom');
-  opts.onClick = (_, elems) => {
-    if (elems.length > 0 && segments[elems[0].index].label === 'Ungeprüft, zuerst sichten') navigate('catalog?review_status=priority');
-  };
-  state.statsCharts.push(new Chart(ctx, {
+    ['human_verified', 'Mensch-geprüft', CHART_COLORS.success],
+    ['reviewer_unrecorded', REVIEWER_UNRECORDED_LABEL, CHART_COLORS.gold],
+    ['agent_verified', 'Agent-geprüft', CHART_COLORS.agentBlue],
+    ['unflagged', 'Ungeprüft, ohne Signal', CHART_COLORS.muted],
+    ['priority', 'Ungeprüft, zuerst sichten', CHART_COLORS.warningOrange],
+  ].map(([value, label, color]) => ({
+    label, color,
+    hash: `catalog?review_status=${value}`,
+    count: state.catalog.filter(o => reviewStatusPredicate(o, value)).length,
+  })).filter(s => s.count > 0);
+  statsLinks('reviewLinks', segments);
+  if (typeof Chart === 'undefined') return;
+  const opts = donutOptions();
+  opts.onClick = (_, elems) => { if (elems.length) navigate(segments[elems[0].index].hash); };
+  state.statsCharts.push(new Chart(document.getElementById('chartReview'), {
     type: 'doughnut',
-    data: { labels: segments.map(s => `${s.label} (${s.value})`), datasets: [{ data: segments.map(s => s.value), backgroundColor: segments.map(s => s.color) }] },
+    data: { labels: segments.map(s => s.label), datasets: [{ data: segments.map(s => s.count), backgroundColor: segments.map(s => s.color) }] },
     options: opts,
   }));
 }
 
-function renderCharsPerPageChart(groupChars) {
-  const ctx = document.getElementById('chartCharsPerPage');
-  if (!ctx) return;
-  const entries = Object.entries(groupChars)
+function medianCharsPerGroup(groupChars) {
+  return Object.entries(groupChars)
     .filter(([, v]) => v.chars.length > 0)
     .map(([g, v]) => {
       const sorted = v.chars.slice().sort((a, b) => a - b);
-      const median = sorted[Math.floor(sorted.length / 2)];
-      return { group: g, median: Math.round(median), objects: v.objects, pages: v.pages };
+      return { group: g, median: Math.round(sorted[Math.floor(sorted.length / 2)]), objects: v.objects, pages: v.pages };
     })
     .sort((a, b) => b.median - a.median);
+}
+
+function renderCharsPerPageChart(entries) {
+  if (typeof Chart === 'undefined') return;
   const opts = chartOptions({ indexAxis: 'y' });
-  opts.scales.x.title = axisTitle('Zeichen / Inhaltsseite (Median)');
-  opts.plugins.tooltip = {
-    backgroundColor: '#2D2D2D', titleFont: { family: CHART_FONT }, bodyFont: { family: CHART_FONT },
-    callbacks: { label: item => `${item.raw} Zeichen (${entries[item.dataIndex].objects} Objekte, ${entries[item.dataIndex].pages} Seiten)` },
+  opts.scales.x.title = axisTitle('Zeichen pro Inhaltsseite (Median)');
+  opts.plugins.tooltip.callbacks = {
+    label: item => `${item.raw} Zeichen (${entries[item.dataIndex].objects} Objekte, ${entries[item.dataIndex].pages} Seiten)`,
   };
-  state.statsCharts.push(new Chart(ctx, {
+  state.statsCharts.push(new Chart(document.getElementById('chartCharsPerPage'), {
     type: 'bar',
     data: {
       labels: entries.map(e => e.group),
-      datasets: [{ label: 'Zeichen/Seite', data: entries.map(e => e.median), backgroundColor: CHART_COLORS.burgundyAlpha }],
+      datasets: [{ label: 'Zeichen pro Seite', data: entries.map(e => e.median), backgroundColor: CHART_COLORS.burgundyAlpha }],
     },
     options: opts,
   }));
 }
 
 function renderReasonsChart(d) {
-  const ctx = document.getElementById('chartReasons');
-  if (!ctx) return;
-  const entries = Object.entries(d.reasonCounts).sort((a, b) => b[1] - a[1]);
-  if (entries.length === 0) return;
+  const entries = Object.entries(d.reasonCounts).sort((a, b) => b[1] - a[1])
+    .map(([r, count]) => ({ label: REASON_LABELS[r] || r, count, hash: `catalog?reason=${encodeURIComponent(r)}` }));
+  statsLinks('reasonLinks', entries);
+  if (typeof Chart === 'undefined' || !entries.length) return;
   const opts = chartOptions({ indexAxis: 'y' });
   opts.scales.x.title = axisTitle('Anzahl');
-  // drill down into the clicked signal, not the whole triage list
-  opts.onClick = (e, elems) => {
-    const reason = elems.length > 0 ? entries[elems[0].index][0] : null;
-    navigate(reason ? `catalog?reason=${encodeURIComponent(reason)}` : 'catalog?review_status=priority');
-  };
-  state.statsCharts.push(new Chart(ctx, {
+  opts.onClick = (_, elems) => { if (elems.length) navigate(entries[elems[0].index].hash); };
+  state.statsCharts.push(new Chart(document.getElementById('chartReasons'), {
     type: 'bar',
     data: {
-      labels: entries.map(([r]) => REASON_LABELS[r] || r),
-      datasets: [{ label: 'Signale', data: entries.map(([, n]) => n), backgroundColor: CHART_COLORS.burgundyAlpha }],
+      labels: entries.map(e => e.label),
+      datasets: [{ label: 'Objekte', data: entries.map(e => e.count), backgroundColor: CHART_COLORS.burgundyAlpha }],
     },
     options: opts,
   }));
@@ -3242,7 +3155,7 @@ function renderHeatmap(d) {
   const groups = Object.keys(d.byGroup).sort();
   if (groups.length === 0) { container.innerHTML = ''; return; }
 
-  const headerCells = REASON_KEYS.map(r => `<th>${REASON_LABELS[r]}</th>`).join('');
+  const headerCells = REASON_KEYS.map(r => `<th scope="col">${REASON_LABELS[r]}</th>`).join('');
   const rows = groups.map(g => {
     const total = d.byGroup[g].count;
     const matrix = d.groupReasonMatrix[g] || {};
@@ -3250,13 +3163,13 @@ function renderHeatmap(d) {
       const count = matrix[r] || 0;
       if (count === 0) return '<td><span class="stats-heatmap__cell stats-heatmap__cell--zero">\u2014</span></td>';
       const pct = Math.round(count / total * 100);
-      const alpha = Math.min(0.6, pct / 100 * 1.2);
-      return `<td><a href="#catalog?reason=${encodeURIComponent(r)}" class="stats-heatmap__cell${alpha > 0.3 ? ' stats-heatmap__cell--bright' : ''}" style="background:rgba(99,26,52,${alpha.toFixed(2)})" data-tooltip="${count} von ${total} Objekten — ${escapeHtml(REASON_TOOLTIPS[r] || REASON_LABELS[r])}">${pct}%</a></td>`;
+      const alpha = Math.min(0.45, pct / 100 * 0.9); // light enough for dark text
+      return `<td><a href="#catalog?prompt=${encodeURIComponent(g)}&amp;reason=${encodeURIComponent(r)}" class="stats-heatmap__cell" style="background:rgba(99,26,52,${alpha.toFixed(2)})" data-tooltip="${count} von ${total} Objekten. ${escapeHtml(REASON_TOOLTIPS[r] || REASON_LABELS[r])}">${pct || 'unter 1'} %</a></td>`;
     }).join('');
-    return `<tr><td><a href="#catalog?group=${g.toLowerCase()}" class="stats-heatmap__group">${g} \u2013 ${escapeHtml(d.byGroup[g].label)} (${total})</a></td>${cells}</tr>`;
+    return `<tr><td><a href="#catalog?prompt=${encodeURIComponent(g)}" class="stats-heatmap__group">${escapeHtml(g)} \u2013 ${escapeHtml(d.byGroup[g].label)} (${total})</a></td>${cells}</tr>`;
   }).join('');
 
-  container.innerHTML = `<div class="stats-heatmap-wrap"><table class="stats-heatmap"><thead><tr><th>Gruppe</th>${headerCells}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  container.innerHTML = `<div class="stats-heatmap-wrap"><table class="stats-heatmap"><thead><tr><th scope="col">Gruppe</th>${headerCells}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 /* ===== Event Handlers ===== */
@@ -3264,14 +3177,7 @@ function renderHeatmap(d) {
 function initEvents() {
   // Stats toggle (event delegation — statsToggle is re-created on each renderStats)
   document.getElementById('catalogStats').addEventListener('click', e => {
-    if (e.target.id === 'statsToggle' || e.target.closest('#statsToggle')) {
-      const details = document.getElementById('statsDetails');
-      const toggle = document.getElementById('statsToggle');
-      if (!details || !toggle) return;
-      const open = details.classList.toggle('open');
-      toggle.innerHTML = open ? 'Weniger &#9652;' : 'Details &#9662;';
-      toggle.setAttribute('aria-expanded', String(open));
-    }
+    if (e.target.closest('#statsToggle')) toggleStatsDetails(!document.querySelector('#statsDetails.open'));
   });
 
   // Search
@@ -3324,7 +3230,7 @@ function initEvents() {
     });
   });
 
-  // Table row click + keyboard
+  // The title is a link; the rest of the row is a larger target for the pointer.
   const catalogBody = document.getElementById('catalogBody');
   catalogBody.addEventListener('click', e => {
     const chip = e.target.closest('.reason-chip');
@@ -3335,17 +3241,11 @@ function initEvents() {
       state.catalogPage = 0;
       restoreFilterUI();
       renderCatalog();
+      document.querySelector('.catalog__filter-chip[data-filter="reviewReason"]').focus();
       return;
     }
     const row = e.target.closest('tr[data-id]');
-    if (row) navigate('view/' + row.dataset.id);
-  });
-  catalogBody.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      if (e.target.closest('.reason-chip')) return;  // the button handles itself
-      const row = e.target.closest('tr[data-id]');
-      if (row) { e.preventDefault(); navigate('view/' + row.dataset.id); }
-    }
+    if (row && !e.target.closest('a')) navigate(viewHash(row.dataset.id));
   });
 
   // Pagination
@@ -3366,7 +3266,9 @@ function initEvents() {
   // Viewer: page nav
   document.getElementById('prevPageBtn').addEventListener('click', () => changeViewerPage(-1));
   document.getElementById('nextPageBtn').addEventListener('click', () => changeViewerPage(1));
-  document.getElementById('pageInfo').addEventListener('click', activatePageJumpInput);
+  document.getElementById('pageInfo').addEventListener('click', e => {
+    if (!e.target.closest('[tabindex="0"], input')) activatePageJumpInput();
+  });
 
   // Viewer: object nav
   document.getElementById('prevObjBtn').addEventListener('click', () => changeViewerObject(-1));
@@ -3494,6 +3396,10 @@ function initEvents() {
       return;
     }
 
+    // Everything else with a modifier belongs to the browser (reload, page zoom, back).
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (document.querySelector('dialog[open]')) return;
+
     // Don't capture when typing in inputs
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
 
@@ -3530,15 +3436,27 @@ function initEvents() {
     }
   });
 
-  // Touch swipe
-  let touchStartX = 0;
-  document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  // Swiping sideways turns the page. A zoomed scan is moved instead, a pinch and
+  // a slanted scroll are no swipe.
+  let swipe = null;
+  document.addEventListener('touchstart', e => {
+    const usable = e.touches.length === 1 && document.body.classList.contains('view-viewer')
+      && !e.target.closest('textarea, input, dialog') && !(imgView.scale > 1 && e.target.closest('#imgPanel'));
+    swipe = usable ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
   document.addEventListener('touchend', e => {
-    if (!document.body.classList.contains('view-viewer')) return;
-    if (e.target.tagName === 'TEXTAREA') return;
-    const diff = e.changedTouches[0].clientX - touchStartX;
-    if (Math.abs(diff) > 60) changeViewerPage(diff < 0 ? 1 : -1);
+    if (!swipe) return;
+    const dx = e.changedTouches[0].clientX - swipe.x;
+    const dy = e.changedTouches[0].clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) changeViewerPage(dx < 0 ? 1 : -1);
   });
+
+  document.querySelector('.skip-link').addEventListener('click', e => {
+    e.preventDefault(); // the address holds the view
+    [...document.querySelectorAll('main')].find(main => main.offsetParent).focus();
+  });
+  initTooltips();
 
   // Hash change
   window.addEventListener('hashchange', route);
@@ -3560,7 +3478,7 @@ function changeViewerPage(delta) {
   if (next >= 0 && next < (obj.pages || []).length) {
     state.currentPage = next;
     // Update hash without full re-render
-    history.replaceState(null, '', `#view/${state.currentObjectId}/${state.currentPage + 1}`);
+    history.replaceState(null, '', '#' + viewHash(state.currentObjectId, state.currentPage));
     renderViewerPage();
     document.getElementById('imgPanel')?.scrollTo(0, 0);
     document.querySelector('.viewer__transcription-wrap')?.scrollTo(0, 0);
@@ -3572,7 +3490,7 @@ function changeViewerObject(delta) {
   const idx = state.filteredObjects.findIndex(o => o.id === state.currentObjectId);
   const next = idx + delta;
   if (next >= 0 && next < state.filteredObjects.length) {
-    navigate('view/' + state.filteredObjects[next].id);
+    navigate(viewHash(state.filteredObjects[next].id));
   }
 }
 
@@ -3582,10 +3500,10 @@ async function init() {
   await detectLocal();
   loadFitMode();
   applyFitMode();
-  loadEditsFromStorage();
 
   try {
     await loadCatalog();
+    loadEditsFromStorage();
     await refreshCatalogStates();
   } catch {
     document.getElementById('catalog').innerHTML =
@@ -3594,14 +3512,21 @@ async function init() {
   }
 
   state.hasReviewData = state.catalog.some(o => o.needsReview !== undefined);
-  state.hasConsensusData = state.catalog.some(o => o.consensusCategory);
   initReviewer();
-  initCatalogFilters();
   renderStats();
+  // An object reloaded or opened again belongs to the list it was opened from.
+  try { parseCatalogParams(sessionStorage.getItem(SS_CATALOG_KEY) || ''); } catch { /* ignore */ }
+  updateFilterOptions();
   applyFilters();
   initEvents();
-  state.searchQuery = document.getElementById('searchInput').value.trim(); // typed while loading
+  history.scrollRestoration = 'manual'; // the list is rendered after the browser would scroll
+  const typed = document.getElementById('searchInput').value.trim(); // while loading
   route();
+  if (typed && !state.searchQuery) {
+    state.searchQuery = typed;
+    restoreFilterUI();
+    renderCatalog();
+  }
   applyWorkspacePanel();
   initWorkspaceActions();
 }

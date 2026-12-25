@@ -8,6 +8,7 @@ without an installed Chromium, these tests are skipped.
 import functools
 import http.server
 import json
+import os
 import re
 import shutil
 import threading
@@ -50,6 +51,8 @@ def browser():
                 args=["--host-resolver-rules=MAP viewer.example 127.0.0.1"]
             )
         except sync_api.Error as error:
+            if os.environ.get("CI"):
+                raise
             pytest.skip(f"Chromium does not start: {error}")
         yield chromium
         chromium.close()
@@ -1070,3 +1073,208 @@ def test_object_with_other_pages_than_the_viewer_cannot_be_approved(review):
     review.show(CHART, 5)
     sync_api.expect(review.page.locator("#approveBtn")).to_be_disabled()
     assert "build_viewer_data.py" in review.page.locator("#approveBtn").get_attribute("data-tooltip")
+
+
+def _shown_page(page, text: str) -> None:
+    sync_api.expect(page.locator("#pageInfo")).to_contain_text(text)
+
+
+def test_a_low_window_keeps_readable_panels_and_scrolls(site, page):
+    page.set_viewport_size({"width": 1280, "height": 400})
+    page.goto(site + VALID)
+    _shown_page(page, "1 / 8")
+    height, scrolls = page.evaluate(
+        """() => [document.getElementById('textPanel').clientHeight,
+            document.documentElement.scrollHeight > innerHeight]"""
+    )
+    assert height > 250 and scrolls
+
+
+def test_browser_shortcuts_stay_with_the_browser(site, page):
+    page.goto(site + VALID)
+    _shown_page(page, "1 / 8")
+    taken = page.evaluate(
+        """() => ['r', '+', '-', '0', 'l', 'g', 'ArrowRight'].filter(key => !document.body.dispatchEvent(
+            new KeyboardEvent('keydown', {key, ctrlKey: true, bubbles: true, cancelable: true})))"""
+    )
+    assert taken == []
+    assert page.locator("dialog[open]").count() == 0
+    _shown_page(page, "1 / 8")
+
+
+def test_swiping_a_zoomed_scan_does_not_turn_the_page(site, page):
+    page.goto(site + VALID)
+    _shown_page(page, "1 / 8")
+    swipe = """() => {
+        const target = document.getElementById('imgPanel');
+        const at = x => new Touch({identifier: 1, target, clientX: x, clientY: 200});
+        const fire = (type, touches, x) => target.dispatchEvent(new TouchEvent(type,
+            {bubbles: true, cancelable: true, touches, changedTouches: [at(x)]}));
+        fire('touchstart', [at(300)], 300);
+        fire('touchend', [], 100);
+    }"""
+    page.click("#navZoomInBtn")
+    page.evaluate(swipe)
+    _shown_page(page, "1 / 8")
+    page.click("#navResetBtn")
+    page.evaluate(swipe)
+    _shown_page(page, "2 / 8")
+
+
+def test_corrections_are_shown_without_a_second_model(site, page):
+    page.goto(site + f"#view/o_szd.2305{SUFFIX}/1")
+    page.click("#diffBtn")
+    machine, current = page.evaluate(
+        """() => {
+            const p = getViewerObject(state.currentObjectId).pages[0];
+            return [p.transcription_llm, p.transcription];
+        }"""
+    )
+    assert machine != current and "\n" in machine
+    columns = page.locator("#diffContent .diff__column")
+    for column, text in ((columns.nth(0), machine), (columns.nth(1), current)):
+        shown = column.inner_text().split("\n", 1)[1]
+        lines = [" ".join(line.split()) for line in shown.strip().splitlines()]
+        assert lines == [" ".join(line.split()) for line in text.strip().splitlines()]
+
+
+def test_consensus_names_the_number_of_compared_pages(site, page):
+    page.goto(site + f"#view/o_szd.141{SUFFIX}/2")
+    sync_api.expect(page.locator("#viewerContext")).to_contain_text("auf 2 von 83 Seiten")
+    page.click("#diffBtn")
+    sync_api.expect(page.locator("#diffContent")).to_contain_text("nicht verglichen")
+
+
+def test_page_length_warning_stands_on_its_page(site, page):
+    """A colour chart before page 43 is hidden, so the signal counts one further."""
+    for number, warned in ((43, 1), (44, 0)):
+        page.goto(site + f"#view/o_szd.256{SUFFIX}/{number}")
+        _shown_page(page, f"{number} /")
+        assert page.locator("#pageInfo .viewer__page-anomaly").count() == warned
+
+
+def test_statistics_links_show_the_number_they_carry(site, page):
+    page.goto(site + "#catalog?collection=werke")
+    page.wait_for_selector("#catalogBody tr")
+    page.goto(site + "#stats")
+    page.wait_for_selector(".stats-heatmap__cell")
+    links = page.evaluate(
+        """() => [
+            ...[...document.querySelectorAll('.stats-links li')].map(li =>
+                [li.querySelector('a').hash, li.lastChild.data.replace(/\\D/g, '')]),
+            ...[...document.querySelectorAll('a.stats-heatmap__group')].map(a =>
+                [a.hash, a.textContent.match(/\\((\\d+)\\)/)[1]]),
+            ...[...document.querySelectorAll('a.stats-heatmap__cell')].map(a =>
+                [a.hash, a.dataset.tooltip.match(/^\\d+/)[0]]),
+        ]"""
+    )
+    assert len(links) > 20
+    wrong = []
+    for address, number in links:
+        page.goto(site + address)
+        page.wait_for_function("hash => location.hash === hash && !document.getElementById('catalog').classList.contains('is-hidden')", arg=address)
+        shown = page.evaluate("state.filteredObjects.length")
+        if shown != int(number):
+            wrong.append((address, number, shown))
+    assert wrong == []
+
+
+def test_catalogue_values_are_never_read_as_markup(site, page, repo_root):
+    catalog = json.loads((repo_root / "docs/catalog.json").read_text(encoding="utf-8"))
+    entry = catalog["objects"][0]
+    for field in ("collection", "group", "pageCount", "consensusCategory", "classification"):
+        entry[field] = f'"><img class="{field}" src="x">'
+    page.route("**/catalog.json", lambda route: route.fulfill(json=catalog))
+    page.goto(site + f"#catalog?q={entry['pid']}")
+    page.wait_for_selector("#catalogBody tr")
+    page.goto(site + "#stats")
+    page.wait_for_selector(".stats-heatmap__cell")
+    found = page.evaluate("[...document.querySelectorAll('img[src=x]')].map(i => i.className)")
+    assert found == []
+
+
+def test_sorting_by_status_follows_the_shown_status(site, page):
+    page.goto(site)
+    page.wait_for_selector("#catalogBody tr")
+    status = page.locator("th.col-review .catalog__sort")
+    status.click()
+    first = page.locator("#catalogBody tr").first.locator(".col-review")
+    sync_api.expect(first).to_contain_text("Ungeprüft")
+    status.click()
+    sync_api.expect(first).to_contain_text("Mensch-geprüft")
+
+
+def test_page_number_beyond_the_object_shows_its_last_page(site, page):
+    page.goto(site + f"#view/o_szd.701{SUFFIX}/99")
+    _shown_page(page, "8 / 8")
+
+
+@pytest.mark.parametrize("words", ["jaures", "Jaurès", "w-aa100.0 jaures"])
+def test_search_finds_all_words_with_or_without_accents(site, page, words):
+    page.goto(site)
+    page.wait_for_selector("#catalogBody tr")
+    page.fill("#searchInput", words)
+    sync_api.expect(page.locator("#catalogBody")).to_contain_text("SZ-AAP/W-AA100.0")
+
+
+def test_return_from_an_object_keeps_filter_and_place(site, page):
+    page.goto(site + "#catalog?collection=werke")
+    row = page.locator("#catalogBody tr").nth(30)
+    row.scroll_into_view_if_needed()
+    before = page.evaluate("scrollY")
+    assert before > 0
+    row.locator(".col-sig").click()
+    _shown_page(page, "/")
+    page.click("#backBtn")
+    sync_api.expect(page.locator("#filterCollection")).to_have_value("werke")
+    page.wait_for_function("before => Math.abs(scrollY - before) < 5", arg=before)
+
+
+@pytest.mark.parametrize("suffix", ["", "_another-model-1.0"])
+def test_link_opens_the_object_whatever_model_it_names(site, page, suffix):
+    page.goto(site + f"#view/o_szd.701{suffix}/2")
+    _shown_page(page, "2 / 8")
+
+
+def test_unsaved_text_survives_a_run_with_another_model(review):
+    entry = [["o_szd.3049_another-model:4", {"transcription": "getippt", "base": _stored(review)[5]}]]
+    review.page.evaluate("text => localStorage.setItem('szd-htr-edits', text)", json.dumps(entry))
+    review.page.reload()
+    review.show(CHART, 5)
+    sync_api.expect(review.page.locator("#transcription")).to_have_text("getippt")
+
+
+def test_page_without_an_answer_is_not_called_blank(site, page):
+    page.goto(site + f"#view/o_szd.2312{SUFFIX}/3")
+    _shown_page(page, "Ohne Antwort")
+    assert page.locator("#pageInfo .badge-page-blank").count() == 0
+    sync_api.expect(page.locator("#textPanel")).to_contain_text("keine Antwort gegeben")
+
+
+def test_tooltip_appears_on_keyboard_focus_inside_the_window(site, page):
+    page.set_viewport_size(PHONE)
+    page.goto(site + VALID)
+    _shown_page(page, "1 / 8")
+    page.locator("#navZoomInBtn").focus()
+    page.keyboard.press("Tab")
+    tooltip = page.locator("#tooltip")
+    sync_api.expect(tooltip).to_be_visible()
+    box = tooltip.bounding_box()
+    assert box["x"] >= 0 and box["y"] >= 0 and box["x"] + box["width"] <= PHONE["width"]
+
+
+def test_every_view_has_one_main_heading(site, page):
+    for address, view in (("", "catalog"), (VALID, "viewer"), ("#stats", "stats"), ("#help", "help"), ("#about", "about")):
+        page.goto(site + address)
+        sync_api.expect(page.locator(f"#{view} h1")).to_have_count(1)
+
+
+def test_page_jump_by_keyboard_keeps_the_focus(site, page):
+    page.goto(site + VALID)
+    _shown_page(page, "1 / 8")
+    page.locator("#pageInfo button").focus()
+    page.keyboard.press("Enter")
+    page.fill("#pageJumpInput", "4")
+    page.keyboard.press("Enter")
+    _shown_page(page, "4 / 8")
+    assert page.evaluate("document.activeElement.closest('#pageInfo') !== null")
