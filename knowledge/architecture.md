@@ -151,7 +151,7 @@ Diagnosewerkzeuge und die Auswertungen, die einzelne Ergebnisse belegen, beschre
         → GAMS-Reingest, teiCrafter, Transkribus
 ```
 
-Validierungspunkte liegen nach Stufe 3 (Parser mit Sanitisierung und Salvage vollständiger Seiten vor einer Wiederholungsschleife), nach Stufe 4 (`transcription_status` und `needs_review`) und beim Export (JSON-Schema für Page-JSON). Der Ergebnisaufbau steht in [[specification]] §Ausgabeformate.
+Validierungspunkte liegen nach Stufe 3 (Parser mit Sanitisierung und Salvage vollständiger Seiten vor einer Wiederholungsschleife), nach Stufe 4 (`transcription_status` und `needs_review`) und in den Tests (JSON-Schema für Page-JSON, `tests/test_page_json_schema.py`). Der Ergebnisaufbau steht in [[specification]] §Ausgabeformate.
 
 ### Prompt-System
 
@@ -218,7 +218,7 @@ MODS bietet dedizierte Elemente für die meisten Archivmetadaten: `titleInfo`, `
 | TEI-Feld | MODS-Element |
 |---|---|
 | title | `titleInfo/title` |
-| creators (name, role, gnd) | `name/namePart` + `role/roleTerm` + `nameIdentifier` |
+| creators (name, role, gnd) | `name/displayForm` + `role/roleTerm` + `nameIdentifier` |
 | date | `originInfo/dateCreated` |
 | language | `language/languageTerm` |
 | objecttyp | `genre` |
@@ -227,12 +227,12 @@ MODS bietet dedizierte Elemente für die meisten Archivmetadaten: `titleInfo`, `
 | writing_material | `physicalDescription/note[@type="writing_material"]` |
 | hands | `physicalDescription/note[@type="script"]` |
 | dimensions | `physicalDescription/extent` (zweites) |
-| holding (repository, country, settlement) | `location/physicalLocation` + `location/shelfLocator` |
+| holding (repository) | `location/physicalLocation` + `location/shelfLocator` |
 | signature | `location/shelfLocator` |
 | provenance | `note[@type="provenance"]` |
-| rights | `accessCondition` |
+| rights (aus dem METS von GAMS, `export_metadata.py`) | `accessCondition` |
 
-Erweiterbar ist die Architektur um eine zweite `structMap TYPE="LOGICAL"` für inhaltliche Gliederung unabhängig von der Seitenstruktur, um die standardisierten `fileGrp`-Bezeichnungen von OCR-D (`OCR-D-IMG`, `OCR-D-GT-PAGE`, `OCR-D-OCR-PAGE`) und um TEI `msDesc` als ausdrucksstärkere Alternative zu MODS, die sich ebenfalls als `mdWrap` in METS einbetten lässt.
+Erweiterbar ist die Architektur um eine feinere inhaltliche Gliederung in der vorhandenen `structMap TYPE="LOGICAL"`, um die standardisierten `fileGrp`-Bezeichnungen von OCR-D (`OCR-D-IMG`, `OCR-D-GT-PAGE`, `OCR-D-OCR-PAGE`) und um TEI `msDesc` als ausdrucksstärkere Alternative zu MODS, die sich ebenfalls als `mdWrap` in METS einbetten lässt.
 
 ### Bezug zur Pipeline
 
@@ -257,13 +257,13 @@ Die Anwendung hat zwei Betriebskontexte mit unterschiedlicher Angriffsfläche.
 | Bearbeitung | in der Oberfläche deaktiviert, solange `GET /api/status` nicht antwortet | aktiv |
 | CORS | entfällt (GitHub setzt eigene Header) | nur die eigene Adresse des Servers |
 
-Alle Daten sind öffentliche Archivmaterialien, die bereits auf GAMS publiziert sind. Die ausgelieferten Dateien enthalten keine Nutzerdaten und keine Credentials; API-Keys liegen nur in `.env`, die gitignored ist und nie committet wurde.
+Alle Daten sind öffentliche Archivmaterialien, die bereits auf GAMS publiziert sind. Die ausgelieferten Dateien enthalten keine Credentials. Namen von Prüfenden stehen in `reviewed_by` und `edited_by`. API-Keys liegen nur in `.env`, die gitignored ist und nie committet wurde.
 
 Die Maßnahmen an den Vertrauensgrenzen sind eine Content-Security-Policy als Meta-Tag in `docs/index.html`, `escapeHtml()` für jede interpolierte Zeichenkette einschließlich einfacher Anführungszeichen, eine Regex-Whitelist für `object_id` und eine Sammlungs-Whitelist in `_validate_ids()` von `serve.py`, CORS nur für die eigene Adresse mit Prüfung des Host-Headers (`_check_host()`) und exakt gepinnte Abhängigkeiten. `POST` verlangt den Content-Type `application/json` und lehnt einen fremden Origin ab. Skripte ohne Origin-Header sind zugelassen, müssen den Content-Type aber setzen. Alle Antworten verbieten das Einbetten in fremde Seiten (`X-Frame-Options`, `frame-ancestors`), weil ein eingebetteter Viewer Klicks mit dem eigenen Origin senden würde. Akzeptiertes Restrisiko ist der `SimpleHTTPRequestHandler` als Dev-Server. `serve.py` bearbeitet Schreibzugriffe nacheinander und ersetzt eine Ergebnisdatei erst, wenn die neue Fassung vollständig in einer temporären Datei steht. Die Sperre gilt innerhalb des Servers. Gegenüber anderen Skripten vergleicht er unmittelbar vor dem Ersetzen den Dateiinhalt mit dem gelesenen Stand und lehnt bei Abweichung ab. Zwischen diesem Vergleich und dem Ersetzen bleibt ein sehr kurzer ungeschützter Moment. Befunde, Prioritäten, Fix-Stand und Prüfmethode der Sicherheitsanalyse vom 2. April 2026 stehen in `reports/security-review-2026-04-02.md`.
 
 ## Barrierefreiheit
 
-Der Viewer setzt sichtbare Fokuszustände über `:focus-visible` für Suche, Filter, Tabellenzeilen, Navigation und Bearbeitungsfelder, einen Skip-Link und ARIA-Attribute in `docs/index.html`, wo native Semantik nicht ausreicht. Zentrale Aktionen haben Tastenkürzel (L für das Layout-Overlay, G für das Richtlinien-Panel, Escape für die Rückkehr aus Projektseite und Hilfe). Eine formale Prüfung gegen eine WCAG-Stufe ist nicht dokumentiert.
+Der Viewer setzt sichtbare Fokuszustände über `:focus-visible` für Suche, Filter, Tabellenzeilen, Navigation und Bearbeitungsfelder, einen Skip-Link und ARIA-Attribute in `docs/index.html`, wo native Semantik nicht ausreicht. Zentrale Aktionen haben Tastenkürzel (L für das Layout-Overlay, R für das Drehen, Pfeiltasten zum Blättern, Escape für die Rückkehr zum Katalog). Eine formale Prüfung gegen eine WCAG-Stufe ist nicht dokumentiert.
 
 ## Repository-Struktur
 
@@ -305,3 +305,5 @@ szd-htr/
 ## Build und Deployment
 
 Lokale Entwicklung läuft über `python pipeline/serve.py` (Port 8000, `--port`, `--rebuild`), der den Viewer ausliefert und die Review-API bereitstellt. `python pipeline/publish.py` bringt vor einem Commit alles auf den Stand der Ergebnisdateien, was daraus abgeleitet ist, also Viewer-Daten und vorhandene Exporte. `python pipeline/build_viewer_data.py` baut Katalog und Sammlungsdaten neu. GitHub Pages liefert `docs/` bei jedem Push auf `main` aus. Tests laufen mit `python -m pytest tests/ pipeline/` ohne API-Key und ohne Bild-Backup, bei jedem Push auch als GitHub-Workflow. Dort laufen auch die Browsertests mit Chromium. Es entfällt nur `tests/test_tei_corpus_review.py`, weil die Belege dafür nur lokal liegen.
+
+Ein bestandener Test belegt nur, was er bemerken kann. Bei einer Prüfung am 2026-12-23 wurden 15 Fehler in den Code gesetzt, die damaligen Tests fanden zwei davon verlässlich. Neue Tests zu einem behobenen Fehler müssen deshalb mit dem Code davor fehlschlagen. Browsertests prüfen Sichtbarkeit statt bloßem Vorhandensein, weil ein Test eine ausgeblendete Fehlermeldung einmal als angezeigt wertete.

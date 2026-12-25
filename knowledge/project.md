@@ -67,7 +67,7 @@ Die Wahl der XML-Standards für die Archivausgabe ist eine Ökosystem-Entscheidu
 
 ## Technische Umsetzung
 
-Das Projekt ist ein Promptotyping-Projekt. Code, Pipeline-Architektur, Frontend und Dokumentation wurden mit Claude Code erzeugt. Die Co-Authored-By-Trailer der Commits nennen Opus 4.6 für die Aufbauphase von März bis April 2026, danach Opus 4.8, Fable 5, Opus 5 und Opus 5.5. Die Projekt-Reviewer:in der Universität Salzburg committet seit Juli 2026 ebenfalls, teils mit Claude Code (Trailer Opus 5 und Opus 5.5), teils ohne Trailer. Für Commits ohne Trailer ist nicht festgehalten, ob und welches Werkzeug beteiligt war. Die Projektleitung arbeitet als Projektmanager und fachlicher Entscheider und schreibt den Code nicht selbst. Wer welche Entscheidung treffen und welchen Status setzen darf, regelt [[governance]].
+Das Projekt ist ein Promptotyping-Projekt. Code, Pipeline-Architektur, Frontend und Dokumentation wurden mit Claude Code erzeugt. Die Co-Authored-By-Trailer der Commits nennen Opus 4.6 für die Aufbauphase von März bis April 2026, danach spätere Claude-Modelle, nachzulesen in den Trailern (`git log`). Die Projekt-Reviewer:in der Universität Salzburg committet seit Juli 2026 ebenfalls, teils mit Claude Code (Trailer Opus 5 und Opus 5.5), teils ohne Trailer. Für Commits ohne Trailer ist nicht festgehalten, ob und welches Werkzeug beteiligt war. Die Projektleitung arbeitet als Projektmanager und fachlicher Entscheider und schreibt den Code nicht selbst. Wer welche Entscheidung treffen und welchen Status setzen darf, regelt [[governance]].
 
 ## Funktionsumfang
 

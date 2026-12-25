@@ -99,15 +99,7 @@ Zusatzmetriken fuer diplomatische Transkription: Auslassungsrate (D/N), Halluzin
 
 ### 1.5 Normalisierung vor der CER-Berechnung
 
-Pipeline-Output und Referenz muessen auf derselben Repraesentationsebene verglichen werden (implementiert in `evaluate.py`):
-
-1. Unicode-Normalisierung (NFC)
-2. Whitespace-Normalisierung (Mehrfach-Leerzeichen → eins, Trailing-Whitespace weg)
-3. Zeilenumbrueche: `\r\n` → `\n`
-4. **Keine** Gross/Kleinschreibungs-Normalisierung (bedeutungstragend)
-5. **Keine** Interpunktions-Entfernung (gehoert zur diplomatischen Transkription)
-
-Markup (`[?]`, `[...]`, `~~...~~`, `{...}`) wird fuer die Basis-CER entfernt, fuer Markup-Metriken separat ausgewertet.
+Pipeline-Output und Referenz muessen auf derselben Repraesentationsebene verglichen werden. Die Schritte stehen in [[transcription-guidelines]] §5, umgesetzt in `evaluate.normalize_text`. Eine getrennte Auswertung des Markups gibt es nicht.
 
 Einen Entwurf für ein versioniertes Normalisierungsprofil und für die Aggregation der CER enthält der Abschnitt [Normalisierungsprofil und Aggregation der CER (Entwurf)](#normalisierungsprofil-und-aggregation-der-cer-entwurf) am Ende dieses Dokuments.
 
@@ -185,7 +177,7 @@ CRO25 und DIE25: Auf modernen Handschriften schlagen VLMs Transkribus (1.7% vs. 
 - **RCO26:** Accept/Abstain-Framework — Cross-View-Stabilitaet als auditierbarer Deployment-Vertrag.
 - **BEY26:** Unsupervised Evaluation fuer historische Digitalisate (Semantic Coherence, Region Entropy Divergence, Textual Redundancy).
 
-**Implikation (Stand 2026-10-28):** Die Literatur stuetzt Multi-VLM-Konsensus als Triage-Signal, das Divergenz-Faelle in den manuellen Review lenkt. Hohes Agreement zeigt, dass die Modelle konsistent lesen. Ob sie richtig lesen, zeigt es nicht, weil Modelle denselben Fehler teilen koennen (§2.4, §4.2). Das Projekt fuehrt Modellkonsensus deshalb als selektives Diagnosewerkzeug. Er setzt keine Vertrauensstufe, und das Statistik-Dashboard zeigt ihn seit Session 23 (2026-04-03) nicht mehr ([[journal]]). Die GT-Pipeline („Empirische Umsetzung“ unten) liefert Entwuerfe fuer die menschliche Pruefung, keine Ground Truth.
+**Implikation (Stand 2026-10-28):** Die Literatur stuetzt Multi-VLM-Konsensus als Triage-Signal, das Divergenz-Faelle in den manuellen Review lenkt. Hohes Agreement zeigt, dass die Modelle konsistent lesen. Ob sie richtig lesen, zeigt es nicht, weil Modelle denselben Fehler teilen koennen (§2.4, §4.2). Das Projekt fuehrt Modellkonsensus deshalb als selektives Diagnosewerkzeug. Er setzt keinen Prüfstatus, und der Katalog filtert nicht danach. Die GT-Pipeline („Empirische Umsetzung“ unten) liefert Entwuerfe fuer die menschliche Pruefung, keine Ground Truth.
 
 Fruehere Fassung (April 2026). Hier stand, dass eine Transkription bei hohem Agreement als automatisch generiertes GT akzeptiert werden koenne (Ensemble Agreement Error Rate ~2–6 % laut LLM-Generated-GT-Literatur) und dass diese Behauptung am eigenen Korpus validiert sei. Eine solche Validierung gegen menschlich gepruefte Texte hat nicht stattgefunden. Der folgende Abschnitt misst die Uebereinstimmung der drei Modelle untereinander, und das Expert-Review der GT-Entwuerfe ist unvollstaendig ([[plan]], Phase 4a).
 
@@ -195,7 +187,7 @@ Implementiert in `pipeline/generate_gt.py`:
 - Modell A: Gemini 3.1 Flash Lite (existierende Transkription)
 - Modell B: Gemini 3 Flash (aus Modellkonsensus-Verifikation, `verify.py`)
 - Modell C: Gemini 3.1 Pro (staerkstes Modell)
-- Expert: Mensch im Frontend (GT-Review-Modus mit 3-Varianten-Ansicht, Approve-Workflow)
+- Expert: Mensch im Viewer. Die Ansicht mit drei Varianten ist seit dem 2026-12-25 entfernt.
 
 Merge-Logik pro Seite: alle 3 paarweise CER < 2% → `consensus_3of3`; bestes Paar CER < 5% → `majority_2of3` (staerkeres Modell gewaehlt); sonst `pro_only` (Pro-Version als Draft).
 
@@ -235,9 +227,9 @@ Ersatz: automatisch berechenbare Textstatistik-Signale, nach der Transkription o
 | DWR (`dwr_score`) | Anteil Woerter in Frequenzliste (~500 Woerter DE/FR/EN) | **entfernt in v1.5** | Spearman rho=0.05, Precision 40%, Recall 13%, F1=0.20 — misst Prosadichte, nicht Qualitaet (Eigennamen, Fremdsprachen, Tabellen verzerren) |
 | `group_text_density` | Z-Score der Textdichte innerhalb der Gruppe | **nie implementiert** | — |
 
-\* Evaluation gegen 62 agent-verifizierte Objekte (Session 21).
+\* Evaluation gegen 62 verifizierte Objekte (Session 21).
 
-`needs_review` ist die Disjunktion der aktiven Kriterien; `needs_review_reasons` listet die Ausloeser. Alle Felder (inkl. Zaehlwerte, `page_types`, `chars_per_page`, Sprachfelder) stehen im Ergebnis-JSON unter `quality_signals` — massgeblich ist der Code, nicht eine Schema-Kopie hier.
+`needs_review` ist die Disjunktion der aktiven Kriterien; `needs_review_reasons` listet die Ausloeser. Alle Felder (inkl. Zaehlwerte, `page_types`, `chars_per_page`, Sprachfelder) stehen im Ergebnis-JSON unter `quality_signals` — massgeblich ist der Code. Ergebnisse mit Signalversion 1.6 enthalten `transcription_status` nicht.
 
 ### 2.3 Kalibrierungsgeschichte
 
@@ -332,10 +324,10 @@ Methodische Grenze: Claude und Gemini teilen VLM-typische Kurrent-Schwaechen —
 Die urspruenglichen Frontend-Anforderungen sind umgesetzt und vom Review-Modell ueberformt:
 
 - **Katalog:** Spalte "Status" (vormals "Review") zeigt den Prüfstatus als Icon; Qualitaetssignale stehen daneben als Hinweis (Triage) mit eigenem Filter.
-- **Objektansicht:** Qualitaetssignale (Marker, Duplikate, Sprachkonsistenz, Leerseiten), Modellkonsensus-Tab und Korrektur-Diff (`edit_history`) erscheinen nur hier.
+- **Objektansicht:** Qualitaetssignale, Unsicherheitsmarker, Leerseiten, Modellkonsensus und Korrekturen (`edit_history`) erscheinen im Einzelnen nur hier. Doppelte Seiten zeigt der Viewer nicht an.
 - **Prüfstand im Katalog:** vier Status, naemlich Mensch-geprueft, Freigegeben ohne festgehaltene Prüfende, Agent-geprueft und Ungeprueft, je mit eigenem Icon und eigener Farbe.
 - **Vergleich und Bearbeitung:** Side-by-Side-Vergleich zweier Transkriptionen bzw. Original vs. Korrektur; Edit-Workflow via `serve.py`-API (POST `/api/edit`, `/api/approve`, `/api/consult`). `gt_verified` setzt nur „GT Verify“. Die fruehere GT-Ansicht mit drei Modellvarianten ist seit dem 2026-12-25 entfernt, die Entwuerfe liegen unter `results/groundtruth/`.
-- **CER-Anzeige:** pro Objekt, wo Referenz (Mensch-geprueft) vorliegt; Farbkodierung gruen <5%, gelb 5–15%, rot >15%.
+- **Abweichung zweier Modelle:** Der Viewer zeigt sie, wo ein Modellvergleich vorliegt. Die CER gegen gepruefte Texte steht nur in den Berichten (`report_cer_confirmed.py`, `report_cer_from_edits.py`).
 
 ---
 
@@ -429,7 +421,7 @@ Alle Korrekturen — vom Agenten wie vom Menschen (`serve.py`) — werden mit `e
 }]
 ```
 
-Die fruehen Agent-Korrekturen wurden 2026 aus der Git-Historie nachgetragen. Frontend: `renderEditDiffView()` in `app.js`.
+Die fruehen Agent-Korrekturen wurden 2026 aus der Git-Historie nachgetragen. Frontend: `renderDiffView()` und `correctionsView()` in `app.js`.
 
 ---
 
@@ -437,7 +429,7 @@ Die fruehen Agent-Korrekturen wurden 2026 aus der Git-Historie nachgetragen. Fro
 
 Stand 2026-06-10.
 
-- Prompt-Wirksamkeits-Experiment (§3) — billig, nie ausgefuehrt
+- Prompt-Wirksamkeit (§3), nur zusammen mit einem Neulauf ([[plan]])
 - `duplicate_pages`-False-Positive bei Color-Chart-Doppelfotografie
 - Entscheidung, ob Doppeltranskription (Modellkonsensus) fuer weitere Bestandsteile gefahren wird
 - Pseudo-Perplexity als Eskalationsstufe, falls Triage-Signale nicht mehr ausreichen
@@ -472,12 +464,12 @@ Das Skript prüft die Orts- und Hashbindung bis zur aktuellen lokalen Bilddatei,
 
 ## Normalisierungsprofil und Aggregation der CER (Entwurf)
 
-Dieser Abschnitt ist ein Vorschlag und im Code nicht umgesetzt. Er stand bis zum 2026-12-10 nur im Vault-Projektdokument zu SZD-HTR und wurde an diesem Tag hierher übernommen. Formuliert wurde er für die korrekturbasierte CER am Exilbrief-Konvolut ([[dia-xai-integration]] §6). Über Profil, Aggregation und Vergleichsmenge entscheidet die Projektleitung, die offenen Punkte stehen in [[plan]] unter „Offene Entscheidungen und Abhängigkeiten“.
+Dieser Abschnitt ist ein Vorschlag und im Code nicht umgesetzt. Er stand bis zum 2026-12-10 nur im Vault-Projektdokument zu SZD-HTR und wurde an diesem Tag hierher übernommen. Formuliert wurde er für die korrekturbasierte CER am Exilbrief-Konvolut ([[dia-xai-integration]] §6). Über Profil, Aggregation und Vergleichsmenge entscheidet die Projektleitung, die offenen Punkte stehen in [[plan]] unter 4a.
 
 ### Umgesetzter Stand
 
 - `evaluate.normalize_text` normalisiert nach [[transcription-guidelines]] §5, also Unicode NFC, Whitespace, Zusammenfügen der Silbentrennung, Zeilenumbrüche und Entfernung des Markups. Langes s, Ligaturen und kombinierende Diakritika behandelt die Funktion nicht eigens, und die Berichte nennen keine Version der Normalisierung.
-- `pipeline/report_cer_confirmed.py` misst die Levenshtein-Distanz nach `normalize_text` und teilt die über alle Seiten summierte Distanz durch die Zeichenzahl des bestätigten Textes, also ein zeichengewichtetes Mittel.
+- `pipeline/report_cer_confirmed.py` misst die Levenshtein-Distanz nach `normalize_text` und teilt die über alle Seiten summierte Distanz durch die Zeichenzahl des bestätigten Textes, also ein zeichengewichtetes Mittel. Bei vielen Einfügungen kann der Wert über 1 liegen, er ist deshalb kein Anteil falscher Zeichen.
 - `pipeline/report_cer_from_edits.py` wendet dieselbe Normalisierung und Levenshtein-Distanz nur auf bearbeitete Seiten an, getrennt nach Korrekturquelle. Beide Berichte zählen Einfügungen auf Seiten mit leerer Referenz. Ist der Nenner null, bleibt die Rate undefiniert. Der Vergleich misst Änderungen an einer vorhandenen Transkription und belegt keine unabhängige Erkennungsgenauigkeit.
 - Die ursprüngliche Modellhypothese bleibt je Seite erhalten, weil `transcription_llm` beim ersten Eingriff gesetzt und danach nicht überschrieben wird (Snapshot-first, [[specification]] FR-05). Der zeichengenaue Vergleich liegt damit je Seite in `transcription_llm` und `edit_history` vor.
 

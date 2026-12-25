@@ -16,7 +16,7 @@ status: active
 language: de
 version: 0.3
 created: 2026-04-01
-updated: 2026-12-23
+updated: 2026-12-25
 authors: [Christopher Pollin]
 related: [project, data, specification, architecture, governance, journal]
 ---
@@ -74,12 +74,13 @@ Einstieg in die Wissensbasis der SZD OCR/HTR Pipeline für einen Coding-Agenten 
 |---|---|---|---|
 | [[plan]] | Planning | Welche Arbeit ist angenommen, in welcher Phase, und welche Entscheidungen stehen aus? | bei Abschluss oder Aufnahme einer Aufgabe |
 | [[journal]] | Provenance und Offenes | Was ist offen, und welche Übergänge wurden integriert, verworfen oder korrigiert, und warum? | zum Sessionstart und nach jedem sachlich zusammengehörigen Übergang |
+| [[journal-archive]] | Provenance | Wie lautet ein verdichteter Journaleintrag im vollen Wortlaut? | nur bei einer Verdichtung des Journals |
 
 `review-findings.md` ist eine Spezialisierung nach dem Muster `<subject>-<function>.md` für Quality Assurance. Sie trägt Material vor der Entscheidung, das die Projekt-Reviewer:in am Faksimile und am Viewer beobachtet. Zwei Eigenschaften rechtfertigen das eigene Dokument. Jeder Befund trägt eine stabile ID (`B-01`, `B-02`, …), auf die Journal, Issues und Commits verweisen, und jeder Absatz ist nach Urheberschaft mit **[J]** oder **[C]** gekennzeichnet. Ein allgemeines Testing-Dokument hätte für diese Kennzeichnung und für die Regel, dass **[J]**-Absätze unverändert bleiben, keinen Ort.
 
 ### Frühere Dateinamen
 
-Die Wissensbasis wurde am 2026-10-28 nach den Promptotyping-Vorlagen vereinheitlicht. **[J]**-Absätze verwenden die früheren Namen, ebenso das Journal vor seiner Verdichtung (`3d7f216`); `aliases:` im Frontmatter führen sie auf das aktuelle Dokument.
+Die Wissensbasis wurde am 2026-10-28 nach den Promptotyping-Vorlagen vereinheitlicht. **[J]**-Absätze verwenden die früheren Namen, ebenso das Journal vor seiner ersten Verdichtung (`3d7f216`); `aliases:` im Frontmatter führen sie auf das aktuelle Dokument.
 
 | Früherer Name | Aktuelles Dokument |
 |---|---|

@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-integration"
 status: active
 created: 2026-04-01
-updated: 2026-12-23
+updated: 2026-12-25
 authors: [Christopher Pollin]
 type: concept
 related:
@@ -42,16 +42,9 @@ Diese Eigenschaften wurden am 2026-07-30 gegen den Code geprüft. Sie sind in de
 
 ### 3.1 Gespeicherte Stufen
 
-Der Zustand eines Objekts steht im Block `review` der Ergebnisdatei. Vier Stufen sind unterscheidbar:
+Der Zustand eines Objekts steht im Block `review` der Ergebnisdatei. Die vier Stufen `gt_verified`, `approved`, `agent_verified` und ungeprueft beschreibt [[specification]], Review-Modell.
 
-| Stufe | Wert in `review.status` | Herkunft der Aussage |
-|---|---|---|
-| 0 | `gt_verified` | zeichengenau am Faksimile geprueft, ground-truth-faehig |
-| 1 | `approved` | fachlich gegengelesen, bei Bedarf korrigiert |
-| 2 | `agent_verified` | Claude-Vision-Agent hat Bild gegen Text verglichen |
-| 3 | kein `review`-Block | nur Selbsteinschaetzung der Pipeline |
-
-`needs_review` aus den quality_signals ist kein Status, sondern ein Triage-Hinweis innerhalb von Stufe 3. Er sagt, was zuerst zu sichten ist, und nicht, wie verlaesslich ein Text ist. Die Anzeigeschicht in `docs/app.js` fasst Stufe 0 und 1 zu "Mensch-geprueft" zusammen; die gespeicherten Werte bleiben davon unberuehrt, sodass die Differenz zwischen zeichengenauer und fachlicher Pruefung in den Daten erhalten bleibt.
+`needs_review` aus den quality_signals ist kein Status, sondern ein Triage-Hinweis fuer ungepruefte Objekte. Er sagt, was zuerst zu sichten ist, und nicht, wie verlaesslich ein Text ist. Die Anzeigeschicht in `docs/app.js` fasst `gt_verified` und `approved` zu "Mensch-geprueft" zusammen; die gespeicherten Werte bleiben davon unberuehrt, sodass die Differenz zwischen zeichengenauer und fachlicher Pruefung in den Daten erhalten bleibt.
 
 ### 3.2 Verweigerte Verdichtung
 
@@ -67,7 +60,7 @@ Fuer die Harmonisierung der Provenienzansaetze im ersten Arbeitspaket ist an die
 
 ## 4. Evaluationshaken
 
-Aus dem Antragsbezug folgen drei Exportschnittstellen, die noch nicht implementiert sind und als Issues unter dem Label `antrag-eval` gefuehrt werden. Sie stehen hier, damit die Pipeline-Arbeit sie nicht versehentlich verbaut.
+Aus dem Antragsbezug folgen drei Exportschnittstellen, die noch nicht implementiert sind und als Vorlagen unter `.github/ISSUE_TEMPLATE/antrag-eval-*.md` vorbereitet und nicht als Issues angelegt sind. Sie stehen hier, damit die Pipeline-Arbeit sie nicht versehentlich verbaut.
 
 | Haken | Was exportiert wird | Woher die Daten kaemen |
 |---|---|---|
@@ -85,7 +78,7 @@ Bis zum 18.07.2026 war dieses Dokument als Zulieferungsspezifikation an EQUALIS 
 
 **Die fuenf Dimensionen und ihre Datenquellen in der Pipeline.** Explainability speiste sich aus der Herkunft je Annotation, regelbasiert aus den quality_signals, maschinell aus der VLM-Transkription, manuell aus dem Expert-Review im Viewer. Quality speiste sich aus der CER gegen das GT-Sample, gesamt und je Prompt-Gruppe, dazu die Trefferquote der `needs_review`-Flags nach GT-Kalibrierung. Learning speiste sich aus dem Agreement-Trend des Cross-Model-Konsensus und aus dem CER-Vergleich vor und nach einer Prompt-Ueberarbeitung. Interaction speiste sich aus den Zaehlungen des Viewers, akzeptiert gegen korrigiert, und aus der Frage, wie oft ein falscher Vorschlag akzeptiert wurde. Scalability speiste sich aus der Streuung der CER ueber die neun Dokumentgruppen, die vier Sprachen und die Schreiberhaende.
 
-**Was davon bleibt.** Die Dimension Scalability nannte den bis heute gueltigen Grund, warum gerade dieser Korpus als Messgegenstand taugt, er enthaelt neun Dokumentgruppen, vier Sprachen und mehrere Schreiberhaende und liefert die Varianz, die ein homogener Korpus nicht hergibt. Die Dimension Interaction nannte mit dem Akzeptieren eines falschen Vorschlags einen Effekt, den der Antrag unter Verifikation weiterfuehrt. Die Dimension Explainability nannte die Provenienzunterscheidung, die im heutigen Vertrauensmodell (§3) implementiert ist.
+**Was davon bleibt.** Die Dimension Scalability nannte den bis heute gueltigen Grund, warum gerade dieser Korpus als Messgegenstand taugt, er enthaelt neun Dokumentgruppen, fuenf Sprachen und mehrere Schreiberhaende und liefert die Varianz, die ein homogener Korpus nicht hergibt. Die Dimension Interaction nannte mit dem Akzeptieren eines falschen Vorschlags einen Effekt, den der Antrag unter Verifikation weiterfuehrt. Die Dimension Explainability nannte die Provenienzunterscheidung, die im heutigen Vertrauensmodell (§3) implementiert ist.
 
 **Was nicht uebernommen wird.** Das Schema `dia-xai-metrics-v1`, die Zuordnung der Use-Case-Nummer UC3 und der damalige Meilensteinplan sind gegenstandslos. Sie stehen unveraendert in der Git-Historie dieses Dokuments (Stand vor dem 2026-07-30) und werden hier nicht fortgeschrieben.
 

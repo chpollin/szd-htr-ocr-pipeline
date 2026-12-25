@@ -65,7 +65,7 @@ UNIT_TERMS = {
 }
 
 # Provisional entries whose images are byte-identical to those of an object that
-# has a number in GAMS (knowledge/journal.md). They stay in the holdings and are marked.
+# has a number in GAMS (knowledge/data.md). They stay in the holdings and are marked.
 DUPLICATES = {
     "o_szd.99001": "o_szd.3020",
     "o_szd.99002": "o_szd.3132",

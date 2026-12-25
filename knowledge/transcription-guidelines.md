@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-domain-knowledge"
 status: active
 created: 2026-04-01
-updated: 2026-12-23
+updated: 2026-12-25
 authors: [Christopher Pollin]
 type: protocol
 related:
@@ -30,6 +30,8 @@ Abhaengigkeit: [[transcription-verification]] (Abschnitt 1 definiert das Sample)
 ## Zweck
 
 Dieses Protokoll definiert die Transkriptionskonventionen fuer die manuelle Referenztranskription von 30 Objekten aus dem Stefan-Zweig-Nachlass. Es muss so praezise sein, dass zwei Annotierende dasselbe Dokument unabhaengig transkribieren und vergleichbare CER-Werte erzielen (Inter-Annotator-Agreement).
+
+Das Sample wurde nicht als eigener Arbeitsgang ausgefuehrt ([[transcription-verification]] §1.2). Die Regeln gelten fuer Korrektur und Freigabe im Viewer.
 
 Die Referenztranskription dient als Ground Truth fuer:
 - CER/WER-Berechnung der Pipeline-Ergebnisse
@@ -231,6 +233,8 @@ Er ist {sehr}[?] verzweifelt
 [Marginalie:] Anmerkung am Rand
 ```
 
+TEI-Export und Leseansicht erkennen bisher nur die Form `[Marginalie: Text]`. Die hier vorgeschriebene Form bleibt dort unausgezeichnet. Welche Form gilt, ist offen ([[plan]] 4a).
+
 Nicht transkribieren:
 - Moderne Bibliotheksstempel oder Archivvermerke (sie gehoeren nicht zum historischen Dokument)
 - Paginierungen von Archivhand
@@ -380,7 +384,7 @@ Reihenfolge der Anwendung:
 
 ### 5.5 Markup-CER (separat)
 
-Fuer die Bewertung der Markup-Qualitaet (vgl. transcription-verification.md 1.4, Markup-Praezision/Recall) wird der Text **mit** Markup verglichen. Hierbei gelten nur die Schritte 5.1-5.3, nicht 5.4.
+Fuer die Bewertung der Markup-Qualitaet (vgl. transcription-verification.md 1.4, Markup-Praezision/Recall) wird der Text **mit** Markup verglichen. Hierbei gelten nur die Schritte 5.1-5.3, nicht 5.4. Umgesetzt ist diese Auswertung nicht.
 
 ---
 
@@ -390,7 +394,7 @@ Fuer die Bewertung der Markup-Qualitaet (vgl. transcription-verification.md 1.4,
 
 **Beschreibung des Faksimiles:** Notizbuchseite, violette Tinte, Zweigs Handschrift. Obere Haelfte: Datum ("Montreux 20. September, Freitag."), dann Fliesstext ohne Absatzeinrueckung. Zeilenumbrueche durch den Seitenrand bedingt. Mehrere Silbentrennungen am Zeilenende. Keine Streichungen, keine Einfuegungen auf dieser Seite.
 
-**Pipeline-Output (Gemini Flash Lite):**
+**Frueherer Pipeline-Output (Gemini Flash Lite), vom heutigen Ergebnis abweichend:**
 ```
 Montreux 20. September, Freitag.
 Das Tagebuch nach mehr als einem halben Jahre

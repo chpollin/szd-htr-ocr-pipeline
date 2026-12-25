@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-architecture"
 status: draft
 created: 2026-04-01
-updated: 2026-12-23
+updated: 2026-12-25
 authors: [Christopher Pollin]
 type: spec
 related:
@@ -61,14 +61,8 @@ Dieses Format ersetzt das "HTR Interchange Format" (v0.1, April 2026), das Text 
 
 ### 1.4 TEI-Export fuer teiCrafter
 
-Aus Page-JSON wird zusaetzlich eine **teiCrafter-ladbare TEI** abgeleitet
-(`pipeline/export_tei.py`, deterministisch, kein LLM): ein `<pb>` je Seite, `<lb/>`
-je Zeile, Personen/GND im `<standOff>`, Bild+Zonen im `<facsimile>`. Abnahme:
-byte-identischer Round-Trip und line-level-Laden gegen die echte teiCrafter-Engine.
-Optionale Marker-Anreicherung (`--enrich-markers`) wandelt `[...N...]`/`~~x~~`/`{x}`/
-`WORT[?]` in `<gap>`/`<del>`/`<add>`/`<unclear>` um (fail-safe auf Literal). Details,
-Mapping und Abnahme: → [[teicrafter-integration]]. TEI ist damit das dritte
-Ausgabeformat neben Page-JSON (Arbeitsformat) und METS/MODS+PAGE XML (Archiv).
+Aus Page-JSON entsteht ausserdem TEI fuer teiCrafter (`pipeline/export_tei.py`), siehe
+[[teicrafter-integration]]. TEI ist damit das dritte Ausgabeformat neben Page-JSON (Arbeitsformat) und METS/MODS+PAGE XML (Archiv).
 
 ---
 
@@ -106,7 +100,7 @@ Page-JSON
 Jede Seite hat `text`, `type`, `notes`. Keine `regions`. Ausreichend fuer Viewer und Export.
 
 **Zustand 2 — Text + Layout** (nach `layout_analysis.py`):
-Zusaetzlich `regions[]` mit Bounding Boxes, Regionstypen und regionsbezogenem Text. Ermoeglicht PAGE-XML-Export und DIA-XAI-Visualisierung.
+Zusaetzlich `regions[]` mit Bounding Boxes und Regionstypen. Das Feld `text` je Region ist im Schema vorgesehen, wird aber nicht geschrieben. Ermoeglicht PAGE-XML-Export und DIA-XAI-Visualisierung.
 
 ---
 
@@ -233,7 +227,7 @@ Schema-Version. Aktuell `"0.2"`.
 |---|---|---|---|
 | `model` | Ja | string | Modell-ID fuer Transkription |
 | `provider` | Nein | string | API-Anbieter (`google`, `anthropic`, `openai`) |
-| `created_at` | Ja | date-time | ISO 8601 Zeitstempel |
+| `created_at` | Nein | date-time | Zeitpunkt des ersten Exports, fehlt bei neueren Exporten |
 | `pipeline` | Nein | string | Pipeline-Name/Version |
 | `prompt_layers` | Nein | string[] | Prompt-Schichten (`["system", "group_handschrift"]`) |
 | `parameters` | Nein | object | Modell-Parameter (temperature, top_p etc.) |
@@ -308,7 +302,7 @@ Die Tabelle beschreibt das Zielmapping. Der aktuelle Export liest OCR und Layout
 | `pages[].image` | `<Page imageFilename="...">` |
 | `pages[].image_width` | `<Page imageWidth="...">` |
 | `pages[].regions[].id` | `<TextRegion id="...">` |
-| `pages[].regions[].type` | `<TextRegion type="...">` |
+| `pages[].regions[].type` | `<TextRegion type="...">` (`list` wird `list-label`, `table` wird `other`) |
 | `pages[].regions[].bbox` | `<Coords points="x1,y1 x2,y1 x2,y2 x1,y2">` |
 | `pages[].regions[].text` | `<TextEquiv><Unicode>...</Unicode></TextEquiv>` |
 | `pages[].regions[].reading_order` | `<ReadingOrder><OrderedGroup>` |
@@ -346,8 +340,7 @@ Die folgende Zuordnung beschreibt die Übernahme durch `export_page_json.py`. De
 | `collection` | `source.collection` |
 | `group` | `source.additional.group` |
 | `model` | `provenance.model` |
-| `metadata.title` | `source.title` |
-| `metadata.language` | `source.language` (normalisiert: "Deutsch" → "de") |
+| Titel und Sprache aus dem TEI-Katalog, sonst Backup, Ergebnisdatei oder frueherer Export | `source.title`, `source.language` |
 | `metadata.images[]` | `source.images[]` |
 | `context` | `source.additional.context` |
 | `result.pages[].page` | `pages[].page` |
@@ -355,7 +348,7 @@ Die folgende Zuordnung beschreibt die Übernahme durch `export_page_json.py`. De
 | `result.pages[].notes` | `pages[].notes` |
 | `result.pages[].type` | `pages[].type` |
 | `result.confidence` | `confidence` |
-| `quality_signals.*` | `quality.*` |
+| `quality_signals` (needs_review, needs_review_reasons, total_chars, total_words, language_detected, language_match) | `quality` |
 
 Plus Merge mit `*_layout.json`:
 
@@ -396,7 +389,7 @@ Schema: `schemas/page-json-v0.2.json`. Export: `pipeline/export_page_json.py`. T
 | `subject[]` | dc:subject | TEI keywords/term[@type="classification"] |
 | `origin_place` | dct:spatial | TEI origPlace |
 | `extent` | dct:extent | TEI measure[@type="leaf"] |
-| `rights` | dc:rights | `dv:owner` im METS von GAMS, wo es gefüllt ist |
+| `rights` | dc:rights | `dv:owner` im METS von GAMS. Ist es leer, entfällt das Feld, ein Vorgabewert würde eine Lizenz behaupten |
 | `provenance[]` | dct:provenance | TEI history/provenance + acquisition |
 
 ### 8.2 Materialtypologische Erweiterungen
@@ -410,7 +403,7 @@ Schema: `schemas/page-json-v0.2.json`. Export: `pipeline/export_page_json.py`. T
 | `physical_description.dimensions` | Physische Masse | TEI measure[@type="format"] |
 | `physical_description.binding` | Einband | TEI bindingDesc |
 | `physical_description.inscriptions[]` | Aufschriften | TEI docEdition |
-| `correspondence` (sender, recipient, direction) | Korrespondenz-Kontext | TEI correspDesc |
+| `correspondence` (sender, recipient, direction) | Korrespondenz-Kontext | TEI correspDesc, noch nicht umgesetzt (§9) |
 | `notes` | Katalogisierungsnotizen | TEI notesStmt/note |
 
 ### 8.3 Rueckwaertskompatibilitaet

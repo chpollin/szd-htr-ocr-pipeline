@@ -35,7 +35,7 @@ Die Pipeline und ihr Viewer sollen den Nachlass diplomatisch transkribieren, den
 
 - FR-01: Die Pipeline transkribiert jedes Objekt mit allen Bildern in einem Aufruf, Objekte mit mehr als 20 Bildern in Chunks mit anschließendem Merge. Akzeptanzkriterium: Seitenzahl des Ergebnisses gleich Bildzahl, sonst `page_image_mismatch` oder `transcription_status` partial/failed.
 - FR-02: Jedes Objekt erhält eine Prompt-Gruppe A–I automatisch aus den TEI-Metadaten (`resolve_group()`), mit optionalem Objekt-Prompt als Override. Akzeptanzkriterium: Korrespondenzen und Briefkonvolute immer Gruppe I, Konvolute G, Fallback Handschrift.
-- FR-03: `quality_signals.py` berechnet regelbasierte Signale je Objekt und setzt `needs_review` als Triage. Akzeptanzkriterium: Signalschwellen in `pipeline/test_quality_signals.py`, Signalkatalog in [[transcription-verification]] §2.
+- FR-03: `quality_signals.py` berechnet regelbasierte Signale je Objekt und setzt `needs_review` als Triage. Akzeptanzkriterium: `pipeline/test_quality_signals.py` prüft Seitenlänge und Umschlagausnahme. Alle Schwellen stehen in [[transcription-verification]] §2.
 - FR-04: Der Prüfstatus wird je Objekt im `review`-Block geführt (siehe Review-Modell). Akzeptanzkriterium: Übergänge der Review-API in `tests/test_trust_tiers.py`.
 - FR-05: Jede Korrektur bewahrt den Maschinenzustand. Akzeptanzkriterium: `transcription_llm` wird beim ersten Edit gesetzt und danach nie überschrieben, `edit_history` protokolliert jede Änderung.
 - FR-06: Page-JSON v0.2 wird aus Ergebnis, Layout und TEI-Metadaten exportiert. Akzeptanzkriterium: alle `results/*/*_page.json` validieren gegen `schemas/page-json-v0.2.json` (`tests/test_page_json_schema.py`).
@@ -88,7 +88,7 @@ Die gespeicherten `review.status`-Werte bleiben unverändert, die Zusammenfassun
 
 Je Seite führt das Ergebnis zwei Datenströme. `transcription` ist die Arbeitsfassung, `transcription_llm` der unveränderliche Roh-Output des Modells, gesetzt beim ersten Edit und für den Altbestand am 2026-06-10 nachgetragen. `edit_history` protokolliert jede Änderung. Die CER aus Korrekturen berechnet `python pipeline/report_cer_from_edits.py` nach `reports/cer-from-edits.md`.
 
-Für neue Review-Artefakte bleibt ein eigener Status des direkten Abgleichs am Faksimile, `source_check_status`, vom Review-Status (`review.status`) getrennt. Diese Vorgabe stand bis zum 2026-12-10 nur im Vault-Projektdokument zu SZD-HTR. Umgesetzt ist sie nicht, weder Schema noch Ergebnisdateien noch `serve.py` kennen das Feld. Ein kontrolliertes Vokabular wäre etwa `unchecked`, `source_checked` und `source_mismatch`. Daraus lässt sich ableiten, dass im bestehenden Modell `approved` beide Aussagen zugleich trifft, den Abgleich am Faksimile und die fachliche Annahme, was die Beobachtung in [[governance]] §1 und den Vorschlag `review.basis` in [[governance]] §5 berührt. Ob und in welcher Form das Feld eingeführt wird, ist offen ([[plan]], Offene Entscheidungen und Abhängigkeiten).
+Für neue Review-Artefakte bleibt ein eigener Status des direkten Abgleichs am Faksimile, `source_check_status`, vom Review-Status (`review.status`) getrennt. Diese Vorgabe stand bis zum 2026-12-10 nur im Vault-Projektdokument zu SZD-HTR. Umgesetzt ist sie nicht, weder Schema noch Ergebnisdateien noch `serve.py` kennen das Feld. Ein kontrolliertes Vokabular wäre etwa `unchecked`, `source_checked` und `source_mismatch`. Daraus lässt sich ableiten, dass im bestehenden Modell `approved` beide Aussagen zugleich trifft, den Abgleich am Faksimile und die fachliche Annahme, was die Beobachtung in [[governance]] §1 und den Vorschlag `review.basis` in [[governance]] §5 berührt. Ob und in welcher Form das Feld eingeführt wird, ist offen ([[plan]] 4a).
 
 ## Epics und User Stories
 
@@ -170,7 +170,7 @@ Ableitung: `README.md`, Checking a transcription against the facsimile; Rechte u
 
 Akzeptanzkriterium: Nach Korrektur und Freigabe zeigt das Objekt den korrigierten Text, den Namen der prüfenden Person und den Status Mensch-geprüft, und der Text des Modells ist weiter einsehbar.
 
-Status: Vorschlag (Projektleitung als Stellvertretung). Die frühere Angabe „validiert am 2026-06-10“ war falsch, der Journaleintrag zu Session 26 belegt nur die Entscheidung zum Statusmodell. Ein Anlass zur Bestätigung ist nicht dokumentiert. Geeignet wäre die offene Entscheidung zur Kompetenzgrundlage einer Freigabe, die Projektleitung und Projekt-Reviewer:in gemeinsam treffen ([[plan]]).
+Status: Vorschlag (Projektleitung als Stellvertretung). Die frühere Angabe „validiert am 2026-06-10“ war falsch, der Eintrag zu Session 26 im [[journal-archive]] belegt nur die Entscheidung zum Statusmodell. Ein Anlass zur Bestätigung ist nicht dokumentiert. Geeignet wäre die offene Entscheidung zur Kompetenzgrundlage einer Freigabe, die Projektleitung und Projekt-Reviewer:in gemeinsam treffen ([[plan]]).
 
 Erfüllt heute: ja, im lokalen Betrieb. `tests/test_viewer_browser.py` (`test_corrections_reach_their_pages`, `test_approval_records_the_reviewer_and_leaves_the_text`, `test_correction_does_not_approve`), `tests/test_trust_tiers.py` (`test_edit_preserves_the_machine_state_and_logs_provenance`).
 
@@ -292,11 +292,11 @@ Jedes Ergebnis liegt unter `results/{collection}/{object_id}_{model}.json`:
 ```
 
 - `page.type` ist `content`, `blank` oder `color_chart`, gesetzt von `quality_signals.py`, Schema in `schemas/page-json-v0.2.json`.
-- `quality_signals` trägt die Signale und `transcription_status` (complete, partial, failed); Katalog und Version stehen in [[transcription-verification]] §2.
+- `quality_signals` trägt die Signale und `transcription_status` (complete, partial, failed); Katalog und Version stehen in [[transcription-verification]] §2. Ergebnisse mit Signalversion 1.6 enthalten `transcription_status` nicht.
 - `review` und `consult` sind optional und werden von `serve.py` geschrieben, `review` auch von der Agent-Verifikation.
 - `quality_signals` beschreibt die Ausgabe des Modells und wird nach einer Korrektur nicht neu berechnet. Seitentypen und Zeichenzahlen können bei korrigierten Objekten deshalb vom Text abweichen.
 
-Daraus entstehen zwei komplementäre Formate. Page-JSON v0.2 (`*_page.json`) ist das interne Arbeitsformat mit Text, Layout und deskriptiven Metadaten nach Dublin Core und Materialtypologie, Koordinaten optional, exportiert von `pipeline/export_page_json.py` und beschrieben in [[page-json-architecture]]. METS/MODS mit PAGE XML 2019 ist das Archiv- und Austauschformat für GAMS, Transkribus, eScriptorium und teiCrafter, exportiert von `pipeline/export_pagexml.py` und `pipeline/export_mets.py` und beschrieben in [[architecture]]. Die beiden Exportwege lesen die Quelldaten getrennt, wie in FR-07 beschrieben.
+Daraus entstehen drei Ausgaben. Page-JSON v0.2 (`*_page.json`) ist das interne Arbeitsformat mit Text, Layout und deskriptiven Metadaten nach Dublin Core und Materialtypologie, Koordinaten optional, exportiert von `pipeline/export_page_json.py` und beschrieben in [[page-json-architecture]]. METS/MODS mit PAGE XML 2019 ist das Archiv- und Austauschformat für GAMS, Transkribus und eScriptorium, exportiert von `pipeline/export_pagexml.py` und `pipeline/export_mets.py` und beschrieben in [[architecture]]. TEI für teiCrafter erzeugt `pipeline/export_tei.py` aus dem Page-JSON, beschrieben in [[teicrafter-integration]]. Page-JSON und METS lesen die Quelldaten getrennt, wie in FR-07 beschrieben.
 
 ## Entscheidungen
 
@@ -310,7 +310,7 @@ Diese Festlegungen gelten seit dem Aufbau der Pipeline; ihr Datum ist im Einzeln
 - Qualitätssignale ersetzen die Selbsteinschätzung des Modells, weil diese empirisch nicht diskriminiert.
 - Diplomatische Transkription ohne Normalisierung, Markup `[?]` unsicher, `[...]` unleserlich, `~~...~~` gestrichen, `{...}` eingefügt.
 - Bilder kommen direkt von GAMS, das Repository hält keinen Bildspeicher.
-- Zwei Ausgabeformate, Page-JSON intern und METS/MODS mit PAGE XML extern.
+- Drei Ausgaben, Page-JSON intern, METS/MODS mit PAGE XML für das Archiv und TEI für teiCrafter.
 
 ### Entscheidungslog
 
@@ -333,7 +333,7 @@ Diese Festlegungen gelten seit dem Aufbau der Pipeline; ihr Datum ist im Einzeln
 | 2026-04-02 | Chunking statt Downscaling | Volle Bildauflösung, 20 Bilder je Chunk sicher unter dem API-Limit |
 | 2026-04-02 | Objekt-Prompts als vierte Schicht | Spezialfälle ohne Änderung des Gruppen-Prompts lösbar |
 | 2026-04-02 | serve.py statt localStorage | Pipeline-JSONs als einzige Quelle der Wahrheit, kein manueller Export |
-| 2026-04-02 | Whitelist statt Blacklist für den Katalog | SKIP_SUFFIXES fragil bei neuen Modellen, Whitelist robuster (offen) |
+| 2026-04-02 | Whitelist statt Blacklist für den Katalog | SKIP_SUFFIXES fragil bei neuen Modellen, Whitelist robuster (umgesetzt in `result_files.py`) |
 | 2026-04-03 | DWR entfernt (v1.5) | rho=0.05, F1=0.20, misst Prosadichte statt Qualität |
 | 2026-04-03 | Stats-Dashboard ohne Produktions-Tracking | Fortschritt, Seitenkomposition, DWR, VLM-Konfidenz und Konsensus entfernt, nur Qualitätsmetriken |
 | 2026-04-03 | `_fill_missing_pages()` | Seiten-Bild-Desynchronisation behoben, 41 Objekte backfilled |
@@ -341,7 +341,7 @@ Diese Festlegungen gelten seit dem Aufbau der Pipeline; ihr Datum ist im Einzeln
 | 2026-04-03 | Zwei Ausgabeformate | Page-JSON intern als Arbeitsformat, METS/MODS mit PAGE XML extern als Archiv- und Austauschformat |
 | 2026-06-10 | Review-Modell mit drei Anzeige-Status | Agent-Prüfung bleibt von menschlicher Autorisierung unterscheidbar |
 | 2026-08-21 | Proto-Edition-Manuskript bleibt Forschungsartefakt | Keine Einreichung; gepflegte Erkenntnisse liegen in [[editorial-methodology]], [[transcription-verification]] und [[architecture]] |
-| 2026-10-28 | Wissensbasis nach Promptotyping-Vorlagen vereinheitlicht | Dateinamen signalisieren die Funktion; Herleitung in [[journal]] |
+| 2026-10-28 | Wissensbasis nach Promptotyping-Vorlagen vereinheitlicht | Dateinamen signalisieren die Funktion; Herleitung in [[journal-archive]] |
 | 2026-12-25 | Eine Korrektur speichert nur den Text (Projektleitung) | Eine Freigabe ist eine ausdrückliche Aussage über das ganze Objekt |
 | 2026-12-25 | Kein Manuskript im Repository (Projektleitung) | Das Repository enthält das Werkzeug; letzte Fassung in der Git-Historie, `feae6dc` |
 | 2026-12-25 | Rückfragen als eigenes Feld `consult` | Eine offene Stelle und die Freigabe des übrigen Objekts bestehen nebeneinander |

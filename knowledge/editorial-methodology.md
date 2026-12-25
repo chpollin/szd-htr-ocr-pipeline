@@ -33,7 +33,7 @@ Der oeffentliche Viewer erschliesst Faksimiles, maschinelle Transkriptionen, Met
 
 Der Begriff stammt von Vogeler (2022) und bezeichnet dort eine veroeffentlichbare Zwischenform aus archivischer Tiefenerschliessung und Faksimile, die den Anspruch einer kritischen Edition ausdruecklich zurueckstellt. Vogeler (2025) erweitert ihn zur konzentrischen Edition mit fuenf Ringen, naemlich Digitalisierung, Tiefenerschliessung, Protoedition, artifizielle Edition und kritische Edition, die ein Projekt von aussen nach innen durchlaeuft, soweit Mittel und Forschungsinteresse es erlauben. Eine maschinelle Transkription gehoert in den Ring der artifiziellen Edition. Sie sieht aus wie ein edierter Text, beruht aber auf gelernten Wahrscheinlichkeiten. Der gespeicherte Pruefstatus macht je Objekt lesbar, wie weit der Weg nach innen gegangen ist. Die Einordnung in die Ringe ist eine eigene Uebertragung auf dieses Projekt.
 
-Die editorische Reife wird je Objekt im `review`-Block des Ergebnis-JSON festgehalten. `gt_verified` und `approved` bezeichnen menschlich gepruefte Texte, `agent_verified` einen Bild-Text-Vergleich durch einen Vision-Agenten. Ein fehlender `review`-Block bezeichnet eine ungepruefte Modelltranskription. `needs_review` priorisiert Objekte innerhalb dieser letzten Gruppe und trifft keine Aussage ueber einen erreichten Pruefstatus.
+Die editorische Reife wird je Objekt im `review`-Block des Ergebnis-JSON festgehalten. `gt_verified` und `approved` bezeichnen menschlich gepruefte Texte, `agent_verified` einen Bild-Text-Vergleich durch einen Vision-Agenten. Freigaben mit `reviewer_recorded: false` zaehlen nicht als menschlich geprueft ([[specification]], Review-Modell). Ein fehlender `review`-Block bezeichnet eine ungepruefte Modelltranskription. `needs_review` priorisiert Objekte innerhalb dieser letzten Gruppe und trifft keine Aussage ueber einen erreichten Pruefstatus.
 
 Der Katalog aggregiert diese Objektzustaende fuer die Curation-Progress-Anzeige. Die Anzeige erzeugt keinen globalen Editionsstatus und berechnet keinen Qualitaetsscore. Damit bleibt sichtbar, welche Teile des Bestands maschinell erzeugt, agentisch gesichtet oder menschlich autorisiert wurden. Die genauen Statusuebergaenge und ihre technische Verankerung stehen in [[transcription-verification]].
 
@@ -66,7 +66,7 @@ Im Ergebnis-JSON zu `SZ-AAL/B1.124` (`results/autographen/o_szd.3049_gemini-3.1-
 
 ## Wissensarbeit und agentische Arbeit
 
-Die agentische Entwicklung stuetzt sich auf einen versionierten Wissensbestand. `CLAUDE.md` enthaelt die imperativen Arbeitsregeln. `knowledge/` traegt Materialkenntnis, Verifikationsverfahren und Formatspezifikationen. [[plan]] haelt operative Entscheidungen fest, [[journal]] dokumentiert ihre Genese. Diese Trennung macht fachliche Annahmen auffindbar und verhindert, dass eine einzelne Sitzung zum einzigen Speicher einer Entscheidung wird.
+Die agentische Entwicklung stuetzt sich auf einen versionierten Wissensbestand. `CLAUDE.md` enthaelt die imperativen Arbeitsregeln. `knowledge/` traegt Materialkenntnis, Verifikationsverfahren und Formatspezifikationen. [[plan]] haelt angenommene Arbeit fest, [[specification]] die Entscheidungen, [[journal]] ihre Genese. Diese Trennung macht fachliche Annahmen auffindbar und verhindert, dass eine einzelne Sitzung zum einzigen Speicher einer Entscheidung wird.
 
 Der Agent tritt im Projekt in zwei unterscheidbaren Rollen auf. Als Entwicklungsinstanz erzeugt und veraendert er Pipeline, Interface und Dokumentation. Als Verifikationsinstanz vergleicht er Faksimile und Transkription. Die zweite Rolle schreibt ihren Modellnamen, Befunde und Aenderungsquelle in die Ergebnisdaten. Eine Agentenpruefung bleibt dadurch von menschlicher Autorisierung unterscheidbar.
 
@@ -92,7 +92,7 @@ Eine vollstaendige Neuberechnung der Transkription und der VLM-basierten Layouta
 
 ## Quellenhierarchie
 
-Der aktuelle Code und die Ergebnisdaten belegen das implementierte Verhalten. Die spezialisierten Dokumente unter `knowledge/` erklaeren Verfahren und Entscheidungen. Spaetere Projektentscheidungen werden in [[plan]] und [[journal]] fortgeschrieben.
+Der aktuelle Code und die Ergebnisdaten belegen das implementierte Verhalten. Die spezialisierten Dokumente unter `knowledge/` erklaeren Verfahren und Entscheidungen. Spaetere Projektentscheidungen werden in [[specification]] und [[journal]] fortgeschrieben.
 
 ## Literatur
 

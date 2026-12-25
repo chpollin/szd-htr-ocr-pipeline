@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-integration"
 status: active
 created: 2026-06-08
-updated: 2026-12-23
+updated: 2026-12-25
 authors: [Christopher Pollin]
 generated-with: Claude Code (Claude Opus 4.8)
 type: spec
@@ -39,8 +39,9 @@ wird nur deterministisch umgeformt.
 > **Verbindlicher Kontrakt (Quelle der Wahrheit):**
 > [[converter-reference]] (Vollspec). Der Referenz-Prototyp `szd-pagejson-to-tei.mjs`
 > liegt in der Git-Geschichte von teiCrafter, zuletzt im Commit `0c0922a`.
-> `export_tei.py` ist ein **faithful Port** dieses Prototyps und erzeugt
-> **bit-fuer-bit dieselbe Ausgabe**. Der Kontrakt ist auf `status: active` gehoben
+> `export_tei.py` ist ein Port dieses Prototyps. Die Ausgabe weicht ab, wo der
+> Pruefstatus genauer angegeben wird (`reviewer not recorded`, `notesStmt`), eine Person
+> mehrere Rollen hat oder eine Seitenzahl doppelt vorkommt. Der Kontrakt ist auf `status: active` gehoben
 > (Realitaetsabgleich gegen reale Objekte, siehe §6).
 
 ---
@@ -56,8 +57,10 @@ python pipeline/export_tei.py --all --enrich-markers          # opt-in Marker-An
 python pipeline/export_tei.py --all --enrich-markers --carry-notes  # zusaetzlich Seiten-Notizen (§5)
 ```
 
+Ohne `--new` werden nur vorhandene TEI-Dateien erneuert. Das Page-JSON muss aktuell sein.
+
 Input:  `results/<collection>/{id}_page.json`
-Output: `results/<collection>/{id}.tei.xml` (Standard, byte-identisch zum Prototyp)
+Output: `results/<collection>/{id}.tei.xml` (Standard)
         `results/<collection>/{id}.enriched.tei.xml` (mit `--enrich-markers` und/oder `--carry-notes`)
 
 Im Repo getrackt ist nur die Demo-Handvoll (o_szd.100, 72, 1079, 2215, 161),
@@ -89,7 +92,7 @@ teiHeader  →  standOff (nur wenn Entitaeten)  →  facsimile (nur wenn Bild/Zo
 Kerne der Umformung: ein `<pb>` je Seite; Seitentext an Leerzeile (`\n{2,}`) in
 `<p>` teilen, je Einzelzeile ein `<lb/>` + Zeilentext. Leerseite
 (`blank`/`color_chart` oder leerer Text) → nur `<pb>`, kein `<p>`. bbox-Pixel:
-`round((bbox%/100)·image_dim)`.
+`round((bbox%/100) * image_dim)`.
 
 ### Bewusste Auslassungen (v1)
 `regions[].reading_order/lines/label/source` und `pages[].notes` werden **nicht**
@@ -108,10 +111,11 @@ Eine TEI ist akzeptiert, wenn **beides** gegen die echte teiCrafter-Engine gilt:
    `cells.length > 0`.
 
 Pruefwege:
-- Byte-Vergleich Python-Ausgabe vs. Node-Prototyp (`szd-pagejson-to-tei.mjs`) —
-  identisch ⇒ erbt die bereits bewiesene Engine-Abnahme.
-- `teiCrafter/test/tools/roundtrip_sweep.mjs` (Engine-Tokenizer-Round-Trip).
-- Ladbarkeits-Sweep (analog `hersch_loadability.mjs`) ueber das ganze Korpus.
+- Byte-Vergleich Python-Ausgabe vs. Node-Prototyp (`szd-pagejson-to-tei.mjs`),
+  im Juni 2026 identisch, heute mit den oben genannten Abweichungen.
+- `test/proofs/roundtrip_sweep.mjs` (Engine-Tokenizer-Round-Trip) und
+  `test/proofs/szd_loadability_sweep.mjs` (Ladbarkeit ueber das ganze Korpus) in
+  teiCrafter, Commit `0c0922a`.
 - `pipeline/test_marker_enrich.py` (auch einzeln aufrufbar) sichert den
   Fail-safe-Kontrakt + Invariante „jede Ausgabe ist wohlgeformtes XML". Ergaenzt durch
   `pipeline/test_canonical_collection.py` (Dedup) und `pipeline/test_export_tei.py`
@@ -167,10 +171,10 @@ Luecken nie allein auf der Zeile (gap-only-`<lb>` faellt auf cells=0).
 verschachtelte `~~`/`{}`, `{}`-Rauschen (s. o.), `[?]` mit Leerzeichen / in Laeufen / direkt
 nach einem Tag, `[?3?]`, `{eingefügt}`-Platzhalter.
 
-### Korpus-Ergebnis (2103 Objekte, `--enrich-markers`)
-0 Parse-Fehler · 0 Round-Trip-Abweichungen · 0 verlorene Zeilen · Struktur
+### Korpus-Ergebnis (Stand 2026-06-08, 2103 Objekte, `--enrich-markers`)
+0 Parse-Fehler, 0 Round-Trip-Abweichungen, 0 verlorene Zeilen, Struktur
 identisch zum Standard. Erzeugt: **888 `<unclear>`, 26.971 `<del>`, 3.013 `<add>`,
-731 `<gap>`** (44 plain) · **18 `<note>`** (13 stamp, 5 postmark). Der konservative
+731 `<gap>`** (44 plain), **18 `<note>`** (13 stamp, 5 postmark). Der konservative
 `{}`-Filter entfernte ~12.900 zweifelhafte `<add>` (vorher 15.872) — nur die ~19 %
 plausiblen Einfuegungen bleiben. Regressionstest: `pipeline/test_marker_enrich.py`.
 
@@ -199,11 +203,11 @@ Opt-in `--carry-notes` (implementiert): haengt `pages[].notes` als
 „maschinell, ungeprueft" markiert (`@resp`), nur fuer non-empty Notizen. Schreibt
 ebenfalls `{id}.enriched.tei.xml`; der Default `{id}.tei.xml` bleibt byte-identisch.
 Verifiziert: o_szd.1079 mit 5 Seiten-Notizen rundet byte-identisch und laedt
-line-level (profile=line, folios=5, cells=58).
+line-level (Stand 2026-06-08).
 
 ---
 
-## 6. Realitaetsabgleich (friert den Kontrakt ein)
+## 6. Realitaetsabgleich (Stand Juni 2026)
 
 Gegen o_szd.100, 72, 1079, 2215, 161 geprueft:
 1. **bbox**: kein Wert > 100 — bbox bleibt Prozent (Kontrakt bestaetigt).
@@ -211,8 +215,8 @@ Gegen o_szd.100, 72, 1079, 2215, 161 geprueft:
    verbatim verlustfrei (Grundlage fuer §4).
 3. **Verworfene Felder ok**: `reading_order/lines/label/source` ohne Editor-Sinn;
    `notes` → §5.
-4. **standOff**: nur `creator[]` → `<person>`+GND; o_szd.1079 ohne Creator ⇒ kein
-   `<standOff>`.
+4. **standOff**: nur `creator[]` → `<person>`+GND; o_szd.1079 hatte damals
+   keinen Creator und deshalb kein `<standOff>`.
 5. **images 1:1 zu pages**: bestaetigt fuer alle.
 
 ### Gemeldete Anomalien (Datenlage, nicht Konverter)
@@ -223,7 +227,7 @@ Gegen o_szd.100, 72, 1079, 2215, 161 geprueft:
   Sammlung); die verwaisten korrespondenzen-Result-Kopien wurden entfernt. Der
   TEI-Konverter hier arbeitet pro vorhandenem Page-JSON und ist davon unberührt.
   Nicht zu verwechseln mit den „34 leeren `pages[]`" unten — anderes Phänomen, gleiche Zahl.
-- **40 „leere" TEI** im Voll-Lauf: 34 Objekte mit leerem `pages[]` (kein
+- **40 „leere" TEI** im Voll-Lauf vom 2026-06-08 (aktueller Stand mit `python pipeline/diagnose_coverage.py`): 34 Objekte mit leerem `pages[]` (kein
   transkribierter Inhalt — stromaufwaerts OCR/Page-JSON), 6 mit ausschliesslich
   `blank`/`color_chart`-Seiten (reine Faksimile-Objekte). Der Konverter erzeugt
   korrekt valide, aber inhaltsleere TEI; 0 Parse-Fehler.

@@ -38,9 +38,9 @@ Das Werkzeug zum Prüfen, Korrigieren, Freigeben und Exportieren ist seit dem 20
 ## 4a: Editionsregeln und Ground Truth
 
 - [ ] Regeln für Abbildungen und undefinierte Klammern, Text am Bildrand von Detailaufnahmen sowie Umstellungen und Setzerzeichen. Entscheidung bei der Projekt-Reviewer:in, Beispiele und Empfehlung in der Übergabeliste. Danach Annotationsprotokoll ([[transcription-guidelines]] §8 Nr. 5 bis 7), System-Prompt, Normalisierung in `evaluate.py` und `marker_enrich.py` nachziehen.
-- [ ] Stempel und Randnotizen. Die Prompts der Gruppen C, H und I schicken sie in die Notizen, das Annotationsprotokoll verlangt `[Stempel:]` und `[Marginalie:]` im Text. Mit derselben Entscheidung klären und vor einem Neulauf in den Prompts angleichen, weil die Änderung nur dort wirkt.
+- [ ] Stempel und Randnotizen. Die Prompts der Gruppen C, H und I schicken sie in die Notizen, das Annotationsprotokoll verlangt `[Stempel:]` und `[Marginalie:]` im Text. Mit derselben Entscheidung klären und vor einem Neulauf in den Prompts angleichen, weil die Änderung nur dort wirkt. Zu klären ist dabei auch die Form, denn das Protokoll schreibt `[Marginalie:] Text`, TEI-Export und Leseansicht erkennen nur `[Marginalie: Text]`.
 - [ ] Label-Vokabular und Kompetenzgrundlage einer Freigabe ([[governance]] §5–6, [[review-findings]] B-08), dazu ein getrennter `source_check_status` ([[specification]], Review-Modell). Entscheidung bei der Projektleitung mit der Projekt-Reviewer:in.
-- [ ] GT-Entwürfe zu 153, 137 und 194. Eine frühere Meldung nannte sie geprüft, die Dateien belegen das nicht ([[journal]], 2026-12-12). Sie gelten als ungeprüft, bis jemand sie im Viewer bestätigt.
+- [ ] GT-Entwürfe zu 153, 137 und 194. Eine frühere Meldung nannte sie geprüft, die Dateien belegen das nicht ([[journal-archive]], 2026-12-12). Sie gelten als ungeprüft, bis jemand sie im Viewer bestätigt.
 - [ ] Normalisierungsprofil, Aggregation und blind transkribierte Vergleichsmenge der CER ([[transcription-verification]], Entwurf). Die blinde Vergleichsmenge ruht, weil dafür niemand zur Verfügung steht (2026-12-17).
 
 ## 4b: Neulauf unvollständiger Transkriptionen
@@ -50,6 +50,7 @@ Zurückgestellt durch die Projektleitung am 2026-12-17. Der Code ist vorbereitet
 - [ ] Umfang mit `python pipeline/transcribe.py --all --incomplete --dry-run` bestimmen. Ausgewählt werden Objekte mit ungelesenen Scans und mit unklarer Zuordnung von Text und Scan ([[evaluation-results]] §9.9). Geprüfte und korrigierte Objekte bleiben ausgenommen, sie sind am Bild zu korrigieren.
 - [ ] Modell wählen. `gemini-3.1-flash-lite-preview` ist seit 2026-05-25 abgeschaltet. Vorgeschlagen ist `gemini-4-hydrogen` nach einem Test an den 20 Seiten des A/B/C-Experiments gegen `gemini-4-carbon`. Für historische Handschrift fehlt ein Beleg für beide. Dieselbe Entscheidung erledigt die offene Empfehlung des Experiments vom 2026-06-09, für Handschrift ein stärkeres Modell und ein Feld `uncertain_words` zu verwenden.
 - [ ] Bild-Backup vorher ergänzen. Mehrere Objekte sind dort unvollständig, am stärksten `o_szd.939`, `o_szd.268` und `o_szd.267`. Die Liste steht in `reports/uebergabe-2026-12-25.md`.
+- [ ] Nachzug erstmals transkribieren, nämlich `o:szd.3380`, `o:szd.3399` bis `3501` und die Lebensdokumente `o:szd.3515` bis `3527` (`reports/aal-ingest-restliste.md` §2.5). Sie fehlen im Katalog, und `--incomplete` zeigt sie ohne Bild-Backup nicht an. Ob sie zum Neulauf gehören, entscheidet die Projektleitung.
 - [ ] Danach die Exporte und Viewer-Daten der neuen Ergebnisse erzeugen.
 
 Agenten sind kein Ersatz, der Pilot verfehlte das Kriterium ([[evaluation-results]] §10).
@@ -80,7 +81,7 @@ Agenten sind kein Ersatz, der Pilot verfehlte das Kriterium ([[evaluation-result
 Diese früheren Aufgaben werden nicht weiter verfolgt, solange kein neuer Anlass besteht.
 
 - Signale nach Korrekturen neu berechnen. Sie bleiben Stand der Maschinenfassung ([[specification]], Entscheidungslog).
-- Gruppenspezifische Regeln im Richtlinien-Panel. Es zeigt die allgemeinen Regeln und verlinkt das vollständige Protokoll.
+- Gruppenspezifische Regeln auf der Projektseite. Sie zeigt die allgemeinen Regeln und verlinkt das vollständige Protokoll.
 - Bildgröße vor dem API-Aufruf verringern. Bilder gehen unverändert an das Modell, die Bildzahl je Aufruf begrenzt `HTR_CHUNK_SIZE`.
 - Text auf falscher Seite bei Typoskripten mit Rückseiten. Neue Läufe ordnen über den Bildnamen zu, der Bestand ist gekennzeichnet ([[evaluation-results]] §9.9).
 - Kalibrierung der Verification-by-Vision. Das Verfahren ist durch die Agent-Verifikation abgelöst und ersetzt keine menschliche Prüfung.

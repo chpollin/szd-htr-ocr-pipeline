@@ -89,7 +89,7 @@ Erhoben in der CER-Baseline vom 2. April 2026 (`reports/cer-baseline-report-2026
 
 ### 9.3 Halluziniertes "An" auf Adressseiten (Schweregrad: niedrig)
 
-In 3 von 8 Korrespondenz-Objekten halluziniert Gemini ein "An" vor dem Adressaten auf Postkarten-Adressseiten. **Fix**: Hinweis im Gruppen-Prompt I oder Post-Processing-Regel.
+In 3 von 8 Korrespondenz-Objekten halluziniert Gemini ein "An" vor dem Adressaten auf Postkarten-Adressseiten. Der Gruppen-Prompt I enthält inzwischen einen Hinweis dagegen. Seine Wirkung ist nicht gemessen.
 
 ### 9.4 Grossschreibung (Schweregrad: niedrig)
 
@@ -126,9 +126,9 @@ Bei fremdsprachigen Dokumenten fehlt teils Kontextwissen fuer Vokale und Ortsnam
 
 **Root Cause**: `run_sample_batch.py` (seit 2026-12-25 geloescht) hatte `--max-images` mit Default 5; das initiale Sample kappte alle Objekte auf 5 Bilder, und `transcribe.py --all` uebersprang sie spaeter (skip-if-exists). Das Chunking war **nicht** der Fehler. `diagnose_truncation.py` fand 97 betroffene Objekte: 24 `max5_truncated`, 18 `vlm_mismatch` (VLM lieferte weniger Seiten), 26 `zero_pages` (API-Fehler). **Fix**: Default auf 0 (kein Limit); `transcribe.py` speichert `metadata.input_image_count_total` zur Erkennung; Re-Transkription mit `--force --chunk-size 20`.
 
-The two edits for `o_szd.1888` describe the approved five-page version at `0c5cd1c`. Compare the first and third pages of `results/werke/o_szd.1888_gemini-3.1-flash-lite-preview.json` immediately before and after `dcfaa23`. The expanded version omits the negation and restores the earlier word division. Both readings persist in the Page-JSON and TEI at `a9bccaa`. In `results/groundtruth/o_szd.1888_gt_draft.json` the first page has `consensus_3of3` even though one variant lacks the negation. The criterion in `pipeline/generate_gt.py` is pairwise character error below two percent across the normalized page. It allows disagreement at a specific word.
+Die beiden Bearbeitungen zu `o_szd.1888` beschreiben die freigegebene fünfseitige Fassung in `0c5cd1c`. Zu vergleichen sind die erste und dritte Seite von `results/werke/o_szd.1888_gemini-3.1-flash-lite-preview.json` unmittelbar vor und nach `dcfaa23`. Die erweiterte Fassung lässt die Verneinung aus und stellt die frühere Worttrennung wieder her. Beide Lesungen stehen noch im Page-JSON und in der TEI in `a9bccaa`. In `results/groundtruth/o_szd.1888_gt_draft.json` hat die erste Seite `consensus_3of3`, obwohl einer Variante die Verneinung fehlt. Das Kriterium in `pipeline/generate_gt.py` ist eine paarweise CER unter zwei Prozent über die normalisierte Seite. Eine Abweichung in einem einzelnen Wort lässt es zu.
 
-In the same revision, page 4 of `o_szd.194` retained an empty transcription. The earlier note explained that writing showed through from the front. The later note describes a blank verso. Identical text alone cannot establish that the earlier judgement informed the later reading. Both expanded objects lack the earlier object approval. That approval covered only the earlier scope. Reassessing a passage requires its previous reading and rationale alongside the corresponding scan. A subsequent blind agent reading and a second image check on 12 December 2026 confirmed the negation on scan 1 (printed page 75). Scan 3 (printed page 76) reads “erhoben — Hand —”. The earlier “erhobene Hand” would be an emendation. Only the negation on scan 1 entered the derived local corpus as an agent reading. No human approval was assigned.
+In derselben Revision behielt Seite 4 von `o_szd.194` eine leere Transkription. Die frühere Notiz erklärte, dass Schrift von der Vorderseite durchscheint. Die spätere Notiz beschreibt eine leere Rückseite. Gleicher Text allein belegt nicht, dass das frühere Urteil in die spätere Lesung eingegangen ist. Beiden erweiterten Objekten fehlt die frühere Objektfreigabe, die nur den früheren Umfang abdeckte. Wer eine Stelle neu beurteilt, braucht die vorige Lesung und ihre Begründung neben dem zugehörigen Scan. Eine spätere blinde Agentenlesung und eine zweite Bildprüfung am 2026-12-12 bestätigten die Verneinung auf Scan 1 (gedruckte Seite 75). Scan 3 (gedruckte Seite 76) liest „erhoben — Hand —“. Das frühere „erhobene Hand“ wäre eine Emendation. Nur die Verneinung auf Scan 1 ging als Agentenlesung in das abgeleitete lokale Korpus ein. Eine menschliche Freigabe wurde nicht vergeben.
 
 ### 9.8 Strukturfehler bei tabellarischen Layouts (Schweregrad: hoch)
 
@@ -145,6 +145,16 @@ Das Modell bekam die Scans eines Objekts gemeinsam und nummerierte die Seiten se
 
 Neue Läufe verlangen vom Modell je Seite den Namen des Bildes und ordnen danach zu. Der Bestand wird erst durch einen Neulauf oder eine Korrektur am Bild richtig. Das Signal findet nur Fälle, in denen die Nummern der Antwort nicht zu den Scans passen. Eine Verschiebung bei unauffälligen Nummern bleibt unerkannt.
 
+### 9.10 Flüssiger, aber abweichender Text (Schweregrad: hoch)
+
+Beim Gegenlesen am 2026-10-19 fielen drei Fehlerarten auf, die kein Qualitätssignal auslöst. Das Modell paraphrasiert Fraktur-Drucke über weite Strecken plausibel (`o_szd.2745` „Gatten“ statt „Genien“, schwächer `o_szd.2759`, in Handschrift `o_szd.263`). Bei Detailaufnahmen ergänzt es angeschnittene Wörter aus anderen Scans (`o_szd.1056`). Randnotizen und Stempel stehen nur in den Notizen, weil die Prompts der Gruppen C, H und I das verlangen. Ergänzter, paraphrasierter oder ausgelassener Text ändert weder Länge noch Marker noch Sprache auffällig. Nur der Vergleich mit dem Bild findet ihn.
+
+Belege in `reports/issue-review-fehlersammlung.md`, Befunde 3 bis 6.
+
+### 9.11 Fehler in freigegebenen Texten
+
+Eine Freigabe schließt Lesefehler nicht aus, weil die Prüfenden die Modellfassung vor sich hatten. Agentische Bildlesungen widersprechen der freigegebenen Fassung an mindestens drei Stellen, nämlich bei `o_szd.1083` und `o_szd.2846` (§10) und bei `o_szd.1270`, Scan 2. Dort steht im Text „{en} Touraine“, zwei blinde Bildlesungen vom 2026-12-12 lasen „notamment à Toscanini“. Menschlich entschieden ist keine der drei Stellen. Eine richtige Korrektur kann den Abstand zur Referenz also vergrößern.
+
 ---
 
 ## 10. Agententranskription als zweiter Erzeuger: Pilot 2026-11-10
@@ -154,3 +164,15 @@ Geprueft wurde, ob Claude-Code-Subagenten fehlende Seiten anstelle des Pipeline-
 Ergebnis gegen die freigegebene Fassung, Normalisierung nach [[transcription-guidelines]] §5, zeichengewichtete Levenshtein-CER: Agenten 6,1 Prozent, fruehere Gemini-Ausgabe 1,1 Prozent. Drei Einschraenkungen bestimmen die Deutung. Die Referenzen sind korrigierte Gemini-Ausgabe, uebernommene Lesungen und Konventionen (Klammeretiketten fuer Unterschriften, Zeileneinzug) zaehlen deshalb gegen jeden anderen Erzeuger. Mindestens zwei Referenzen enthalten sichtbare Lesefehler, an denen die Agentenlesung naeher am Bild liegt (`o_szd.1083`, `o_szd.2846`, Sichtpruefung der Session, nicht menschlich bestaetigt). Gemessen wurde mit Levenshtein-Distanz, weil `evaluate.cer()` damals auf `SequenceMatcher` beruhte, dessen Junk-Heuristik bei langen Texten die Ausrichtung verliert und CER-Werte ueber 1 erzeugt. Seit dem 2026-12-25 rechnet `evaluate.cer()` selbst mit Levenshtein-Distanz. Die gespeicherten Konsensusdateien (`*_consensus.json`) stammen vom alten Mass und bleiben als Beleg unveraendert. Einzelne Einstufungen fielen mit dem neuen Mass anders aus, bei `o_szd.2217` etwa `consensus_verified` statt `consensus_moderate`. Zusaetzlich trat eine bekannte Fehlerart auf, Ziffern-Normalisierung von Schreibmaschinen-„o“ zu „0“ (`o_szd.121`, Sonnet).
 
 Das Weiterkriterium war damit nicht erfuellt, kein Agentenergebnis steht im Datenbestand. Ein belastbarer Vergleich braucht Referenzseiten, die nicht aus Gemini-Ausgabe hervorgegangen sind.
+
+## 11. Unsicherheit, Kontext oder stärkeres Modell: Experiment 2026-06-09
+
+Gefragt war, was die Transkription schwerer Kurrentschrift am meisten verbessert. Verglichen wurden drei Varianten mit der Kontrolle (`gemini-3.1-flash-lite-preview`) an sechs Objekten aus SZ-AAL mit 20 Seiten. Gewertet wurden nur Stellen, die am Faksimile eindeutig zu entscheiden sind. Eine CER liegt nicht vor.
+
+| Variante | Beobachtung |
+|---|---|
+| Unsicherheit abfragen (Feld `uncertain_words`) | Die genannten Wörter lagen verlässlich an den Fehlerstellen. Die Fehler blieben. |
+| Ausführliche Metadaten im Prompt | Katalogangaben gerieten in den Text („Hier in Bath musiciert“ bei Entstehungsort Bath), Unsicherheitsmarker entfielen. Verworfen. |
+| Stärkeres Modell (`gemini-3-flash-preview`) | Es las den Poststempel „BATH / SOMERSET“ richtig, den die Kontrolle als „HAMPSTEAD“ wiedergab, und berichtigte stille Fehler („Garage“ statt „Sarge“). |
+
+Empfohlen wurden das stärkere Modell und das Feld `uncertain_words`. Umgesetzt ist das nicht, die Wahl gehört zum Neulauf ([[plan]] 4b). Beleg: `849ba88`.

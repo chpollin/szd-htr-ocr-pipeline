@@ -9,7 +9,7 @@ method:
   url: "https://dhcraft.org/Promptotyping/"
 status: active
 created: 2026-07-25
-updated: 2026-07-25
+updated: 2026-12-25
 type: log
 related:
   - "[[transcription-verification]]"
@@ -21,7 +21,7 @@ related:
 
 Laufende Sammelstelle fuer alles, was beim Durcharbeiten der Transkriptionen und des Viewers auffaellt: Fehler, fragwuerdige Zuordnungen, fehlende Funktionen, Ideen. Kein Beschluss — was hier steht, ist Material fuer die Evaluation und fuer spaetere Entscheidungen in [[journal]] und `Plan.md`.
 
-Abgrenzung zu den Nachbardokumenten: `reports/cer-baseline-report-2026-04-02.md` haelt gemessene Ergebnisse fest (CER), [[transcription-verification]] die Methodik und in §9 die Fehlertypologie. Hier stehen **offene Beobachtungen** — auch solche, die sich spaeter als unbegruendet herausstellen.
+Abgrenzung zu den Nachbardokumenten: `reports/cer-baseline-report-2026-04-02.md` haelt gemessene Ergebnisse fest (CER), [[transcription-verification]] die Methodik und [[evaluation-results]] §9 die Fehlertypologie. Hier stehen **offene Beobachtungen** — auch solche, die sich spaeter als unbegruendet herausstellen.
 
 ---
 
@@ -40,7 +40,7 @@ Regeln fuer die Pflege:
 - **[C]**-Absaetze nennen immer die Grundlage (Datei, Zeile, Kommando), damit die Zahl nachvollziehbar ist.
 - Jeder Eintrag bekommt eine stabile ID (`B-01`, `B-02`, …), auf die aus Journal, Issues und Commits verwiesen werden kann.
 
-Status-Werte: `offen` · `in Klaerung` · `entschieden` · `umgesetzt` · `verworfen`
+Status-Werte: `offen`, `in Klaerung`, `entschieden`, `umgesetzt`, `verworfen`
 
 ---
 
@@ -315,7 +315,7 @@ Die Frage ist eine editorische, keine technische: **Gehoert der Briefkopf zum Do
 | | |
 |---|---|
 | **Aufgeworfen von** | **[J]**, 2026-08-07 |
-| **Betrifft** | [[transcription-guidelines]] §2.4/§2.6, [[transcription-verification]] §9 (Fehlertypologie), `pipeline/prompts/system.md` Regel 7 |
+| **Betrifft** | [[transcription-guidelines]] §2.4/§2.6, [[evaluation-results]] §9 (Fehlertypologie), `pipeline/prompts/system.md` Regel 7 |
 | **Status** | offen — Fehlertyp benannt, aber nicht gemessen |
 
 ### Beobachtung **[J]**
@@ -332,7 +332,7 @@ Dass der Effekt in beide Richtungen laeuft, zeigt `o:szd.1641` (derselbe Brief w
 
 ### Vorschlag **[C]**
 
-1. **Fehlertypologie ergaenzen** in [[transcription-verification]] §9: "Ueberkorrektur / Normalisierung" als eigener Typ neben Over-Historicization, mit dem Diakritika-Fall als Beispiel.
+1. **Fehlertypologie ergaenzen** in [[evaluation-results]] §9: "Ueberkorrektur / Normalisierung" als eigener Typ neben Over-Historicization, mit dem Diakritika-Fall als Beispiel.
 2. **Protokoll §2.4 erweitern** um eine Zeile zu Diakritika in fremdsprachigen Passagen: Akzent nur setzen, wenn im Faksimile sichtbar; im Zweifel weglassen und `[?]` anhaengen.
 3. **Messbar machen:** Der Typ ist heute unsichtbar, weil kein Signal darauf anspricht und die Basis-CER ihn nur als einzelnes Zeichen zaehlt. Ein billiger Indikator waere die Akzentkonsistenz innerhalb eines fremdsprachigen Textes — sie sagt nichts ueber die Richtung, markiert aber die Objekte, bei denen sich das Hinsehen lohnt. Voraussetzung fuer eine echte Messung bleibt Ground Truth an franzoesischen Objekten.
 4. **Nicht in den Prompt aufnehmen**, ohne es vorher zu messen: Eine Anweisung "setze keine Akzente, die nicht dastehen" kann genauso gut die Gegenrichtung verstaerken (Akzente weglassen, die dastehen). Erst messen, dann eingreifen.
@@ -460,7 +460,7 @@ Kein einziges davon wird exportiert. Der Wunsch ist also nicht "etwas Neues einf
 
 ## Verwandte Dokumente
 
-- `reports/cer-baseline-report-2026-04-02.md` — gemessene CER-Baseline; Fehlertypologie in [[transcription-verification]] §9
+- `reports/cer-baseline-report-2026-04-02.md` — gemessene CER-Baseline; Fehlertypologie in [[evaluation-results]] §9
 - [[transcription-verification]] — Verifikationsmethodik, Review-Stufen
 - [[data]] — Datengrundlage, §6 Master-Tabelle der Prompt-Gruppen
 - [[journal]] — chronologisches Session-Log

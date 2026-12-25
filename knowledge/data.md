@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-data"
 status: active
 created: 2026-03-30
-updated: 2026-12-23
+updated: 2026-12-25
 authors: [Christopher Pollin]
 type: analysis
 related:
@@ -41,13 +41,13 @@ Lokales Backup unter `SZD_BACKUP_ROOT` (Default `~/Documents/PROJECTS/szd-backup
 | Briefkonvolute (SZ-AAL) | `autographen/` | 379 | 1.599 | 2,0 GB | 3 | 15 |
 | **Gesamt** | | **2.486** | **20.318** | **~25,6 GB** | | |
 
-**Doppelte Seitennummern beim Speichern.** Bei 351 stehen an den Listenpositionen 121 und 122 unterschiedliche Texte mit derselben Seitennummer 121. `pipeline/serve.py` ordnet eine Korrektur deshalb über `page_position` zu und lehnt eine mehrdeutige Seitennummer ohne diese Angabe ab. Die isolierte TEI-Zuordnung in [[transcription-verification]] ändert den Speicherpfad des Viewers nicht.
+**Doppelte Seitennummern beim Speichern.** Bei 351 sind die Seitennummern 121 und 161 doppelt vergeben (§9). `pipeline/serve.py` ordnet eine Korrektur deshalb über `page_position` zu und lehnt eine mehrdeutige Seitennummer ohne diese Angabe ab. Die isolierte TEI-Zuordnung in [[transcription-verification]] ändert den Speicherpfad des Viewers nicht.
 
 **Cross-Listing/Deduplizierung:** 34 lebensdokumente-Objekte (o_szd.71, 75–93, 159, 161, 168–181) liegen im Backup zusaetzlich physisch unter `korrespondenzen/` — die Doppelung stammt aus GAMS selbst, nicht aus einem Download-Fehler. Die Spalte **Objekte** zaehlt physische Verzeichnisse (inkl. Doppelungen); die Pipeline (`discover_objects` → `_canonical_collection`, `pipeline/transcribe.py`) dedupliziert TEI-kanonisch, sodass jedes Objekt genau einmal transkribiert wird. Fuenf der 34 (o_szd.76/77/175/176/179) stehen in keiner TEI; der Backup-Tie-Break (`COLLECTIONS`-Reihenfolge, lebensdokumente vor korrespondenzen) ordnet sie lebensdokumente zu — belegt durch Signatur-Kontinuitaet innerhalb der durchweg lebensdokumente-Serien SZ-AAP/L und SZ-AP2/L (SZD-seitige Katalog-Luecke, keine Pipeline-Ambiguitaet). Reihenfolge in `config.py` daher nicht aendern. Regressionstest: `pipeline/test_canonical_collection.py`.
 
 **Kanonische Zahlen** (`python pipeline/transcribe.py --all --dry-run`, Stand 2026-06-10): lebensdokumente 127, werke 169, aufsatzablage 625, korrespondenzen 1.157, autographen 379 = **2.457 Objekte**. Damals transkribiert: 2.451; Restanten: 4 aufsatzablage, 2 autographen (ohne Faksimiles, B3-Re-Export ausstehend). Den aktuellen Stand gibt `docs/catalog.json`.
 
-**Dubletten:** `o:szd.99001` bis `o:szd.99005` sind vorläufige Einträge mit denselben Bildern wie `o:szd.3020`, `3132`, `3144`, `3155` und `3166`, in dieser Reihenfolge ([[journal]]). Sie bleiben im Bestand und zählen in der Gesamtzahl mit. `DUPLICATES` in `pipeline/config.py` führt sie, der Katalog zeigt „Dublette von …“.
+**Dubletten:** `o:szd.99001` bis `o:szd.99005` sind vorläufige Einträge mit denselben Bildern wie `o:szd.3020`, `3132`, `3144`, `3155` und `3166`, in dieser Reihenfolge. Die Bilddateien sind seitenweise bytegleich (Prüfung vom 2026-12-12, [[journal-archive]]). Sie bleiben im Bestand und zählen in der Gesamtzahl mit. `DUPLICATES` in `pipeline/config.py` führt sie, der Katalog zeigt „Dublette von …“.
 
 **Bildformat:** JPEG, Median 4800 x 7234 px, ca. 1,3 MB/Bild.
 
@@ -81,12 +81,12 @@ TEI-XML als primaere Metadatenquelle (vier Sammlungen heruntergeladen am 30.03.2
 
 | Sammlung | TEI-Eintraege | Backup-Objekte | Diskrepanz | TEI-Datei |
 |---|---|---|---|---|
-| Lebensdokumente | 143 | 127 | TEI +16 ohne Digitalisat | `szd_lebensdokumente_tei.xml` |
+| Lebensdokumente | 156 | 127 | TEI +29, davon 13 aus SZ-AAL/L1 bis L13 | `szd_lebensdokumente_tei.xml` |
 | Werke | 352 | 169 | TEI +183 (Werkverzeichnis > digitalisierte Faksimiles) | `szd_werke_tei.xml` |
 | Aufsatzablage | 624 | 625 | ~1:1 | `szd_aufsatzablage_tei.xml` |
 | Korrespondenzen | 723 | 1.186 | Backup +463 (spaetere Digitalisierungen) | `szd_korrespondenzen_tei.xml` |
-| Briefkonvolute (SZ-AAL) | 379 | 379 | 1:1 (TEI generiert) | `szd_autographen_tei.xml` |
-| **Gesamt** | **2.221** | **2.486** | | |
+| Briefkonvolute (SZ-AAL) | 482 | 379 (Stand 2026-06-10) | TEI +103, Nachzug SZ-AAL/B3 (TEI generiert) | `szd_autographen_tei.xml` |
+| **Gesamt** | **2.337** | **2.486** | | |
 
 Die korrespondenzen-TEI katalogisiert auf **Konvolut-Ebene** (231 Briefpartner, `o:szd.korrespondenzen.NAME`): `list_tei_objects()` liefert daraus 0 nutzbare Objekt-PIDs (die 723 sind correspDesc-Metadaten ohne `o:szd.N`-PID, kein Parser-Bug). Folge: alle korrespondenzen-Objekte werden ueber den Backup-Tie-Break kanonisiert (s. Cross-Listing oben).
 
@@ -94,7 +94,7 @@ Die korrespondenzen-TEI katalogisiert auf **Konvolut-Ebene** (231 Briefpartner, 
 
 ## 1. Lebensdokumente
 
-**Quelle:** `data/szd_lebensdokumente_tei.xml` — 143 Eintraege, 120 mit PID.
+**Quelle:** `data/szd_lebensdokumente_tei.xml` — 156 Eintraege, 133 mit PID. Die Aufstellungen unten zaehlen die 143 Eintraege vom 2026-03-30, vor dem Nachtrag von SZ-AAL/L1 bis L13 (`o:szd.3515` bis `3527`).
 
 ### Klassifikationen
 
@@ -259,29 +259,32 @@ Unbekannt (391), **Erwin Rieger** (225 — Zweigs Sekretaer, hat die Registerbla
 
 - **379 Objekte, 1.599 Bilder** (Median 3, Max 15 Bilder/Objekt), ~2,0 GB
 - **Immer Prompt-Gruppe I** (Korrespondenz, via `resolve_group()`)
-- Backup-Struktur und TEI-Kontextquelle (`data/szd_autographen_tei.xml`, 379 biblFull) werden von `pipeline/import_autographen.py` aus dem Ingest-Staging **generiert** (idempotent re-runnbar)
+- Backup-Struktur und TEI-Kontextquelle (`data/szd_autographen_tei.xml`, 482 biblFull) werden von `pipeline/import_autographen.py` aus dem Ingest-Staging **generiert** (idempotent re-runnbar)
 - **Sprachfeld bewusst leer:** Cirilo setzt pauschal „Deutsch" ins METS (kein Katalogwert, viele Briefe englisch) — der Wert wird nicht in metadata.json/TEI uebernommen, das VLM erkennt die Sprache selbst
 - Stand 2026-06-10: 377/379 transkribiert (2 Restanten ohne Faksimiles, quellseitiger B3-Re-Export ausstehend)
 
-Details: `knowledge/journal.md` (2026-06-10) und Docstring von `import_autographen.py`.
+- METS liefert GAMS unter `archive/get/{pid}/METS_SOURCE`, der Pfad `{pid}/METS` antwortet mit 404. Die Zuordnung der Scans zu `IMG.n` lässt sich ohne Download prüfen, indem man die Bildmaße im METS mit den lokalen JPEG-Dateien vergleicht.
+- Cirilo vergibt die PIDs alphabetisch, L10 steht deshalb vor L2. PIDs der Lebensdokumente L1 bis L13 wurden über `mods:title` zugeordnet, dort steht auch die Signatur.
+
+Details: [[journal-archive]] (2026-06-10 bis 2026-06-21) und Docstring von `import_autographen.py`.
 
 ---
 
 ## 6. Prompt-Gruppen (A–I)
 
-Master-Tabelle aller 9 Gruppen, abgeleitet aus der TEI-Analyse.
+Master-Tabelle aller 9 Gruppen, abgeleitet aus der TEI-Analyse. Die Belegung je Gruppe steht in `docs/catalog.json` (Feld `group`).
 
-| Gruppe | Name | Population (ca.) | Quell-Sammlungen | Hauptherausforderung |
-|---|---|---|---|---|
-| **A** | Handschrift | ~100 | LD, W | Kurrent, violette Tinte, Abkuerzungen |
-| **B** | Maschinenschrift | ~300 | LD, W, AA | Typoskripte, Durchschlaege (oft blass), mehrsprachig |
-| **C** | Formular/Urkunde | ~25 | LD | Druck + Handschrift gemischt, tabellarisch |
-| **D** | Kurztext | ~30 | LD | Heterogen, wenig Text |
-| **E** | Tabellarisch | ~230 | LD, AA | Register, Kalender, Verzeichnisse, Datumseintraege |
-| **F** | Korrekturfahne | ~55 | W, AA | Gedruckter Text + handschriftliche Korrekturen |
-| **G** | Konvolut | ~24 | W | Gemischte Materialien, Materialwechsel zwischen Seiten |
-| **H** | Zeitungsausschnitt | ~312 | AA | Gedruckt, Fraktur und Antiqua, verschiedene Layouts |
-| **I** | Korrespondenz | ~1.536 | K, AAL | Handschriftliche Briefe, Briefkonventionen |
+| Gruppe | Name | Quell-Sammlungen | Hauptherausforderung |
+|---|---|---|---|
+| **A** | Handschrift | LD, W, AA | Kurrent, violette Tinte, Abkuerzungen |
+| **B** | Maschinenschrift | LD, W, AA | Typoskripte, Durchschlaege (oft blass), mehrsprachig |
+| **C** | Formular/Urkunde | LD | Druck + Handschrift gemischt, tabellarisch |
+| **D** | Kurztext | LD | Heterogen, wenig Text |
+| **E** | Tabellarisch | LD | Register, Kalender, Verzeichnisse. Registerblaetter der Aufsatzablage mit Objekttyp Manuskript gehoeren zu A |
+| **F** | Korrekturfahne | W, AA | Gedruckter Text + handschriftliche Korrekturen |
+| **G** | Konvolut | LD, W | Gemischte Materialien, Materialwechsel zwischen Seiten |
+| **H** | Zeitungsausschnitt | AA | Gedruckt, Fraktur und Antiqua, verschiedene Layouts |
+| **I** | Korrespondenz | K, AAL | Handschriftliche Briefe, Briefkonventionen |
 
 LD = Lebensdokumente, W = Werke, AA = Aufsatzablage, K = Korrespondenzen, AAL = Briefkonvolute (SZ-AAL).
 

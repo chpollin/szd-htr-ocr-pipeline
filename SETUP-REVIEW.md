@@ -51,6 +51,7 @@ Der Server nennt seine Adresse und den vorgeschlagenen Namen:
 
 ```
 SZD-HTR Prüfserver: http://localhost:8000
+  Korrekturen und Freigaben gehen nach ...\results
   Vorgeschlagener Name: Vorname Nachname
   Beenden mit Strg+C
 ```

@@ -18,6 +18,7 @@ Was nach dem Abschluss des Werkzeugs offen bleibt, getrennt nach Zuständigkeit.
 
 - `o:szd.2213` und `o:szd.2217` sind freigegeben, `o:szd.2264` und `o:szd.2322` agentisch geprüft. Bei allen vier ist unklar, ob jeder Text beim richtigen Scan steht. Ein Neulauf fasst sie nicht an. Bitte Seite für Seite vergleichen und gegebenenfalls korrigieren.
 - `o:szd.2215`. Die handschriftlichen Zusätze auf Seite 1 sind offen. Sie lassen sich jetzt mit „Rückfrage“ markieren.
+- `o:szd.1270`, Scan 2. Freigegeben ist „{en} Touraine“, zwei agentische Bildlesungen lasen „notamment à Toscanini“. Bei `o:szd.1083` und `o:szd.2846`, jeweils Seite 1, sind ebenfalls Lesefehler im freigegebenen Text zu vermuten (`knowledge/evaluation-results.md` §9.11).
 - Volpone-Notiz `o:szd.1475`. Gehört „10340“ zur Zeile „Okt 37“, und wie ist das Währungszeichen zu lesen (Bild 1)?
 
 ### Drei editorische Entscheidungen

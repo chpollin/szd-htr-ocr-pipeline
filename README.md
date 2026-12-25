@@ -14,7 +14,7 @@ What do you want to do?
 
 | Task | Needs | Start here |
 |---|---|---|
-| Read and search the transcriptions | a browser | [Live viewer](https://chpollin.github.io/szd-htr-ocr-pipeline/) |
+| Read the transcriptions, find objects by title, shelf mark or PID | a browser | [Live viewer](https://chpollin.github.io/szd-htr-ocr-pipeline/) |
 | Correct and approve transcriptions | Git, Python | [Set up the review tool](#set-up-the-review-tool) |
 | Export Page-JSON, METS/MODS, PAGE XML, TEI | Git, Python, layout data for PAGE XML | [Export](#export) |
 | Transcribe objects | additionally the image backup, a key and a model of the Gemini API | [Transcribe](#transcribe) |

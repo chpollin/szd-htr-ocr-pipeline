@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-architecture"
 status: active
 created: 2026-04-02
-updated: 2026-12-23
+updated: 2026-12-25
 authors: [Christopher Pollin]
 type: spec
 ---
@@ -214,13 +214,13 @@ Flash 3 ist der Default (`HTR_LAYOUT_MODEL=gemini-3-flash-preview`).
 
 8 Fixes in `layout_analysis.py`, `config.py`, `transcribe.py`, `export_pagexml.py`, `layout-regions-v0.1.json`:
 
-1. Per-Page Error Handling (try-except um Seitenverarbeitung)
+1. Per-Page Error Handling (seither bricht ein Seitenfehler das Objekt ab, nichts wird gespeichert)
 2. PIL-Fallback bei fehlenden JPEG-Dimensionen
 3. VLM-Fallback-Logging (Warnung statt stille Degradation)
 4. Halluzinations-Filter (Full-Page-Bbox >95% ablehnen, Tiny-Regions loggen)
 5. Schwellenwerte nach `config.py` (`LAYOUT_MIN_REGION_WIDTH_PCT`, `LAYOUT_MIN_REGION_HEIGHT_PCT`, `LAYOUT_MAX_REGION_PCT`)
 6. Region-ID-Normalisierung (`_normalize_region_ids()` → r1, r2, ..., Schema-konform)
-7. Shared `find_ocr_file()` in `transcribe.py` (ersetzt fragile Glob-Logik)
+7. Gemeinsame Suche nach der Ergebnisdatei statt Glob-Logik, heute `find_result_file()` in `result_files.py`
 8. Schema: `source`-Feld + `group`-Feld hinzugefuegt
 
 ### 9.2 Welle 1: Einfache Objekte (8 Objekte, 21 Content-Seiten)
@@ -355,7 +355,7 @@ Geschaetzte Gesamtlaufzeit fuer 18.700 Seiten: ~7 Tage (vorher ~8.5 Tage).
 5. **TextLine-Ebene:** Surya-Zeilen als `<TextLine>` in PAGE XML exportieren (aktuell nur TextRegion)
 6. **Sachfotos:** Gruppe D enthaelt Objektfotografien — Layout-Analyse dort konzeptionell fragwuerdig (§10 Phase 2c)
 7. **Welle 2 visuelle Verifikation:** 9 Objekte stehen bereit, noch nicht vom Projektleiter inspiziert
-8. **Batch-Lauf:** Nach visueller Verifikation und ggf. Prompt-Tuning: Layout-Analyse fuer alle ~1300 transkribierten Objekte
+8. **Batch-Lauf:** Nach visueller Verifikation und ggf. Prompt-Tuning: Layout-Analyse fuer den transkribierten Bestand
 
 ## 12. Referenzen
 
