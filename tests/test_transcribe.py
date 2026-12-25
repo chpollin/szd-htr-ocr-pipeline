@@ -170,6 +170,11 @@ def test_review_made_while_the_batch_runs_is_kept(run, monkeypatch, moment):
     assert json.loads(path.read_text("utf-8")) == checked
 
 
+def test_object_checked_meanwhile_counts_neither_as_done_nor_as_failed(run):
+    _store(run, NEW, [_page(1, "alt")], review={"status": "approved"})
+    assert transcribe.run_batch([{"object_id": OBJECT_ID, "collection": COLLECTION}]) == (0, 0)
+
+
 def test_correction_protects_too_and_incomplete_selects(run):
     corrected = _page(1, "x", edit_history=[{"source": "human"}])
     stored = json.loads(_store(run, OLD, [corrected]).read_text("utf-8"))

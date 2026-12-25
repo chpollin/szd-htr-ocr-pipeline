@@ -816,12 +816,16 @@ function setEdit(key, next) {
   try { localStorage.setItem(LS_KEY, JSON.stringify(entries)); } catch { if (next) notKept.add(key); }
 }
 
+/* Page key → text last typed in this window, not merely loaded from the storage. */
+const typedHere = new Map();
+
 /* Keys of unsaved texts that a full or blocked storage did not take. */
 const notKept = new Set();
 
 /* Another window has stored or discarded a text that both had loaded. Kept here,
    it would come back as unsaved. The text of a page may also go on in the other
-   window, with a newer state or other words; then this window keeps its own entry. */
+   window, with a newer state or other words. Then this window keeps what was typed
+   in it; a text it has only loaded is an earlier version and goes. */
 function dropSettledEdits({ key, oldValue, newValue }) {
   if (key !== LS_KEY || !oldValue || !newValue) return;
   const before = new Set(parseEdits(oldValue).map(entry => JSON.stringify(entry)));
@@ -830,7 +834,7 @@ function dropSettledEdits({ key, oldValue, newValue }) {
   const pages = new Set();
   for (const [k, edit] of [...state.editedTranscriptions]) {
     if (!before.has(JSON.stringify([k, edit])) || left.includes(JSON.stringify([k, edit.transcription]))) continue;
-    if (after.some(([other]) => other === k)) {
+    if (typedHere.get(k) === edit.transcription && after.some(([other]) => other === k)) {
       setEdit(k, edit);
       continue;
     }
@@ -2113,6 +2117,7 @@ function keepTypedText() {
   const textarea = document.getElementById('transcriptionEdit');
   if (!state.editMode || !state.isLocal || !textarea || !editing) return;
   if (!hasTypedText() || !hasTranscribedPages(getViewerObject(editing.objectId))) return;
+  typedHere.set(editKey(editing.objectId, editing.page), textarea.value);
   setEdit(editKey(editing.objectId, editing.page), { transcription: textarea.value, base: editing.base });
   editing.text = textarea.value;
 }
@@ -2187,9 +2192,9 @@ async function postChange(objectId, endpoint, payload, { unsavedNote = () => '',
   // A query names no expected state and changes none that a revision covers. Another
   // revision therefore means a change by someone else, which has to be shown first.
   if (endpoint === 'consult' && answer.revision !== detail.revision) {
-    await refreshFromResults(catalogObj);
+    const reloaded = await refreshFromResults(catalogObj);
     showStoredState(objectId);
-    return { ...answer, foreignChange: true };
+    return { ...answer, foreignChange: reloaded ? 'ist jetzt neu geladen. Bitte vor einer Freigabe erneut prüfen' : 'ließ sich nicht neu laden. Bitte die Seite neu laden' };
   }
   takeOverState(catalogObj, detail, answer);
   // The server has just confirmed the state on the screen.
@@ -2385,6 +2390,8 @@ function renderQueries(obj) {
   }).join('')}</ul>` : '';
 }
 
+let queryDraft; // one object per opening of the dialog
+
 /* One dialog for both ends of a query. resolve names the query to be settled;
    without it a new one is raised for the page on the screen. */
 function openQueryDialog(resolve) {
@@ -2397,6 +2404,7 @@ function openQueryDialog(resolve) {
     ? `Frage: ${query.note}. Trage die Lesung zuerst im Text nach und antworte hier kurz.`
     : 'Beschreibe die Stelle, die jemand mit Kenntnis der Handschrift ansehen soll. Notiz und Antwort werden mit den Ergebnissen veröffentlicht.';
   document.getElementById('queryText').value = '';
+  queryDraft = {};
   dialog.dataset.objectId = obj.id;
   dialog.dataset.resolve = resolve || '';
   dialog.dataset.position = obj.pages[state.currentPage].page_position;
@@ -2412,16 +2420,17 @@ async function submitQuery() {
   const submit = document.getElementById('querySubmitBtn');
   if (submit.disabled) return;
   submit.disabled = true;
+  const draft = queryDraft;
   let answer;
   try {
     answer = await enqueue(objectId, () => postChange(objectId, 'consult', payload));
   } finally { submit.disabled = false; }
   if (!answer) return; // the dialog stays open with the text
-  dialog.close();
+  if (draft === queryDraft) dialog.close(); // another query may be open by now
   showStoredState(objectId);
   const done = resolve ? 'Rückfrage erledigt' : 'Rückfrage gespeichert';
   if (answer.foreignChange) {
-    showToast(`${done}. Das Objekt wurde inzwischen geändert und ist jetzt neu geladen. Bitte vor einer Freigabe erneut prüfen.`, 12000);
+    showToast(`${done}. Das Objekt wurde inzwischen geändert und ${answer.foreignChange}.`, 12000);
   } else showToast(done);
 }
 
@@ -3360,8 +3369,11 @@ function initEvents() {
     if (button) openQueryDialog(button.dataset.resolve);
   });
   document.getElementById('queryCancelBtn').addEventListener('click', () => document.getElementById('queryDialog').close());
-  document.getElementById('queryDialog').addEventListener('cancel', e => {
-    if (document.getElementById('queryText').value.trim() && !confirm('Den eingegebenen Text verwerfen?')) e.preventDefault();
+  // Handled as a key, because Chromium lets a page stop the cancel event only once.
+  document.getElementById('queryDialog').addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    if (!document.getElementById('queryText').value.trim() || confirm('Den eingegebenen Text verwerfen?')) e.currentTarget.close();
   });
   document.getElementById('queryForm').addEventListener('submit', e => { e.preventDefault(); submitQuery(); });
 

@@ -1094,9 +1094,10 @@ def test_query_is_sent_once_and_its_text_not_dropped_unasked(review):
     review.show(CHART, 5)
     page.click("#queryBtn")
     page.fill("#queryText", "Zeile 3")
-    page.keyboard.press("Escape")
+    for _ in range(3):
+        page.keyboard.press("Escape")
     sync_api.expect(page.locator("#queryText")).to_have_value("Zeile 3")
-    assert len(questions) == 1
+    assert len(questions) == 3
     held = _hold(page, "**/api/consult")
     page.evaluate("submitQuery(); submitQuery()")
     _wait_for(page, held)
@@ -1149,6 +1150,42 @@ def test_other_words_in_a_second_window_leave_the_text_of_the_first(review):
     sync_api.expect(first.locator("#transcriptionEdit")).to_have_value("Text aus Fenster eins")
     kept = first.evaluate("localStorage.getItem('szd-htr-edits')")
     assert "Fenster eins" in kept and "Fenster zwei" in kept
+
+
+def test_idle_window_does_not_bring_back_an_earlier_version(review):
+    """It has loaded the text half typed; the other window types on, stores and approves."""
+    page = review.page
+    review.show(CHART, 5)
+    page.click("#editBtn")
+    page.fill("#transcriptionEdit", "halb")
+    while "halb" not in (page.evaluate("localStorage.getItem('szd-htr-edits')") or ""):
+        page.wait_for_timeout(50)
+    idle = review.context.new_page()
+    idle.goto(review.address)
+    sync_api.expect(idle.locator("#unsavedNotice")).to_contain_text("Nicht gespeicherte Texte")
+    page.fill("#transcriptionEdit", "halb fertig")
+    page.click("#approveBtn")
+    sync_api.expect(page.locator("#approveBtn")).to_contain_text("Freigegeben")
+    page.wait_for_timeout(300)  # storage events in both directions
+    assert page.evaluate("localStorage.getItem('szd-htr-edits')") == "[]"
+    assert idle.evaluate("state.editedTranscriptions.size") == 0
+
+
+def test_late_answer_leaves_the_next_query_open(review):
+    page = review.page
+    held = _hold(page, "**/api/consult")
+    review.show(CHART, 5)
+    page.click("#queryBtn")
+    page.fill("#queryText", "erste")
+    page.click("#querySubmitBtn")
+    _wait_for(page, held)
+    page.once("dialog", lambda d: d.accept())
+    page.keyboard.press("Escape")
+    page.click("#queryBtn")
+    page.fill("#queryText", "zweite")
+    held[0].continue_()
+    sync_api.expect(page.locator("#toast")).to_contain_text("Rückfrage gespeichert")
+    sync_api.expect(page.locator("#queryText")).to_have_value("zweite")
 
 
 def test_saving_without_a_change_does_not_claim_a_save(review):

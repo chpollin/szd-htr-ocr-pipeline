@@ -18,6 +18,7 @@ import export_page_json
 import export_pagexml
 import export_tei
 import jsonschema
+import publish
 import pytest
 from export_metadata import PUBLIC_PAGE_NOTES, export_parser, run_export, write_export
 from result_files import list_result_files, read_json
@@ -365,6 +366,22 @@ def test_tei_is_not_made_from_an_outdated_page_json(repo_root, results):
     export_page_json.export_object("o_szd.161", "lebensdokumente")
     export_tei.export_object_tei("o_szd.161", "lebensdokumente", new=True)
     assert "korrigiert" in (folder / "o_szd.161.tei.xml").read_text(encoding="utf-8")
+
+
+def test_publish_notices_a_correction_made_meanwhile(results, monkeypatch, capsys):
+    folder = _put("o_szd.1", [_page(1, "alt")])
+    monkeypatch.setattr(publish, "RESULTS_BASE", results)
+    monkeypatch.setattr(publish, "COLLECTIONS", [LETTERS])
+    path = folder / f"o_szd.1_{MODEL}.json"
+
+    def run(*args, **kwargs):
+        os.utime(path, ns=(1, 1))
+        return subprocess.CompletedProcess([], 0)
+
+    monkeypatch.setattr(publish.subprocess, "run", run)
+    assert publish.main() == 1
+    assert "noch einmal" in capsys.readouterr().err
+    assert publish.main() == 0
 
 
 def test_interrupted_write_keeps_the_old_file(tmp_path, monkeypatch):

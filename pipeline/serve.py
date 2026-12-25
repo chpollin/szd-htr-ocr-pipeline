@@ -56,7 +56,7 @@ from result_files import (
     HUMAN_STATUSES, FileChangedError, find_result_file, list_result_files,
     open_queries, read_json, revision, write_json,
 )
-from reviewer import UNKNOWN_REVIEWER, clean_reviewer, default_reviewer, record_reviewer
+from reviewer import UNKNOWN_REVIEWER, clean_reviewer, default_reviewer, normalize, record_reviewer
 
 DOCS_DIR = Path(__file__).parent.parent / "docs"
 _VALID_OBJECT_ID = re.compile(r"^o_szd\.[0-9a-zA-Z._-]+$")
@@ -340,7 +340,7 @@ def handle_approve(data: dict) -> dict:
     now = _now()
     reviewer = clean_reviewer(data.get("reviewed_by"))
     changed = []
-    if status in HUMAN_STATUSES and data.get("reviewed_by") == "":
+    if status in HUMAN_STATUSES and data.get("reviewed_by") is not None and not normalize(data["reviewed_by"]):
         return {"error": "Eine Freigabe braucht einen Namen.", "status_code": 400}
     if data.get("pages") not in (None, []):
         if status == "agent_verified":

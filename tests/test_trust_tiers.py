@@ -250,6 +250,8 @@ def test_invalid_edit_changes_nothing_and_says_so(result_file, extra):
     {"status": "approved", "pages": ""},
     {"status": "approved", "pages": {}},
     {"status": "approved", "reviewed_by": ""},
+    {"status": "approved", "reviewed_by": "  "},
+    {"status": "approved", "reviewed_by": 5},
 ])
 def test_invalid_approval_changes_nothing_and_says_so(result_file, extra):
     before = result_file.read_bytes()

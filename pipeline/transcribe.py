@@ -820,8 +820,10 @@ def transcribe_object(
     max_images: int = 0,
     chunk_size: int = CHUNK_SIZE,
     chunk_delay: float = BATCH_DELAY,
-) -> bool:
+) -> bool | None:
     """Transcribe one object and store the result, unless a stored one has more text.
+
+    Returns success, or None for an object left alone because somebody has checked it.
 
     The caller chooses with reason_to_skip() before the first object of a batch.
     Someone may correct or approve in the meantime, so human work is looked for
@@ -833,7 +835,7 @@ def transcribe_object(
     stored = json.loads(raw) if previous else None
     if stored and is_protected(stored):
         print("  ausgelassen: inzwischen korrigiert, geprüft oder mit Rückfrage")
-        return True
+        return None
 
     group, context, _ = resolve_context(object_id, collection)
     group_letter, group_label = GROUP_LABELS.get(group, ("?", group))
@@ -948,7 +950,7 @@ def run_batch(
             done += 1
             if i < len(objects):
                 time.sleep(delay)
-        else:
+        elif success is not None:
             failed += 1
     return done, failed
 

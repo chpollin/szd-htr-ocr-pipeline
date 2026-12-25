@@ -12,6 +12,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+from config import COLLECTIONS, RESULTS_BASE
+from result_files import list_result_files
+
 # In this order, because METS links the PAGE XML and TEI is made from Page-JSON.
 STEPS = (
     ("build_viewer_data.py",),
@@ -23,13 +26,23 @@ STEPS = (
 )
 
 
+def _stamps() -> dict[Path, int]:
+    """Time of the last change of every result file."""
+    paths = [p for c in COLLECTIONS for p in list_result_files(RESULTS_BASE / c)]
+    return {path: path.stat().st_mtime_ns for path in paths}
+
+
 def main() -> int:
+    before = _stamps()
     for script, *options in STEPS:
         print(f"== {' '.join([script, *options])}", flush=True)
         code = subprocess.run([sys.executable, str(Path(__file__).parent / script), *options]).returncode
         if code:
             print(f"\n{script} ist fehlgeschlagen. Bitte noch nichts committen.", file=sys.stderr)
             return code
+    if _stamps() != before:
+        print("\nWährend des Laufs wurde ein Ergebnis geändert. Bitte noch einmal starten.", file=sys.stderr)
+        return 1
     print("\nViewer-Daten und Exporte sind auf dem Stand der Ergebnisse.")
     return 0
 

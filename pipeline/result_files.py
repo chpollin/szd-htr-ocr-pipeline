@@ -10,6 +10,7 @@ import json
 import os
 import re
 import shutil
+import time
 from pathlib import Path
 
 from config import MODEL, STORED_MODELS
@@ -76,9 +77,19 @@ def write_json(path: Path, data: dict, *, backup: bool = False, unless_changed_f
             raise FileChangedError(path.name)
         if backup and path.exists():
             shutil.copy2(path, path.with_suffix(".json.bak"))
-        os.replace(temporary, path)
+        _replace(temporary, path)
     finally:
         temporary.unlink(missing_ok=True)
+
+
+def _replace(temporary: Path, path: Path) -> None:
+    """Windows refuses the replacement while another process is reading the file."""
+    for _ in range(10):
+        try:
+            return os.replace(temporary, path)
+        except PermissionError:
+            time.sleep(0.1)
+    os.replace(temporary, path)
 
 
 class FileChangedError(Exception):
