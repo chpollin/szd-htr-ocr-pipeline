@@ -54,14 +54,14 @@ DEFAULT_SOURCE = Path.home() / "Documents" / "PROJECTS" / "szd" / "ingeste_L_leb
 SZDLEB_DEFAULT = (
     Path.home() / "Documents" / "GitHub" / "SZD" / "data" / "PersonalDocument" / "SZDLEB.xml"
 )
-PIDMAP_DEFAULT = Path("C:/tmp/lebensdok_aal_pidmap.csv")
+PIDMAP_DEFAULT = Path("lebensdok_aal_pidmap.csv")
 
 TEI_NS = "http://www.tei-c.org/ns/1.0"
 NS = {"tei": TEI_NS}
 MODS_NS = {"mods": "http://www.loc.gov/mods/v3"}
 VI = {"vi": "http://gams.uni-graz.at/viewer"}
 XLINK_HREF = "{http://www.w3.org/1999/xlink}href"
-UA = {"User-Agent": "SZD-QA/1.0 (office@dhcraft.org)"}
+UA = {"User-Agent": "szd-htr-ocr-pipeline"}
 BASE = "https://gams.uni-graz.at"
 DELAY = 1.0
 

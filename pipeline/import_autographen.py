@@ -363,7 +363,10 @@ def main() -> int:
         if not args.dry_run and args.delay:
             time.sleep(args.delay)
 
-    if entries and not args.dry_run:
+    if entries and args.limit:
+        # The file holds every object of the collection, a sample would drop the others.
+        print(f"TEI bleibt unverändert, weil --limit nur einen Teil importiert: {args.tei_out}")
+    elif entries and not args.dry_run:
         entries.sort(key=lambda e: int(e["pid"].rsplit(".", 1)[1]))
         build_tei(entries).write(args.tei_out, encoding="utf-8",
                                  xml_declaration=True)

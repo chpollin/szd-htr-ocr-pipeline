@@ -14,12 +14,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-      # docling, surya-ocr and pyspellchecker belong to steps that no test runs.
-      # lxml reaches a full installation through docling and is named here instead.
-      # Playwright is optional locally; here the browser tests have to run.
-      - run: >
-          grep -vE '^(docling|surya-ocr|pyspellchecker)' requirements.txt > "$RUNNER_TEMP/requirements.txt"
-          && pip install -r "$RUNNER_TEMP/requirements.txt" -r requirements-dev.txt lxml==6.2.1 playwright==1.61.0
+      - run: pip install -r requirements-dev.txt
       - run: python -m playwright install --with-deps chromium
       # Skipped here: tests/test_tei_corpus_review.py needs saxonche and private evidence.
       - run: python -m pytest tests/ pipeline/ -rs

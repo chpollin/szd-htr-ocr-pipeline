@@ -38,7 +38,7 @@
     "confidence_notes": "Der Text ist aufgrund der klaren Struktur und der guten Lesbarkeit der Handschrift sehr gut transkribierbar. Die wenigen Abkürzungen (z.B. 'Supt.') sind eindeutig."
   },
   "quality_signals": {
-    "version": "1.6",
+    "version": "1.8",
     "total_chars": 1744,
     "total_words": 286,
     "total_pages": 1,
@@ -66,8 +66,15 @@
     "language_detected": "en",
     "language_match": false,
     "page_length_anomalies": [],
+    "transcription_status": "complete",
+    "untranscribed_pages": [],
+    "unassigned_pages": [
+      1,
+      2
+    ],
     "needs_review": true,
     "needs_review_reasons": [
+      "page_assignment_unclear",
       "language_mismatch"
     ]
   }

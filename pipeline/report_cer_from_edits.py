@@ -21,13 +21,12 @@ import json
 from pathlib import Path
 
 from config import RESULTS_BASE
-from evaluate import normalize_text
+from evaluate import levenshtein, normalize_text
 from report_cer_confirmed import (
     HUMAN_STATUSES,
     SKIP_DIRS,
     SKIP_SUFFIXES,
     cer_rate,
-    levenshtein,
 )
 
 SOURCE_ORDER = ("human", "agent", "mixed", "unknown")

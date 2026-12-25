@@ -5,10 +5,9 @@ Liest alle result JSONs und zeigt Signal-Verteilung pro Gruppe und Sammlung.
 
 import argparse
 import json
-import os
 from collections import Counter, defaultdict
-from pathlib import Path
 
+from result_files import list_result_files
 from config import GROUP_LABELS, RESULTS_BASE
 
 
@@ -26,7 +25,7 @@ def scan_results(collection: str | None = None, group: str | None = None) -> lis
     for d in dirs:
         if not d.exists():
             continue
-        for f in sorted(d.glob("*.json")):
+        for f in list_result_files(d):
             data = json.loads(f.read_text(encoding="utf-8"))
             if "collection" not in data:
                 continue

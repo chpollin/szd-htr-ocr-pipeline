@@ -16,34 +16,27 @@ import argparse
 import json
 import sys
 import time
-from pathlib import Path
-
-from google import genai
 
 from config import (
-    BACKUP_ROOT, COLLECTIONS, GOOGLE_API_KEY, GROUP_LABELS,
-    PROMPTS_DIR, PROJECT_ROOT, RESULTS_BASE,
+    COLLECTIONS, GOOGLE_API_KEY, GROUP_LABELS,
+    RESULTS_BASE,
 )
 from evaluate import (
-    cer, normalize_text, normalize_for_consensus,
+    cer, normalize_for_consensus,
     normalize_for_consensus_orderless, word_overlap,
 )
-from tei_context import parse_tei_for_object, context_from_backup_metadata, format_context, resolve_group
-from transcribe import load_prompt, load_images, SYSTEM_PROMPT, GROUP_PROMPTS
+from result_files import find_result_file, list_result_files, read_json, write_json
+from transcribe import transcribe_once
 
 # Model B for independent re-transcription
 VERIFY_MODEL = "gemini-3-flash-preview"
 
 
 def load_existing_result(object_id: str, collection: str) -> dict | None:
-    """Load existing transcription result (Model A: Flash Lite)."""
-    results_dir = RESULTS_BASE / collection
-    # Find the result file
-    for f in results_dir.glob(f"{object_id}_*.json"):
-        data = json.loads(f.read_text(encoding="utf-8"))
-        if data.get("result", {}).get("pages"):
-            return data
-    return None
+    """Load the stored transcription (Model A)."""
+    path = find_result_file(RESULTS_BASE / collection, object_id)
+    data = read_json(path) if path else {}
+    return data if data.get("result", {}).get("pages") else None
 
 
 def extract_transcription_text(result: dict) -> str:
@@ -56,68 +49,6 @@ def extract_page_texts(result: dict) -> list[str]:
     """Extract per-page transcription texts."""
     pages = result.get("result", {}).get("pages", [])
     return [p.get("transcription", "") for p in pages]
-
-
-def transcribe_with_flash(
-    object_id: str, collection: str, max_images: int = 0,
-) -> dict | None:
-    """Transcribe with Gemini 3 Flash (Model B) — independent re-transcription."""
-    from transcribe import resolve_context, parse_api_response
-
-    group, context, _ = resolve_context(object_id, collection)
-    group_prompt = GROUP_PROMPTS.get(group)
-    if not group_prompt:
-        print(f"  FEHLER: Kein Prompt für Gruppe '{group}'")
-        return None
-
-    try:
-        images = load_images(object_id, collection, max_images)
-    except FileNotFoundError as e:
-        print(f"  FEHLER: {e}")
-        return None
-
-    user_prompt = (
-        f"{group_prompt}\n\n{context}\n\n"
-        f"Transkribiere die folgenden {len(images)} Faksimile-Scans."
-    )
-
-    parts = []
-    for name, img_bytes in images:
-        parts.append(genai.types.Part.from_bytes(data=img_bytes, mime_type="image/jpeg"))
-        parts.append(f"[{name}]")
-    parts.append(user_prompt)
-
-    client = genai.Client(api_key=GOOGLE_API_KEY)
-    for attempt in range(4):
-        try:
-            response = client.models.generate_content(
-                model=VERIFY_MODEL,
-                contents=parts,
-                config=genai.types.GenerateContentConfig(
-                    system_instruction=SYSTEM_PROMPT,
-                    temperature=0.1,
-                ),
-            )
-            break
-        except Exception as e:
-            err_str = str(e).lower()
-            if "429" in err_str or "resource_exhausted" in err_str:
-                wait = (2 ** attempt) * 5
-                print(f"  RATE LIMIT (Versuch {attempt + 1}/4): warte {wait}s...")
-                time.sleep(wait)
-            else:
-                print(f"  FEHLER bei API-Aufruf: {e}")
-                return None
-    else:
-        print(f"  FEHLER: Rate Limit nach 4 Versuchen")
-        return None
-
-    result_text = response.text or ""
-    result_json, parse_log = parse_api_response(result_text, object_id)
-    for msg in parse_log:
-        print(f"  {msg}")
-
-    return result_json
 
 
 def compute_consensus(
@@ -280,9 +211,9 @@ def verify_object(
 
     # Run Model B (Gemini 3 Flash) with same image count
     print(f"  Modell B: {VERIFY_MODEL} (transkribiere, max {effective_max} Bilder...)")
-    result_b = transcribe_with_flash(object_id, collection, effective_max)
+    result_b = transcribe_once(object_id, collection, VERIFY_MODEL, effective_max)
     if result_b is None or "raw" in result_b:
-        print(f"  FEHLER: Modell B konnte nicht transkribieren")
+        print("  FEHLER: Modell B konnte nicht transkribieren")
         return None
 
     # Compute consensus (skip blank/color_chart pages)
@@ -315,7 +246,7 @@ def verify_object(
         "judge_result": None,  # Filled by Claude Code Subagent
     }
 
-    out_path.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(out_path, output)
     print(f"  -> {out_path.name}")
     return output
 
@@ -329,9 +260,7 @@ def select_sample(n_per_group: int = 3) -> list[dict]:
         results_dir = RESULTS_BASE / col
         if not results_dir.exists():
             continue
-        for f in sorted(results_dir.glob("*.json")):
-            if "_consensus" in f.name:
-                continue
+        for f in list_result_files(results_dir):
             data = json.loads(f.read_text(encoding="utf-8"))
             if "collection" not in data or "raw" in data.get("result", {}):
                 continue
@@ -431,6 +360,8 @@ def main():
     if total > 0:
         verified_pct = results.get("verified", 0) / total * 100
         print(f"Modellkonsensus-Rate: {verified_pct:.0f}% consensus_verified")
+    if results["failed"]:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

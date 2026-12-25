@@ -1,0 +1,3 @@
+# New transcription runs with a model of the Gemini API.
+-r requirements.txt
+google-genai==1.56.0

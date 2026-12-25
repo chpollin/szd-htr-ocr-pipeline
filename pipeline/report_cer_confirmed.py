@@ -30,52 +30,12 @@ import argparse
 import json
 from pathlib import Path
 
-from evaluate import normalize_text
+from evaluate import levenshtein, normalize_text
 from reviewer import reviewer_recorded
 
 SKIP_DIRS = frozenset({"groundtruth", "test"})
 SKIP_SUFFIXES = (".bak", "_consensus.json", "_layout.json", "_page.json")
 HUMAN_STATUSES = frozenset({"approved", "gt_verified"})
-
-
-def levenshtein(a: str, b: str) -> int:
-    """Edit distance with unit costs for insertion, deletion and substitution."""
-    if a == b:
-        return 0
-
-    # Corrections often leave most of the page intact. Shared ends do not
-    # affect the distance, so only the changed span needs the quadratic pass.
-    prefix = 0
-    for char_a, char_b in zip(a, b, strict=False):
-        if char_a != char_b:
-            break
-        prefix += 1
-    a = a[prefix:]
-    b = b[prefix:]
-    suffix = 0
-    for char_a, char_b in zip(reversed(a), reversed(b), strict=False):
-        if char_a != char_b:
-            break
-        suffix += 1
-    if suffix:
-        a = a[:-suffix]
-        b = b[:-suffix]
-    if not a or not b:
-        return len(a) + len(b)
-
-    previous = list(range(len(b) + 1))
-    for i, char_a in enumerate(a, 1):
-        current = [i]
-        for j, char_b in enumerate(b, 1):
-            current.append(
-                min(
-                    previous[j] + 1,
-                    current[j - 1] + 1,
-                    previous[j - 1] + (char_a != char_b),
-                )
-            )
-        previous = current
-    return previous[-1]
 
 
 def cer_rate(distance: int, reference_chars: int) -> float | None:

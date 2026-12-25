@@ -17,15 +17,13 @@ import json
 import sys
 import time
 from datetime import datetime, timezone
-from pathlib import Path
-
-from google import genai
 
 from config import (
-    COLLECTIONS, GOOGLE_API_KEY, PROMPTS_DIR, PROJECT_ROOT, RESULTS_BASE,
+    GOOGLE_API_KEY, RESULTS_BASE,
 )
 from evaluate import cer, normalize_for_consensus
-from transcribe import load_prompt, load_images, SYSTEM_PROMPT, GROUP_PROMPTS
+from result_files import write_json
+from transcribe import transcribe_once
 from verify import load_existing_result, extract_page_texts
 
 # Gemini 3.1 Pro as third, strongest model
@@ -63,66 +61,6 @@ GT_OBJECTS = [
 ]
 
 GT_DIR = RESULTS_BASE / "groundtruth"
-
-
-def transcribe_with_pro(object_id: str, collection: str, max_images: int = 0) -> dict | None:
-    """Transcribe with Gemini 3.1 Pro — strongest model for GT draft."""
-    from transcribe import resolve_context, parse_api_response
-
-    group, context, _ = resolve_context(object_id, collection)
-    group_prompt = GROUP_PROMPTS.get(group)
-    if not group_prompt:
-        print(f"  FEHLER: Kein Prompt fuer Gruppe '{group}'")
-        return None
-
-    try:
-        images = load_images(object_id, collection, max_images)
-    except FileNotFoundError as e:
-        print(f"  FEHLER: {e}")
-        return None
-
-    user_prompt = (
-        f"{group_prompt}\n\n{context}\n\n"
-        f"Transkribiere die folgenden {len(images)} Faksimile-Scans."
-    )
-
-    parts = []
-    for name, img_bytes in images:
-        parts.append(genai.types.Part.from_bytes(data=img_bytes, mime_type="image/jpeg"))
-        parts.append(f"[{name}]")
-    parts.append(user_prompt)
-
-    client = genai.Client(api_key=GOOGLE_API_KEY)
-    for attempt in range(4):
-        try:
-            response = client.models.generate_content(
-                model=GT_MODEL,
-                contents=parts,
-                config=genai.types.GenerateContentConfig(
-                    system_instruction=SYSTEM_PROMPT,
-                    temperature=0.1,
-                ),
-            )
-            break
-        except Exception as e:
-            err_str = str(e).lower()
-            if "429" in err_str or "resource_exhausted" in err_str:
-                wait = (2 ** attempt) * 5
-                print(f"  RATE LIMIT (Versuch {attempt + 1}/4): warte {wait}s...")
-                time.sleep(wait)
-            else:
-                print(f"  FEHLER bei API-Aufruf: {e}")
-                return None
-    else:
-        print(f"  FEHLER: Rate Limit nach 4 Versuchen")
-        return None
-
-    result_text = response.text or ""
-    result_json, parse_log = parse_api_response(result_text, object_id)
-    for msg in parse_log:
-        print(f"  {msg}")
-
-    return result_json
 
 
 def load_flash_from_consensus(object_id: str, collection: str) -> list[str] | None:
@@ -190,6 +128,9 @@ def generate_gt_for_object(
     GT_DIR.mkdir(parents=True, exist_ok=True)
     out_path = GT_DIR / f"{object_id}_gt_draft.json"
 
+    if out_path.exists() and force and json.loads(out_path.read_text(encoding="utf-8")).get("expert_verified"):
+        print(f"  FEHLER: {out_path.name} ist von einer Person bestätigt und bleibt")
+        return None
     if out_path.exists() and not force:
         print(f"  GT-Draft existiert: {out_path.name}")
         return json.loads(out_path.read_text(encoding="utf-8"))
@@ -212,9 +153,9 @@ def generate_gt_for_object(
 
     # Transcribe with Model C (Pro)
     print(f"  Modell C: {GT_MODEL} (transkribiere, {n_pages} Bilder...)")
-    result_c = transcribe_with_pro(object_id, collection, n_pages)
+    result_c = transcribe_once(object_id, collection, GT_MODEL, n_pages)
     if result_c is None or "raw" in result_c:
-        print(f"  FEHLER: Pro konnte nicht transkribieren")
+        print("  FEHLER: Pro konnte nicht transkribieren")
         return None
 
     pages_c = [p.get("transcription", "") for p in result_c.get("pages", [])]
@@ -229,7 +170,7 @@ def generate_gt_for_object(
         "result": result_c,
         "metadata": result_a.get("metadata", {}),
     }
-    pro_path.write_text(json.dumps(pro_output, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(pro_path, pro_output)
     print(f"  -> {pro_path.name}")
 
     # Merge page by page
@@ -286,7 +227,7 @@ def generate_gt_for_object(
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
 
-    out_path.write_text(json.dumps(gt_draft, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(out_path, gt_draft)
     print(f"  -> {out_path.name}")
     return gt_draft
 

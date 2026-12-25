@@ -1,6 +1,7 @@
 """Checks that the confirmed-text error rate counts what its docstring says."""
 
-from report_cer_confirmed import levenshtein, measure_object, with_rates
+from evaluate import levenshtein
+from report_cer_confirmed import measure_object, with_rates
 
 
 def _object(status: str, pages: list[dict]) -> dict:

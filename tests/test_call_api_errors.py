@@ -65,10 +65,12 @@ def test_non_retryable_client_errors_fail_fast_with_real_message(monkeypatch, ca
     monkeypatch.setattr(transcribe.time, "sleep", lambda s: sleeps.append(s))
     client = _FakeClient([exc])
 
-    text, ok = transcribe._call_api(client, ["prompt"], "o_szd.9999")
-
-    assert ok is False
-    assert text is None
+    if str(exc).startswith("400"):
+        assert transcribe._call_api(client, ["prompt"], "o_szd.9999") == (None, False)
+    else:
+        # The key is refused for every object, which has to end the batch.
+        with pytest.raises(transcribe.ApiRefusedError):
+            transcribe._call_api(client, ["prompt"], "o_szd.9999")
     assert client.calls == 1
     assert sleeps == []
     out = capsys.readouterr().out
@@ -88,6 +90,8 @@ def test_non_retryable_client_errors_fail_fast_with_real_message(monkeypatch, ca
         _FakeAPIError("503 Service Unavailable", code=503),
         RuntimeError("504 DEADLINE_EXCEEDED"),
         TimeoutError("request timed out"),
+        _FakeAPIError("500 INTERNAL", code=500),
+        ConnectionResetError("connection reset"),
     ],
 )
 def test_transient_errors_retry_and_succeed_on_recovery(monkeypatch, exc):

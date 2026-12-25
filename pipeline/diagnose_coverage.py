@@ -17,27 +17,13 @@ Usage:
 
 import argparse
 import json
-import sys
-from pathlib import Path
 
 from config import COLLECTIONS, PROJECT_ROOT, RESULTS_BASE
-
-_SKIP = ("_page.json", "_layout.json", "_consensus.json", "_mets.xml")
-
-
-def find_ocr_file(collection: str, object_id: str):
-    """Primaeres OCR-Ergebnis results/<col>/{id}_{model}.json (ohne _page/_layout/...)."""
-    d = RESULTS_BASE / collection
-    for p in sorted(d.glob(f"{object_id}_*.json")):
-        n = p.name
-        if n.endswith(_SKIP) or n.endswith(".tei.xml"):
-            continue
-        return p
-    return None
+from result_files import find_result_file
 
 
 def ocr_stats(collection: str, object_id: str) -> dict:
-    fp = find_ocr_file(collection, object_id)
+    fp = find_result_file(RESULTS_BASE / collection, object_id)
     if not fp:
         return {"ocr_file": None, "ocr_pages": 0, "ocr_text_pages": 0, "images": 0}
     try:
@@ -78,7 +64,7 @@ def diagnose() -> dict:
                                   "pages": len(pages), "types": types})
 
     # Re-Transkriptions-Befehle (nur fuer stille Fehlschlaege MIT Bildern)
-    retry = [f"python pipeline/transcribe.py {r['object_id']} -c {r['collection']} --force"
+    retry = [f"python pipeline/transcribe.py {r['object_id']} -c {r['collection']} --incomplete"
              for r in empty_pagejson if r["images"] > 0]
 
     return {

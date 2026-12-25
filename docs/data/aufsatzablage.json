@@ -4397,8 +4397,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null
@@ -10617,8 +10619,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null
@@ -26025,8 +26029,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null
@@ -26925,8 +26931,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": {
@@ -29395,8 +29403,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null
@@ -36219,21 +36229,21 @@
         "vlmConfidence": "high"
       },
       "quality_signals": {
-        "total_chars": 7156,
-        "total_words": 1103,
+        "total_chars": 7215,
+        "total_words": 1110,
         "total_pages": 3,
         "empty_pages": 1,
         "blank_pages": 1,
         "content_pages": 3,
         "color_chart_pages": 1,
         "chars_per_page": [
-          1914,
+          1973,
           2371,
           1928,
           943,
           0
         ],
-        "chars_per_page_median": 1928,
+        "chars_per_page_median": 1973,
         "marker_uncertain_count": 0,
         "marker_illegible_count": 0,
         "marker_density": 0.0,
@@ -36243,8 +36253,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": {
         "category": "consensus_moderate",
@@ -36903,30 +36915,32 @@
         "vlmConfidence": "high"
       },
       "quality_signals": {
-        "total_chars": 6097,
-        "total_words": 885,
+        "total_chars": 6113,
+        "total_words": 887,
         "total_pages": 1,
         "empty_pages": 2,
         "blank_pages": 2,
         "content_pages": 1,
         "color_chart_pages": 0,
         "chars_per_page": [
-          6097,
+          6113,
           0,
           0
         ],
-        "chars_per_page_median": 6097,
+        "chars_per_page_median": 6113,
         "marker_uncertain_count": 0,
-        "marker_illegible_count": 0,
-        "marker_density": 0.0,
+        "marker_illegible_count": 1,
+        "marker_density": 0.0011,
         "dwr_score": 0,
         "duplicate_page_pairs": [],
         "language_expected": "de",
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": {
         "category": "consensus_moderate",
@@ -38110,8 +38124,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null
@@ -38827,8 +38843,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": {
@@ -38900,8 +38918,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null,
@@ -39168,8 +39188,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null
@@ -39508,8 +39530,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null
@@ -39679,8 +39703,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null
@@ -39907,8 +39933,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null
@@ -40039,8 +40067,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null
@@ -40109,8 +40139,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null
@@ -40457,8 +40489,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null
@@ -40590,8 +40624,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null
@@ -40989,8 +41025,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null,
@@ -41545,8 +41583,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null

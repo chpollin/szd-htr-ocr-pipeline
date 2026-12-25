@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 from config import BACKUP_ROOT, COLLECTIONS, RESULTS_BASE
+from result_files import list_result_files
 
 
 def count_backup_images(object_id: str, collection: str) -> int:
@@ -31,17 +32,15 @@ def diagnose_all() -> list[dict]:
         object_id, collection, group, issue_type, input_images,
         result_pages, actual_images, result_file
     """
+    if not BACKUP_ROOT.exists():
+        sys.exit(f"FEHLER: Bild-Backup nicht gefunden: {BACKUP_ROOT} (SZD_BACKUP_ROOT)")
     issues = []
 
     for collection in COLLECTIONS:
         col_dir = RESULTS_BASE / collection
         if not col_dir.exists():
             continue
-        for result_file in sorted(col_dir.glob("*.json")):
-            # Skip layout, groundtruth, and other non-transcription files
-            if "_layout" in result_file.name or "_page" in result_file.name:
-                continue
-
+        for result_file in list_result_files(col_dir):
             try:
                 data = json.loads(result_file.read_text(encoding="utf-8"))
             except (json.JSONDecodeError, OSError):

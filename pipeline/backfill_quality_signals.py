@@ -7,19 +7,19 @@ the quality_signals block.
 Usage:
     python pipeline/backfill_quality_signals.py              # run
     python pipeline/backfill_quality_signals.py --dry-run    # preview
-    python pipeline/backfill_quality_signals.py --incomplete-only
-        # nur Objekte mit transcription_status partial/failed (v1.7). Laesst
-        # alle anderen unangetastet — auch reviewte Objekte, deren Signale seit
-        # einer Korrektur veraltet sind.
+    python pipeline/backfill_quality_signals.py --new-reason page_assignment_unclear
+        # nur Objekte, die diesen Prüfgrund neu bekommen. Eine neue Version der
+        # Signale schreibt sonst jede Datei neu, auch die korrigierten, deren
+        # Signale den Maschinenstand festhalten.
 """
 
 import argparse
 import json
-import sys
 from pathlib import Path
 
 from config import COLLECTIONS
 from quality_signals import compute_signals
+from result_files import list_result_files, write_json
 
 RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 
@@ -27,8 +27,7 @@ RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 def main():
     parser = argparse.ArgumentParser(description="Recompute quality_signals on all results.")
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--incomplete-only", action="store_true",
-                        help="Nur Objekte mit unvollstaendiger Transkription neu berechnen")
+    parser.add_argument("--new-reason", help="Nur Objekte schreiben, die diesen Prüfgrund neu bekommen")
     args = parser.parse_args()
 
     total = 0
@@ -39,10 +38,11 @@ def main():
         col_dir = RESULTS_DIR / col
         if not col_dir.exists():
             continue
-        for f in sorted(col_dir.glob("*_gemini-*.json")):
+        for f in list_result_files(col_dir):
             try:
                 data = json.loads(f.read_text(encoding="utf-8"))
-            except (json.JSONDecodeError, OSError):
+            except (json.JSONDecodeError, OSError) as error:
+                print(f"  NICHT LESBAR: {f.name}: {error}")
                 continue
 
             old_qs = data.get("quality_signals", {})
@@ -54,9 +54,6 @@ def main():
             input_images = old_qs.get("input_images", len(result.get("pages", [])))
 
             new_qs = compute_signals(result, meta, input_images)
-            if args.incomplete_only and new_qs["transcription_status"] == "complete":
-                continue
-
             old_reasons = set(old_qs.get("needs_review_reasons", []))
             new_reasons = set(new_qs.get("needs_review_reasons", []))
 
@@ -64,13 +61,17 @@ def main():
             has_stale = "dwr_score" in old_qs or old_qs.get("version") != new_qs["version"]
             reasons_changed = old_qs.get("needs_review") != new_qs["needs_review"] or old_reasons != new_reasons
 
-            if reasons_changed or has_stale:
+            if args.new_reason:
+                write = args.new_reason in new_reasons - old_reasons
+            else:
+                write = reasons_changed or has_stale
+            if write:
                 if "low_dwr" in old_reasons and "low_dwr" not in new_reasons:
                     removed_low_dwr += 1
 
                 if not args.dry_run:
                     data["quality_signals"] = new_qs
-                    f.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+                    write_json(f, data)
                 changed += 1
 
             total += 1
@@ -78,8 +79,7 @@ def main():
     mode = "DRY RUN: " if args.dry_run else ""
     print(f"{mode}Scanned {total} files, {changed} changed.")
     print(f"  low_dwr removed from needs_review: {removed_low_dwr}")
-    nr_before = "?"  # We don't track this precisely
-    print(f"  Run build_viewer_data.py to update frontend.")
+    print("  Run build_viewer_data.py to update frontend.")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,5 @@
-google-genai==1.56.0
+# Everything for checking, correcting, viewing and exporting transcriptions.
+# New transcription runs: requirements-transcription.txt. Layout analysis: requirements-layout.txt.
 python-dotenv==1.1.1
 markdown==3.7
-pyyaml==6.0.3
-pyspellchecker>=0.6
-docling>=2.70
-surya-ocr>=0.17
+lxml==6.2.1

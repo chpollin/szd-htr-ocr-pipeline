@@ -12691,8 +12691,10 @@
         "language_detected": "",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null,
@@ -16592,8 +16594,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null,
@@ -20659,8 +20663,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null
@@ -20867,8 +20873,10 @@
         "language_detected": "en",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null,
@@ -29323,8 +29331,10 @@
         "language_detected": "de",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null
@@ -52233,8 +52243,10 @@
         "language_detected": "",
         "language_match": true,
         "page_length_anomalies": [],
-        "needs_review": false,
-        "needs_review_reasons": []
+        "needs_review": true,
+        "needs_review_reasons": [
+          "page_assignment_unclear"
+        ]
       },
       "consensus": null,
       "review": null

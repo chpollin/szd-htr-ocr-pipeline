@@ -9,7 +9,7 @@ import json
 import re
 import sys
 import unicodedata
-from difflib import SequenceMatcher
+from collections.abc import Sequence
 from pathlib import Path
 
 
@@ -92,48 +92,59 @@ def word_overlap(text_a: str, text_b: str) -> float:
     return len(words_a & words_b) / len(words_a | words_b)
 
 
-def cer(hypothesis: str, reference: str) -> float:
-    """Character Error Rate: edit distance / len(reference).
+def levenshtein(a: Sequence, b: Sequence) -> int:
+    """Edit distance of two texts or word lists, all operations with unit cost."""
+    if a == b:
+        return 0
 
-    Uses SequenceMatcher for edit operations (substitutions + insertions + deletions).
-    Returns 0.0 for identical strings, >1.0 if hypothesis is very different.
-    """
+    # Corrections often leave most of the page intact. Shared ends do not
+    # affect the distance, so only the changed span needs the quadratic pass.
+    prefix = 0
+    for char_a, char_b in zip(a, b, strict=False):
+        if char_a != char_b:
+            break
+        prefix += 1
+    a = a[prefix:]
+    b = b[prefix:]
+    suffix = 0
+    for char_a, char_b in zip(reversed(a), reversed(b), strict=False):
+        if char_a != char_b:
+            break
+        suffix += 1
+    if suffix:
+        a = a[:-suffix]
+        b = b[:-suffix]
+    if not a or not b:
+        return len(a) + len(b)
+
+    previous = list(range(len(b) + 1))
+    for i, char_a in enumerate(a, 1):
+        current = [i]
+        for j, char_b in enumerate(b, 1):
+            current.append(
+                min(
+                    previous[j] + 1,
+                    current[j - 1] + 1,
+                    previous[j - 1] + (char_a != char_b),
+                )
+            )
+        previous = current
+    return previous[-1]
+
+
+def cer(hypothesis: str, reference: str) -> float:
+    """Character Error Rate: edit distance / len(reference)."""
     if not reference:
         return 0.0 if not hypothesis else 1.0
-    sm = SequenceMatcher(None, reference, hypothesis)
-    edits = 0
-    for op, i1, i2, j1, j2 in sm.get_opcodes():
-        if op != "equal":
-            edits += max(i2 - i1, j2 - j1)
-    return edits / len(reference)
+    return levenshtein(reference, hypothesis) / len(reference)
 
 
 def wer(hypothesis: str, reference: str) -> float:
     """Word Error Rate: edit distance on word tokens / len(reference words)."""
-    ref_words = reference.split()
-    hyp_words = hypothesis.split()
-    if not ref_words:
-        return 0.0 if not hyp_words else 1.0
-    sm = SequenceMatcher(None, ref_words, hyp_words)
-    edits = 0
-    for op, i1, i2, j1, j2 in sm.get_opcodes():
-        if op != "equal":
-            edits += max(i2 - i1, j2 - j1)
-    return edits / len(ref_words)
-
-
-def error_breakdown(hypothesis: str, reference: str) -> dict:
-    """Classify edit operations into substitutions, insertions, deletions."""
-    sm = SequenceMatcher(None, reference, hypothesis)
-    subs, ins, dels = 0, 0, 0
-    for op, i1, i2, j1, j2 in sm.get_opcodes():
-        if op == "replace":
-            subs += max(i2 - i1, j2 - j1)
-        elif op == "insert":
-            ins += j2 - j1
-        elif op == "delete":
-            dels += i2 - i1
-    return {"substitutions": subs, "insertions": ins, "deletions": dels}
+    words = reference.split()
+    if not words:
+        return 0.0 if not hypothesis.split() else 1.0
+    return levenshtein(words, hypothesis.split()) / len(words)
 
 
 def extract_page_text(result_json: dict, page: int | None = None) -> str:
@@ -147,13 +158,12 @@ def extract_page_text(result_json: dict, page: int | None = None) -> str:
 
 
 def evaluate(hypothesis: str, reference: str) -> dict:
-    """Full evaluation: normalize both texts, compute CER, WER, and breakdown."""
+    """Full evaluation: normalize both texts, compute CER and WER."""
     norm_hyp = normalize_text(hypothesis)
     norm_ref = normalize_text(reference)
     return {
         "cer": round(cer(norm_hyp, norm_ref), 4),
         "wer": round(wer(norm_hyp, norm_ref), 4),
-        "errors": error_breakdown(norm_hyp, norm_ref),
         "ref_chars": len(norm_ref),
         "hyp_chars": len(norm_hyp),
         "ref_words": len(norm_ref.split()),

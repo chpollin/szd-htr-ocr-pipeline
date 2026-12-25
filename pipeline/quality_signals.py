@@ -9,6 +9,9 @@ v1.5: DWR entfernt (rho=0.05, wertlos), marker_density aus needs_review entfernt
 v1.6: Umschlag-/Adressseiten von der Seitenlaengen-Anomalie ausgenommen.
 v1.7: transcription_status (complete/partial/failed). Seiten, die nie transkribiert
       wurden (Chunk-Fehler, abgebrochene Modellantwort), gelten nicht mehr als Leerseite.
+v1.8: page_assignment_unclear. Fuer Scans ohne Antwort des Modells hat die Pipeline
+      frueher Leerseiten ans Ende gesetzt. Hatte das Modell leere Rueckseiten
+      uebergangen, steht der Text seither neben dem falschen Scan.
 """
 
 import re
@@ -38,7 +41,11 @@ LANG_MAP = {
 UNTRANSCRIBED_PREFIXES = ("Chunk-Fehler", "Nicht transkribiert")
 
 
-def _is_untranscribed(page: dict) -> bool:
+# Notes of the pages earlier runs put in for scans the model had not answered.
+UNANSWERED_NOTE = "Leerseite (automatisch ergaenzt)"
+
+
+def is_untranscribed(page: dict) -> bool:
     return (page.get("notes", "") or "").startswith(UNTRANSCRIBED_PREFIXES)
 
 
@@ -49,7 +56,7 @@ def _is_untranscribed(page: dict) -> bool:
 
 def _classify_page(page: dict) -> str:
     """Classify page as 'content', 'blank', or 'color_chart' from notes + text."""
-    if _is_untranscribed(page):
+    if is_untranscribed(page):
         return "content"
     notes = (page.get("notes", "") or "").lower()
     text = (page.get("transcription", "") or "").strip()
@@ -97,60 +104,22 @@ def _normalize_lang(raw: str) -> str:
 
 
 def _jaccard(words_a: set, words_b: set) -> float:
-    """Jaccard similarity between two word sets."""
+    """Jaccard similarity of two word sets, or an upper bound for it below the threshold of 0.9."""
     if not words_a or not words_b:
         return 0.0
+    # The similarity cannot exceed the ratio of the sizes; most pairs end here.
+    bound = min(len(words_a), len(words_b)) / max(len(words_a), len(words_b))
+    if bound <= 0.9:
+        return bound
     return len(words_a & words_b) / len(words_a | words_b)
 
 
-def _fill_missing_pages(pages: list, image_count: int) -> list:
-    """Ensure pages list has exactly image_count entries, filling gaps with blanks.
-
-    Handles two cases:
-    1. VLM numbered by manuscript sheets (1,3,5,...) skipping blank versos
-       → insert blank pages at the missing positions
-    2. VLM returned fewer pages than images (no gaps in numbering)
-       → append blank pages at the end
-
-    Modifies pages in-place AND returns the list.
-    """
-    if not pages or image_count <= 0 or len(pages) == image_count:
-        return pages
-
-    # Case 1: pages have non-sequential numbering (gaps)
-    page_nums = [p.get("page", i + 1) for i, p in enumerate(pages)]
-    max_page = max(page_nums) if page_nums else 0
-
-    if max_page > len(pages):
-        # Build a map from page number to page data
-        page_map = {}
-        for p in pages:
-            page_map[p.get("page", 0)] = p
-
-        filled = []
-        for i in range(1, image_count + 1):
-            if i in page_map:
-                filled.append(page_map[i])
-            else:
-                filled.append({
-                    "page": i,
-                    "transcription": "",
-                    "notes": "Leerseite (automatisch ergaenzt).",
-                    "type": "blank",
-                })
-        pages.clear()
-        pages.extend(filled)
-        return pages
-
-    # Case 2: sequential numbering but fewer pages than images → append blanks
-    while len(pages) < image_count:
-        pages.append({
-            "page": len(pages) + 1,
-            "transcription": "",
-            "notes": "Leerseite (automatisch ergaenzt).",
-            "type": "blank",
-        })
-    return pages
+def find_unassigned_pages(result_json: dict) -> list[int]:
+    """Signal 7 (v1.8): Seiten, deren Text neben einem anderen Scan stehen kann."""
+    pages = result_json.get("pages") or []
+    if result_json.get("assignment_unclear"):
+        return list(range(len(pages)))
+    return [i for i, p in enumerate(pages) if (p.get("notes") or "").startswith(UNANSWERED_NOTE)]
 
 
 def compute_signals(result_json: dict, metadata: dict, input_image_count: int) -> dict:
@@ -165,7 +134,6 @@ def compute_signals(result_json: dict, metadata: dict, input_image_count: int) -
         quality_signals dict per knowledge/transcription-verification.md §2.2
     """
     pages = result_json.get("pages", [])
-    _fill_missing_pages(pages, input_image_count)
     all_text = ""
     content_text = ""  # Only content pages (no blanks/color charts)
     chars_per_page = []
@@ -249,13 +217,15 @@ def compute_signals(result_json: dict, metadata: dict, input_image_count: int) -
     # Signal 6: Transkriptionsstatus (v1.7). "failed": kein pages-Array, nur der
     # unparsebare Rohtext in result.raw. "partial": einzelne Scans kamen ohne
     # Transkription zurueck (Platzhalter, siehe UNTRANSCRIBED_PREFIXES).
-    untranscribed_pages = [i for i, p in enumerate(pages) if _is_untranscribed(p)]
+    untranscribed_pages = [i for i, p in enumerate(pages) if is_untranscribed(p)]
     if "raw" in result_json:
         transcription_status = "failed"
     elif untranscribed_pages:
         transcription_status = "partial"
     else:
         transcription_status = "complete"
+
+    unassigned_pages = find_unassigned_pages(result_json)
 
     # needs_review: Zusammengesetztes Flag (§2.4)
     # Evaluated against 62 agent-verified objects (Session 21):
@@ -268,6 +238,8 @@ def compute_signals(result_json: dict, metadata: dict, input_image_count: int) -
     reasons = []
     if transcription_status != "complete":
         reasons.append(f"transcription_{transcription_status}")
+    if unassigned_pages:
+        reasons.append("page_assignment_unclear")
     if page_length_anomalies:
         reasons.append("page_length_anomaly")
     if page_image_mismatch:
@@ -276,7 +248,7 @@ def compute_signals(result_json: dict, metadata: dict, input_image_count: int) -
         reasons.append("language_mismatch")
 
     return {
-        "version": "1.7",
+        "version": "1.8",
         "total_chars": total_chars,
         "total_words": total_words,
         "total_pages": len(non_empty),
@@ -298,6 +270,7 @@ def compute_signals(result_json: dict, metadata: dict, input_image_count: int) -
         "page_length_anomalies": page_length_anomalies,
         "transcription_status": transcription_status,
         "untranscribed_pages": untranscribed_pages,
+        "unassigned_pages": unassigned_pages,
         "needs_review": len(reasons) > 0,
         "needs_review_reasons": reasons,
     }

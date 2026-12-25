@@ -1,4 +1,12 @@
-"""SZD-HTR Batch-Transkription: Einzelobjekte oder ganze Sammlungen transkribieren."""
+"""SZD-HTR Batch-Transkription: Einzelobjekte oder ganze Sammlungen transkribieren.
+
+Needs GOOGLE_API_KEY, HTR_MODEL and the image backup under SZD_BACKUP_ROOT.
+
+An object that already has a result of any model is skipped. --incomplete runs
+the objects whose result lacks text, --force also the complete ones. Neither
+touches an object that somebody has corrected, checked or annotated, and a run
+that brings less text than the stored result leaves it in place.
+"""
 
 import argparse
 import functools
@@ -6,15 +14,14 @@ import json
 import re
 import sys
 import time
-from pathlib import Path
-
-from google import genai
+from datetime import datetime, timezone
 
 from config import (
     BACKUP_ROOT, BATCH_DELAY, CHUNK_SIZE, COLLECTIONS, DATA_DIR, GOOGLE_API_KEY,
-    GROUP_LABELS, MODEL, PROMPTS_DIR, results_dir_for,
+    GROUP_LABELS, MODEL, PROMPTS_DIR, RESULTS_BASE, results_dir_for,
 )
-from quality_signals import compute_signals
+from quality_signals import UNANSWERED_NOTE, compute_signals, find_unassigned_pages, is_untranscribed
+from result_files import find_result_file, has_human_work, list_result_files, read_json, write_json
 from tei_context import (
     context_from_backup_metadata, format_context, list_tei_objects,
     parse_tei_for_object, resolve_group,
@@ -58,22 +65,6 @@ def load_object_prompt(object_id: str) -> str | None:
     prompt_path = OBJECT_PROMPTS_DIR / f"{object_id}.md"
     if prompt_path.exists():
         return load_prompt(f"objects/{object_id}.md")
-    return None
-
-
-# --- OCR File Discovery ---
-
-def find_ocr_file(results_dir: Path, object_id: str) -> Path | None:
-    """Find the primary OCR result file for an object.
-
-    Prefers gemini*.json, then any non-layout/non-consensus JSON.
-    """
-    candidates = sorted(results_dir.glob(f"{object_id}_gemini*.json"))
-    if candidates:
-        return candidates[0]
-    for f in sorted(results_dir.glob(f"{object_id}_*.json")):
-        if "_layout" not in f.stem and "_consensus" not in f.stem and "_page" not in f.stem:
-            return f
     return None
 
 
@@ -130,8 +121,7 @@ def discover_objects(collection: str) -> list[dict]:
     subdir = COLLECTIONS[collection]["subdir"]
     base = BACKUP_ROOT / subdir
     if not base.exists():
-        print(f"FEHLER: Backup-Verzeichnis nicht gefunden: {base}")
-        return []
+        raise FileNotFoundError(f"Bild-Backup nicht gefunden: {base}. SZD_BACKUP_ROOT zeigt auf {BACKUP_ROOT}.")
     objects = []
     skipped = 0
     for obj_dir in sorted(base.glob("o_szd.*")):
@@ -297,7 +287,6 @@ def _extract_json_object(text: str) -> str | None:
     for _ in range(depth):
         tail += '}'
     # Attempt to close open arrays too
-    import re
     open_arrays = tail.count('[') - tail.count(']')
     for _ in range(max(0, open_arrays)):
         tail += ']'
@@ -346,6 +335,55 @@ def untranscribed_placeholder(page_nr: int, reason: str) -> dict:
         "transcription": "",
         "notes": f"Nicht transkribiert: {reason}",
     }
+
+
+def _scan_number(name: object) -> int | None:
+    match = re.fullmatch(r"\[?IMG_(\d+)(?:\.jpg)?\]?", name) if isinstance(name, str) else None
+    return int(match[1]) if match else None
+
+
+def assign_pages(pages: list[dict], scans: list[int], broken_off: bool = False) -> tuple[list[dict], bool]:
+    """Give every returned page the number of its scan. Returns (pages, unclear).
+
+    Models leave out blank versos, count from 1 in every chunk or copy the
+    printed page numbers. The scan name the model repeats is the best evidence,
+    then its page number, then the order. `unclear` says that texts may stand
+    beside the wrong scan. Pages beyond the last scan get the number None.
+    """
+    first = scans[0]
+    named = [_scan_number(p.pop("image", None)) for p in pages]
+    counted = [int(n) if re.fullmatch(r"\d+", n := str(p.get("page"))) else None for p in pages]
+    local = [None if n is None else n + first - 1 for n in counted]
+    for numbers in (named, counted, local):
+        if len(set(numbers)) == len(numbers) and set(numbers) <= set(scans):
+            # Numbered without a gap but too few: the model may have skipped scans in between.
+            unclear = (
+                numbers is not named and not broken_off
+                and len(numbers) < len(scans) and numbers == scans[:len(numbers)]
+            )
+            break
+    else:
+        numbers = [*scans, *[None] * len(pages)][:len(pages)]
+        unclear = len(pages) != len(scans)
+    for page, number in zip(pages, numbers):
+        page["page"] = number
+    return pages, unclear
+
+
+def _as_result(parsed: object, text: str) -> dict:
+    """Bring an answer into the form {"pages": [...]}, or {"raw": text} if it holds no pages."""
+    if isinstance(parsed, list):
+        parsed = {"pages": parsed}
+    if not isinstance(parsed, dict) or "raw" in parsed:
+        return {"raw": text}
+    pages = [p for p in parsed.get("pages") or [] if isinstance(p, dict)] if isinstance(parsed.get("pages"), list) else []
+    if not pages:
+        return {"raw": text}
+    for page in pages:
+        for key in ("transcription", "notes"):
+            value = page.get(key)
+            page[key] = value if isinstance(value, str) else "" if value is None else str(value)
+    return {**parsed, "pages": pages}
 
 
 def parse_api_response(text: str, object_id: str) -> tuple[dict, list[str]]:
@@ -428,7 +466,7 @@ def parse_api_response(text: str, object_id: str) -> tuple[dict, list[str]]:
 
 
 _NON_RETRYABLE_STATUS_RE = re.compile(r"\b(?:400|401|403|404)\b")
-_RETRYABLE_STATUS_RE = re.compile(r"\b(?:429|503|504)\b")
+_RETRYABLE_STATUS_RE = re.compile(r"\b(?:429|500|502|503|504)\b")
 _NON_RETRYABLE_TOKENS = (
     "unauthenticated",
     "permission_denied",
@@ -458,14 +496,15 @@ def _is_retryable_api_error(exc: Exception) -> bool:
     message), then explicit phrases. Avoids matching bare "rate" because SDK
     error messages contain "generateContent".
     """
-    if isinstance(exc, TimeoutError):
+    # httpx names its connection errors ConnectError, ReadError, RemoteProtocolError ...
+    if isinstance(exc, (TimeoutError, ConnectionError)) or type(exc).__module__.startswith("httpx"):
         return True
 
     code = getattr(exc, "code", None)
     if code is None:
         code = getattr(exc, "status_code", None)
     if isinstance(code, int):
-        if code in (429, 503, 504):
+        if code in (429, 500, 502, 503, 504):
             return True
         if code in (400, 401, 403, 404):
             return False
@@ -482,7 +521,21 @@ def _is_retryable_api_error(exc: Exception) -> bool:
     return False
 
 
-def _call_api(client, parts, object_id, label=""):
+class ApiRefusedError(Exception):
+    """The provider refuses the key or does not know the model, so no further call can succeed."""
+
+
+def _is_refusal(exc: Exception) -> bool:
+    code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+    # The Gemini API answers an invalid key with 400.
+    if re.search(r"api.key.(?:not.valid|invalid)", str(exc), re.IGNORECASE):
+        return True
+    return code in (401, 403, 404) or (
+        not isinstance(code, int) and bool(re.match(r"(?:401|403|404)\b", str(exc)))
+    )
+
+
+def _call_api(client, parts, object_id, label="", *, model=MODEL, system=SYSTEM_PROMPT):
     """Single API call with exponential backoff. Returns (result_text, success)."""
     prefix = f"  {label} " if label else "  "
     response = None
@@ -490,10 +543,10 @@ def _call_api(client, parts, object_id, label=""):
     for attempt in range(4):
         try:
             response = client.models.generate_content(
-                model=MODEL,
+                model=model,
                 contents=parts,
-                config=genai.types.GenerateContentConfig(
-                    system_instruction=SYSTEM_PROMPT,
+                config=_genai().types.GenerateContentConfig(
+                    system_instruction=system,
                     temperature=0.1,
                 ),
             )
@@ -509,12 +562,18 @@ def _call_api(client, parts, object_id, label=""):
                 time.sleep(wait)
             else:
                 print(f"{prefix}FEHLER bei API-Aufruf: {e}")
+                if _is_refusal(e):
+                    raise ApiRefusedError(str(e)) from e
                 return None, False
     if response is None:
         print(f"{prefix}FEHLER: API-Aufruf nach 4 Versuchen gescheitert: {last_error}")
         return None, False
 
     result_text = response.text
+    for candidate in getattr(response, "candidates", None) or []:
+        reason = getattr(candidate.finish_reason, "name", candidate.finish_reason)
+        if reason not in (None, "STOP"):
+            print(f"{prefix}WARNUNG: Antwort beendet mit {reason}")
     if not result_text:
         print(f"{prefix}WARNUNG: Leere API-Antwort")
         return "", False
@@ -523,7 +582,8 @@ def _call_api(client, parts, object_id, label=""):
 
 def _parse_with_retry(client, parts, result_text, object_id, label=""):
     """Parse API response, retry once on failure. Returns parsed dict."""
-    result_json, parse_log = parse_api_response(result_text, object_id)
+    parsed, parse_log = parse_api_response(result_text, object_id)
+    result_json = _as_result(parsed, result_text)
     prefix = f"  {label} " if label else "  "
     for msg in parse_log:
         print(f"{prefix}{msg}")
@@ -535,7 +595,8 @@ def _parse_with_retry(client, parts, result_text, object_id, label=""):
         retry_parts = list(parts) + ["Respond with valid JSON only, no markdown fences."]
         retry_text, ok = _call_api(client, retry_parts, object_id, label)
         if ok and retry_text:
-            retry_json, retry_log = parse_api_response(retry_text, object_id)
+            retry_parsed, retry_log = parse_api_response(retry_text, object_id)
+            retry_json = _as_result(retry_parsed, retry_text)
             for msg in retry_log:
                 print(f"{prefix}RETRY: {msg}")
             if len(retry_json.get("pages", [])) >= len(result_json.get("pages", [])):
@@ -544,302 +605,292 @@ def _parse_with_retry(client, parts, result_text, object_id, label=""):
     return result_json
 
 
+def _genai():
+    """The provider's library, loaded with the first call so that a listing works without it."""
+    from google import genai
+    return genai
+
+
+def image_part(data: bytes):
+    return _genai().types.Part.from_bytes(data=data, mime_type="image/jpeg")
+
+
+def _request_parts(images: list[tuple[str, bytes]], prompt: str) -> list:
+    """Scans with their names, then the prompt."""
+    parts = []
+    for name, data in images:
+        parts.append(image_part(data))
+        parts.append(f"[{name}]")
+    parts.append(
+        f"{prompt} Gib zu jedem Scan genau ein Seitenobjekt aus, auch zu leeren Seiten, und "
+        'nenne darin im Feld "image" den Namen des Scans, wie er hinter dem Bild steht.'
+    )
+    return parts
+
+
+def _unanswered(images: list[tuple[str, bytes]], reason: str) -> list[dict]:
+    return [untranscribed_placeholder(_scan_number(name), reason) for name, _ in images]
+
+
+def _complete(result: dict, images: list[tuple[str, bytes]]) -> dict:
+    """Assign the pages of one answer and add a placeholder for every scan without one."""
+    scans = [_scan_number(name) for name, _ in images]
+    broken_off = "salvage" in result
+    pages, unclear = assign_pages(result["pages"], scans, broken_off)
+    answered = {p["page"] for p in pages}
+    reason = "Modellantwort abgebrochen." if broken_off else "Das Modell hat zu diesem Scan nichts geantwortet."
+    missing = [image for image in images if _scan_number(image[0]) not in answered]
+    result["pages"] = [p for p in pages if p["page"] is not None]
+    if surplus := [p for p in pages if p["page"] is None]:
+        result["unassigned_pages"] = surplus
+    result["pages"] = sorted(result["pages"] + _unanswered(missing, reason), key=lambda p: p["page"])
+    if unclear:
+        result["assignment_unclear"] = True
+    return result
+
+
 def _transcribe_single_call(client, images, group_prompt, context, object_id):
-    """Transcribe all images in one API call. Returns parsed result dict or None."""
-    user_prompt = (
+    """Transcribe all images in one API call. Returns the result dict or None."""
+    prompt = (
         f"{group_prompt}\n\n{context}\n\n"
         f"Transkribiere die folgenden {len(images)} Faksimile-Scans."
     )
-    parts = []
-    for name, img_bytes in images:
-        parts.append(genai.types.Part.from_bytes(data=img_bytes, mime_type="image/jpeg"))
-        parts.append(f"[{name}]")
-    parts.append(user_prompt)
-
+    parts = _request_parts(images, prompt)
     result_text, ok = _call_api(client, parts, object_id)
     if not ok:
         return None
-    return _parse_with_retry(client, parts, result_text, object_id)
+    result = _parse_with_retry(client, parts, result_text, object_id)
+    return result if "raw" in result else _complete(result, images)
 
 
-def _retry_sub_chunks(client, chunk_images, group_prompt, context, object_id,
-                      first_page, total, sub_size, delay):
-    """Retry a failed chunk by splitting into smaller sub-chunks."""
-    sub_pages = []
-    for si in range(0, len(chunk_images), sub_size):
-        sub = chunk_images[si:si + sub_size]
-        sub_first = first_page + si
-        sub_last = sub_first + len(sub) - 1
-        sub_label = f"[Sub {sub_first}-{sub_last}]"
+def _transcribe_part(client, images, group_prompt, context, object_id, total, label, sub_size=5, delay=0):
+    """Transcribe consecutive scans of a long object. Returns a result dict, never None.
 
-        sub_prompt = (
-            f"{group_prompt}\n\n{context}\n\n"
-            f"Transkribiere die folgenden {len(sub)} Faksimile-Scans. "
-            f"Seiten {sub_first} bis {sub_last} von insgesamt {total}. "
-            f"Nummeriere: page: {sub_first}, {sub_first + 1}, ... "
-            f"Leere Seiten als blank markieren. Antworte NUR mit validem JSON."
-        )
-        parts = []
-        for name, img_bytes in sub:
-            parts.append(genai.types.Part.from_bytes(data=img_bytes, mime_type="image/jpeg"))
-            parts.append(f"[{name}]")
-        parts.append(sub_prompt)
-
-        result_text, ok = _call_api(client, parts, object_id, sub_label)
-        if ok and result_text:
-            sub_json = _parse_with_retry(client, parts, result_text, object_id, sub_label)
-            sub_chunk_pages = sub_json.get("pages", [])
-            if sub_chunk_pages:
-                for pi, page in enumerate(sub_chunk_pages):
-                    page["page"] = sub_first + pi
-                sub_pages.extend(sub_chunk_pages)
-                if "salvage" in sub_json:
-                    last_ok = sub_first + len(sub_chunk_pages) - 1
-                    for page_nr in range(last_ok + 1, sub_last + 1):
-                        sub_pages.append(untranscribed_placeholder(
-                            page_nr, f"Modellantwort nach Seite {last_ok} abgebrochen."))
-                print(f"    {sub_label} -> {len(sub_chunk_pages)} Seiten")
-                time.sleep(delay)
-                continue
-
-        # Sub-chunk also failed: insert placeholders
-        for page_nr in range(sub_first, sub_last + 1):
-            sub_pages.append({
-                "page": page_nr,
-                "transcription": "",
-                "notes": "Chunk-Fehler: Sub-Chunk fehlgeschlagen.",
-            })
+    What an unreadable or broken answer lacks is asked for once more in parts of
+    sub_size scans; what is then still missing becomes a placeholder.
+    """
+    first, last = _scan_number(images[0][0]), _scan_number(images[-1][0])
+    blank_hint = (
+        " WICHTIG: Viele Seiten koennen leer sein (Rueckseiten, leere Blaetter). "
+        "Leere Seiten als {\"page\": N, \"transcription\": \"\", "
+        "\"notes\": \"Leerseite.\", \"type\": \"blank\"} ausgeben."
+    ) if total > 30 else ""
+    prompt = (
+        f"{group_prompt}\n\n{context}\n\n"
+        f"Transkribiere die folgenden {len(images)} Faksimile-Scans. "
+        f"Dies sind die Seiten {first} bis {last} von insgesamt {total} Seiten. "
+        f"Nummeriere die Seiten entsprechend (page: {first}, {first + 1}, ...).{blank_hint}"
+    )
+    parts = _request_parts(images, prompt)
+    text, ok = _call_api(client, parts, object_id, label)
+    if not ok:
+        return {"pages": _unanswered(images, "API-Aufruf fehlgeschlagen.")}
+    result = _parse_with_retry(client, parts, text, object_id, label)
+    if "raw" in result:
+        result = {"pages": [], "salvage": {"pages_recovered": 0}}
+    broken_off = "salvage" in result
+    _complete(result, images)
+    if not broken_off or not sub_size or len(images) <= sub_size:
+        return result
+    open_scans = {p["page"] for p in result["pages"] if is_untranscribed(p)}
+    rest = [image for image in images if _scan_number(image[0]) in open_scans]
+    if not rest:
+        return result
+    print(f"  {label} WARNUNG: {len(rest)} Scans fehlen, versuche sie zu je {sub_size}")
+    result["pages"] = [p for p in result["pages"] if not is_untranscribed(p)]
+    for i in range(0, len(rest), sub_size):
         time.sleep(delay)
+        some = rest[i:i + sub_size]
+        sub_label = f"[Sub {_scan_number(some[0][0])}-{_scan_number(some[-1][0])}]"
+        part = _transcribe_part(client, some, group_prompt, context, object_id, total, sub_label, sub_size=0)
+        _merge(result, part)
+    return result
 
-    return sub_pages
+
+def _merge(whole: dict, part: dict) -> None:
+    whole["pages"] = sorted([*whole["pages"], *part["pages"]], key=lambda p: p["page"])
+    if part.get("unassigned_pages"):
+        whole.setdefault("unassigned_pages", []).extend(part["unassigned_pages"])
+    if part.get("assignment_unclear"):
+        whole["assignment_unclear"] = True
 
 
 def _transcribe_chunked(client, images, group_prompt, context, object_id, chunk_size, delay):
-    """Transcribe images in chunks, merge results. Returns merged result dict or None."""
-    total = len(images)
-    chunks = []
-    for start in range(0, total, chunk_size):
-        chunks.append(images[start:start + chunk_size])
-
-    print(f"  CHUNKED: {total} Bilder in {len(chunks)} Chunks a max. {chunk_size}")
-
-    all_pages = []
-    confidence_values = []
-    confidence_notes = []
-
-    for ci, chunk in enumerate(chunks):
-        first_page = ci * chunk_size + 1
-        last_page = first_page + len(chunk) - 1
-        label = f"[Chunk {ci + 1}/{len(chunks)}, S.{first_page}-{last_page}]"
-
-        blank_hint = (
-            " WICHTIG: Viele Seiten koennen leer sein (Rueckseiten, leere Blaetter). "
-            "Leere Seiten als {\"page\": N, \"transcription\": \"\", "
-            "\"notes\": \"Leerseite.\", \"type\": \"blank\"} ausgeben. "
-            "Jede Seite MUSS im JSON erscheinen."
-        ) if total > 30 else ""
-        user_prompt = (
-            f"{group_prompt}\n\n{context}\n\n"
-            f"Transkribiere die folgenden {len(chunk)} Faksimile-Scans. "
-            f"Dies sind die Seiten {first_page} bis {last_page} von insgesamt {total} Seiten. "
-            f"Nummeriere die Seiten entsprechend (page: {first_page}, {first_page + 1}, ...)."
-            f"{blank_hint}"
+    """Transcribe the images in chunks and merge the results."""
+    chunks = [images[i:i + chunk_size] for i in range(0, len(images), chunk_size)]
+    print(f"  CHUNKED: {len(images)} Bilder in {len(chunks)} Chunks a max. {chunk_size}")
+    merged = {"pages": []}
+    levels, notes = [], []
+    for i, chunk in enumerate(chunks, 1):
+        span = f"S.{_scan_number(chunk[0][0])}-{_scan_number(chunk[-1][0])}"
+        label = f"[Chunk {i}/{len(chunks)}, {span}]"
+        part = _transcribe_part(
+            client, chunk, group_prompt, context, object_id, len(images), label, delay=delay
         )
-        parts = []
-        for name, img_bytes in chunk:
-            parts.append(genai.types.Part.from_bytes(data=img_bytes, mime_type="image/jpeg"))
-            parts.append(f"[{name}]")
-        parts.append(user_prompt)
-
-        result_text, ok = _call_api(client, parts, object_id, label)
-        if not ok:
-            print(f"  {label} FEHLER -- Chunk uebersprungen")
-            # Fill with empty pages for failed chunks
-            for page_nr in range(first_page, last_page + 1):
-                all_pages.append({
-                    "page": page_nr,
-                    "transcription": "",
-                    "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen.",
-                })
-            continue
-
-        chunk_json = _parse_with_retry(client, parts, result_text, object_id, label)
-
-        # Extract pages from chunk result
-        chunk_pages = chunk_json.get("pages", [])
-
-        if not chunk_pages:
-            reason = "JSON nicht parsebar." if "raw" in chunk_json else "Keine Pages im Ergebnis."
-            # Sub-chunk retry: split failed chunk into smaller pieces
-            sub_size = 5
-            if len(chunk) > sub_size:
-                print(f"  {label} WARNUNG: {reason} Versuche Sub-Chunks ({sub_size} Bilder)...")
-                sub_pages = _retry_sub_chunks(
-                    client, chunk, group_prompt, context, object_id,
-                    first_page, total, sub_size, delay,
-                )
-                if sub_pages:
-                    all_pages.extend(sub_pages)
-                    recovered = sum(1 for p in sub_pages if not p.get("notes", "").startswith("Chunk-Fehler"))
-                    print(f"  {label} Sub-Chunk-Retry: {recovered}/{len(sub_pages)} Seiten gerettet")
-                    continue
-
-            print(f"  {label} WARNUNG: {reason} Fuege Platzhalter-Seiten ein.")
-            for page_nr in range(first_page, last_page + 1):
-                all_pages.append({
-                    "page": page_nr,
-                    "transcription": "",
-                    "notes": f"Chunk-Fehler: {reason}",
-                })
-            continue
-
-        # Renumber pages to ensure correct global numbering
-        for pi, page in enumerate(chunk_pages):
-            page["page"] = first_page + pi
-        all_pages.extend(chunk_pages)
-
-        # Response broke off inside the chunk: retry only the scans that are missing
-        if "salvage" in chunk_json and len(chunk_pages) < len(chunk):
-            missing_first = first_page + len(chunk_pages)
-            print(f"  {label} WARNUNG: Antwort abgebrochen nach S.{missing_first - 1}, "
-                  f"versuche Rest in Sub-Chunks...")
-            all_pages.extend(_retry_sub_chunks(
-                client, chunk[len(chunk_pages):], group_prompt, context, object_id,
-                missing_first, total, 5, delay,
-            ))
-
-        # Collect confidence
-        if chunk_json.get("confidence"):
-            confidence_values.append(chunk_json["confidence"])
-        if chunk_json.get("confidence_notes"):
-            confidence_notes.append(f"S.{first_page}-{last_page}: {chunk_json['confidence_notes']}")
-
-        print(f"  {label} -> {len(chunk_pages)} Seiten transkribiert")
-
-        # Rate limit between chunks
-        if ci < len(chunks) - 1:
+        _merge(merged, part)
+        read = sum(not is_untranscribed(p) for p in part["pages"])
+        print(f"  {label} -> {read}/{len(chunk)} Seiten transkribiert")
+        levels.append(part.get("confidence") if read == len(chunk) else "low")
+        if part.get("confidence_notes"):
+            notes.append(f"{span}: {part['confidence_notes']}")
+        if i < len(chunks):
             time.sleep(delay)
-
-    # Determine overall confidence (worst of all chunks)
-    confidence_rank = {"low": 0, "medium": 1, "high": 2}
-    overall_confidence = "high"
-    for cv in confidence_values:
-        if confidence_rank.get(cv, 1) < confidence_rank.get(overall_confidence, 2):
-            overall_confidence = cv
-
-    merged = {
-        "pages": all_pages,
-        "confidence": overall_confidence,
-        "confidence_notes": "; ".join(confidence_notes) if confidence_notes else "",
-    }
-
-    print(f"  CHUNKED: {len(all_pages)}/{total} Seiten gesamt, Konfidenz: {overall_confidence}")
+    # The worst chunk counts for the object.
+    merged["confidence"] = next((c for c in ("low", "medium", "high") if c in levels), "")
+    merged["confidence_notes"] = "; ".join(notes)
     return merged
 
 
+def make_client():
+    # Per-request timeout (ms): without it a stalled image call hangs the whole batch
+    genai = _genai()
+    return genai.Client(api_key=GOOGLE_API_KEY, http_options=genai.types.HttpOptions(timeout=120_000))
+
+
+def transcribe_once(object_id: str, collection: str, model: str, max_images: int = 0) -> dict | None:
+    """Independent reading by a comparison model, in one call and without storing it."""
+    group, context, _ = resolve_context(object_id, collection)
+    try:
+        images = load_images(object_id, collection, max_images)
+    except FileNotFoundError as e:
+        print(f"  FEHLER: {e}")
+        return None
+    prompt = (
+        f"{GROUP_PROMPTS[group]}\n\n{context}\n\n"
+        f"Transkribiere die folgenden {len(images)} Faksimile-Scans."
+    )
+    text, ok = _call_api(make_client(), _request_parts(images, prompt), object_id, model=model)
+    if not ok:
+        return None
+    parsed, log = parse_api_response(text, object_id)
+    for msg in log:
+        print(f"  {msg}")
+    result = _as_result(parsed, text)
+    return result if "raw" in result else _complete(result, images)
+
+
 # --- Transcription ---
+
+def is_incomplete(stored: dict) -> bool:
+    """True if the stored result lacks text for some scan or may have it beside the wrong one."""
+    result = stored.get("result") or {}
+    pages = result.get("pages") or []
+    return (
+        "raw" in result or not pages
+        or len(pages) < len((stored.get("metadata") or {}).get("images") or [])
+        or any(is_untranscribed(p) for p in pages)
+        or bool(find_unassigned_pages(result))
+    )
+
+
+def reason_to_skip(stored: dict | None, force: bool, incomplete: bool) -> str:
+    """Why an object with this stored result is not transcribed, or ''."""
+    if stored is None:
+        return ""
+    if not force and not (incomplete and is_incomplete(stored)):
+        return "übersprungen"
+    if has_human_work(stored) or stored.get("review"):
+        return "geschützt: korrigiert, geprüft oder mit Rückfrage"
+    return ""
+
 
 def transcribe_object(
     object_id: str,
     collection: str,
     max_images: int = 0,
-    force: bool = False,
     chunk_size: int = CHUNK_SIZE,
     chunk_delay: float = BATCH_DELAY,
-) -> tuple[bool, Path | None]:
-    """Transcribe a single object. Returns (success, result_path)."""
+) -> bool:
+    """Transcribe one object and store the result, unless a stored one has more text.
+
+    The caller decides with reason_to_skip() whether the object may be run at all.
+    """
     results_dir = results_dir_for(collection)
-    out_path = results_dir / f"{object_id}_{MODEL}.json"
+    previous = find_result_file(results_dir, object_id)
+    stored = read_json(previous) if previous else None
 
-    if out_path.exists() and not force:
-        return True, out_path  # Already done
-
-    # Resolve context
     group, context, _ = resolve_context(object_id, collection)
     group_letter, group_label = GROUP_LABELS.get(group, ("?", group))
-
-    # Load images
     try:
         images = load_images(object_id, collection, max_images)
     except FileNotFoundError as e:
         print(f"  FEHLER: {e}")
-        return False, None
-
+        return False
     print(f"  {len(images)} Bilder, Gruppe {group_letter}:{group_label}")
 
-    # Build prompt: object-specific override > group prompt
-    object_prompt = load_object_prompt(object_id)
-    if object_prompt:
-        group_prompt = object_prompt
+    # An object prompt replaces the prompt of the group.
+    group_prompt = load_object_prompt(object_id)
+    if group_prompt:
         print(f"  Objekt-Prompt: prompts/objects/{object_id}.md")
     else:
-        group_prompt = GROUP_PROMPTS.get(group)
-        if not group_prompt:
-            print(f"  FEHLER: Kein Prompt fuer Gruppe '{group}'")
-            return False, None
+        group_prompt = GROUP_PROMPTS[group]
 
-    # Per-request timeout (ms): without it a stalled image call hangs the whole batch
-    client = genai.Client(api_key=GOOGLE_API_KEY,
-                          http_options=genai.types.HttpOptions(timeout=120_000))
-
-    # Decide: single call or chunked
+    client = make_client()
     if len(images) <= chunk_size:
-        result_json = _transcribe_single_call(
-            client, images, group_prompt, context, object_id
-        )
+        result = _transcribe_single_call(client, images, group_prompt, context, object_id)
     else:
-        result_json = _transcribe_chunked(
+        result = _transcribe_chunked(
             client, images, group_prompt, context, object_id, chunk_size, chunk_delay
         )
+    if result is None:
+        return False
 
-    if result_json is None:
-        return False, None
-
-    # A salvaged single-call response lacks the scans after the break-off.
-    # Mark them explicitly, otherwise quality_signals would pad them as blank pages.
-    pages = result_json.get("pages", [])
-    if "salvage" in result_json and len(pages) < len(images):
-        last_ok = len(pages)
-        for page_nr in range(last_ok + 1, len(images) + 1):
-            pages.append(untranscribed_placeholder(
-                page_nr, f"Modellantwort nach Seite {last_ok} abgebrochen."))
-
-    # Load backup metadata for GAMS URLs
+    # Every scan of the object gets a page, also one that was not sent.
     backup_meta = load_backup_metadata(object_id, collection)
     gams_images = [img["url"].replace("http://", "https://") for img in backup_meta.get("images", [])]
+    folder = BACKUP_ROOT / COLLECTIONS[collection]["subdir"] / object_id / "images"
+    on_disk = {_scan_number(p.name) for p in folder.glob("IMG_*.jpg")}
+    total = max(len(gams_images), *on_disk)
+    if "raw" not in result:
+        known = {p["page"] for p in result["pages"]}
+        for n in sorted(set(range(1, total + 1)) - known):
+            result["pages"].append(untranscribed_placeholder(
+                n, "nicht gesendet (--max-images)." if n in on_disk else "Scan fehlt im Bild-Backup."))
+        result["pages"].sort(key=lambda p: p["page"])
 
-    # Count total images in backup (independent of max_images truncation)
-    subdir = COLLECTIONS[collection]["subdir"]
-    total_backup_images = len(list((BACKUP_ROOT / subdir / object_id / "images").glob("IMG_*.jpg")))
+    read = _read_pages(result)
+    if not read and stored:
+        print("  FEHLER: kein Text erhalten, das gespeicherte Ergebnis bleibt")
+        return False
+    if not read and "raw" not in result:
+        print("  FEHLER: kein Text erhalten, nichts gespeichert")
+        return False
+    if stored and read < _read_pages(stored.get("result") or {}):
+        print("  FEHLER: weniger Seiten gelesen als im gespeicherten Ergebnis, das bleibt")
+        return False
 
-    # Build enriched output
     enriched = {
         "object_id": object_id,
         "collection": collection,
         "group": group,
         "model": MODEL,
+        "transcribed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "metadata": {
             "title": backup_meta.get("title", ""),
             "signature": backup_meta.get("signature", ""),
             "language": backup_meta.get("language", ""),
             "images": gams_images,
-            "input_image_count_total": total_backup_images,
+            "input_image_count_total": len(on_disk),
             # Ingest-/Provenienz-Metadaten (leer fuer regulaere GAMS-Objekte)
             "provenance": backup_meta.get("provenance", {}),
         },
         "context": context,
-        "result": result_json,
+        "result": result,
     }
-
-    # Compute quality signals
-    signals = compute_signals(result_json, enriched["metadata"], len(images))
+    signals = compute_signals(result, enriched["metadata"], total)
     enriched["quality_signals"] = signals
-
-    out_path.write_text(json.dumps(enriched, ensure_ascii=False, indent=2), encoding="utf-8")
-    confidence = result_json.get("confidence", "?")
+    out_path = results_dir / f"{object_id}_{MODEL}.json"
+    write_json(out_path, enriched, backup=True)
     review = " [REVIEW]" if signals["needs_review"] else ""
-    print(f"  -> {confidence}{review} -- {out_path.name}")
-    return True, out_path
+    print(f"  -> {result.get('confidence', '?')}{review} -- {out_path.name}")
+    return "raw" not in result
+
+
+def _read_pages(result: dict) -> int:
+    return sum(
+        not is_untranscribed(p) and not (p.get("notes") or "").startswith(UNANSWERED_NOTE)
+        for p in result.get("pages") or []
+    )
 
 
 # --- Batch ---
@@ -847,41 +898,36 @@ def transcribe_object(
 def run_batch(
     objects: list[dict],
     delay: float = BATCH_DELAY,
-    force: bool = False,
     max_images: int = 0,
     chunk_size: int = CHUNK_SIZE,
-) -> tuple[int, int, int]:
-    """Transcribe multiple objects with rate limiting. Returns (done, skipped, failed)."""
-    done, skipped, failed = 0, 0, 0
-    total = len(objects)
-
+) -> tuple[int, int]:
+    """Transcribe multiple objects with rate limiting. Returns (done, failed)."""
+    done = failed = 0
     for i, obj in enumerate(objects, 1):
-        oid = obj["object_id"]
-        col = obj["collection"]
-        results_dir = results_dir_for(col)
-        out_path = results_dir / f"{oid}_{MODEL}.json"
-
-        if out_path.exists() and not force:
-            skipped += 1
-            print(f"[{i}/{total}] {oid} -- uebersprungen")
-            continue
-
-        print(f"[{i}/{total}] {oid} ({col})")
+        print(f"[{i}/{len(objects)}] {obj['object_id']} ({obj['collection']})")
         try:
-            success, _ = transcribe_object(oid, col, max_images, force, chunk_size, delay)
+            success = transcribe_object(
+                obj["object_id"], obj["collection"], max_images, chunk_size, delay
+            )
+        except ApiRefusedError:
+            print("  ABBRUCH: Schlüssel oder Modell abgelehnt, weitere Aufrufe hätten dasselbe Ergebnis")
+            return done, len(objects) - done
         except Exception as e:
             print(f"  FEHLER (unbehandelt): {e}")
             success = False
         if success:
             done += 1
+            if i < len(objects):
+                time.sleep(delay)
         else:
             failed += 1
+    return done, failed
 
-        # Rate limiting between API calls
-        if i < total and success:
-            time.sleep(delay)
 
-    return done, skipped, failed
+def list_stored_objects(collection: str) -> list[dict]:
+    """Objects of a collection as they stand in results/, for a listing without the backup."""
+    paths = list_result_files(RESULTS_BASE / collection)
+    return [{"object_id": p.name.split("_")[0] + "_" + p.name.split("_")[1], "collection": collection} for p in paths]
 
 
 # --- CLI ---
@@ -895,7 +941,8 @@ def main():
   %(prog)s --collection lebensdokumente              # Ganze Sammlung
   %(prog)s --collection werke --group korrekturfahne  # Nach Gruppe filtern
   %(prog)s --all --dry-run                            # Alle auflisten
-  %(prog)s --all --limit 10                           # Erste 10 aller Sammlungen
+  %(prog)s --all --limit 10                           # Die ersten 10 offenen Objekte
+  %(prog)s --all --incomplete --dry-run               # Kandidaten fuer einen Neulauf
 """,
     )
     parser.add_argument("object_id", nargs="?", help="Object-ID (z.B. o_szd.161)")
@@ -914,7 +961,9 @@ def main():
     parser.add_argument("--delay", type=float, default=BATCH_DELAY,
                         help=f"Sekunden zwischen API-Calls (Default: {BATCH_DELAY})")
     parser.add_argument("--force", "-f", action="store_true",
-                        help="Bereits transkribierte überschreiben")
+                        help="Auch vollständig transkribierte Objekte neu lesen. Korrigierte und geprüfte bleiben")
+    parser.add_argument("--incomplete", action="store_true",
+                        help="Objekte mit fehlendem Text oder unklarer Seitenzuordnung neu lesen")
     parser.add_argument("--dry-run", action="store_true",
                         help="Nur auflisten, nicht transkribieren")
     args = parser.parse_args()
@@ -924,63 +973,56 @@ def main():
         parser.error("--collection ist erforderlich wenn ein object_id angegeben wird")
     if not args.object_id and not args.collection and not args.all:
         parser.error("Entweder object_id, --collection oder --all angeben")
-    if not GOOGLE_API_KEY and not args.dry_run:
-        print("FEHLER: GOOGLE_API_KEY nicht gesetzt.")
-        print("  export GOOGLE_API_KEY=AIza...")
-        sys.exit(1)
+    if not args.dry_run:
+        missing = [name for name, value in (("GOOGLE_API_KEY", GOOGLE_API_KEY), ("HTR_MODEL", MODEL)) if not value]
+        if missing:
+            sys.exit(f"FEHLER: {' und '.join(missing)} nicht gesetzt, siehe .env.example.")
 
-    # Single object mode
     if args.object_id:
-        if args.dry_run:
-            group, context, _ = resolve_context(args.object_id, args.collection)
-            group_letter, group_label = GROUP_LABELS.get(group, ("?", group))
-            print(f"{args.object_id}  {args.collection}  {group_letter}:{group_label}")
-            print(f"\n{context}")
-            return
-        print(f"Transkribiere {args.object_id} ({args.collection})...")
-        success, path = transcribe_object(
-            args.object_id, args.collection, args.max_images, args.force,
-            args.chunk_size, args.delay,
-        )
-        sys.exit(0 if success else 1)
+        objects = [{"object_id": args.object_id, "collection": args.collection}]
+    else:
+        objects = []
+        for col in COLLECTIONS if args.all else [args.collection]:
+            try:
+                objects += discover_objects(col)
+            except FileNotFoundError as e:
+                if not args.dry_run:
+                    sys.exit(f"FEHLER: {e}")
+                print(f"{e} Liste aus results/{col}.")
+                objects += list_stored_objects(col)
 
-    # Batch mode: discover objects
-    collections = list(COLLECTIONS.keys()) if args.all else [args.collection]
-    all_objects = []
-    for col in collections:
-        objects = discover_objects(col)
-        # Filter by group if requested
-        if args.group:
-            filtered = []
-            for obj in objects:
-                group, _, _ = resolve_context(obj["object_id"], obj["collection"])
-                if group == args.group:
-                    filtered.append(obj)
-            objects = filtered
-        all_objects.extend(objects)
-
+    # Filters come before the limit, so that a second run with --limit goes on.
+    selected, skipped = [], {}
+    for obj in objects:
+        path = find_result_file(RESULTS_BASE / obj["collection"], obj["object_id"])
+        obj["group"] = resolve_context(obj["object_id"], obj["collection"])[0]
+        if args.group and obj["group"] != args.group:
+            continue
+        reason = reason_to_skip(read_json(path) if path else None, args.force, args.incomplete)
+        if reason:
+            skipped[reason] = skipped.get(reason, 0) + 1
+        if not reason or (args.dry_run and not args.incomplete and not args.force):
+            selected.append({**obj, "state": reason or "offen"})
     if args.limit:
-        all_objects = all_objects[:args.limit]
+        selected = selected[:args.limit]
 
-    # Dry run: list objects
     if args.dry_run:
-        print(f"{'Object-ID':20s} {'Sammlung':20s} {'Gruppe':20s}")
-        print("-" * 62)
-        for obj in all_objects:
-            group, _, _ = resolve_context(obj["object_id"], obj["collection"])
-            group_letter, group_label = GROUP_LABELS.get(group, ("?", group))
-            print(f"{obj['object_id']:20s} {obj['collection']:20s} {group_letter}:{group_label}")
-        print(f"\n{len(all_objects)} Objekte")
-        return
-
-    # Run batch
-    print(f"Starte Batch: {len(all_objects)} Objekte, Delay {args.delay}s")
-    print("=" * 60)
-    done, skipped, failed = run_batch(
-        all_objects, args.delay, args.force, args.max_images, args.chunk_size
-    )
-    print("=" * 60)
-    print(f"Fertig: {done} transkribiert, {skipped} übersprungen, {failed} fehlgeschlagen")
+        for obj in selected:
+            letter, label = GROUP_LABELS.get(obj["group"], ("?", obj["group"]))
+            state = "transkribiert" if obj["state"] == "übersprungen" else obj["state"]
+            print(f"{obj['object_id']:20s} {obj['collection']:16s} {letter}:{label:20s} {state}")
+        if args.object_id:
+            print(f"\n{resolve_context(args.object_id, args.collection)[1]}")
+        print(f"\n{len(selected)} Objekte")
+    else:
+        print(f"Starte Batch: {len(selected)} Objekte, Delay {args.delay}s, Modell {MODEL}")
+        done, failed = run_batch(selected, args.delay, args.max_images, args.chunk_size)
+        print(f"Fertig: {done} transkribiert, {failed} fehlgeschlagen")
+    for reason, count in skipped.items():
+        if not args.dry_run or reason != "übersprungen":
+            print(f"  {count} {reason}")
+    if not args.dry_run and failed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

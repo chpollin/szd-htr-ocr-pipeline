@@ -1,6 +1,7 @@
 """TEI-Parser: Automatische Kontext-Generierung aus TEI-XML-Metadaten."""
 
 import json
+from functools import lru_cache
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -203,44 +204,39 @@ def _extract_full_metadata(bibl) -> dict:
     }
 
 
+@lru_cache(maxsize=None)
+def _bibl_index(tei_file: Path) -> dict[str, ET.Element]:
+    """PID -> biblFull. Read once per process, because a run asks for every object.
+
+    A few PIDs occur twice; the first entry counts.
+    """
+    index: dict[str, ET.Element] = {}
+    for bibl in ET.parse(tei_file).getroot().findall(".//tei:biblFull", NS):
+        pid = bibl.findtext('.//tei:altIdentifier/tei:idno[@type="PID"]', "", NS).strip()
+        if pid:
+            index.setdefault(pid, bibl)
+    return index
+
+
 def parse_tei_full_metadata(tei_file: Path, pid: str) -> dict | None:
     """Extract full metadata for Page-JSON v0.2 descriptive_metadata."""
-    tree = ET.parse(tei_file)
-    root = tree.getroot()
-    for bibl in root.findall(".//tei:biblFull", NS):
-        pid_el = bibl.find('.//tei:altIdentifier/tei:idno[@type="PID"]', NS)
-        if pid_el is not None and pid_el.text == pid:
-            return _extract_full_metadata(bibl)
-    return None
+    bibl = _bibl_index(tei_file).get(pid)
+    return None if bibl is None else _extract_full_metadata(bibl)
 
 
 def parse_tei_for_object(tei_file: Path, pid: str) -> dict | None:
     """Extract metadata for a single object from a TEI file by its PID."""
-    tree = ET.parse(tei_file)
-    root = tree.getroot()
-    for bibl in root.findall(".//tei:biblFull", NS):
-        pid_el = bibl.find('.//tei:altIdentifier/tei:idno[@type="PID"]', NS)
-        if pid_el is not None and pid_el.text == pid:
-            return _extract_bibl_metadata(bibl)
-    return None
+    bibl = _bibl_index(tei_file).get(pid)
+    return None if bibl is None else _extract_bibl_metadata(bibl)
 
 
 def list_tei_objects(tei_file: Path) -> dict[str, dict]:
-    """List all objects with PIDs from a TEI file. Returns {pid: metadata}."""
-    tree = ET.parse(tei_file)
-    root = tree.getroot()
-    result = {}
-    for bibl in root.findall(".//tei:biblFull", NS):
-        pid_el = bibl.find('.//tei:altIdentifier/tei:idno[@type="PID"]', NS)
-        if pid_el is None or not pid_el.text:
-            continue
-        pid = pid_el.text.strip()
-        if not pid.startswith("o:szd.") or not pid.split(".")[-1].isdigit():
-            continue
-        # A few PIDs occur twice; the first entry counts, as in parse_tei_for_object().
-        if pid not in result:
-            result[pid] = _extract_bibl_metadata(bibl)
-    return result
+    """List all objects with numeric PIDs from a TEI file. Returns {pid: metadata}."""
+    return {
+        pid: _extract_bibl_metadata(bibl)
+        for pid, bibl in _bibl_index(tei_file).items()
+        if pid.startswith("o:szd.") and pid.split(".")[-1].isdigit()
+    }
 
 
 def context_from_backup_metadata(metadata_path: Path) -> dict:

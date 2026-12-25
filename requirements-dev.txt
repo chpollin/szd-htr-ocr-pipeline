@@ -1,5 +1,6 @@
-# Development dependencies (tests only; runtime deps in requirements.txt).
-#   pip install -r requirements-dev.txt
-#   python -m pytest tests/ pipeline/
+# Tests: pip install -r requirements-dev.txt, then python -m pytest tests/ pipeline/
+# The browser tests also need: python -m playwright install chromium
+-r requirements-transcription.txt
 pytest>=8.0
 jsonschema>=4.20
+playwright==1.61.0

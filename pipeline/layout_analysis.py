@@ -16,16 +16,14 @@ import tempfile
 import time
 from pathlib import Path
 
-from google import genai
-
 from config import (
-    BATCH_DELAY, COLLECTIONS, GROUP_LABELS, GOOGLE_API_KEY,
-    LAYOUT_MAX_REGION_PCT, LAYOUT_MIN_REGION_HEIGHT_PCT,
+    BATCH_DELAY, COLLECTIONS, GROUP_LABELS, LAYOUT_MAX_REGION_PCT, LAYOUT_MIN_REGION_HEIGHT_PCT,
     LAYOUT_MIN_REGION_WIDTH_PCT, LAYOUT_MODEL, PROMPTS_DIR,
     results_dir_for,
 )
+from result_files import find_result_file, write_json
 from transcribe import (
-    discover_objects, find_ocr_file, load_images, parse_api_response,
+    _call_api, discover_objects, image_part, load_images, make_client, parse_api_response,
     resolve_context,
 )
 
@@ -99,33 +97,16 @@ def _jpeg_dimensions(data: bytes) -> tuple[int, int]:
 
 def _call_vlm(image_data: bytes, user_prompt: str) -> dict | None:
     parts = [
-        genai.types.Part.from_bytes(data=image_data, mime_type="image/jpeg"),
+        image_part(image_data),
         user_prompt,
     ]
-    client = genai.Client(api_key=GOOGLE_API_KEY)
-    for attempt in range(4):
-        try:
-            response = client.models.generate_content(
-                model=LAYOUT_MODEL,
-                contents=parts,
-                config=genai.types.GenerateContentConfig(temperature=0.1),
-            )
-            if response and response.text:
-                parsed, log = parse_api_response(response.text, "vlm")
-                for msg in log:
-                    print(f"    {msg}")
-                return parsed
-            return None
-        except Exception as e:
-            err_str = str(e).lower()
-            if "429" in err_str or "resource_exhausted" in err_str or "rate" in err_str:
-                wait = (2 ** attempt) * 5
-                print(f"    RATE LIMIT ({attempt + 1}/4): warte {wait}s...")
-                time.sleep(wait)
-            else:
-                print(f"    VLM-FEHLER: {e}")
-                return None
-    return None
+    text, ok = _call_api(make_client(), parts, "vlm", model=LAYOUT_MODEL, system=None)
+    if not ok:
+        return None
+    parsed, log = parse_api_response(text, "vlm")
+    for msg in log:
+        print(f"    {msg}")
+    return parsed
 
 
 # =============================================================================
@@ -317,7 +298,7 @@ def _merge_and_classify(
         regions.append(region)
 
     if not regions:
-        print(f"      WARNUNG: VLM lieferte keine gueltigen Regionen, Fallback auf Docling")
+        print("      WARNUNG: VLM lieferte keine gueltigen Regionen, Fallback auf Docling")
         return _normalize_region_ids(list(docling_regions)), quality
     return _normalize_region_ids(regions), quality
 
@@ -481,7 +462,7 @@ def analyze_object_layout(
 
     # Load page types from transcription result (skip blank/color_chart pages)
     page_types = {}
-    ocr_file = find_ocr_file(results_dir, object_id)
+    ocr_file = find_result_file(results_dir, object_id)
     if ocr_file:
         try:
             ocr_data = json.loads(ocr_file.read_text(encoding="utf-8"))
@@ -493,7 +474,7 @@ def analyze_object_layout(
         except (json.JSONDecodeError, KeyError) as e:
             print(f"  WARNUNG: {ocr_file.name} nicht lesbar: {e}")
     else:
-        print(f"  WARNUNG: Keine OCR-Ergebnisse, alle Seiten als 'content' behandelt")
+        print("  WARNUNG: Keine OCR-Ergebnisse, alle Seiten als 'content' behandelt")
 
     print(f"  {len(images)} Bilder")
 
@@ -536,7 +517,7 @@ def analyze_object_layout(
                 width, height = img.size
                 print(f"      WARNUNG: JPEG-Header unlesbar, PIL-Fallback: {width}x{height}")
             except Exception:
-                print(f"      FEHLER: Bildgroesse nicht ermittelbar, uebersprungen")
+                print("      FEHLER: Bildgroesse nicht ermittelbar, uebersprungen")
                 pages.append({
                     "page": page_num, "image_filename": img_name,
                     "image_width_px": 0, "image_height_px": 0, "regions": [],
@@ -545,7 +526,7 @@ def analyze_object_layout(
 
         try:
             # Stufe 1a: Docling
-            print(f"      Docling...", end=" ", flush=True)
+            print("      Docling...", end=" ", flush=True)
             try:
                 docling_regions = _analyze_page_docling(docling_conv, img_bytes, width, height)
             except Exception as e:
@@ -555,7 +536,7 @@ def analyze_object_layout(
                 print(f"{len(docling_regions)} Bloecke")
 
             # Stufe 1b: Surya
-            print(f"      Surya...", end=" ", flush=True)
+            print("      Surya...", end=" ", flush=True)
             try:
                 surya_lines = _analyze_page_surya(surya_pred, img_bytes, width, height)
             except Exception as e:
@@ -578,7 +559,7 @@ def analyze_object_layout(
                 page_quality = None
             else:
                 # Stufe 2+3: VLM Ensemble-Merger + Verifikation (kombiniert)
-                print(f"      VLM Merge+Verify...", end=" ", flush=True)
+                print("      VLM Merge+Verify...", end=" ", flush=True)
                 final_regions, page_quality = _merge_and_classify(
                     img_bytes, docling_regions, surya_lines, group_prompt, context_hint)
                 q_label = page_quality.get("overall", "?") if page_quality else "no-quality"
@@ -593,9 +574,9 @@ def analyze_object_layout(
                 time.sleep(BATCH_DELAY)
 
         except Exception as e:
-            print(f"      FEHLER Seite {page_num}: {e}")
-            final_regions = []
-            page_quality = None
+            # Stored, a page without regions would pass for an analysed one.
+            print(f"      FEHLER Seite {page_num}: {e}. Nichts gespeichert.")
+            return False, None
 
         pages.append({
             "page": page_num,
@@ -628,7 +609,7 @@ def analyze_object_layout(
     if layout_quality:
         output["layout_quality"] = layout_quality
 
-    out_path.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(out_path, output)
     print(f"  Gespeichert: {out_path}")
     return True, out_path
 
@@ -654,8 +635,8 @@ def main():
     args = parser.parse_args()
 
     if args.delay is not None:
-        import config
-        config.BATCH_DELAY = args.delay
+        global BATCH_DELAY
+        BATCH_DELAY = args.delay
 
     objects = []
     if args.object_id:
@@ -720,6 +701,8 @@ def main():
 
     print("=" * 60)
     print(f"Fertig: {done} analysiert, {skipped} uebersprungen, {failed} fehlgeschlagen")
+    if failed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

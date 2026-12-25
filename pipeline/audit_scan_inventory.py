@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from lxml import etree
+from config import STORED_MODELS
 from quality_signals import UNTRANSCRIBED_PREFIXES
 from reviewer import reviewer_recorded
 from tei_context import list_tei_objects
@@ -667,7 +668,7 @@ def main() -> int:
     parser.add_argument("--results", type=Path, default=PROJECT / "results")
     parser.add_argument("--catalogues", type=Path, default=PROJECT / "data")
     parser.add_argument(
-        "--model", default=os.environ.get("HTR_MODEL", "gemini-3.1-flash-lite-preview")
+        "--model", default=STORED_MODELS[0]
     )
     parser.add_argument("--tei-schema", type=Path)
     parser.add_argument("--sample-per-stratum", type=int, default=2)

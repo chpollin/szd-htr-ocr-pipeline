@@ -66,7 +66,7 @@
     "confidence_notes": "Der Text ist sehr kurz und deutlich lesbar. Die Zuordnung der Texte zu den verschiedenen Scans (Vorder- und Rückseite des Blattes) ist eindeutig."
   },
   "quality_signals": {
-    "version": "1.6",
+    "version": "1.8",
     "total_chars": 72,
     "total_words": 12,
     "total_pages": 2,
@@ -102,7 +102,18 @@
     "language_detected": "de",
     "language_match": true,
     "page_length_anomalies": [],
-    "needs_review": false,
-    "needs_review_reasons": []
+    "transcription_status": "complete",
+    "untranscribed_pages": [],
+    "unassigned_pages": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "needs_review": true,
+    "needs_review_reasons": [
+      "page_assignment_unclear"
+    ]
   }
 }

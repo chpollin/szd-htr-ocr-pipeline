@@ -52,7 +52,7 @@
     "confidence_notes": "Der Text ist sehr gut lesbar, da es sich um einen gedruckten Zeitungsausschnitt handelt. Die Frakturschrift ist klar erkennbar."
   },
   "quality_signals": {
-    "version": "1.6",
+    "version": "1.8",
     "total_chars": 34033,
     "total_words": 5455,
     "total_pages": 3,
@@ -84,7 +84,14 @@
     "language_detected": "de",
     "language_match": true,
     "page_length_anomalies": [],
-    "needs_review": false,
-    "needs_review_reasons": []
+    "transcription_status": "complete",
+    "untranscribed_pages": [],
+    "unassigned_pages": [
+      4
+    ],
+    "needs_review": true,
+    "needs_review_reasons": [
+      "page_assignment_unclear"
+    ]
   }
 }

@@ -318,7 +318,7 @@
     "confidence_notes": "Die Vorlage ist ein sehr gut lesbares, maschinengeschriebenes Typoskript. Die wenigen handschriftlichen Korrekturen sind eindeutig und wurden entsprechend den Regeln transkribiert."
   },
   "quality_signals": {
-    "version": "1.6",
+    "version": "1.8",
     "total_chars": 37783,
     "total_words": 6038,
     "total_pages": 20,
@@ -426,7 +426,35 @@
     "language_detected": "de",
     "language_match": true,
     "page_length_anomalies": [],
-    "needs_review": false,
-    "needs_review_reasons": []
+    "transcription_status": "complete",
+    "untranscribed_pages": [],
+    "unassigned_pages": [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42
+    ],
+    "needs_review": true,
+    "needs_review_reasons": [
+      "page_assignment_unclear"
+    ]
   }
 }

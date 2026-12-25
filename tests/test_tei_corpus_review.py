@@ -5,7 +5,7 @@ import sys
 import pytest
 from lxml import etree as ET
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline" / "edition"))
 pytest.importorskip("saxonche")
 from freeze_tei_inputs import OUT, BASE, CAT, read
 

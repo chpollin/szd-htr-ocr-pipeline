@@ -79,9 +79,9 @@
     "confidence_notes": "Der Text ist ein gut erhaltener Druck in Frakturschrift. Die Transkription ist aufgrund der klaren Vorlage sehr sicher."
   },
   "quality_signals": {
-    "version": "1.6",
-    "total_chars": 7156,
-    "total_words": 1103,
+    "version": "1.8",
+    "total_chars": 7215,
+    "total_words": 1110,
     "total_pages": 3,
     "empty_pages": 1,
     "blank_pages": 1,
@@ -96,13 +96,13 @@
       "blank"
     ],
     "chars_per_page": [
-      1914,
+      1973,
       2371,
       1928,
       943,
       0
     ],
-    "chars_per_page_median": 1928,
+    "chars_per_page_median": 1973,
     "marker_uncertain_count": 0,
     "marker_illegible_count": 0,
     "marker_density": 0.0,
@@ -111,8 +111,15 @@
     "language_detected": "de",
     "language_match": true,
     "page_length_anomalies": [],
-    "needs_review": false,
-    "needs_review_reasons": []
+    "transcription_status": "complete",
+    "untranscribed_pages": [],
+    "unassigned_pages": [
+      4
+    ],
+    "needs_review": true,
+    "needs_review_reasons": [
+      "page_assignment_unclear"
+    ]
   },
   "review": {
     "status": "approved",

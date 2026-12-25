@@ -14,7 +14,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from evaluate import normalize_text
+from evaluate import levenshtein, normalize_text
 from freeze_confirmed_reference import (
     OBJECT,
     PROJECT,
@@ -22,7 +22,6 @@ from freeze_confirmed_reference import (
     _file_hash,
     _write_snapshot,
 )
-from report_cer_confirmed import levenshtein
 
 REGION_ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}")
 SELECTIONS = frozenset({"predeclared", "post_reading_exploratory"})

@@ -1,0 +1,4 @@
+# Layout analysis (pipeline/layout_analysis.py). Installs PyTorch, several gigabytes.
+-r requirements-transcription.txt
+docling>=2.70
+surya-ocr>=0.17

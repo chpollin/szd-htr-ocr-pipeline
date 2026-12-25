@@ -1556,8 +1556,10 @@
         "avgCharsPerPage": 36,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 5,
       "contentPages": 2,
       "dwrScore": 0,
@@ -3650,8 +3652,10 @@
         "avgCharsPerPage": 73,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 3,
       "contentPages": 4,
       "dwrScore": 0,
@@ -8835,8 +8839,10 @@
         "avgCharsPerPage": 3103,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 8,
       "contentPages": 7,
       "dwrScore": 0,
@@ -8954,8 +8960,10 @@
         "avgCharsPerPage": 2045,
         "vlmConfidence": "medium"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 4,
       "contentPages": 3,
       "dwrScore": 0,
@@ -9648,8 +9656,10 @@
         "avgCharsPerPage": 2106,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 6,
       "contentPages": 1,
       "dwrScore": 0,
@@ -12091,8 +12101,10 @@
         "avgCharsPerPage": 2091,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 1,
       "contentPages": 3,
       "dwrScore": 0,
@@ -12167,8 +12179,10 @@
         "avgCharsPerPage": 6113,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 2,
       "contentPages": 1,
       "dwrScore": 0,
@@ -12666,8 +12680,10 @@
         "avgCharsPerPage": 13344,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 2,
       "contentPages": 1,
       "dwrScore": 0,
@@ -13049,8 +13065,10 @@
         "avgCharsPerPage": 6808,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 2,
       "contentPages": 1,
       "dwrScore": 0,
@@ -13087,8 +13105,10 @@
         "avgCharsPerPage": 0,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 2,
       "contentPages": 0,
       "dwrScore": 0,
@@ -13239,8 +13259,10 @@
         "avgCharsPerPage": 8194,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 2,
       "contentPages": 1,
       "dwrScore": 0,
@@ -13429,8 +13451,10 @@
         "avgCharsPerPage": 5569,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 2,
       "contentPages": 1,
       "dwrScore": 0,
@@ -13505,8 +13529,10 @@
         "avgCharsPerPage": 11604,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 1,
       "contentPages": 4,
       "dwrScore": 0,
@@ -13619,8 +13645,10 @@
         "avgCharsPerPage": 6179,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 2,
       "contentPages": 1,
       "dwrScore": 0,
@@ -13695,8 +13723,10 @@
         "avgCharsPerPage": 9914,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 2,
       "contentPages": 1,
       "dwrScore": 0,
@@ -13733,8 +13763,10 @@
         "avgCharsPerPage": 7916,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 2,
       "contentPages": 1,
       "dwrScore": 0,
@@ -13932,8 +13964,10 @@
         "avgCharsPerPage": 7198,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 2,
       "contentPages": 1,
       "dwrScore": 0,
@@ -14011,8 +14045,10 @@
         "avgCharsPerPage": 7163,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 2,
       "contentPages": 1,
       "dwrScore": 0,
@@ -14201,8 +14237,10 @@
         "avgCharsPerPage": 8880,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 1,
       "contentPages": 3,
       "dwrScore": 0,
@@ -14432,8 +14470,10 @@
         "avgCharsPerPage": 4467,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 1,
       "contentPages": 2,
       "dwrScore": 0,
@@ -44703,8 +44743,10 @@
         "avgCharsPerPage": 0,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 2,
       "contentPages": 0,
       "dwrScore": 0,
@@ -46803,8 +46845,10 @@
         "avgCharsPerPage": 0,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 2,
       "contentPages": 0,
       "dwrScore": 0,
@@ -48899,8 +48943,10 @@
         "avgCharsPerPage": 1286,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 3,
       "contentPages": 1,
       "dwrScore": 0,
@@ -49013,8 +49059,10 @@
         "avgCharsPerPage": 0,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 2,
       "contentPages": 0,
       "dwrScore": 0,
@@ -53628,8 +53676,10 @@
         "avgCharsPerPage": 872,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 3,
       "contentPages": 1,
       "dwrScore": 0,
@@ -66800,8 +66850,10 @@
         "avgCharsPerPage": 70,
         "vlmConfidence": "medium"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 1,
       "contentPages": 2,
       "dwrScore": 0,
@@ -82665,6 +82717,7 @@
       },
       "needsReview": true,
       "needsReviewReasons": [
+        "page_assignment_unclear",
         "language_mismatch"
       ],
       "blankPages": 6,
@@ -82743,8 +82796,10 @@
         "avgCharsPerPage": 1943,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 6,
       "contentPages": 9,
       "dwrScore": 0,
@@ -82864,6 +82919,7 @@
       },
       "needsReview": true,
       "needsReviewReasons": [
+        "page_assignment_unclear",
         "page_length_anomaly"
       ],
       "blankPages": 129,
@@ -85478,8 +85534,10 @@
         "avgCharsPerPage": 1501,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 2,
       "contentPages": 2,
       "dwrScore": 0,
@@ -86419,6 +86477,7 @@
       },
       "needsReview": true,
       "needsReviewReasons": [
+        "page_assignment_unclear",
         "language_mismatch"
       ],
       "blankPages": 2,
@@ -87473,8 +87532,10 @@
         "avgCharsPerPage": 1138,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 15,
       "contentPages": 12,
       "dwrScore": 0,
@@ -90444,8 +90505,10 @@
         "avgCharsPerPage": 1645,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 11,
       "contentPages": 10,
       "dwrScore": 0,
@@ -90484,6 +90547,7 @@
       },
       "needsReview": true,
       "needsReviewReasons": [
+        "page_assignment_unclear",
         "language_mismatch"
       ],
       "blankPages": 10,
@@ -90680,6 +90744,7 @@
       },
       "needsReview": true,
       "needsReviewReasons": [
+        "page_assignment_unclear",
         "page_length_anomaly"
       ],
       "blankPages": 43,
@@ -90756,8 +90821,10 @@
         "avgCharsPerPage": 1552,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 24,
       "contentPages": 23,
       "dwrScore": 0,
@@ -90794,8 +90861,10 @@
         "avgCharsPerPage": 1739,
         "vlmConfidence": "medium"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 22,
       "contentPages": 23,
       "dwrScore": 0,
@@ -90873,8 +90942,10 @@
         "avgCharsPerPage": 1743,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 8,
       "contentPages": 6,
       "dwrScore": 0,
@@ -90911,8 +90982,10 @@
         "avgCharsPerPage": 1568,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 8,
       "contentPages": 6,
       "dwrScore": 0,
@@ -91025,8 +91098,10 @@
         "avgCharsPerPage": 1799,
         "vlmConfidence": "high"
       },
-      "needsReview": false,
-      "needsReviewReasons": [],
+      "needsReview": true,
+      "needsReviewReasons": [
+        "page_assignment_unclear"
+      ],
       "blankPages": 23,
       "contentPages": 20,
       "dwrScore": 0,
