@@ -2,10 +2,10 @@
   "page_json": "0.2",
   "source": {
     "id": "o_szd.516",
-    "title": " Unidentified an Stefan Zweig, 1903-09-01, SZ-SAM/AK.225",
+    "title": "Unidentified an Stefan Zweig, 1903-09-01, SZ-SAM/AK.225",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.225",
     "images": [
       "https://gams.uni-graz.at/o:szd.516/IMG.1",
       "https://gams.uni-graz.at/o:szd.516/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Unidentified",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

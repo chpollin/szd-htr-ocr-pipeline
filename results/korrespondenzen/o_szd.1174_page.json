@@ -5,7 +5,7 @@
     "title": "Johann Thalhuber an Anna Meingast, SZ-SAM/B17",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-SAM/B17",
     "images": [
       "https://gams.uni-graz.at/o:szd.1174/IMG.1",
       "https://gams.uni-graz.at/o:szd.1174/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Thalhuber, Johann",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

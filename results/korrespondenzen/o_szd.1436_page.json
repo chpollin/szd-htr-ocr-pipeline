@@ -5,7 +5,7 @@
     "title": "Brief an Emil Fuchs vom 28. Oktober 1941, SZ-AAP/B13.2",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-AAP/B13.2",
     "images": [
       "https://gams.uni-graz.at/o:szd.1436/IMG.1",
       "https://gams.uni-graz.at/o:szd.1436/IMG.2",
@@ -15,6 +15,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

@@ -5,7 +5,7 @@
     "title": "Paul Block an Stefan Zweig, 1920-08-03, SZ-SAM/AK.19",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.19",
     "images": [
       "https://gams.uni-graz.at/o:szd.476/IMG.1",
       "https://gams.uni-graz.at/o:szd.476/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Block, Paul",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

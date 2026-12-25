@@ -5,7 +5,7 @@
     "title": "Dietmar Heinrich Sarnetzki an Stefan Zweig, 1931-12-13, SZ-SAM/AK.168",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.168",
     "images": [
       "https://gams.uni-graz.at/o:szd.452/IMG.1",
       "https://gams.uni-graz.at/o:szd.452/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Sarnetzki, Dietmar Heinrich",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

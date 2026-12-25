@@ -79,67 +79,774 @@
       "page": 1,
       "type": "content",
       "text": "Österreichische Postsparkasse\nScheckheft\nzum Scheckkonto Nr.:\n\n28.614\nDr. Stefan Zweig\nSalzburg\n\nKonto Nr. 28.614\nDr. Stefan Zweig\nSalzburg\nHeft 29\n29\n28.614\n\nZur besonderen Beachtung!\nI. Der Kontoinhaber ist verpflichtet, die Scheckvordrucke sorgfältig und sicher aufzubewahren und sie nur den bei der Gebarung mit den Schecks verwendeten Angestellten zugänglich zu machen. Er trägt insbesondere alle Nachteile, die durch Außerachtlassung dieser Verpflichtung entstehen. Im Fall des Abhandenkommens von Scheckvordrucken oder Schecks ist das Postsparkassenamt sofort zu benachrichtigen, damit die Zahlung an einen Unberechtigten, wenn möglich, verhindert werde.\nII. Schecks dürfen nur über Beträge ausgestellt werden, die in dem bereits durch Kontoauszug mitgeteilten Guthaben abzüglich der Stammeinlage volle Deckung finden. Für ungedeckte Schecks wird eine Gebühr angelastet.\nIII. Nachfragen nach der Ausführung eines mit Scheck erteilten Auftrags müssen alle wesentlichen Merkmale des Schecks und den vollen Inhalt des erteilten Auftrags enthalten.\nAmtliche Vormerke:\n2\nIV. Für das Rechtsverhältnis zwischen Postsparkasse und Kontoinhaber sind ausschließlich die Geschäftsbestimmungen für den Scheckverkehr der Österreichischen Postsparkasse maßgebend, deren Abdruck bei der Wirtschaftsstelle des Postsparkassenamts um 30 g bezogen werden kann.\nIX. Bestimmungen für die Verwendung der Scheckvordrucke siehe nach Blatt 25!\n\nZur Nachbestellung von Scheckheften dient die nach Blatt 40 eingeheftete Drucksorte.",
-      "notes": "Vorderseite des Scheckheft-Einbands. Gedrucktes Formular."
+      "notes": "Vorderseite des Scheckheft-Einbands. Gedrucktes Formular.",
+      "image": "IMG_1.jpg",
+      "image_width": 4912,
+      "image_height": 7360,
+      "regions": [
+        {
+          "id": "r1",
+          "type": "heading",
+          "bbox": [
+            13.9,
+            40.7,
+            17.2,
+            3.7
+          ],
+          "reading_order": 1,
+          "lines": 3,
+          "label": "Titel: Österreichische Postsparkasse Scheckheft",
+          "source": "merged"
+        },
+        {
+          "id": "r2",
+          "type": "paragraph",
+          "bbox": [
+            18.4,
+            47.1,
+            9.5,
+            2.6
+          ],
+          "reading_order": 2,
+          "lines": 3,
+          "label": "Kontoinhaber-Information (Lasche)",
+          "source": "merged"
+        },
+        {
+          "id": "r3",
+          "type": "heading",
+          "bbox": [
+            30.7,
+            41.6,
+            56.9,
+            1.4
+          ],
+          "reading_order": 3,
+          "lines": 1,
+          "label": "Kopfzeile mit Kontodaten und Inhaber",
+          "source": "merged"
+        },
+        {
+          "id": "r4",
+          "type": "paragraph",
+          "bbox": [
+            31.4,
+            43.3,
+            56.5,
+            11.1
+          ],
+          "reading_order": 4,
+          "lines": 12,
+          "label": "Hinweistext: Zur besonderen Beachtung (Punkte I-IV)",
+          "source": "merged"
+        },
+        {
+          "id": "r5",
+          "type": "paragraph",
+          "bbox": [
+            29.5,
+            51.6,
+            10.7,
+            1.6
+          ],
+          "reading_order": 5,
+          "lines": 1,
+          "label": "Amtliche Vormerke",
+          "source": "surya"
+        },
+        {
+          "id": "r6",
+          "type": "paragraph",
+          "bbox": [
+            14.1,
+            56.2,
+            17.0,
+            1.4
+          ],
+          "reading_order": 6,
+          "lines": 1,
+          "label": "Hinweis zur Nachbestellung",
+          "source": "surya"
+        },
+        {
+          "id": "r7",
+          "type": "paragraph",
+          "bbox": [
+            31.0,
+            58.0,
+            50.0,
+            0.9
+          ],
+          "reading_order": 7,
+          "lines": 2,
+          "label": "Hinweis zur Verwendung der Scheckvordrucke",
+          "source": "merged"
+        }
+      ]
     },
     {
       "page": 2,
       "type": "content",
       "text": "Vormerkungen über die Verwendung der Scheckblätter\nBlatt | Tag | Betrag | Empfänger | Restguthaben\n1 | 19.10 | gas 68.05, krankk. 8.80, Löwy 90.20\n2 | 28.10 | Winterhilfe 100. - gas 23.70 Krassner 13.80\n3 | 2.11 | gas 70.52, König 24. - Schmidt 116.38\n4 | 8.11 | Elektr 160.75, krankk. 8.80, Laubinger 28.48\n5 | 12.11 | Steuer 18.72, Fürsorge 36. - Kohlen 10. -\n6 | 13.11 | M. Neumann S. 170. -\n7 | 22.11 | gas 47.47, Wasser 16.90, Wildenh. 4.30\n8 | 14.12 | Wildenhofer 12.90, Krasser 53.33, krankenk 10.95\n9 | 18.12 | Gemeindeml. 99.89\n10 | 21.12 | gas 36.7, Blinden 5. - Tarif - 50\n11 | 23.12 | Piestlinger 1.39, Kalascht. 9.1. -\n12 | | | Bürger 9.15 -\n\nBlatt | Tag | Betrag | Empfänger | Restguthaben\n13 | 4/1. | 20.82 | gas, Berga, Versicherung\n14 | 10/1. | 342 | 34 | Kultusgem. Wildenhofer Elektr.\n15 | 14/1 | 59.18 | Peter, Mitgliedsch. krankk.\n16 | 23/1. | 46.95 | gas, Wasser, Kindertisch\n17 | 5/2 | 23.70 | krankk. Wildenhofer, Vers. V.\n18 | 21.2 | 50.67 | gas, Wasser, Elektr, Wildenhofer\n19 | 25/2 | 22. - | Brunetti, Kindertisch. Frück\n20 | 13/3 | 36.09 | Franke, Elektr, krankk.\n21 | 23/3 | 39.62 | gas, Wasser, Wildenhofer, Poletti\n22 | 31/3 | 62.08 | Krasser, Musik, Drichta\n23 | 3/4 | 140.88 | Gemeindeml. Fürsorge, Hackl\n24 | 22/4 | 32.68 | krankenk. Elektr. Wasser\n25 | 8/5 | 15.93 | Licht, Wildenhofer, Unfall",
-      "notes": "Handschriftliche Vormerkungen auf der Innenseite des Einbands."
+      "notes": "Handschriftliche Vormerkungen auf der Innenseite des Einbands.",
+      "image": "IMG_2.jpg",
+      "image_width": 4708,
+      "image_height": 7152,
+      "regions": [
+        {
+          "id": "r1",
+          "type": "heading",
+          "bbox": [
+            25.3,
+            39.1,
+            29.2,
+            1.5
+          ],
+          "reading_order": 1,
+          "lines": 1,
+          "label": "Überschrift: Vormerkungen über die Verwendung der Scheckblätter",
+          "source": "merged"
+        },
+        {
+          "id": "r2",
+          "type": "table",
+          "bbox": [
+            19.5,
+            40.7,
+            38.5,
+            18.0
+          ],
+          "reading_order": 2,
+          "lines": 13,
+          "label": "Tabelle linke Spalte: Buchungen Blatt 1 bis 12",
+          "source": "merged"
+        },
+        {
+          "id": "r3",
+          "type": "table",
+          "bbox": [
+            59.2,
+            39.7,
+            40.0,
+            21.5
+          ],
+          "reading_order": 3,
+          "lines": 14,
+          "label": "Tabelle rechte Spalte: Buchungen Blatt 13 bis 25 inkl. Fußzeile",
+          "source": "merged"
+        }
+      ]
     },
     {
       "page": 3,
       "type": "content",
       "text": "28.614 | Dr. Stefan Zweig Salzburg | Heft 29 | 29 | 28.614\nVormerkblatt zum Scheckheft für das Scheckkonto Nr.:\n28.614\nDr. Stefan Zweig\nSalzburg\nBestimmungen für die Verwendung der Scheckvordrucke.\n1. Auf dem mittleren Teil (eigentlichen Scheck) sind immer Ort, Tag, Monat und Jahr der Ausstellung anzugeben. Vorausdatierung ist verboten. Bleibt in den für die Angabe der Geldsummen bestimmten Zeilen ein unbeschriebener Raum, so muß dieser mit einem starken waagrechten Strich ausgefüllt werden.\n2. Auf dem Abschnitt für den Empfänger ist immer der Betrag in Ziffern anzugeben. Mitteilungen an den Zahlungsempfänger können auf diesem Abschnitt mit dem gewünschten Erfolg nur dann angebracht werden, wenn es sich um eine einzelne Überweisung auf ein anderes Scheckkonto oder auf ein ausländisches Postscheckkonto, um eine einzelne Barzahlung durch ein österreichisches Postamt oder um eine einzelne Zahlung mit Wertbrief handelt, weil nur in diesen Fällen der Abschnitt dem Zahlungsempfänger zukommt.\n3. Der Buchungszettel ist bei Namenschecks auszufüllen, bei andern Schecks (Kassen-, Erlagschein-, Dauer-, Auslandchecks) abzutrennen.\n4. Bei der Ausstellung eines Kassenschecks sind auf dem mittleren Teil des Scheckvordrucks die Zeilen zwischen dem Betrag und der Unterschrift des Ausstellers leer zu lassen. Auf dem Abschnitt für den Empfänger ist nur der Betrag in Ziffern anzugeben. Der Buchungszettel ist abzutrennen.\n5. Auf Namenschecks ist der Zahlungsempfänger im mittleren Teil des Scheckvordrucks und im Buchungszettel anzugeben. Die Anschrift des Zahlungsempfängers muß auf dem mittleren Teil des Scheckvordrucks so bestimmt angegeben werden, daß jeder Ungewißheit vorgebeugt wird. Die vollständige Anschrift ist auch notwendig, wenn der Scheckaussteller den Betrag an sich selbst anweist; Angaben wie „an mich selbst“, „an eigene Order“ oder dgl. genügen nicht. Im Buchungszettel kann die Bezeichnung des Empfängers verständlich gekürzt werden. (Zuname, Wohnort.)\n6. Überweisungsverkehr. Hat der Zahlungsempfänger ein Konto beim Postsparkassenamt, so wird der Betrag des Schecks vom Konto des Scheckausstellers abgeschrieben und auf dem Konto des Empfängers gutgeschrieben, wenn nicht auf dem mittleren Teil des Scheckvordrucks bei der Bezeichnung des Zahlungsempfängers durch den Vermerk „zur Barzahlung“ ausdrücklich die bare Auszahlung des angewiesenen Betrags verlangt ist. Ist die Nummer des Scheckkontos des Empfängers dem Aussteller bekannt, so ist sie auf allen drei Teilen des Scheckvordrucks anzugeben. Der Abschnitt für den Gutschriftsempfänger wird diesem mit dem Kontoauszug zugesendet.\n7. Barzahlung durch Zahlungsanweisung. Hat der Zahlungsempfänger kein Scheckkonto beim Postsparkassenamt oder ist die Barzahlung ausdrücklich beantragt worden, so versieht das Postsparkassenamt bei Zahlungen innerhalb Österreichs den Scheck mit dem Auszahlungsauftrag und sendet ihn samt dem Abschnitt für den Empfänger als Zahlungsanweisung an das zuständige Postamt.\n8. Mit diesen Scheckvordrucken können auch Zahlungen nach dem Ausland angewiesen werden. Wird der Betrag in Fremdwährung angegeben, so ist der Aufdruck „S“ und „g“ entsprechend zu ändern und die Währungsbezeichnung in der für die Betragsangabe in Buchstaben bestimmten Schraffenzeile voll auszuschreiben.\n9. Verdorbene Scheckvordrucke hat der Kontoinhaber zu vernichten.",
-      "notes": "Vorgedruckte Bestimmungen."
+      "notes": "Vorgedruckte Bestimmungen.",
+      "image": "IMG_3.jpg",
+      "image_width": 4727,
+      "image_height": 7153
     },
     {
       "page": 4,
       "type": "content",
       "text": "Vormerkungen über die Verwendung der Scheckblätter\nBlatt | Tag | Betrag | Empfänger | Restguthaben\n1 | 19 | ...\n2 | 28 | ...\n3 | 2 | ...\n4 | 8 | ...\n5 | 12 | ...\n6 | 13 | ...\n7 | 22 | ...\n8 | 14 | ...\n9 | 18 | ...\n10 | 21 | ...\n11 | 23 | ...\n12 | ...\n\nBlatt | Tag | Betrag | Empfänger | Restguthaben\n26 | ...\n27 | ...\n28 | ...\n29 | ...\n30 | ...\n31 | ...\n32 | ...\n33 | ...\n34 | ...\n35 | ...\n36 | ...\n37 | ...\n\nBlatt | Tag | Betrag | Empfänger | Restguthaben\n38 | ...\n39 | ...\n40 | ...\n41 | ...\n42 | ...\n43 | ...\n44 | ...\n45 | ...\n46 | ...\n47 | ...\n48 | ...\n49 | ...\n50 | ...",
-      "notes": "Vorgedruckte Tabelle für Vormerkungen, teilweise handschriftlich ausgefüllt."
+      "notes": "Vorgedruckte Tabelle für Vormerkungen, teilweise handschriftlich ausgefüllt.",
+      "image": "IMG_4.jpg",
+      "image_width": 4699,
+      "image_height": 7119,
+      "regions": [
+        {
+          "id": "r1",
+          "type": "table",
+          "bbox": [
+            18.2,
+            39.1,
+            81.7,
+            21.5
+          ],
+          "reading_order": 1,
+          "lines": 72,
+          "label": "Tabelle: Vormerkungen über die Verwendung der Scheckblätter",
+          "source": "merged"
+        }
+      ]
     },
     {
       "page": 5,
       "type": "content",
       "text": "Konto Nr. 28.614 | Dr. Stefan Zweig Salzburg | 29 | 29 | 28.614\nIch (Wir) bestelle(n) hiemit gegen Abschreibung des gegenwärtigen Kostenpreises vom obigen Konto:\nScheckhefte zu 50 Blatt\nAmtliche Vormerke:\n2 | Heft:\n, am 193.\nUnterschrift des Kontoinhabers oder seines Bevollmächtigten:\nDr. Stefan Zweig\n\nVorliegende Karte dient zur Nachbestellung von Scheckheften; andere Drucksorten können damit nicht bestellt werden. Sie kann nach dem Ermessen des Kontoinhabers als Postkarte oder unter Briefumschlag versendet werden. Bestellungen von Scheckheften müssen scheckmäßig mit Tinte gefertigt sein. Im Fall der Nichterfüllung dieser Bedingungen wird die Bestellung nicht durchgeführt.\nSiehe auch Rückseite!",
-      "notes": "Bestellkarte für Scheckhefte."
+      "notes": "Bestellkarte für Scheckhefte.",
+      "image": "IMG_5.jpg",
+      "image_width": 4741,
+      "image_height": 7157,
+      "regions": [
+        {
+          "id": "r1",
+          "type": "paragraph",
+          "bbox": [
+            1.9,
+            43.5,
+            15.6,
+            1.7
+          ],
+          "reading_order": 1,
+          "lines": 2,
+          "label": "Zweckbestimmung links",
+          "source": "merged"
+        },
+        {
+          "id": "r2",
+          "type": "paragraph",
+          "bbox": [
+            4.5,
+            45.2,
+            10.6,
+            5.1
+          ],
+          "reading_order": 2,
+          "lines": 3,
+          "label": "Kontoinformationen links",
+          "source": "merged"
+        },
+        {
+          "id": "r3",
+          "type": "heading",
+          "bbox": [
+            17.5,
+            41.2,
+            45.4,
+            2.6
+          ],
+          "reading_order": 3,
+          "lines": 1,
+          "label": "Kopfzeile Mitte (Konto/Name)",
+          "source": "merged"
+        },
+        {
+          "id": "r4",
+          "type": "paragraph",
+          "bbox": [
+            19.3,
+            45.2,
+            44.4,
+            1.2
+          ],
+          "reading_order": 4,
+          "lines": 1,
+          "label": "Bestelltext",
+          "source": "merged"
+        },
+        {
+          "id": "r5",
+          "type": "paragraph",
+          "bbox": [
+            36.6,
+            48.3,
+            14.8,
+            1.2
+          ],
+          "reading_order": 5,
+          "lines": 1,
+          "label": "Bestellgegenstand",
+          "source": "merged"
+        },
+        {
+          "id": "r6",
+          "type": "heading",
+          "bbox": [
+            59.6,
+            52.3,
+            3.7,
+            1.0
+          ],
+          "reading_order": 6,
+          "lines": 1,
+          "label": "Datumzeile",
+          "source": "merged"
+        },
+        {
+          "id": "r7",
+          "type": "heading",
+          "bbox": [
+            47.4,
+            54.3,
+            15.4,
+            1.8
+          ],
+          "reading_order": 7,
+          "lines": 1,
+          "label": "Unterschriftshinweis",
+          "source": "merged"
+        },
+        {
+          "id": "r8",
+          "type": "heading",
+          "bbox": [
+            47.0,
+            55.0,
+            18.0,
+            5.0
+          ],
+          "reading_order": 8,
+          "lines": 1,
+          "label": "Unterschrift Stefan Zweig",
+          "source": "vlm_added"
+        },
+        {
+          "id": "r9",
+          "type": "paragraph",
+          "bbox": [
+            18.8,
+            52.1,
+            11.1,
+            3.0
+          ],
+          "reading_order": 9,
+          "lines": 3,
+          "label": "Amtliche Vormerke",
+          "source": "merged"
+        },
+        {
+          "id": "r10",
+          "type": "heading",
+          "bbox": [
+            66.2,
+            41.5,
+            13.3,
+            2.0
+          ],
+          "reading_order": 10,
+          "lines": 1,
+          "label": "Kopfzeile rechts",
+          "source": "merged"
+        },
+        {
+          "id": "r11",
+          "type": "heading",
+          "bbox": [
+            66.7,
+            44.3,
+            12.8,
+            1.9
+          ],
+          "reading_order": 11,
+          "lines": 2,
+          "label": "Titel Nachbestellung",
+          "source": "merged"
+        },
+        {
+          "id": "r12",
+          "type": "paragraph",
+          "bbox": [
+            64.0,
+            46.2,
+            17.1,
+            5.7
+          ],
+          "reading_order": 12,
+          "lines": 5,
+          "label": "Anweisungen Nachbestellung",
+          "source": "merged"
+        },
+        {
+          "id": "r13",
+          "type": "paragraph",
+          "bbox": [
+            67.0,
+            52.0,
+            12.3,
+            1.9
+          ],
+          "reading_order": 13,
+          "lines": 2,
+          "label": "Hinweis Tinte",
+          "source": "merged"
+        },
+        {
+          "id": "r14",
+          "type": "paragraph",
+          "bbox": [
+            65.7,
+            54.0,
+            14.7,
+            2.5
+          ],
+          "reading_order": 14,
+          "lines": 3,
+          "label": "Hinweis Nichterfüllung",
+          "source": "merged"
+        },
+        {
+          "id": "r15",
+          "type": "heading",
+          "bbox": [
+            68.3,
+            57.2,
+            9.3,
+            1.0
+          ],
+          "reading_order": 15,
+          "lines": 1,
+          "label": "Hinweis Rückseite",
+          "source": "merged"
+        }
+      ]
     },
     {
       "page": 6,
       "type": "content",
       "text": "An das\nÖsterreichische Postsparkassenamt\nWirtschaftsstelle\nWien\n\nDie Scheckhefte werden den Kontoinhabern in eingeschriebenem Brief zugesendet. Da eingetriebene Briefe nach der Postordnung in Wohnungen, welche die betitelten Scheckinhabern, welche die betitelten Scheckinhabern[?], welche die betitelten Scheckinhabern[?] ... [Text unleserlich, da teilweise überdeckt/gedruckt] ... bestimmt andere Personen zugestellt werden können, muß es den Kontoinhabern, welche die betitelten Scheckhefte selbst in Empfang zu nehmen wünschen, überlassen werden, dies bezüglich allenfalls im Einvernehmen mit dem zuständigen Abgabepostamt das Geeignete vorzukehren.",
-      "notes": "Rückseite der Bestellkarte."
+      "notes": "Rückseite der Bestellkarte.",
+      "image": "IMG_6.jpg",
+      "image_width": 4648,
+      "image_height": 7097,
+      "regions": [
+        {
+          "id": "r1",
+          "type": "heading",
+          "bbox": [
+            60.2,
+            39.3,
+            23.7,
+            0.8
+          ],
+          "reading_order": 1,
+          "lines": 1,
+          "label": "Druckvermerk",
+          "source": "surya"
+        },
+        {
+          "id": "r2",
+          "type": "list",
+          "bbox": [
+            15.1,
+            39.5,
+            2.5,
+            18.3
+          ],
+          "reading_order": 2,
+          "lines": 12,
+          "label": "Blatt-Nummerierung",
+          "source": "merged"
+        },
+        {
+          "id": "r3",
+          "type": "paragraph",
+          "bbox": [
+            20.8,
+            44.3,
+            16.2,
+            10.5
+          ],
+          "reading_order": 3,
+          "lines": 12,
+          "label": "Hinweistext für Kontoinhaber",
+          "source": "merged"
+        },
+        {
+          "id": "r4",
+          "type": "heading",
+          "bbox": [
+            40.5,
+            42.5,
+            7.8,
+            2.1
+          ],
+          "reading_order": 4,
+          "lines": 1,
+          "label": "Ortsangabe",
+          "source": "surya"
+        },
+        {
+          "id": "r5",
+          "type": "heading",
+          "bbox": [
+            42.4,
+            48.1,
+            36.9,
+            4.2
+          ],
+          "reading_order": 5,
+          "lines": 2,
+          "label": "Institutionsname",
+          "source": "merged"
+        },
+        {
+          "id": "r6",
+          "type": "heading",
+          "bbox": [
+            63.7,
+            54.2,
+            4.9,
+            1.3
+          ],
+          "reading_order": 6,
+          "lines": 1,
+          "label": "Adressfeld-Einleitung",
+          "source": "surya"
+        },
+        {
+          "id": "r7",
+          "type": "marginalia",
+          "bbox": [
+            84.7,
+            47.6,
+            2.3,
+            10.2
+          ],
+          "reading_order": 7,
+          "lines": 3,
+          "label": "Abtrenn-Hinweis",
+          "source": "merged"
+        }
+      ]
     },
     {
       "page": 7,
       "type": "content",
       "text": "Konto Nr. 28.614 | Dr. Stefan Zweig Salzburg | Heft 29 | 29 | 28.614\nOrt, Monatstag und Jahr der Ausstellung\nDie Österreichische Postsparkasse zahle gegen diesen Scheck aus meinem (unserem) Guthaben den Betrag von\nSchilling\n\n2\nUnterschrift des Kontoinhabers oder seines Bevollmächtigten:\nDr. Stefan Zweig\n\nEmpfänger (Zuname und Wohnort)\ngegebenenfalls auch Nr. seines Scheckkontos:\n\nDieser Abschnitt ist nur bei Namenschecks auszufüllen. Bei andern Schecks (Kassen-, Erlagschein-, Dauer-, Auslandchecks) abzutrennen!",
-      "notes": "Blankoscheck-Vordruck."
+      "notes": "Blankoscheck-Vordruck.",
+      "image": "IMG_7.jpg",
+      "image_width": 4747,
+      "image_height": 7220,
+      "regions": [
+        {
+          "id": "r1",
+          "type": "heading",
+          "bbox": [
+            12.0,
+            39.0,
+            11.2,
+            1.2
+          ],
+          "reading_order": 1,
+          "lines": 1,
+          "label": "Falthinweis am oberen Rand",
+          "source": "merged"
+        },
+        {
+          "id": "r2",
+          "type": "paragraph",
+          "bbox": [
+            0.8,
+            40.8,
+            16.2,
+            16.8
+          ],
+          "reading_order": 2,
+          "lines": 8,
+          "label": "Linker Belegabschnitt (Abschnitt für den Empfänger)",
+          "source": "merged"
+        },
+        {
+          "id": "r3",
+          "type": "heading",
+          "bbox": [
+            17.4,
+            41.2,
+            30.0,
+            2.7
+          ],
+          "reading_order": 3,
+          "lines": 3,
+          "label": "Kontoinhaber-Informationen (Dr. Stefan Zweig)",
+          "source": "merged"
+        },
+        {
+          "id": "r4",
+          "type": "heading",
+          "bbox": [
+            56.8,
+            40.1,
+            22.0,
+            3.0
+          ],
+          "reading_order": 4,
+          "lines": 4,
+          "label": "Rechter Belegabschnitt (Buchungszettel-Kopf)",
+          "source": "merged"
+        },
+        {
+          "id": "r5",
+          "type": "paragraph",
+          "bbox": [
+            17.4,
+            44.1,
+            45.4,
+            3.5
+          ],
+          "reading_order": 5,
+          "lines": 3,
+          "label": "Zahlungsanweisungstext (Die Österreichische Postsparkasse zahle...)",
+          "source": "merged"
+        },
+        {
+          "id": "r6",
+          "type": "marginalia",
+          "bbox": [
+            62.9,
+            48.8,
+            1.6,
+            6.0
+          ],
+          "reading_order": 6,
+          "lines": 3,
+          "label": "Vertikaler Hinweis (Den Kassenblock leer lassen!)",
+          "source": "merged"
+        },
+        {
+          "id": "r7",
+          "type": "paragraph",
+          "bbox": [
+            64.6,
+            43.8,
+            14.2,
+            9.5
+          ],
+          "reading_order": 7,
+          "lines": 4,
+          "label": "Empfängerangaben auf dem Buchungszettel",
+          "source": "merged"
+        },
+        {
+          "id": "r8",
+          "type": "marginalia",
+          "bbox": [
+            78.9,
+            45.8,
+            1.4,
+            8.0
+          ],
+          "reading_order": 8,
+          "lines": 3,
+          "label": "Vertikaler Hinweis am rechten Rand",
+          "source": "merged"
+        },
+        {
+          "id": "r9",
+          "type": "heading",
+          "bbox": [
+            34.7,
+            55.0,
+            28.3,
+            5.0
+          ],
+          "reading_order": 9,
+          "lines": 3,
+          "label": "Unterschrift Dr. Stefan Zweig",
+          "source": "merged"
+        },
+        {
+          "id": "r10",
+          "type": "paragraph",
+          "bbox": [
+            64.4,
+            58.2,
+            16.1,
+            2.4
+          ],
+          "reading_order": 10,
+          "lines": 1,
+          "label": "Hinweise für Namensschecks",
+          "source": "surya"
+        },
+        {
+          "id": "r11",
+          "type": "heading",
+          "bbox": [
+            17.0,
+            59.4,
+            15.9,
+            0.7
+          ],
+          "reading_order": 11,
+          "lines": 1,
+          "label": "Druckvermerk (Staatsdruckerei)",
+          "source": "surya"
+        }
+      ]
     },
     {
       "page": 8,
       "type": "content",
       "text": "Der Inhaber eines Ralienschecks[?] kann auch verlangen, daß der Scheckbetrag seinem Scheckkonto gutgeschrieben oder ihm zur Barzahlung angewiesen werde. In beiden Fällen ist der Scheck in allen Zeilen wie ein Namenscheck auszufüllen; auf der Vorderseite des mittleren Abschnitts ist rechts oben deutlich zu schreiben: „Vom Empfänger eingelendet“ und der Scheck an das Postsparkassenamt in Wien einzusenden.",
-      "notes": "Rückseite des Scheck-Vordrucks."
+      "notes": "Rückseite des Scheck-Vordrucks.",
+      "image": "IMG_8.jpg",
+      "image_width": 4784,
+      "image_height": 7234,
+      "regions": [
+        {
+          "id": "r1",
+          "type": "paragraph",
+          "bbox": [
+            18.0,
+            45.3,
+            15.6,
+            9.6
+          ],
+          "reading_order": 1,
+          "lines": 12,
+          "label": "Gedruckte Instruktionen auf der Rückseite eines Kassenchecks",
+          "source": "merged"
+        },
+        {
+          "id": "r2",
+          "type": "paragraph",
+          "bbox": [
+            72.5,
+            48.4,
+            25.8,
+            6.8
+          ],
+          "reading_order": 2,
+          "lines": 8,
+          "label": "Blasser Vordruck oder Stempelabdruck (Postsparkassenamt)",
+          "source": "surya"
+        }
+      ]
     },
     {
       "page": 9,
       "type": "content",
       "text": "3/6. gas, Lanyi 23.28 -\n2/7. Umlagen, Wildgans 104.88\n25/9. Umlagen 99.89, Bilscheck 3.70, ~~Krasner~~[?]\n20/10. Heidel, Balumel S. 58. -\n29.8 Versicherungen: ~~20.92~~ 77.77 34.87 S. 74.88\n5.XI. Dorigo 90.92, Krasser 52.20\n13.XI. Riunione Hackenbuchner, Roll 136.53\n25/XI. Fürsorge Abgabe bis incl. Jänner 37. - S. 36. -\n19.1.37. Wildgans gesells. 4.5. -\n20/1.37. Nationalbiblioth S. 50\n2/3. Krasser u. Fürsorge (Juli) 56.26\n26/3 Umlagen 99.88, Tagbl. 1.80\n26/6 Fr. Zweig S. 99.88 (Umlagen\n23/XI, Reohn, Hackenbuchner 15.88",
-      "notes": "Handschriftliche Notizen auf einem losen Zettel/Einlage."
+      "notes": "Handschriftliche Notizen auf einem losen Zettel/Einlage.",
+      "image": "IMG_9.jpg",
+      "image_width": 4762,
+      "image_height": 7215,
+      "regions": [
+        {
+          "id": "r1",
+          "type": "table",
+          "bbox": [
+            0,
+            38.6,
+            61.0,
+            22.8
+          ],
+          "reading_order": 1,
+          "lines": 14,
+          "label": "Liste von Abrechnungen und Ausgaben",
+          "source": "merged"
+        }
+      ]
     },
     {
       "page": 10,
       "type": "blank",
       "text": "",
-      "notes": "Rückseite des Dokuments, leer."
+      "notes": "Rückseite des Dokuments, leer.",
+      "image": "IMG_10.jpg",
+      "image_width": 4912,
+      "image_height": 7360
     },
     {
       "page": 11,
       "type": "color_chart",
       "text": "",
-      "notes": "Farbskala/Grauskala fuer Archivierung."
+      "notes": "Farbskala/Grauskala fuer Archivierung.",
+      "image": "IMG_11.jpg",
+      "image_width": 4912,
+      "image_height": 7360
     }
   ],
   "confidence": "high",

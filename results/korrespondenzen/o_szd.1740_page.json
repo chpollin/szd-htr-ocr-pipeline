@@ -5,7 +5,7 @@
     "title": "Brief an Elisabeth Monath vom 26. August 1940, SZ-SEF/B7",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-SEF/B7",
     "images": [
       "https://gams.uni-graz.at/o:szd.1740/IMG.1",
       "https://gams.uni-graz.at/o:szd.1740/IMG.2",
@@ -18,6 +18,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

@@ -5,7 +5,7 @@
     "title": "Ansichtspostkarte an Leo Feld vom 5. Februar 1909, SZ-SEF/B2",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-SEF/B2",
     "images": [
       "https://gams.uni-graz.at/o:szd.1385/IMG.1",
       "https://gams.uni-graz.at/o:szd.1385/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

@@ -5,7 +5,7 @@
     "title": "Eugenie Reitter an Stefan Zweig, 1932-04-23, SZ-SAM/AK.155",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.155",
     "images": [
       "https://gams.uni-graz.at/o:szd.438/IMG.1",
       "https://gams.uni-graz.at/o:szd.438/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Reitter, Eugenie",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

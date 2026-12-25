@@ -5,7 +5,7 @@
     "title": "Brief an Richard Friedenthal vom 15. Januar 1942, SZ-AAP/B2.37",
     "language": "en",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-AAP/B2.37",
     "images": [
       "https://gams.uni-graz.at/o:szd.1563/IMG.1",
       "https://gams.uni-graz.at/o:szd.1563/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

@@ -2,7 +2,7 @@
   "page_json": "0.2",
   "source": {
     "id": "o_szd.215",
-    "title": "Romain Rolland Vortrag, gehalten von Stefan Zweig\n                                im Meistersaal zu Berlin Sonnabend, den 29. Januar 1926.",
+    "title": "Romain Rolland Vortrag, gehalten von Stefan Zweig im Meistersaal zu Berlin Sonnabend, den 29. Januar 1926.",
     "language": "de",
     "collection": "werke",
     "shelfmark": "SZ-AAP/W29",
@@ -367,8 +367,10 @@
   "confidence": "high",
   "confidence_notes": "Die Vorlage ist ein sehr gut lesbares, maschinengeschriebenes Typoskript. Die wenigen handschriftlichen Korrekturen sind eindeutig und wurden entsprechend den Regeln transkribiert.",
   "quality": {
-    "needs_review": false,
-    "needs_review_reasons": [],
+    "needs_review": true,
+    "needs_review_reasons": [
+      "page_assignment_unclear"
+    ],
     "total_chars": 37783,
     "total_words": 6038,
     "language_detected": "de",

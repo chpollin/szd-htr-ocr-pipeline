@@ -5,7 +5,7 @@
     "title": "Hugo Hultenberg an Stefan Zweig, 1932-07-06, SZ-SAM/AK.89",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.89",
     "images": [
       "https://gams.uni-graz.at/o:szd.660/IMG.1",
       "https://gams.uni-graz.at/o:szd.660/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Hultenberg, Hugo",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

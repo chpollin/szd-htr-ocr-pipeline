@@ -101,8 +101,10 @@
   "confidence": "high",
   "confidence_notes": "Der Text ist sehr gut lesbar, da es sich um einen gedruckten Zeitungsausschnitt handelt. Die Frakturschrift ist klar erkennbar.",
   "quality": {
-    "needs_review": false,
-    "needs_review_reasons": [],
+    "needs_review": true,
+    "needs_review_reasons": [
+      "page_assignment_unclear"
+    ],
     "total_chars": 34033,
     "total_words": 5455,
     "language_detected": "de",

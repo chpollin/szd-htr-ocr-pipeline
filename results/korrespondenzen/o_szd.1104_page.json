@@ -5,7 +5,7 @@
     "title": "Brief an Max Fleischer vom 23. August 1902, SZ-LAS/B3.25",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B3.25",
     "images": [
       "https://gams.uni-graz.at/o:szd.1104/IMG.1",
       "https://gams.uni-graz.at/o:szd.1104/IMG.2",
@@ -17,6 +17,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -85,10 +91,8 @@
   "confidence": "medium",
   "confidence_notes": "Die Handschrift ist teilweise sehr flüchtig, insbesondere auf der zweiten Seite des Briefes, wo sich Zeilen überschneiden oder durchgestrichene Wörter die Lesbarkeit erschweren.",
   "quality": {
-    "needs_review": true,
-    "needs_review_reasons": [
-      "page_length_anomaly"
-    ],
+    "needs_review": false,
+    "needs_review_reasons": [],
     "total_chars": 3262,
     "total_words": 567,
     "language_detected": "de",

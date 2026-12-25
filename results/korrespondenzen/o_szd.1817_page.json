@@ -5,7 +5,7 @@
     "title": "Abschrift einer Postkarte von Stefan Zweig vom 11. August 1925, SZ-AAP/B2.74",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-AAP/B2.74",
     "images": [
       "https://gams.uni-graz.at/o:szd.1817/IMG.1",
       "https://gams.uni-graz.at/o:szd.1817/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Friedenthal, Richard",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

@@ -5,7 +5,7 @@
     "title": "Otto Falckenberg an Stefan Zweig, 1908-03-22, SZ-SAM/AK.53",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.53",
     "images": [
       "https://gams.uni-graz.at/o:szd.622/IMG.1",
       "https://gams.uni-graz.at/o:szd.622/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Falckenberg, Otto",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

@@ -95,8 +95,10 @@
   "confidence": "high",
   "confidence_notes": "Der Text ist sehr gut lesbar, trotz der Frakturschrift und der leichten Vergilbung des Papiers. Die handschriftliche Notiz am Rand ist ebenfalls klar lesbar.",
   "quality": {
-    "needs_review": false,
-    "needs_review_reasons": [],
+    "needs_review": true,
+    "needs_review_reasons": [
+      "page_assignment_unclear"
+    ],
     "total_chars": 6808,
     "total_words": 1120,
     "language_detected": "de",

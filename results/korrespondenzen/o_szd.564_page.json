@@ -2,10 +2,10 @@
   "page_json": "0.2",
   "source": {
     "id": "o_szd.564",
-    "title": " Unidentified an Stefan Zweig, 1932-05-29, SZ-SAM/AK.270",
+    "title": "Unidentified an Stefan Zweig, 1932-05-29, SZ-SAM/AK.270",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.270",
     "images": [
       "https://gams.uni-graz.at/o:szd.564/IMG.1",
       "https://gams.uni-graz.at/o:szd.564/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Unidentified",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -34,14 +40,35 @@
       "temperature": 0.1
     }
   },
-  "pages": [],
+  "pages": [
+    {
+      "page": 1,
+      "type": "content",
+      "text": "NAPOLI - PANORAMA E VESUVIO",
+      "notes": "Vorderseite einer Ansichtskarte mit Abbildung des Vesuvs und Neapels. Gedruckter Text unten links."
+    },
+    {
+      "page": 2,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    },
+    {
+      "page": 3,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    }
+  ],
+  "confidence": "low",
+  "confidence_notes": "Modellantwort abgebrochen; nur die vollstaendigen Seiten vor dem Abbruch sind uebernommen.",
   "quality": {
     "needs_review": true,
     "needs_review_reasons": [
-      "page_image_mismatch"
+      "transcription_partial"
     ],
-    "total_chars": 0,
-    "total_words": 0,
+    "total_chars": 27,
+    "total_words": 5,
     "language_detected": "",
     "language_match": true
   }

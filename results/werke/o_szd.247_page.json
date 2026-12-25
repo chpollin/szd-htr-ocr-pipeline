@@ -207,7 +207,7 @@
     },
     {
       "page": 21,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     }
@@ -217,6 +217,7 @@
   "quality": {
     "needs_review": true,
     "needs_review_reasons": [
+      "transcription_partial",
       "language_mismatch"
     ],
     "total_chars": 13879,

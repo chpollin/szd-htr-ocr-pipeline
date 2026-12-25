@@ -5,7 +5,7 @@
     "title": "Leopold Winkler an Stefan Zweig, 1923-11-26, SZ-SAM/AK.245",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.245",
     "images": [
       "https://gams.uni-graz.at/o:szd.537/IMG.1",
       "https://gams.uni-graz.at/o:szd.537/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Winkler, Leopold",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

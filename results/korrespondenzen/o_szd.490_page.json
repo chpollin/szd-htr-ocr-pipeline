@@ -2,10 +2,10 @@
   "page_json": "0.2",
   "source": {
     "id": "o_szd.490",
-    "title": " Unidentified an Stefan Zweig, 1924-08-26, SZ-SAM/AK.201",
+    "title": "Unidentified an Stefan Zweig, 1924-08-26, SZ-SAM/AK.201",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.201",
     "images": [
       "https://gams.uni-graz.at/o:szd.490/IMG.1",
       "https://gams.uni-graz.at/o:szd.490/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Unidentified",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

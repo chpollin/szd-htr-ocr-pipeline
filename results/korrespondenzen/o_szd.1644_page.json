@@ -5,13 +5,19 @@
     "title": "Brief an Frans Masereel vom 10. Oktober 1939, SZ-LAS/B1.60",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B1.60",
     "images": [
       "https://gams.uni-graz.at/o:szd.1644/IMG.1",
       "https://gams.uni-graz.at/o:szd.1644/IMG.2"
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -43,7 +49,7 @@
     {
       "page": 2,
       "type": "content",
-      "text": "pas de noter ma nouvelle adresse qui sera\npermanente autant qu'on peut risquer ce\nmot dans un monde comme le nôtre.\n\nAffectueusement\n\ntou\nStefan Zweig\n\nNouvelle adresse: Lyncombe Hill\npermanent        Bath (Anglais[?])",
+      "text": "pas de noter ma nouvelle adresse qui sera\npermanente autant qu'on peut risquer ce\nmot dans un monde comme le nôtre.\n\nAffectueusement\n\nton\nStefan Zweig\n\nNouvelle adresse: Lyncombe Hill\npermanent        Bath (Anglais)",
       "notes": "Fortsetzung des Briefes. Handschriftliche Ergänzungen in violetter Tinte: 'tou', 'Stefan Zweig', 'permanent' und 'Anglais[?]'. Am unteren Rand ein Exlibris-Stempel 'CHRISTIAN ANDREE EX LIBRIS ET AUTOGRAPHIS'."
     }
   ],
@@ -58,5 +64,13 @@
     "total_words": 245,
     "language_detected": "fr",
     "language_match": false
+  },
+  "review": {
+    "status": "approved",
+    "edited_pages": [
+      2
+    ],
+    "reviewed_by": "Julia Hintersteiner",
+    "reviewed_at": "2026-08-07T13:42:04.018988+00:00"
   }
 }

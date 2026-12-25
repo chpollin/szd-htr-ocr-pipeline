@@ -5,7 +5,7 @@
     "title": "Brief an Richard Friedenthal vom 19. Mai 1925, SZ-AAP/B2.14",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-AAP/B2.14",
     "images": [
       "https://gams.uni-graz.at/o:szd.1591/IMG.1",
       "https://gams.uni-graz.at/o:szd.1591/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

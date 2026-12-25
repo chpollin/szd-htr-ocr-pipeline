@@ -5,7 +5,7 @@
     "title": "Brief an das International Copyright Bureau vom 1. Juni 1940, SZ-AAP/B3.25",
     "language": "en",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-AAP/B3.25",
     "images": [
       "https://gams.uni-graz.at/o:szd.1461/IMG.1",
       "https://gams.uni-graz.at/o:szd.1461/IMG.2",
@@ -15,6 +15,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -36,15 +42,48 @@
       "temperature": 0.1
     }
   },
-  "pages": [],
+  "pages": [
+    {
+      "page": 1,
+      "type": "content",
+      "text": "1st June 1940.\n\nInternational Copyright Bureau,\nDewar House, Haymarket,\nLondon S.W.1.\n\nDear Sir,\n\nI thank you for your letter of\nMay 30th which is important for me as\nit confirms my statement that I have never\nbeen informed or been asked for my consent\nneither by the Theatre Guild nor by Dr. Pau-\nker nor by the International Copyright Bu-\nreau about the dealings with my property.\n\nYours very truly,",
+      "notes": "Typoskript auf Papier. Oben rechts handschriftliche Archivnummer '35' in roter Tinte."
+    },
+    {
+      "page": 2,
+      "type": "blank",
+      "text": "",
+      "notes": "Rückseite des Dokuments, leer."
+    },
+    {
+      "page": 3,
+      "type": "content",
+      "text": "1st June 1940.\n\nInternational Copyright Bureau,\nDewar House, Haymarket,\nLondon S.W.1.\n\nDear Sir,\n\nI thank you for your letter of\nMay 30th which is important for me as\nit confirms my statement that I have never\nbeen informed or been asked for my consent\nneither by the Theatre Guild nor by Dr. Pau-\nker nor by the International Copyright Bu-\nreau about the dealings with my property.\n\nYours very truly,",
+      "notes": "Typoskript auf Papier. Oben rechts handschriftliche Archivnummer '36' in roter Tinte."
+    },
+    {
+      "page": 4,
+      "type": "blank",
+      "text": "",
+      "notes": "Rückseite des Dokuments, leer."
+    },
+    {
+      "page": 5,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 4 abgebrochen."
+    }
+  ],
+  "confidence": "low",
+  "confidence_notes": "Modellantwort abgebrochen; nur die vollstaendigen Seiten vor dem Abbruch sind uebernommen.",
   "quality": {
     "needs_review": true,
     "needs_review_reasons": [
-      "page_image_mismatch"
+      "transcription_partial"
     ],
-    "total_chars": 0,
-    "total_words": 0,
-    "language_detected": "",
+    "total_chars": 802,
+    "total_words": 140,
+    "language_detected": "en",
     "language_match": true
   }
 }

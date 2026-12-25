@@ -1292,121 +1292,121 @@
     },
     {
       "page": 161,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 162,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 163,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 164,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 165,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 166,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 167,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 168,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 169,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 170,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 171,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 172,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 173,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 174,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 175,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 176,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 177,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 178,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 179,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 180,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
@@ -1830,6 +1830,7 @@
   "quality": {
     "needs_review": true,
     "needs_review_reasons": [
+      "transcription_partial",
       "page_length_anomaly"
     ],
     "total_chars": 196938,

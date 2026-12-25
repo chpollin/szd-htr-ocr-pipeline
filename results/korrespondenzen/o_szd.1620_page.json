@@ -5,13 +5,19 @@
     "title": "Brief an Cassell and Company, Ltd. vom 19. August 1938, SZ-AAP/B1.265",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Ltd. vom 19. August 1938, SZ-AAP/B1.265",
     "images": [
       "https://gams.uni-graz.at/o:szd.1620/IMG.1",
       "https://gams.uni-graz.at/o:szd.1620/IMG.2"
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Tressl, Otto J.",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -37,13 +43,13 @@
     {
       "page": 1,
       "type": "content",
-      "text": "Wien, 19. August 1938.\n\nFa. Cassell & Company Ltd., La belle Sauvage, London EC 4\n\nIch vermisse Ihre Antwort auf mein Schrei-\nben vom 20. Juli 1938.\nDa ich von anderen Interessenten zur Ent-\nscheidung gedrängt werde, bitte ich Sie um umgehende\nStellungnahme.\n\nMit deutschem Gruß !\n\nI have had no answer to my\nletter of 20 July. Since other\ninterested people are pressing me for a\ndecision, please let me know yours.\n\nOtto Tressl",
+      "text": "Wien, 19. August 1938.\n\nFa. Cassell & Company Ltd., La belle Sauvage, London EC 4\n\nIch vermisse Ihre Antwort auf mein Schrei-\nben vom 20. Juli 1938.\nDa ich von anderen Interessenten zur Ent-\nscheidung gedrängt werde, bitte ich Sie um umgehende\nStellungnahme.\n\nMit deutschem Gruß !\nOtto Tressl\n\nI have had no answer to my\nletter of 20 July. Since other\ninterested people are pressing me for a\ndecision, please let me know yours.\n\n[Stempel: 22 AUG 1938]\n",
       "notes": "Die Rückseite der Postkarte (Nachrichtenseite). Der Text besteht aus einem gedruckten deutschen Teil und einer handschriftlichen englischen Übersetzung. Ein Stempel '22 AUG 1938' ist sichtbar. Die Unterschrift 'Otto Tressl' ist handschriftlich."
     },
     {
       "page": 2,
       "type": "content",
-      "text": "Absender: Otto J. Tressl\nWien III.,\nRennweg 50\n\nPostkarte\n\nTitl.\nCassell & Company Ltd.,\n\nLondon E.C. 4\n\nLa Belle Sauvage\n\nMr. Desmond Flower",
+      "text": "Absender: Otto J. Tressl\nWien III.,\nRennweg 50\nMr. Desmond Flower\n\nPostkarte\n\nTitl.\nCassell & Company Ltd.,\n\nLondon E.C. 4\n\nLa Belle Sauvage\n\n",
       "notes": "Adressseite der Postkarte. Gedrucktes Formular mit handschriftlichen Ergänzungen (Absender, Empfängername 'Mr. Desmond Flower'). Drei Briefmarken 'Deutsches Reich' (5 Pfennig) sind aufgeklebt und gestempelt."
     }
   ],
@@ -58,5 +64,13 @@
     "total_words": 98,
     "language_detected": "en",
     "language_match": false
+  },
+  "review": {
+    "status": "approved",
+    "edited_pages": [
+      1
+    ],
+    "reviewed_by": "Julia Hintersteiner",
+    "reviewed_at": "2026-08-07T11:58:06.543330+00:00"
   }
 }

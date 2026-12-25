@@ -1733,6 +1733,7 @@
   "quality": {
     "needs_review": true,
     "needs_review_reasons": [
+      "page_assignment_unclear",
       "page_length_anomaly"
     ],
     "total_chars": 94775,

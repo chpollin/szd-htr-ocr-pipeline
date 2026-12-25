@@ -5,7 +5,7 @@
     "title": "Brief an Stefan Zweig vom 22. Juli 1938, SZ-AAP/B1.263",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-AAP/B1.263",
     "images": [
       "https://gams.uni-graz.at/o:szd.1618/IMG.1",
       "https://gams.uni-graz.at/o:szd.1618/IMG.2",
@@ -14,6 +14,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Meulenhoff, Johannes Marius",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -64,8 +70,10 @@
   "confidence": "high",
   "confidence_notes": "Der Text ist ein klares Typoskript und sehr gut lesbar. Die Unterschrift ist zwar nicht lesbar, aber als solche identifizierbar.",
   "quality": {
-    "needs_review": false,
-    "needs_review_reasons": [],
+    "needs_review": true,
+    "needs_review_reasons": [
+      "page_assignment_unclear"
+    ],
     "total_chars": 872,
     "total_words": 133,
     "language_detected": "de",

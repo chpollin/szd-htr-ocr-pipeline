@@ -5,7 +5,7 @@
     "title": "Postkarte an Hugo Sinaiberger vom 12. März 1927, SZ-SEF/B8",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-SEF/B8",
     "images": [
       "https://gams.uni-graz.at/o:szd.1371/IMG.1",
       "https://gams.uni-graz.at/o:szd.1371/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

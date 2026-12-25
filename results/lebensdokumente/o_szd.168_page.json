@@ -73,31 +73,106 @@
       "page": 1,
       "type": "content",
       "text": "Ich ermächtige hiemit meinen\nBruder Alfred Zweig in Angele-\ngenheiten des mir zu Hälfte ge\nhörigen Hauses IX Garnisongasse\n10 Wien alle Massnahmen und\nVerfügungen rechtsgiltig zu treffen\nund über diese mir gehörige Hälfte\nin meinem Auftrage so zu verfügen\nwie er es für richtig befindet\nund ich ermächtige ihn, diese\nVollmacht, über den mir gehörigen\nAnteil ebenso frei und berechtigt\nwie über seinen eigenen zu verfügen\njederzeit weiterzugeben an Personen",
-      "notes": "Die Transkription umfasst den Text auf der Vorderseite des Blattes."
+      "notes": "Die Transkription umfasst den Text auf der Vorderseite des Blattes.",
+      "image": "IMG_1.jpg",
+      "image_width": 4912,
+      "image_height": 7360,
+      "regions": [
+        {
+          "id": "r1",
+          "type": "paragraph",
+          "bbox": [
+            18.9,
+            24.6,
+            64.8,
+            35.4
+          ],
+          "reading_order": 1,
+          "lines": 10,
+          "label": "Haupttext (Vollmachtserteilung für Alfred Zweig)",
+          "source": "merged"
+        },
+        {
+          "id": "r2",
+          "type": "paragraph",
+          "bbox": [
+            23.5,
+            60.4,
+            57.5,
+            13.6
+          ],
+          "reading_order": 2,
+          "lines": 4,
+          "label": "Haupttext (Zusatzbestimmung zur Weitergabe der Vollmacht)",
+          "source": "merged"
+        }
+      ]
     },
     {
       "page": 2,
       "type": "blank",
       "text": "",
-      "notes": "Rückseite des Blattes, leer."
+      "notes": "Rückseite des Blattes, leer.",
+      "image": "IMG_2.jpg",
+      "image_width": 3684,
+      "image_height": 4912
     },
     {
       "page": 3,
       "type": "content",
       "text": "die er dazu bevollmächtigt\n\nStefan Zweig\nNewyork 9. August 1940",
-      "notes": "Fortsetzung des Textes auf der Rückseite (oberer Teil)."
+      "notes": "Fortsetzung des Textes auf der Rückseite (oberer Teil).",
+      "image": "IMG_3.jpg",
+      "image_width": 3684,
+      "image_height": 4912,
+      "regions": [
+        {
+          "id": "r1",
+          "type": "paragraph",
+          "bbox": [
+            4.7,
+            23.5,
+            48.4,
+            5.0
+          ],
+          "reading_order": 1,
+          "lines": 1,
+          "label": "Bevollmächtigungstext",
+          "source": "merged"
+        },
+        {
+          "id": "r2",
+          "type": "heading",
+          "bbox": [
+            3.1,
+            30.0,
+            62.9,
+            15.4
+          ],
+          "reading_order": 2,
+          "lines": 3,
+          "label": "Unterschrift Stefan Zweig mit Orts- und Datumsangabe",
+          "source": "merged"
+        }
+      ]
     },
     {
       "page": 4,
       "type": "blank",
       "text": "",
-      "notes": "Leere Rückseite."
+      "notes": "Leere Rückseite.",
+      "image": "IMG_4.jpg",
+      "image_width": 4912,
+      "image_height": 7360
     },
     {
       "page": 5,
       "type": "color_chart",
       "text": "",
-      "notes": "Leere Rückseite mit Farbskala."
+      "notes": "Leere Rückseite mit Farbskala.",
+      "image": "IMG_5.jpg",
+      "image_width": 4912,
+      "image_height": 7360
     }
   ],
   "confidence": "high",

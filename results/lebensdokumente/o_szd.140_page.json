@@ -1096,10 +1096,8 @@
   "confidence": "high",
   "confidence_notes": "Die Transkription ist aufgrund der klaren Maschinenschrift und der systematischen Struktur des Dokuments sehr zuverlässig. Handschriftliche Ergänzungen wurden konsequent als solche erfasst.",
   "quality": {
-    "needs_review": true,
-    "needs_review_reasons": [
-      "page_length_anomaly"
-    ],
+    "needs_review": false,
+    "needs_review_reasons": [],
     "total_chars": 25945,
     "total_words": 2853,
     "language_detected": "de",

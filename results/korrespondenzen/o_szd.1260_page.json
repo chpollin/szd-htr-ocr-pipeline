@@ -5,7 +5,7 @@
     "title": "Brief an Victor Fleischer, o. D., SZ-LAS/B3.76",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B3.76",
     "images": [
       "https://gams.uni-graz.at/o:szd.1260/IMG.1",
       "https://gams.uni-graz.at/o:szd.1260/IMG.2",
@@ -17,6 +17,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

@@ -5,7 +5,7 @@
     "title": "Will Scheller an Stefan Zweig, 1927-05-20, SZ-SAM/AK.171",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.171",
     "images": [
       "https://gams.uni-graz.at/o:szd.456/IMG.1",
       "https://gams.uni-graz.at/o:szd.456/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Scheller, Will",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

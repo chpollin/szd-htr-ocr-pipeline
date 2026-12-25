@@ -5,7 +5,7 @@
     "title": "Victor Fleischer an Stefan Zweig, 1926-08-01, SZ-SAM/AK.59",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.59",
     "images": [
       "https://gams.uni-graz.at/o:szd.628/IMG.1",
       "https://gams.uni-graz.at/o:szd.628/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Fleischer, Victor",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

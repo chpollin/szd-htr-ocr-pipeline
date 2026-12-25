@@ -6,7 +6,6 @@
         <mods:mods>
           <mods:titleInfo>
             <mods:title>Stempel-Set</mods:title>
-            <mods:note type="signature">SZ-SAM/L17</mods:note>
           </mods:titleInfo>
           <mods:name type="personal">
             <mods:displayForm>Zweig, Stefan</mods:displayForm>
@@ -16,7 +15,7 @@
           </mods:name>
           <mods:language>
             <mods:languageTerm type="text">Deutsch</mods:languageTerm>
-            <mods:languageTerm authority="iso639-1" type="code">de</mods:languageTerm>
+            <mods:languageTerm authority="rfc5646" type="code">de</mods:languageTerm>
           </mods:language>
           <mods:genre>2 Kautschukstempel mit Holzgriff, Stempelkissen</mods:genre>
           <mods:subject>

@@ -5,13 +5,19 @@
     "title": "Postkarte an Frans Masereel vom 20. Mai 1919, SZ-LAS/B1.10",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B1.10",
     "images": [
       "https://gams.uni-graz.at/o:szd.888/IMG.1",
       "https://gams.uni-graz.at/o:szd.888/IMG.2"
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

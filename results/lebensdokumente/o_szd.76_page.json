@@ -91,15 +91,381 @@
       "temperature": 0.1
     }
   },
-  "pages": [],
+  "pages": [
+    {
+      "page": 1,
+      "type": "content",
+      "text": "Flexor\nNotes",
+      "notes": "Vorderseite des Notizbuchs, blauer Einband mit goldener Prägung."
+    },
+    {
+      "page": 2,
+      "type": "content",
+      "text": "FLEXOR\nNOTES\nNo. F103\n\nCompanion Books—\nFLEXOR INDEX No. F123\nFLEXOR ENGAGEMENTS No. F133\nFLEXOR REMINDER No. F143\n\nMade in England.",
+      "notes": "Innenseite des vorderen Buchdeckels, gedruckter Text."
+    },
+    {
+      "page": 3,
+      "type": "content",
+      "text": "A new interior for this Book\nmay be obtained by ordering\nWALKER'S FLEXOR REFILL\n(GUMMED BACK)\nNo. F213 NOTES\n\nSOCIETY\nSTATIONERY\n\nLONDON:\nJOHN WALKER & Co. LTD.\nFARRINGDON HOUSE, WARWICK LANE,\nE.C. 4.",
+      "notes": "Erste Innenseite, gedruckter Text."
+    },
+    {
+      "page": 4,
+      "type": "content",
+      "text": "Langham 3693\nSpearwell 8631\n\nB 15552\nXIX Leopoldstera[?] 11\n\nFray 24893",
+      "notes": "Handschriftliche Notizen auf der ersten Seite."
+    },
+    {
+      "page": 5,
+      "type": "content",
+      "text": "Paris 16. Mittwoch\nAnkunft cca 9 (Schlafwagen)\n10 Hella\n11-12 Grasset\n2 Schiff\n1/2 4 Luchaire\n7 Romains\n~~abends~~ Romains Passy 0030\n25. avenue Pierre I de Serbie\nHotel\n14 rue Cesar Franck\nTelefonieren: Schiff Suffren 1949\nWolfski Passy 7698\n48 bis Belles Feuilles\nMalherbe (weiss)\nLuchaire Etoile 4739\nKesten Le Bon Hotel 42 rue Parmeau",
+      "notes": "Handschriftliche Notizen, teilweise mit violettem Stift."
+    },
+    {
+      "page": 6,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 7,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 8,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 9,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 10,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 11,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 12,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 13,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 14,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 15,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 16,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 17,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 18,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 19,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 20,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 21,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 22,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 23,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 24,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 25,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 26,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 27,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 28,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 29,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 30,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 31,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 32,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 33,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 34,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 35,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 36,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 37,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 38,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 39,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 40,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 41,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 42,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 43,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 44,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 45,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 46,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 47,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 48,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 49,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 50,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 51,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 52,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 53,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 54,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 55,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 56,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 57,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 58,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 59,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    },
+    {
+      "page": 60,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 5 abgebrochen."
+    }
+  ],
+  "confidence": "low",
+  "confidence_notes": "Modellantwort abgebrochen; nur die vollstaendigen Seiten vor dem Abbruch sind uebernommen.",
   "quality": {
     "needs_review": true,
     "needs_review_reasons": [
-      "page_image_mismatch"
+      "transcription_partial",
+      "page_length_anomaly",
+      "page_image_mismatch",
+      "language_mismatch"
     ],
-    "total_chars": 0,
-    "total_words": 0,
-    "language_detected": "",
-    "language_match": true
+    "total_chars": 753,
+    "total_words": 123,
+    "language_detected": "en",
+    "language_match": false
   }
 }

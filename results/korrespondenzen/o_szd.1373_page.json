@@ -5,7 +5,7 @@
     "title": "Brief an Richard Specht vom 19. Dezember 1926, SZ-SEF/B9.2",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-SEF/B9.2",
     "images": [
       "https://gams.uni-graz.at/o:szd.1373/IMG.1",
       "https://gams.uni-graz.at/o:szd.1373/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

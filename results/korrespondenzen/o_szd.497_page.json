@@ -2,10 +2,10 @@
   "page_json": "0.2",
   "source": {
     "id": "o_szd.497",
-    "title": " Unidentified an Stefan Zweig, 1928-06-02, SZ-SAM/AK.208",
+    "title": "Unidentified an Stefan Zweig, 1928-06-02, SZ-SAM/AK.208",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.208",
     "images": [
       "https://gams.uni-graz.at/o:szd.497/IMG.1",
       "https://gams.uni-graz.at/o:szd.497/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Unidentified",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -63,5 +69,11 @@
     "total_words": 17,
     "language_detected": "",
     "language_match": true
+  },
+  "review": {
+    "status": "approved",
+    "edited_pages": [],
+    "reviewed_by": "Julia Hintersteiner",
+    "reviewed_at": "2026-08-26T07:37:31.946379+00:00"
   }
 }

@@ -5,7 +5,7 @@
     "title": "Henri Le Fauconnier an Stefan Zweig, 1932-02-01, SZ-SAM/AK.260",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.260",
     "images": [
       "https://gams.uni-graz.at/o:szd.553/IMG.1",
       "https://gams.uni-graz.at/o:szd.553/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Fauconnier, Henri Le",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

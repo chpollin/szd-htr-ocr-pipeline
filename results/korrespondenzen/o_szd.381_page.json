@@ -5,7 +5,7 @@
     "title": "Kurverwaltung Bad Homburg an Stefan Zweig, 1932-07-15, SZ-SAM/AK.102",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.102",
     "images": [
       "https://gams.uni-graz.at/o:szd.381/IMG.1",
       "https://gams.uni-graz.at/o:szd.381/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Kurverwaltung Bad Homburg",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

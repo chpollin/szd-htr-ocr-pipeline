@@ -5,7 +5,7 @@
     "title": "Brief an Stefan Zweig vom 17. September 1935, SZ-SAM/B5.1",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-SAM/B5.1",
     "images": [
       "https://gams.uni-graz.at/o:szd.1268/IMG.1",
       "https://gams.uni-graz.at/o:szd.1268/IMG.2",
@@ -17,6 +17,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Rolland, Romain",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -42,7 +48,7 @@
     {
       "page": 1,
       "type": "content",
-      "text": "Villeneuve (Vaud) villa Olga\nMardi 17 septembre 35\n\nCher ami\n\nNous serons très heureux de vous voir,\nSamedi 21. Voulez-vous venir déjeuner\n(midi 1/2) ?\nSi cette heure vous était incommode,\nau cas où vous ne passiez pas la nuit de\nvendredi à samedi à Montreux, - venez\ndonc l'après-midi, de préférence après la\nsieste (vers après 2h 1/2).\nAyez la bonté de télégraphier ou\ntéléphoner ce que vous décidez. - Et",
+      "text": "Villeneuve (Vaud) villa Olga\nMardi 17 septembre 35\n\nCher ami\n\nNous serons très heureux de vous voir,\nSamedi 21. Voulez-vous venir déjeuner\n(midi 1/2) ?\nSi cette heure vous était incommode,\nau cas où vous ne passiez pas la nuit de\nvendredi à samedi à Montreux, - venez\ndonc l'après-midi, de préférence après la\nsieste (soit après 2h 1/2).\nAyez la bonté de télégraphier ou\ntéléphoner ce que vous décidez. - Et",
       "notes": "Brief von Romain Rolland an Stefan Zweig. Handschriftlich in blauer Tinte."
     },
     {
@@ -72,7 +78,7 @@
     {
       "page": 6,
       "type": "content",
-      "text": "Exp. Romain Rolland, Villeneuve (Vaud)",
+      "text": "Exp. Romain Rolland, Villeneuve (Vaud)\n\n[Poststempel: 18.IX35-/ Zürich Hauptbahnhof Postlager]",
       "notes": "Rückseite des Briefumschlags mit Absenderangabe."
     },
     {
@@ -93,5 +99,13 @@
     "total_words": 120,
     "language_detected": "fr",
     "language_match": false
+  },
+  "review": {
+    "status": "approved",
+    "edited_pages": [
+      6
+    ],
+    "reviewed_by": "Julia Hintersteiner",
+    "reviewed_at": "2026-08-07T11:46:00.434401+00:00"
   }
 }

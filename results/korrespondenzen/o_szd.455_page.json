@@ -5,7 +5,7 @@
     "title": "Ernst Ludwig Schellenberg an Stefan Zweig, 1926-06-12, SZ-SAM/AK.170",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.170",
     "images": [
       "https://gams.uni-graz.at/o:szd.455/IMG.1",
       "https://gams.uni-graz.at/o:szd.455/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Schellenberg, Ernst Ludwig",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

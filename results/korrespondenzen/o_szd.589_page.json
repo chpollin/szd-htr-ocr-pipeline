@@ -5,7 +5,7 @@
     "title": "Louis Piérard an Stefan Zweig, 1908-09-08, SZ-SAM/AK.293",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.293",
     "images": [
       "https://gams.uni-graz.at/o:szd.589/IMG.1",
       "https://gams.uni-graz.at/o:szd.589/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Piérard, Louis",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

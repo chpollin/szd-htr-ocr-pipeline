@@ -5,7 +5,7 @@
     "title": "Friderike von Winternitz an Victor Fleischer, SZ-LAS/B3.56",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B3.56",
     "images": [
       "https://gams.uni-graz.at/o:szd.1240/IMG.1",
       "https://gams.uni-graz.at/o:szd.1240/IMG.2",
@@ -17,6 +17,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Friderike",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -85,10 +91,8 @@
   "confidence": "high",
   "confidence_notes": "Die Handschrift ist gut lesbar, die Kontexte sind klar. Einige Abkürzungen wurden kontextuell aufgelöst.",
   "quality": {
-    "needs_review": true,
-    "needs_review_reasons": [
-      "page_length_anomaly"
-    ],
+    "needs_review": false,
+    "needs_review_reasons": [],
     "total_chars": 2916,
     "total_words": 493,
     "language_detected": "de",

@@ -5,7 +5,7 @@
     "title": "Ferdinand von Paungarten an Stefan Zweig, 1908-11-02, SZ-SAM/AK.136",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.136",
     "images": [
       "https://gams.uni-graz.at/o:szd.418/IMG.1",
       "https://gams.uni-graz.at/o:szd.418/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Paungarten, Ferdinand von",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

@@ -5,7 +5,7 @@
     "title": "Brief an Emil Fuchs vom 31. Dezember 1937, SZ-AAP/B1.165",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-AAP/B1.165",
     "images": [
       "https://gams.uni-graz.at/o:szd.760/IMG.1",
       "https://gams.uni-graz.at/o:szd.760/IMG.2",
@@ -22,6 +22,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

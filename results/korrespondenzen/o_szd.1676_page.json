@@ -5,7 +5,7 @@
     "title": "Alzir Hella an Stefan Zweig, SZ-SAM/AK.76",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-SAM/AK.76",
     "images": [
       "https://gams.uni-graz.at/o:szd.1676/IMG.1",
       "https://gams.uni-graz.at/o:szd.1676/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Hella, Alzir",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -44,7 +50,7 @@
     {
       "page": 2,
       "type": "content",
-      "text": "Alzir Hella, villa Beau Regard, colline de Pessicart\nnice (France)\n\n6/2/34\nmon cher ami\nJ'ai bien recu la nouvelle\nquestion. Merci infiniment.\nJe compte rentrer à Paris\ndans une semaine et avoir\nla joie de t'y revoir\nBien cordialement\nAlzir\n\nHerrn Stefan Zweig\nSalzburg\n5, Kapuzinerberg\nOesterreich (Autriche)",
+      "text": "Alzir Hella, villa Beau Regard, colline de Pessicart\nnice (France)\n\nLA DOUCE FRANCE\n103 COTE D'AZUR \nMONTE-CARLO (Alpes Maritimes)\nVue prise des Jardins de Monaco\n\n6/2/34\nmon cher ami\nJ'ai bien recu la nouvelle\nquestion. Merci infiniment.\nJe compte rentrer à Paris\ndans une semaine et avoir\nla joie de t'y revoir\nBien cordialement\nAlzir\n\nHerrn Stefan Zweig\nSalzburg\n5, Kapuzinerberg\nOesterreich (Autriche)",
       "notes": "Rückseite der Ansichtskarte. Handschriftlicher Text in französischer Sprache. Briefmarken und Poststempel vorhanden. Die Adresse ist an Stefan Zweig gerichtet."
     },
     {
@@ -65,5 +71,13 @@
     "total_words": 52,
     "language_detected": "fr",
     "language_match": false
+  },
+  "review": {
+    "status": "approved",
+    "edited_pages": [
+      2
+    ],
+    "reviewed_by": "Julia Hintersteiner",
+    "reviewed_at": "2026-08-07T13:55:06.741736+00:00"
   }
 }

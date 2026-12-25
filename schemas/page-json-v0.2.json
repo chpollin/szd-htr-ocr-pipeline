@@ -152,11 +152,11 @@
     "provenance": {
       "type": "object",
       "description": "Wie und wann die Transkription erzeugt wurde",
-      "required": ["model", "created_at"],
+      "required": ["model"],
       "properties": {
         "model":        { "type": "string", "description": "Modell-ID fuer Transkription (z.B. 'gemini-3.1-flash-lite-preview')" },
         "provider":     { "type": "string", "description": "API-Anbieter (z.B. 'google', 'anthropic', 'openai')" },
-        "created_at":   { "type": "string", "format": "date-time", "description": "Zeitstempel der Transkription (ISO 8601)" },
+        "created_at":   { "type": "string", "format": "date-time", "description": "Zeitstempel des ersten Exports (ISO 8601), von spaeteren Exporten unveraendert uebernommen. Fehlt bei neueren Exporten, weil die Ergebnisdateien keinen Zeitpunkt der Transkription festhalten" },
         "pipeline":     { "type": "string", "description": "Name/Version der HTR-Pipeline (z.B. 'szd-htr 0.4')" },
         "prompt_layers": {
           "type": "array",
@@ -304,13 +304,39 @@
 
     "review": {
       "type": "object",
-      "description": "Review-Status (nach Expert-Review oder Agent-Verifikation)",
+      "description": "Pruefstatus des Objekts. Fehlt der Block, ist das Objekt ungeprueft. Eine Korrektur setzt keinen Status",
+      "required": ["status"],
       "properties": {
-        "status":         { "type": "string", "enum": ["approved", "agent_verified"], "description": "Review-Stufe" },
+        "status":         { "type": "string", "enum": ["approved", "agent_verified", "gt_verified"], "description": "Review-Stufe: approved (von einem Menschen freigegeben), agent_verified (von einem Agenten geprueft), gt_verified (Zeichen fuer Zeichen am Faksimile bestaetigt)" },
         "edited_pages":   { "type": "array", "items": { "type": "integer" }, "description": "Bearbeitete Seitennummern" },
         "reviewed_by":    { "type": "string", "description": "Name des Reviewers oder Agents" },
-        "reviewed_at":    { "type": "string", "format": "date-time" },
-        "reviewer_recorded": { "type": "boolean", "description": "false, wenn nicht festgehalten ist, wer geprueft hat; reviewed_by ist dann ein vom Werkzeug eingesetzter Name" }
+        "reviewed_at":    { "type": "string", "format": "date-time", "description": "Zeitpunkt der Freigabe oder Pruefung" },
+        "reviewer_recorded": { "type": "boolean", "description": "false, wenn nicht festgehalten ist, wer geprueft hat; reviewed_by ist dann ein vom Werkzeug eingesetzter Name" },
+        "corrected_at":   { "type": "string", "format": "date-time", "description": "Zeitpunkt der letzten Korrektur nach der Freigabe; der Status bezieht sich auf den Text davor" },
+        "previous_status": { "type": "string", "enum": ["gt_verified"], "description": "Hinfaelliger frueherer Status: eine Korrektur hat gt_verified auf approved zurueckgesetzt" },
+        "before_approval": { "type": "object", "description": "Review-Block der Agent-Pruefung, die der Freigabe vorausging; gilt wieder, wenn die Freigabe zurueckgenommen wird" },
+        "agent_model":    { "type": "string", "description": "Modell der Agent-Pruefung" },
+        "errors_found":   { "type": "number", "description": "Zahl der von der Agent-Pruefung gefundenen Fehler" },
+        "estimated_accuracy": { "type": "number", "description": "Von der Agent-Pruefung geschaetzte Genauigkeit, keine Messung" },
+        "notes":          { "type": "string", "description": "Anmerkung zur Pruefung" }
+      }
+    },
+
+    "consult": {
+      "type": "array",
+      "description": "Rueckfragen an eine Fachperson zu einzelnen Seiten, unabhaengig vom Pruefstatus. Offen, solange resolved_at fehlt",
+      "items": {
+        "type": "object",
+        "required": ["page_position", "note", "requested_by", "requested_at"],
+        "properties": {
+          "page_position": { "type": "integer", "minimum": 1, "description": "Position der Seite in pages, 1-basiert" },
+          "note":          { "type": "string", "description": "Frage zur Stelle" },
+          "requested_by":  { "type": "string" },
+          "requested_at":  { "type": "string", "format": "date-time" },
+          "answer":        { "type": "string" },
+          "resolved_by":   { "type": "string" },
+          "resolved_at":   { "type": "string", "format": "date-time" }
+        }
       }
     }
   }

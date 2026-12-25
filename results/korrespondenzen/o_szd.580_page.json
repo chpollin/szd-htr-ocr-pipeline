@@ -2,10 +2,10 @@
   "page_json": "0.2",
   "source": {
     "id": "o_szd.580",
-    "title": " Unidentified an Stefan Zweig, 1926-06-20, SZ-SAM/AK.285",
+    "title": "Unidentified an Stefan Zweig, 1926-06-20, SZ-SAM/AK.285",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.285",
     "images": [
       "https://gams.uni-graz.at/o:szd.580/IMG.1",
       "https://gams.uni-graz.at/o:szd.580/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Unidentified",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

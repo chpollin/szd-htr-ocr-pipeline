@@ -6,7 +6,6 @@
         <mods:mods>
           <mods:titleInfo>
             <mods:title>Gedächtnisrede für Moissi</mods:title>
-            <mods:note type="signature">SZ-AAP/W17</mods:note>
           </mods:titleInfo>
           <mods:name type="personal">
             <mods:displayForm>Stefan Zweig</mods:displayForm>
@@ -24,7 +23,7 @@
           </mods:name>
           <mods:language>
             <mods:languageTerm type="text">Deutsch</mods:languageTerm>
-            <mods:languageTerm authority="iso639-1" type="code">de</mods:languageTerm>
+            <mods:languageTerm authority="rfc5646" type="code">de</mods:languageTerm>
           </mods:language>
           <mods:originInfo>
             <mods:dateCreated>5. VI. 1935</mods:dateCreated>

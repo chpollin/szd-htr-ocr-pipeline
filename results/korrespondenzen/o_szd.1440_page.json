@@ -5,7 +5,7 @@
     "title": "Brief an Stefan Zweig vom 26. Juni 1939, SZ-AAP/B7",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-AAP/B7",
     "images": [
       "https://gams.uni-graz.at/o:szd.1440/IMG.1",
       "https://gams.uni-graz.at/o:szd.1440/IMG.2",
@@ -15,6 +15,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Szilley, Béla von",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -71,8 +77,10 @@
   "confidence": "high",
   "confidence_notes": "Der Text ist ein klar lesbares Maschinendokument. Die Unterschrift ist deutlich, wenn auch in einer anderen Farbe als der restliche Text.",
   "quality": {
-    "needs_review": false,
-    "needs_review_reasons": [],
+    "needs_review": true,
+    "needs_review_reasons": [
+      "page_assignment_unclear"
+    ],
     "total_chars": 1286,
     "total_words": 186,
     "language_detected": "de",

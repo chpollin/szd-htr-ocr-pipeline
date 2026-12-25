@@ -5,7 +5,7 @@
     "title": "Wilhelm Friedmann an Stefan Zweig, 1923-07-30, SZ-SAM/AK.67",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.67",
     "images": [
       "https://gams.uni-graz.at/o:szd.637/IMG.1",
       "https://gams.uni-graz.at/o:szd.637/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Friedmann, Wilhelm",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

@@ -5,7 +5,7 @@
     "title": "Brief an Manfred Altmann vom 9. September 1947, SZ-AAP/B1AN.5",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-AAP/B1AN.5",
     "images": [
       "https://gams.uni-graz.at/o:szd.1871/IMG.1",
       "https://gams.uni-graz.at/o:szd.1871/IMG.2",
@@ -14,6 +14,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "David, H.",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

@@ -5,9 +5,7 @@
       <mets:xmlData>
         <mods:mods>
           <mods:titleInfo>
-            <mods:title>Erste Vorarbeiten für eine Studie über André                            
-    Chenier 1938</mods:title>
-            <mods:note type="signature">SZ-AAP/W16.1</mods:note>
+            <mods:title>Erste Vorarbeiten für eine Studie über André Chenier 1938</mods:title>
           </mods:titleInfo>
           <mods:name type="personal">
             <mods:displayForm>Stefan Zweig</mods:displayForm>
@@ -18,7 +16,7 @@
           </mods:name>
           <mods:language>
             <mods:languageTerm type="text">Deutsch</mods:languageTerm>
-            <mods:languageTerm authority="iso639-1" type="code">de</mods:languageTerm>
+            <mods:languageTerm authority="rfc5646" type="code">de</mods:languageTerm>
           </mods:language>
           <mods:originInfo>
             <mods:dateCreated>1938</mods:dateCreated>

@@ -109,121 +109,121 @@
   "pages": [
     {
       "page": 1,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 2,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 3,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 4,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 5,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 6,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 7,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 8,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 9,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 10,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 11,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 12,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 13,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 14,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 15,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 16,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 17,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 18,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 19,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 20,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
@@ -369,8 +369,10 @@
   "confidence": "medium",
   "confidence_notes": "S.21-40: Die Handschrift ist sehr flüchtig, enthält zahlreiche Korrekturen, Überstreichungen und Randnotizen, die teilweise ineinander übergehen. Die Lesung ist an vielen Stellen interpretativ.; S.41-43: Die Transkription von Seite 43 ist aufgrund der zahlreichen Korrekturen, Einfügungen und der Überlagerung durch die Archiv-Farbskalen an einigen Stellen unsicher. Die Seiten 41 und 42 sind gut lesbar.",
   "quality": {
-    "needs_review": false,
-    "needs_review_reasons": [],
+    "needs_review": true,
+    "needs_review_reasons": [
+      "transcription_partial"
+    ],
     "total_chars": 13661,
     "total_words": 2051,
     "language_detected": "de",

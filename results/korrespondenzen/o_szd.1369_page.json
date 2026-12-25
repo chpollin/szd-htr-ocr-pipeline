@@ -5,7 +5,7 @@
     "title": "Visitenkarte an Karl Klammer aus dem Jahr 1903, SZ-SEF/B6.9",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-SEF/B6.9",
     "images": [
       "https://gams.uni-graz.at/o:szd.1369/IMG.1",
       "https://gams.uni-graz.at/o:szd.1369/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

@@ -5,7 +5,7 @@
     "title": "Arnold Zweig an Stefan Zweig, 1932-08-16, SZ-SAM/AK.256",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.256",
     "images": [
       "https://gams.uni-graz.at/o:szd.548/IMG.1",
       "https://gams.uni-graz.at/o:szd.548/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Arnold",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

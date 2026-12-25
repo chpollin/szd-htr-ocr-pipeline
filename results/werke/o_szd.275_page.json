@@ -2,7 +2,7 @@
   "page_json": "0.2",
   "source": {
     "id": "o_szd.275",
-    "title": "Ciceros\n                                Tod",
+    "title": "Ciceros Tod",
     "language": "de",
     "collection": "werke",
     "shelfmark": "SZ-AAP/W5.2",
@@ -100,207 +100,210 @@
   "pages": [
     {
       "page": 1,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 2,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 3,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 4,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 5,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 6,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 7,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 8,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 9,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 10,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 11,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 12,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 13,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 14,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 15,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 16,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 17,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 18,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 19,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 20,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 21,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 22,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 23,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 24,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 25,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 26,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 27,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 28,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 29,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 30,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 31,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 32,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     },
     {
       "page": 33,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: JSON nicht parsebar."
     }
   ],
   "confidence": "high",
   "quality": {
-    "needs_review": false,
-    "needs_review_reasons": [],
+    "needs_review": true,
+    "needs_review_reasons": [
+      "transcription_partial",
+      "page_image_mismatch"
+    ],
     "total_chars": 0,
     "total_words": 0,
     "language_detected": "",

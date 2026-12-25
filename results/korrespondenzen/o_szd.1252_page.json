@@ -5,7 +5,7 @@
     "title": "Brief an Max Fleischer vom 3. Juni 1927, SZ-LAS/B3.68",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B3.68",
     "images": [
       "https://gams.uni-graz.at/o:szd.1252/IMG.1",
       "https://gams.uni-graz.at/o:szd.1252/IMG.2",
@@ -15,6 +15,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -71,10 +77,8 @@
   "confidence": "high",
   "confidence_notes": "Die Transkription ist aufgrund der klaren Maschinenschrift und der gut lesbaren Handschrift von Stefan Zweig sehr sicher. Die Überdeckung durch die Farbkarten auf dem letzten Scan wurde durch den Vergleich mit dem vorherigen Scan (Seite 4) kompensiert.",
   "quality": {
-    "needs_review": true,
-    "needs_review_reasons": [
-      "page_length_anomaly"
-    ],
+    "needs_review": false,
+    "needs_review_reasons": [],
     "total_chars": 4521,
     "total_words": 695,
     "language_detected": "de",

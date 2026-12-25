@@ -5,13 +5,19 @@
     "title": "Ansichtspostkarte an Anna Meingast vom 27. Januar 1932, SZ-SAM/B7.18",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-SAM/B7.18",
     "images": [
       "https://gams.uni-graz.at/o:szd.1188/IMG.1",
       "https://gams.uni-graz.at/o:szd.1188/IMG.2"
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -43,7 +49,7 @@
     {
       "page": 2,
       "type": "content",
-      "text": "Liebe Frau Meingast,\nich komme Samstag\nvormittags, falls nicht\ndazwischenkommt, bitte\nsagen Sie es aber we-\nnigstens[?] herz. [?]gr.\nStefan Zweig\n\n[am linken Rand, vertikal geschrieben:]\nIch weiß schon.\n\n[Adressseite:]\nFrau A. Meingast\nbei Zweig\nSalzburg (Autriche)\nKapuzinerberg 5",
+      "text": "Liebe Frau Meingast,\nich komme Samstag\nvormittags, falls nichts\ndazwischenkommt, bitte\nsagen Sie es aber []-\n[].x Herzl. Dank\nStefan Zweig\n\n[am linken Rand, vertikal geschrieben:]\nIch weiß schon.\n\n[Adressseite:]\nFrau A. Meingast\nbei Zweig\nSalzburg (Autriche)\nKapuzinerberg 5",
       "notes": "Rückseite der Postkarte. Der Text am linken Rand ist vertikal geschrieben. Die Grußformel 'herz. [?]gr.' ist schwer lesbar, vermutlich 'herzliche Grüße'. Poststempel 'PALAIS DU LOUVRE' und zwei französische Briefmarken (50c) vorhanden."
     }
   ],
@@ -58,5 +64,13 @@
     "total_words": 59,
     "language_detected": "fr",
     "language_match": false
+  },
+  "review": {
+    "status": "approved",
+    "edited_pages": [
+      2
+    ],
+    "reviewed_by": "Julia Hintersteiner",
+    "reviewed_at": "2026-08-07T11:40:40.960339+00:00"
   }
 }

@@ -5,7 +5,7 @@
     "title": "Louise Wandel an Stefan Zweig, 1926-09-20, SZ-SAM/AK.241",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.241",
     "images": [
       "https://gams.uni-graz.at/o:szd.534/IMG.1",
       "https://gams.uni-graz.at/o:szd.534/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Wandel, Louise",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

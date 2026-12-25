@@ -5,7 +5,7 @@
     "title": "Erich Freund an Stefan Zweig, 1912-01-06, SZ-SAM/AK.66",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.66",
     "images": [
       "https://gams.uni-graz.at/o:szd.636/IMG.1",
       "https://gams.uni-graz.at/o:szd.636/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Freund, Erich",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

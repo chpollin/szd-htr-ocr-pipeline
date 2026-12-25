@@ -6,7 +6,6 @@
         <mods:mods>
           <mods:titleInfo>
             <mods:title>Sigmund Freud Psykoanalyysin luojan 80-vuotispaiväksi</mods:title>
-            <mods:note type="signature">SZ-AAP/W-AA58.5</mods:note>
           </mods:titleInfo>
           <mods:name type="personal">
             <mods:displayForm>Stefan Zweig</mods:displayForm>
@@ -17,7 +16,7 @@
           </mods:name>
           <mods:language>
             <mods:languageTerm type="text">Finnisch</mods:languageTerm>
-            <mods:languageTerm authority="iso639-1" type="code">fi</mods:languageTerm>
+            <mods:languageTerm authority="rfc5646" type="code">fi</mods:languageTerm>
           </mods:language>
           <mods:originInfo>
             <mods:dateCreated>4 – 1936</mods:dateCreated>

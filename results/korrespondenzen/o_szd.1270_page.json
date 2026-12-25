@@ -5,7 +5,7 @@
     "title": "Brief an Stefan Zweig vom 9. Dezember 1935, SZ-SAM/B5.3",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-SAM/B5.3",
     "images": [
       "https://gams.uni-graz.at/o:szd.1270/IMG.1",
       "https://gams.uni-graz.at/o:szd.1270/IMG.2",
@@ -15,6 +15,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Rolland, Romain",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -46,7 +52,7 @@
     {
       "page": 2,
       "type": "content",
-      "text": "pouvoir lui aller de l'adresser à quelques amis musiciens\n{en} Touraine. (Amie de Harry Prunières : 11 rue Duzoc, Paris [?])\nSachez que Jean-Richard a déménagé, - mais pour\ns'installer à quelques milles de là, de l'autre côté du square Port-Royal\n8.)\nJe sais que Aragon et les rédacteurs de \"Commune\"\n{le} veulent quelque chose, leur base - mais c'est affaire particulière,\nqui n'a rien à voir avec ce que fait, on devrait faire \"l'Europe\".\nNaturellement aussi, les journaux soviétiques s'y préparent.\nJ'ai appris indirectement hier,",
+      "text": "pouvoir lui aller de l'adresser à quelques amis musiciens\n{en} Touraine. (Amie de Harry Prunières : 11 rue Duzoc, Paris 7e)\nSachez que Jean-Richard a déménagé, - mais pour\ns'installer à quelques milles de là, de l'autre côté du square Port-Royal\n8.)\nJe sais que Aragon et les rédacteurs de \"Commune\"\n{le} veulent quelque chose, leur base - mais c'est affaire particulière,\nqui n'a rien à voir avec ce que fait, on devrait faire \"l'Europe\".\nNaturellement aussi, les journaux soviétiques s'y préparent.\nJ'ai appris indirectement hier,",
       "notes": "Die Transkription enthält einige Korrekturen und Einfügungen über der Zeile. Die Lesbarkeit ist aufgrund der kursiven Handschrift und der Durchstreichungen anspruchsvoll."
     },
     {
@@ -79,5 +85,13 @@
     "total_words": 296,
     "language_detected": "fr",
     "language_match": false
+  },
+  "review": {
+    "status": "approved",
+    "edited_pages": [
+      2
+    ],
+    "reviewed_by": "Julia Hintersteiner",
+    "reviewed_at": "2026-08-07T11:51:57.267769+00:00"
   }
 }

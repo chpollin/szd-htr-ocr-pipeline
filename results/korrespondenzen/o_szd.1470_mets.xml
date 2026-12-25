@@ -6,7 +6,6 @@
         <mods:mods>
           <mods:titleInfo>
             <mods:title>Ansichtspostkarte an Stefan Zweig vom 29. Januar 1938, SZ-AAP/B4</mods:title>
-            <mods:note type="signature">SZ-AAP/B4</mods:note>
           </mods:titleInfo>
           <mods:name type="personal">
             <mods:displayForm>Martin Du Gard, Roger</mods:displayForm>
@@ -16,7 +15,7 @@
           </mods:name>
           <mods:language>
             <mods:languageTerm type="text">Französisch</mods:languageTerm>
-            <mods:languageTerm authority="iso639-1" type="code">fr</mods:languageTerm>
+            <mods:languageTerm authority="rfc5646" type="code">fr</mods:languageTerm>
           </mods:language>
           <mods:location>
             <mods:shelfLocator>SZ-AAP/B4</mods:shelfLocator>

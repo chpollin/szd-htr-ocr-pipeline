@@ -5,7 +5,7 @@
     "title": "Ansichtspostkarte an Anna Meingast vom 8. Februar 1939, SZ-SAM/B7.106",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-SAM/B7.106",
     "images": [
       "https://gams.uni-graz.at/o:szd.1690/IMG.1",
       "https://gams.uni-graz.at/o:szd.1690/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -44,7 +50,7 @@
     {
       "page": 2,
       "type": "content",
-      "text": "BRIDGING THE GOLDEN GATE\nThis view from San Francisco toward the\nMarin Shore, shows the Golden Gate Bridge\nwhich cost $35,000,000. Length of main struc-\nture 8940 feet. Height of towers above water\n746 feet. Minimum vertical clearance above\nmean high water is 220 feet. Main span\n4200 feet. Total width 90 feet, divided into\nsix lanes for vehicular traffic and two ten\nand a half foot side walks. This is the lar-\ngest single span bridge of its kind in the\nworld. The grand total length including ap-\nproaches embraced within the project is seven\nmiles.\n\nLiebe Frau Meingast, vom\nandern Ende der Welt\nherzliche Grüße!\nAlles Gute!\nSan Francisco\n\"Pictorial Wonderland\"\n\nAnna Meingast\nSalzburg (Germany)\nRingerstrasse 16",
+      "text": "BRIDGING THE GOLDEN GATE\nThis view from San Francisco toward the\nMarin Shore, shows the Golden Gate Bridge\nwhich cost $35,000,000. Length of main struc-\nture 8940 feet. Height of towers above water\n746 feet. Minimum vertical clearance above\nmean high water is 220 feet. Main span\n4200 feet. Total width 90 feet, divided into\nsix lanes for vehicular traffic and two ten\nand a half foot side walks. This is the lar-\ngest single span bridge of its kind in the\nworld. The grand total length including ap-\nproaches embraced within the project is seven\nmiles.\n\nLiebe Frau Meingast, vom\nandern Ende der Welt\nsende [?]\nliebsten Grüßen! Alles Gute!\nSan Francisco\n\"Pictorial Wonderland\"\n\nAnna Meingast\nSalzburg (Germany)\nLinzerstrasse 16",
       "notes": "Rückseite der Postkarte. Gedruckter Informationstext und handschriftliche Adresse/Nachricht in violett. Poststempel 'SAN FRANCISCO FEB 8 1939' vorhanden."
     },
     {
@@ -65,5 +71,13 @@
     "total_words": 263,
     "language_detected": "en",
     "language_match": false
+  },
+  "review": {
+    "status": "approved",
+    "edited_pages": [
+      2
+    ],
+    "reviewed_by": "Julia Hintersteiner",
+    "reviewed_at": "2026-08-07T13:58:31.615124+00:00"
   }
 }

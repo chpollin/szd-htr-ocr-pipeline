@@ -95,8 +95,10 @@
   "confidence": "high",
   "confidence_notes": "Der Text ist sehr gut lesbar, trotz der Frakturschrift und der teilweise beschnittenen rechten Spalte auf Seite 2.",
   "quality": {
-    "needs_review": false,
-    "needs_review_reasons": [],
+    "needs_review": true,
+    "needs_review_reasons": [
+      "page_assignment_unclear"
+    ],
     "total_chars": 8934,
     "total_words": 1318,
     "language_detected": "de",

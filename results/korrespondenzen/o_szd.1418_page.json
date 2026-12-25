@@ -5,7 +5,7 @@
     "title": "Brief an Friedrich Siegbert Mees vom 19. April 1927, SZ-SAH/B2.2",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-SAH/B2.2",
     "images": [
       "https://gams.uni-graz.at/o:szd.1418/IMG.1",
       "https://gams.uni-graz.at/o:szd.1418/IMG.2",
@@ -15,6 +15,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -36,14 +42,48 @@
       "temperature": 0.1
     }
   },
-  "pages": [],
+  "pages": [
+    {
+      "page": 1,
+      "type": "content",
+      "text": "Herrn\n\nFriedrich Siegbert M e e s\nKapellmeister\n\nz.Zt. B a d e n w e i l e r\n\nSchwarzwald, Villa Eberhart",
+      "notes": "Adressseite eines Briefumschlags. Maschinenschrift. Briefmarken und Poststempel (Salzburg 19. IV. 27) vorhanden."
+    },
+    {
+      "page": 2,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    },
+    {
+      "page": 3,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    },
+    {
+      "page": 4,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    },
+    {
+      "page": 5,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    }
+  ],
+  "confidence": "low",
+  "confidence_notes": "Modellantwort abgebrochen; nur die vollstaendigen Seiten vor dem Abbruch sind uebernommen.",
   "quality": {
     "needs_review": true,
     "needs_review_reasons": [
+      "transcription_partial",
       "page_image_mismatch"
     ],
-    "total_chars": 0,
-    "total_words": 0,
+    "total_chars": 105,
+    "total_words": 23,
     "language_detected": "",
     "language_match": true
   }

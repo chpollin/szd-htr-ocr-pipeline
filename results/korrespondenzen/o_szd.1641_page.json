@@ -5,13 +5,19 @@
     "title": "Brief an Frans Masereel vom [Juni 1939], SZ-LAS/B1.57",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B1.57",
     "images": [
       "https://gams.uni-graz.at/o:szd.1641/IMG.1",
       "https://gams.uni-graz.at/o:szd.1641/IMG.2"
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -37,13 +43,13 @@
     {
       "page": 1,
       "type": "content",
-      "text": "49, Hallamstreet W 1\n\nGRAND PUMP ROOM HOTEL,\nBATH.\nMon vieux, merci de ta lettre. Je reviens\nde Bath. J'ai pris la fuite. Je ne peux\nplus vivre ici. L'Angleterre est le seul\npays qui est ouvert encore aux refugés\net il y a un torrent; j'ai 3-4 visites\npar jour et je ne peux rien faire -\nje n'ai pas encore rien trouvé pour\nta protegée. Ils sont trop a la fois.\nCe soir je dois voir Ludwig Renn et\nKokoschka, ce moment vient de telephoner\nune vieille connaissance (que j'ai aucune\nenvie de renouveller) Schapiro. Mon\ncher, vous, peintres, musiciens, vous n'etes\npas tellement ébranlé par ce choc conti-\nnuel - moi; je ne trouve pas la possi-\nbilité de me concentrer, si on me verse\nchaque jour une nouvelle coupe de misère\nJ'ai bien recu ton Blaise et",
+      "text": "49, Hallamstreet W 1\nTELEPHONE TELEGRAMS\nBATH 3266. \"PUMPOTEL, BATH\"\n\n\nGRAND PUMP ROOM HOTEL,\nBATH.\nMon vieux, merci de ta lettre. Je reviens\nde Bath. J'ai pris la fuite. Je ne peux\nplus vivre ici. L'Angleterre est le seul\npays qui est ouvert encore aux refugés\net il y a un torrent; j'ai 3-4 visites\npar jour et je ne peux rien faire -\nje n'ai pas encore rien trouvé pour\nta protegée. Ils sont trop a la fois.\nCe soir je dois voir Ludwig Renn et\nKokoschka, ce moment vient de telephoner\nune vieux connaissance (que j'ai aucune\nenvie de renouveller) Schapiro. Mon\ncher, vous, peintres, musiciens, vous n'etes\npas tellement ébraulé par ce chose conti-\nnuel - moi; je ne trouve pas la possi-\nbilité de me concentrer, si on me verse\nchaque jour une nouvelle coupe de misère\nJ'ai bien recou ton Blaise et",
       "notes": "Handschriftlicher Brief von Stefan Zweig auf Briefpapier des Grand Pump Room Hotel, Bath. Die Tinte ist violett. Die Lesbarkeit ist gut."
     },
     {
       "page": 2,
       "type": "content",
-      "text": "dû et je t'ai ecrit immediatement\n- est ce que ma lettre s'est perdu? Je\nn'oublie jamais mes amis, mon vieux,\nma helas, ces autres me font la vie\nimpossible. Il y a un mois que je n'ai\npas vu Freud ici, que je n'ai pas ecrit\na Rolland et tout a cause de cette\neternelle invasion.\nJ'ai bien envie de fuir, mais je ne\npeux quitter l'Angleterre pour quelques\nmois, parce j'espere d'obtenir enfin\nun passeport en regle; et je dois faire\nacte de presence jusqu'a cette date\nMerci d'avoir illustré mon\ncher maitre Erasme. Quel délicieux\nlivre! Mais il aurait de vanter assez\naujourdhui - jamais le monde\nn'etait pas si fou comme aujourdhui.\nToujours ton frère et ami\nStefan",
+      "text": "Noir et je t'ai ecrit immediatement\n- est ce que ma lettre s'est perdu? Je\nn'oublie jamais mes amis, mon vieux,\nma helas, ces autres me font la vie\nimpossible. Il y a un mois que je n'ai\npas vu Freud ici, que je n'ai pas ecrit\na Rolland et tout a cause de cette\neternelle invasion.\nJ'ai bien envie de fuir, mais je ne\npeux pas quitter l'Angleterre pour quelques\nmois, parce j'espere d'obtenir enfin\nun passeport en regle; et je dois faire\nacte de presence jusqu'a cette date\nMerci d'avoir illustré mon\ncher maitre Erasme. Quel délicieux\nlivre! Mais il aurait de vanter assez\naujourdhui - jamais le monde\nn'etait pas si fou comme aujourdhui.\nToujours ton frère et ami\nStefan\n[Stempel: CHRISTIAN ANDREE EX LIBRIS ET AUTOGRAPHIS]",
       "notes": "Fortsetzung des Briefes auf der Rückseite. Unten links befindet sich ein Ex Libris Stempel 'Christian Andree Ex Libris et Autographis'."
     }
   ],
@@ -58,5 +64,13 @@
     "total_words": 263,
     "language_detected": "fr",
     "language_match": false
+  },
+  "review": {
+    "status": "approved",
+    "edited_pages": [
+      2
+    ],
+    "reviewed_by": "Julia Hintersteiner",
+    "reviewed_at": "2026-08-07T12:06:28.512225+00:00"
   }
 }

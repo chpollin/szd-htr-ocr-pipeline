@@ -5,7 +5,7 @@
     "title": "Lucia Tranquilli an Stefan Zweig, 1933-12-24, SZ-SAM/AK.194",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.194",
     "images": [
       "https://gams.uni-graz.at/o:szd.481/IMG.1",
       "https://gams.uni-graz.at/o:szd.481/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Tranquilli, Lucia",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

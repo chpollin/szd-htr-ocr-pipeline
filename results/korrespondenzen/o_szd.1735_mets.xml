@@ -6,7 +6,6 @@
         <mods:mods>
           <mods:titleInfo>
             <mods:title>Ansichtspostkarte an Eugenie Hirschfeld vom 9. Januar 1909, SZ-SEF/B5.15</mods:title>
-            <mods:note type="signature">SZ-SEF/B5.15</mods:note>
           </mods:titleInfo>
           <mods:name type="personal">
             <mods:displayForm>Zweig, Stefan</mods:displayForm>
@@ -16,7 +15,7 @@
           </mods:name>
           <mods:language>
             <mods:languageTerm type="text">Deutsch</mods:languageTerm>
-            <mods:languageTerm authority="iso639-1" type="code">de</mods:languageTerm>
+            <mods:languageTerm authority="rfc5646" type="code">de</mods:languageTerm>
           </mods:language>
           <mods:location>
             <mods:shelfLocator>SZ-SEF/B5.15</mods:shelfLocator>

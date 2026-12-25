@@ -5,7 +5,7 @@
     "title": "Elsa Germani an Stefan Zweig, 1937-03-26, SZ-SAM/AK.69",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.69",
     "images": [
       "https://gams.uni-graz.at/o:szd.639/IMG.1",
       "https://gams.uni-graz.at/o:szd.639/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Germani, Elsa",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

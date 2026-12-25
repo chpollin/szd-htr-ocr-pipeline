@@ -5,9 +5,7 @@
       <mets:xmlData>
         <mods:mods>
           <mods:titleInfo>
-            <mods:title>Die Geschichte des europäischen
-                                Gedankens</mods:title>
-            <mods:note type="signature">SZ-AP2/W-H172.4</mods:note>
+            <mods:title>Die Geschichte des europäischen Gedankens</mods:title>
           </mods:titleInfo>
           <mods:name type="personal">
             <mods:displayForm>Stefan Zweig</mods:displayForm>
@@ -18,7 +16,7 @@
           </mods:name>
           <mods:language>
             <mods:languageTerm type="text">Italienisch</mods:languageTerm>
-            <mods:languageTerm authority="iso639-1" type="code">it</mods:languageTerm>
+            <mods:languageTerm authority="rfc5646" type="code">it</mods:languageTerm>
           </mods:language>
           <mods:originInfo>
             <mods:dateCreated>4. Mai 1932</mods:dateCreated>
@@ -408,26 +406,26 @@
     <mets:smLink xlink:from="U.2" xlink:to="DIV.18" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.19" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.20" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.21" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.22" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.23" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.24" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.25" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.26" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.27" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.28" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.29" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.30" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.31" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.32" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.33" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.34" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.35" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.36" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.37" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.38" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.39" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.40" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.21" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.22" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.23" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.24" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.25" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.26" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.27" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.28" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.29" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.30" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.31" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.32" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.33" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.34" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.35" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.36" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.37" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.38" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.39" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.40" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.41" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.42" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.43" />

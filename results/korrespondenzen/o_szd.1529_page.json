@@ -5,7 +5,7 @@
     "title": "Brief an Stefan Zweig vom 9. Dezember 1925, SZ-AAP/B2.60",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-AAP/B2.60",
     "images": [
       "https://gams.uni-graz.at/o:szd.1529/IMG.1",
       "https://gams.uni-graz.at/o:szd.1529/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Friedenthal, Richard",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

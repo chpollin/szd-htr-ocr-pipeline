@@ -62,6 +62,7 @@
   "quality": {
     "needs_review": true,
     "needs_review_reasons": [
+      "transcription_failed",
       "page_image_mismatch"
     ],
     "total_chars": 0,

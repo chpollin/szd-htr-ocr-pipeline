@@ -2,7 +2,7 @@
   "page_json": "0.2",
   "source": {
     "id": "o_szd.319",
-    "title": "Caput IV Eine\n                                Idee gewinnt Gewalt über einen Menschen",
+    "title": "Caput IV Eine Idee gewinnt Gewalt über einen Menschen",
     "language": "de",
     "collection": "werke",
     "shelfmark": "SZ-AP2/W-G503.2",
@@ -74,15 +74,115 @@
       "temperature": 0.1
     }
   },
-  "pages": [],
+  "pages": [
+    {
+      "page": 1,
+      "type": "content",
+      "text": "Eine Idee gewinnt Gewalt über einen Menschen\n~~D~~ ~~Caput IV~~\n\nUm die schöpferische Idee, die Fernaudo Magellan\nnun in seinem sechsunddreissigsten Jahre ~~als Sinn seines Lebens~~ {~~gewann~~} ~~begann~~, in ihrer unvergänglichen Bedeutung zu\nwürdigen, ~~müssen wir uns einen Blick~~ ~~tut es not~~,\nsie ~~wieder~~ ~~zurückzuprojicieren~~ in den Vorstellungs-\nraum seiner Zeit. Solche ~~Reconstruction~~ ~~geistiger~~ ~~Vergangenheiten~~ {abstrahieren} \nsind gewaltsam muss man weg~~denken~~, was ~~wir~~ ~~Menschen~~ ~~des~~ ~~zwanzigsten~~ ~~Jahrhunderts~~ ~~schon~~ ~~als~~ ~~selbstverständlich~~ ~~betrachten~~, ~~wenn~~ ~~wir~~ das geografische Weltbild des fünfzehnten\ndes ~~sechzehnten~~ {~~Jahrhunderts~~} ~~in~~ ~~seiner~~ ~~ganzen~~ ~~verworrenheit~~ ~~er~~ ~~fassen~~ ~~wollen~~, ~~wir~~ ~~müssen~~ ~~gleichsam~~ ~~ein~~ ~~inneres~~ ~~Auge~~ ~~er~~ ~~richten~~,\nauf dessen Netzhaut, kaum das Wort America ausgesprochen ist,\nabsolut functionell schon das optische, das geografische Profil jenes\nContinents erscheint. Wir müssen ~~verändern~~ {~~empfinden~~} aus der Anschauung\neiner Generation zu denken, für welche die erkennbare erfahrbare\n~~Welt~~ an den Küsten Spaniens und Portugals schon zu Ende war\nund ~~mit~~ der Seele von Menschen zu fühlen, welche die Tat-\nsache, dass der Grossteil ~~unseres~~ Erdballs für irdische ~~Zwecke~~ ~~unerforschlich~~, ~~dass~~ ~~eine~~ ~~terra~~ ~~incognita~~ ~~bleiben~~\nwerde, so resigniert ~~hin~~ ~~nahmen~~ wie unseres Jahrhunderts vorläufig\ndie persönliche ~~Erkenntnis~~ ~~des~~ Mars oder Sirius. ~~Wir~~ ~~müssen~~ ~~uns~~ ~~erinnern~~, ~~dass~~ ~~wir~~ ~~die~~ ~~tollkühnen~~ ~~Stösse~~ ~~ins~~ ~~völlig~~ ~~leere~~ ~~nur~~ ~~die~~ ~~tollkühnen~~ ~~br~~-",
+      "notes": "Handschrift, violette Tinte. Korrekturen mit Durchstreichungen und Einfügungen. Text bricht am Ende der Seite ab."
+    },
+    {
+      "page": 2,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    },
+    {
+      "page": 3,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    },
+    {
+      "page": 4,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    },
+    {
+      "page": 5,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    },
+    {
+      "page": 6,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    },
+    {
+      "page": 7,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    },
+    {
+      "page": 8,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    },
+    {
+      "page": 9,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    },
+    {
+      "page": 10,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    },
+    {
+      "page": 11,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    },
+    {
+      "page": 12,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    },
+    {
+      "page": 13,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    },
+    {
+      "page": 14,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    },
+    {
+      "page": 15,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    },
+    {
+      "page": 16,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    }
+  ],
+  "confidence": "low",
+  "confidence_notes": "Modellantwort abgebrochen; nur die vollstaendigen Seiten vor dem Abbruch sind uebernommen.",
   "quality": {
     "needs_review": true,
     "needs_review_reasons": [
+      "transcription_partial",
       "page_image_mismatch"
     ],
-    "total_chars": 0,
-    "total_words": 0,
-    "language_detected": "",
+    "total_chars": 1716,
+    "total_words": 201,
+    "language_detected": "de",
     "language_match": true
   }
 }

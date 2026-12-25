@@ -6,7 +6,6 @@
         <mods:mods>
           <mods:titleInfo>
             <mods:title>Vorbeigehen an einem unauffälligen Menschen</mods:title>
-            <mods:note type="signature">SZ-AAP/W-AA211.2</mods:note>
           </mods:titleInfo>
           <mods:name type="personal">
             <mods:displayForm>Stefan Zweig</mods:displayForm>
@@ -24,7 +23,7 @@
           </mods:name>
           <mods:language>
             <mods:languageTerm type="text">Deutsch</mods:languageTerm>
-            <mods:languageTerm authority="iso639-1" type="code">de</mods:languageTerm>
+            <mods:languageTerm authority="rfc5646" type="code">de</mods:languageTerm>
           </mods:language>
           <mods:originInfo>
             <mods:dateCreated>3. X. 26.</mods:dateCreated>
@@ -95,7 +94,7 @@
       <mets:div ID="DIV.2" ORDER="2" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.2340/IMG.2">
         <mets:fptr FILEID="IMG.2" />
       </mets:div>
-      <mets:div ID="DIV.3" ORDER="3" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.2340/IMG.3">
+      <mets:div ID="DIV.3" ORDER="3" TYPE="page">
         <mets:fptr FILEID="IMG.3" />
       </mets:div>
     </mets:div>

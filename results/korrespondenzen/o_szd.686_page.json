@@ -5,7 +5,7 @@
     "title": "Maria Korten an Stefan Zweig, SZ-SAM/AK.99",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.99",
     "images": [
       "https://gams.uni-graz.at/o:szd.686/IMG.1",
       "https://gams.uni-graz.at/o:szd.686/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Korten,Maria",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

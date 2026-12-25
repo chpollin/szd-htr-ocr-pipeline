@@ -6,7 +6,6 @@
         <mods:mods>
           <mods:titleInfo>
             <mods:title>Franz Karl Ginzkey an Stefan Zweig, 1914-08-24, SZ-SAM/AK.71</mods:title>
-            <mods:note type="signature">Literaturarchiv Salzburg, SZ-SAM/AK.71</mods:note>
           </mods:titleInfo>
           <mods:name type="personal">
             <mods:displayForm>Ginzkey, Franz Karl</mods:displayForm>
@@ -16,7 +15,7 @@
           </mods:name>
           <mods:language>
             <mods:languageTerm type="text">Deutsch</mods:languageTerm>
-            <mods:languageTerm authority="iso639-1" type="code">de</mods:languageTerm>
+            <mods:languageTerm authority="rfc5646" type="code">de</mods:languageTerm>
           </mods:language>
           <mods:location>
             <mods:shelfLocator>Literaturarchiv Salzburg, SZ-SAM/AK.71</mods:shelfLocator>

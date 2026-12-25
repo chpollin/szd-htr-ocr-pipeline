@@ -385,8 +385,10 @@
   "confidence": "medium",
   "confidence_notes": "Die Transkription ist aufgrund der zahlreichen, teilweise überlagernden handschriftlichen Ergänzungen und Korrekturen, die oft den gedruckten Text durchstreichen oder ergänzen, anspruchsvoll. Die Lesbarkeit der handschriftlichen Zusätze ist teilweise eingeschränkt.",
   "quality": {
-    "needs_review": false,
-    "needs_review_reasons": [],
+    "needs_review": true,
+    "needs_review_reasons": [
+      "page_assignment_unclear"
+    ],
     "total_chars": 39996,
     "total_words": 5887,
     "language_detected": "de",

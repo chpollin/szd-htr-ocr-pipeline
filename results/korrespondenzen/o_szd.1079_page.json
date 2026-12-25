@@ -5,7 +5,7 @@
     "title": "Brief an Max Fleischer vom 22. Mai 1901, SZ-LAS/B3.1",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B3.1",
     "images": [
       "https://gams.uni-graz.at/o:szd.1079/IMG.1",
       "https://gams.uni-graz.at/o:szd.1079/IMG.2",
@@ -15,6 +15,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -123,10 +129,8 @@
   "confidence": "high",
   "confidence_notes": "Die Handschrift ist gut lesbar, trotz einiger orthographischer Eigenheiten des Autors (z.B. 'gräßliches' statt 'grässliches', 'daß' statt 'dass'). Die violette Tinte ist auf dem hellen Papier sehr kontrastreich.",
   "quality": {
-    "needs_review": true,
-    "needs_review_reasons": [
-      "page_length_anomaly"
-    ],
+    "needs_review": false,
+    "needs_review_reasons": [],
     "total_chars": 2440,
     "total_words": 396,
     "language_detected": "de",

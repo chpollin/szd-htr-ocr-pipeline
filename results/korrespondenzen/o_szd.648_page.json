@@ -5,7 +5,7 @@
     "title": "Alzir Hella an Stefan Zweig, 1934-08-13, SZ-SAM/AK.77",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.77",
     "images": [
       "https://gams.uni-graz.at/o:szd.648/IMG.1",
       "https://gams.uni-graz.at/o:szd.648/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Hella, Alzir",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

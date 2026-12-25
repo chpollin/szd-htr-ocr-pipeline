@@ -9,40 +9,27 @@ Schema:        schemas/page-json-v0.2.json
 Usage:
     python pipeline/export_page_json.py o_szd.100 -c lebensdokumente
     python pipeline/export_page_json.py -c werke
-    python pipeline/export_page_json.py --all
+    python pipeline/export_page_json.py --all [--dry-run] [--new]
+
+Rewrites exactly the exports whose content is outdated, see export_metadata.py.
 """
 
-import argparse
 import json
 import sys
-from datetime import datetime, timezone
-from pathlib import Path
 
-from config import BACKUP_ROOT, COLLECTIONS, DATA_DIR, MODEL, RESULTS_BASE
-from export_metadata import PUBLIC_PAGE_NOTES
-from export_pagexml import load_ocr_and_layout
-from tei_context import parse_tei_full_metadata
-
-# --- Language normalization ---
-
-LANG_MAP = {
-    "deutsch": "de", "deutsch?": "de", "german": "de",
-    "englisch": "en", "english": "en",
-    "französisch": "fr", "franzoesisch": "fr", "french": "fr",
-    "italienisch": "it", "italian": "it",
-    "spanisch": "es", "spanish": "es",
-    "jiddisch": "yi", "yiddish": "yi",
-    "unbekannt": "und", "unknown": "und",
-}
-
-
-def _normalize_lang(lang_str: str) -> str:
-    """Normalize language string to ISO 639-1/3 code."""
-    if not lang_str:
-        return "und"
-    key = lang_str.strip().lower()
-    return LANG_MAP.get(key, key[:3].lower())
-
+from config import results_dir_for
+from export_metadata import (
+    PUBLIC_PAGE_NOTES,
+    descriptive_metadata,
+    export_parser,
+    language_code,
+    load_result_and_layout,
+    run_export,
+    warn,
+    warn_missing_fields,
+    write_export,
+)
+from result_files import read_json
 
 # --- Document type mapping ---
 
@@ -73,8 +60,8 @@ def _map_document_type(objecttyp: str, classification: str, collection: str) -> 
     return "manuscript"
 
 
-def _build_descriptive_metadata(full_meta: dict, backup_meta: dict) -> dict:
-    """Build the descriptive_metadata block from full TEI + backup metadata."""
+def _build_descriptive_metadata(full_meta: dict) -> dict:
+    """Build the descriptive_metadata block."""
     dm = {}
 
     if full_meta.get("creators"):
@@ -89,10 +76,8 @@ def _build_descriptive_metadata(full_meta: dict, backup_meta: dict) -> dict:
     if full_meta.get("extent"):
         dm["extent"] = full_meta["extent"]
 
-    # Rights from backup metadata
-    rights = backup_meta.get("rights", "")
-    if rights:
-        dm["rights"] = rights
+    if full_meta.get("rights"):
+        dm["rights"] = full_meta["rights"]
 
     if full_meta.get("holding"):
         dm["holding"] = full_meta["holding"]
@@ -123,43 +108,30 @@ def _build_descriptive_metadata(full_meta: dict, backup_meta: dict) -> dict:
     return dm
 
 
-def export_object(object_id: str, collection: str, force: bool = False) -> Path | None:
-    """Export a single object to Page-JSON v0.2."""
-    results_dir = RESULTS_BASE / collection
-    out_path = results_dir / f"{object_id}_page.json"
+LETTER_COLLECTIONS = ("korrespondenzen", "autographen")
 
-    if out_path.exists() and not force:
-        return None
 
-    ocr_data, layout_data = load_ocr_and_layout(object_id, collection)
-    if not ocr_data:
-        print(f"  {object_id}: kein OCR-Ergebnis", file=sys.stderr)
-        return None
-
-    # Load backup metadata
-    subdir = COLLECTIONS[collection]["subdir"]
-    backup_meta_path = BACKUP_ROOT / subdir / object_id / "metadata.json"
-    backup_meta = {}
-    if backup_meta_path.exists():
-        backup_meta = json.loads(backup_meta_path.read_text(encoding="utf-8"))
-
-    # Load full TEI metadata
-    pid = object_id.replace("o_szd.", "o:szd.")
-    tei_file = DATA_DIR / COLLECTIONS[collection]["tei"]
-    full_meta = parse_tei_full_metadata(tei_file, pid) or {}
-
+def build_page_json(object_id: str, collection: str) -> tuple[dict, dict]:
+    """Page-JSON of an object from its current sources, and the metadata used for it."""
+    ocr_data, layout_data = load_result_and_layout(object_id, collection)
     meta = ocr_data.get("metadata", {})
     result = ocr_data.get("result", {})
     qs = ocr_data.get("quality_signals", {})
-    review = ocr_data.get("review")
+    full_meta = descriptive_metadata(object_id, collection, ocr_data)
+    if collection not in LETTER_COLLECTIONS:
+        # Outside the letters the other sources only have placeholders where the
+        # catalogue leaves these open: "Zweig, Stefan" also for articles by others,
+        # shelf marks cut off at the folder.
+        for key in ("signature", "creators"):
+            full_meta[key] = full_meta["catalogue"].get(key)
 
     # --- Build source ---
     source = {
         "id": object_id,
-        "title": full_meta.get("title") or meta.get("title", ""),
-        "language": _normalize_lang(full_meta.get("language") or meta.get("language", "")),
+        "title": full_meta["title"],
+        "language": language_code(full_meta.get("language")),
         "collection": collection,
-        "shelfmark": full_meta.get("signature", ""),
+        "shelfmark": full_meta.get("signature") or "",
         "images": meta.get("images", []),
     }
     if full_meta.get("date"):
@@ -176,7 +148,7 @@ def export_object(object_id: str, collection: str, force: bool = False) -> Path 
         source["repository"] = full_meta["holding"]["repository"]
 
     # Descriptive metadata (v0.2)
-    dm = _build_descriptive_metadata(full_meta, backup_meta)
+    dm = _build_descriptive_metadata(full_meta)
     if dm:
         source["descriptive_metadata"] = dm
 
@@ -187,9 +159,13 @@ def export_object(object_id: str, collection: str, force: bool = False) -> Path 
         source["additional"]["context"] = ctx
 
     # --- Build provenance ---
+    # The result files record no time of the transcription. Older exports hold the
+    # time of their first export; it is kept and never replaced by the current time.
+    published = results_dir_for(collection) / f"{object_id}_page.json"
+    created_at = read_json(published)["provenance"].get("created_at") if published.exists() else None
     provenance = {
-        "model": ocr_data.get("model", MODEL),
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "model": ocr_data["model"],
+        **({"created_at": created_at} if created_at else {}),
         "provider": "google",
         "pipeline": "szd-htr",
         "prompt_layers": ["system", f"group_{ocr_data.get('group', 'handschrift')}",
@@ -201,12 +177,11 @@ def export_object(object_id: str, collection: str, force: bool = False) -> Path 
     pages = []
     ocr_pages = result.get("pages", [])
     public_notes = PUBLIC_PAGE_NOTES.get((collection, object_id))
-    layout_pages = {}
-    if layout_data:
-        for lp in layout_data.get("pages", []):
-            layout_pages[lp.get("page", 0)] = lp
+    # The layout analysis counts scans, so it is matched by position. A page
+    # number can occur twice in a result.
+    layout_pages = {lp["page"]: lp for lp in (layout_data or {}).get("pages", [])}
 
-    for p in ocr_pages:
+    for position, p in enumerate(ocr_pages, 1):
         page_num = p.get("page", 1)
         page_obj = {
             "page": page_num,
@@ -218,7 +193,7 @@ def export_object(object_id: str, collection: str, force: bool = False) -> Path 
             page_obj["notes"] = note
 
         # Merge layout
-        lp = layout_pages.get(page_num)
+        lp = layout_pages.get(position)
         if lp:
             if lp.get("image_filename"):
                 page_obj["image"] = lp["image_filename"]
@@ -255,47 +230,27 @@ def export_object(object_id: str, collection: str, force: bool = False) -> Path 
             "language_match": qs.get("language_match", True),
         }
 
-    # Review
-    if review:
-        page_json["review"] = review
+    for block in ("review", "consult"):
+        if ocr_data.get(block):
+            page_json[block] = ocr_data[block]
 
-    # Write
-    out_path.write_text(
-        json.dumps(page_json, indent=2, ensure_ascii=False),
-        encoding="utf-8",
-    )
-    return out_path
+    return page_json, full_meta
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Export Page-JSON v0.2")
-    parser.add_argument("object_id", nargs="?", help="Object ID (e.g. o_szd.100)")
-    parser.add_argument("-c", "--collection", help="Collection name")
-    parser.add_argument("--all", action="store_true", help="Export all collections")
-    parser.add_argument("--force", action="store_true", help="Overwrite existing files")
-    args = parser.parse_args()
-
-    if args.object_id and args.collection:
-        path = export_object(args.object_id, args.collection, args.force)
-        if path:
-            print(f"Exported: {path}")
-        else:
-            print(f"Skipped or failed: {args.object_id}")
-    elif args.collection or args.all:
-        collections = list(COLLECTIONS.keys()) if args.all else [args.collection]
-        total = 0
-        for coll in collections:
-            results_dir = RESULTS_BASE / coll
-            for f in sorted(results_dir.glob(f"o_szd.*_{MODEL}.json")):
-                obj_id = f.stem.replace(f"_{MODEL}", "")
-                path = export_object(obj_id, coll, args.force)
-                if path:
-                    total += 1
-                    print(f"  {path.name}")
-        print(f"\n{total} Page-JSON files exported.")
-    else:
-        parser.print_help()
+def export_object(object_id: str, collection: str, *, new: bool = False, dry_run: bool = False) -> str:
+    """Bring the Page-JSON of an object up to date. Returns the outcome of write_export()."""
+    page_json, full_meta = build_page_json(object_id, collection)
+    path = results_dir_for(collection) / f"{object_id}_page.json"
+    if new and not path.exists():
+        warn_missing_fields(object_id, full_meta)
+    content = json.dumps(page_json, indent=2, ensure_ascii=False, allow_nan=False)
+    outcome = write_export(path, content, new=new, dry_run=dry_run)
+    local = [url for url in page_json["source"]["images"] if "://" not in url]
+    if local and outcome == "exported":
+        # They stay in the list, because the page order depends on it.
+        warn(object_id, f"{len(local)} Scans nur als Dateiname ohne öffentliche Adresse, z.B. {local[0]}")
+    return outcome
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(run_export(export_parser("Page-JSON v0.2 je Objekt."), export_object))

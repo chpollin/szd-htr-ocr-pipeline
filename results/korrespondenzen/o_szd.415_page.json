@@ -5,7 +5,7 @@
     "title": "Cedar Paul an Stefan Zweig, 1930-06-07, SZ-SAM/AK.133",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.133",
     "images": [
       "https://gams.uni-graz.at/o:szd.415/IMG.1",
       "https://gams.uni-graz.at/o:szd.415/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Paul, Cedar",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

@@ -5,7 +5,7 @@
     "title": "Postkarte an Friderike Zweig vom 7. Juni 1925, SZ-AAP/B11.1",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-AAP/B11.1",
     "images": [
       "https://gams.uni-graz.at/o:szd.1432/IMG.1",
       "https://gams.uni-graz.at/o:szd.1432/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -38,7 +44,7 @@
     {
       "page": 1,
       "type": "content",
-      "text": "Lg. ich kann nur in Eile antworten,\ndass ich deinen Brief dankbar\nerhielt. Bitte schreibe [?]freut, es\nmöge an Rouger senden und\nselbstverständlich keine Kosten\nHandels Belager[?] unerfüll[?], ein\nelementares [?] [?] [?]. Koppenberg\nich erst heute, auch der junge\nFieventhal ist da, und [?] ich\nviel zusammen bei [?]erfol[?].\n[?] wir fahren vielleicht noch\nnach Land. Roll hat mir den illu-\nstrierten Jean Cristof aufgebracht\ner geht ihm nur seines [?] [?]\nweiß gut [?] [?] [?]. lebe wohl\nalles Gute dein\nSonntas",
+      "text": "L. S. ich kann nur in Eile antworten,\ndass ich deinen Brief dankbar\nerhielt. Bitte schreibe [?]freut, es\nmöge an Rouger senden und\nselbstverständlich keine Kosten\nHandels Belager[?] unerfüll[?], ein\nelementares [?] [?] [?]. Koppenberg\nich erst heute, auch der junge\nFreventhal ist da, und de[?] ich\nviel zusammen bin [?]erfol[?].\n[?].) Wir fahren vielleicht noch\nnach Land. Roll. hat mir den illu-\nstrierten Jean Cristof aufgebracht\ner gibt ihn nur seiner Schwester\nweiß gut ge[?] [?] [?]. lebe wohl\nalles Gute deine\nSonntas",
       "notes": "Handschriftliche Postkarte, violette Tinte. Die Schrift ist sehr flüchtig und schwer lesbar, teilweise überlagert durch den Rand des Papiers."
     },
     {
@@ -63,5 +69,14 @@
     "total_words": 109,
     "language_detected": "de",
     "language_match": true
+  },
+  "review": {
+    "status": "approved",
+    "edited_pages": [
+      1
+    ],
+    "reviewed_by": "Christopher Pollin",
+    "reviewed_at": "2026-07-17T08:35:10.089933+00:00",
+    "reviewer_recorded": false
   }
 }

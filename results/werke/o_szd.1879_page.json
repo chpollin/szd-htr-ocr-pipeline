@@ -2,7 +2,7 @@
   "page_json": "0.2",
   "source": {
     "id": "o_szd.1879",
-    "title": "The\n                                Marienbad Elegy",
+    "title": "The Marienbad Elegy",
     "language": "en",
     "collection": "werke",
     "shelfmark": "SZ-AP2/W-G791",
@@ -82,6 +82,7 @@
   "quality": {
     "needs_review": true,
     "needs_review_reasons": [
+      "transcription_failed",
       "page_image_mismatch"
     ],
     "total_chars": 0,

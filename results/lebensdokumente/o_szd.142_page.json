@@ -53,19 +53,58 @@
       "page": 1,
       "type": "content",
       "text": "DR. PHIL. STEFAN ZWEIG\n\nWIEN\nI. RATHHAUSSTRASSE 17.",
-      "notes": "Es handelt sich um eine spiegelverkehrte Druckmatrize. Die Transkription gibt den lesbaren Text im korrekten Schriftsinn wieder."
+      "notes": "Es handelt sich um eine spiegelverkehrte Druckmatrize. Die Transkription gibt den lesbaren Text im korrekten Schriftsinn wieder.",
+      "image": "IMG_1.jpg",
+      "image_width": 4912,
+      "image_height": 7360,
+      "regions": [
+        {
+          "id": "r1",
+          "type": "heading",
+          "bbox": [
+            44.3,
+            43.1,
+            38.5,
+            1.8
+          ],
+          "reading_order": 1,
+          "lines": 1,
+          "label": "Name Stefan Zweig",
+          "source": "surya"
+        },
+        {
+          "id": "r2",
+          "type": "paragraph",
+          "bbox": [
+            19.6,
+            51.3,
+            30.3,
+            4.1
+          ],
+          "reading_order": 2,
+          "lines": 2,
+          "label": "Adressblock",
+          "source": "merged"
+        }
+      ]
     },
     {
       "page": 2,
       "type": "blank",
       "text": "",
-      "notes": "Rückseite der Druckmatrize, keine Beschriftung erkennbar."
+      "notes": "Rückseite der Druckmatrize, keine Beschriftung erkennbar.",
+      "image": "IMG_2.jpg",
+      "image_width": 4912,
+      "image_height": 7360
     },
     {
       "page": 3,
       "type": "color_chart",
       "text": "DR. PHIL. STEFAN ZWEIG\nWIEN\nI. RATHHAUSSTRASSE 17.",
-      "notes": "Gesamtansicht mit Farbskala. Der Text auf der Matrize ist spiegelverkehrt abgebildet, hier in korrekter Lesart transkribiert."
+      "notes": "Gesamtansicht mit Farbskala. Der Text auf der Matrize ist spiegelverkehrt abgebildet, hier in korrekter Lesart transkribiert.",
+      "image": "IMG_3.jpg",
+      "image_width": 4912,
+      "image_height": 7360
     }
   ],
   "confidence": "high",

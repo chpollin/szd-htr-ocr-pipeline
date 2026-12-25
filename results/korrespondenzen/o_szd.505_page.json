@@ -5,7 +5,7 @@
     "title": "Ernst Sander an Stefan Zweig, 1927-09-21, SZ-SAM/AK.215",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.215",
     "images": [
       "https://gams.uni-graz.at/o:szd.505/IMG.1",
       "https://gams.uni-graz.at/o:szd.505/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Sander, Ernst",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

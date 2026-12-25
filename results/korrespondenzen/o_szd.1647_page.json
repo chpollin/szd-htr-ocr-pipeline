@@ -5,13 +5,19 @@
     "title": "Brief an Frans Masereel vom 3. Juli 1941, SZ-LAS/B1.63",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B1.63",
     "images": [
       "https://gams.uni-graz.at/o:szd.1647/IMG.1",
       "https://gams.uni-graz.at/o:szd.1647/IMG.2"
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -37,7 +43,7 @@
     {
       "page": 1,
       "type": "content",
-      "text": "c/o Vikingpress\n18 East 48th Street\nNewyork.\n\nle 3 juillet 1941.\n\nMon cher Franx,\n\nJ'ai entendu avec profond regret des difficultés\nbureaucrates qui ont empêchées jusqu'à présent ton arrivée.\nPour ne pas retarder ton départ, Monsieur Walter Engel qui\nprépare une exposition de ton oeuvre à Bogota, Columbia, a fait\ndes efforts pour vous obtenir des visas pour la Colombie, et le\nMinistre de la Belgique là-bas, René L. van Meerbeke, Chargé\nd'Affaires de Belgique, Bogota, s'occupe personnellement de ton\n~~sort.~~ Nous espérons d'avoir bientôt les visas pour toi et ta\nfemme qui - d'après ce qu'il paraît-ont déjà été accordés en\nprincipe par le Ministre des Affaires Extérieures de Colombie.\nEt dès que tu seras une fois à l'autre côté tout sera plus\nfacile.\n\nJ'ai grande envie de te rencontrer néanmoins\nque cela ne seront plus nos entretiens gais et insoucieux\nd'autrefois. On avait plus d'espoir, plus de force et plus\nde confiance il y a vingt-cinq ans, et avant tout on était\nplus jeune.\n\nDe tout coeur\n\nton vieux\n\nStefan\n\nJe te conseille en tout cas de t'adresser à la légation de\nla Columbie ou leur Consulat et de leur explique que ton visa\n- grâce à l'intervention du Chargé d'Affaire de Belgique\nauprès du Ministre de l'Extérieur à Bogota est déjà quasi\npromis, et tu peux aussi dire que German Arciniegas de la\nLégation de Colombie à Buenos Aires qui est leur meilleur\nécrivain et un ami personel de moi, s'occupera également\nde vos affaires.",
+      "text": "c/o Vikingpress\n18 East 48th Street\nNewyork.\n\n[Stempel: 134 | III] \nle 3 juillet 1941.\n\nMon cher Franx,\n\nJ'ai entendu avec profond regret des difficultés\nbureaucrates qui ont empêchées jusqu'à présent ton arrivée.\nPour ne pas retarder ton départ, Monsieur Walter Engel qui\nprépare une exposition de ton oeuvre à Bogota, Columbia, a fait\ndes efforts pour vous obtenir des visas pour la Colombie, et le\nMinistre de la Belgique là-bas, René L. van Meerbeke, Chargé\nd'Affaires de Belgique, Bogota, s'occupe personnellement de ton\n~~sort.~~ Nous espérons d'avoir bientôt les visas pour toi et ta\nfemme qui - d'après ce qu'il paraît-ont déjà été accordés en\nprincipe par le Ministre des Affaires Extérieures de Colombie.\nEt dès que tu seras une fois à l'autre côté tout sera plus\nfacile.\n\nJ'ai grande envie de te rencontrer néanmoins\nque cela ne seront plus nos entretiens gais et insoucieux\nd'autrefois. On avait plus d'espoir, plus de force et plus\nde confiance il y a vingt-cinq ans, et avant tout on était\nplus jeune.\n\nDe tout coeur\n\nton vieux\n\nStefan\n\nJe te conseille en tout cas de t'adresser à la légation de\nla Columbie ou leur Consulat et de leur explique que ton visa\n- grâce à l'intervention du Chargé d'Affaire de Belgique\nauprès du Ministre de l'Extérieur à Bogota est déjà quasi\npromis, et tu peux aussi dire que German Arciniegas de la\nLégation de Colombie à Buenos Aires qui est leur meilleur\nécrivain et un ami personel de moi, s'occupera également\nde vos affaires.\n[Stempel: CHRISTIAN ANDREE EX LIBRIS ET AUTOGRAPHIS]",
       "notes": "Typoskript mit handschriftlicher Unterschrift und handschriftlichen Korrekturen/Ergänzungen. Stempel '124 III' oben mittig. Stempel 'CHRISTIAN ANDREE EX LIBRIS ET AUTOGRAPHIS' unten mittig."
     },
     {
@@ -58,5 +64,13 @@
     "total_words": 248,
     "language_detected": "fr",
     "language_match": false
+  },
+  "review": {
+    "status": "approved",
+    "edited_pages": [
+      1
+    ],
+    "reviewed_by": "Julia Hintersteiner",
+    "reviewed_at": "2026-08-07T13:46:27.680142+00:00"
   }
 }

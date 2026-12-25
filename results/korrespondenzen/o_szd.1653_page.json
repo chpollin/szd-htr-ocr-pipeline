@@ -5,13 +5,19 @@
     "title": "Brief an Stefan Zweig vom 3. Juli 1939, SZ-LAS/B2.5",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B2.5",
     "images": [
       "https://gams.uni-graz.at/o:szd.1653/IMG.1",
       "https://gams.uni-graz.at/o:szd.1653/IMG.2"
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Romains, Jules",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -58,5 +64,11 @@
     "total_words": 147,
     "language_detected": "fr",
     "language_match": false
+  },
+  "review": {
+    "status": "approved",
+    "edited_pages": [],
+    "reviewed_by": "Julia Hintersteiner",
+    "reviewed_at": "2026-08-07T13:53:34.406849+00:00"
   }
 }

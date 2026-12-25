@@ -6,7 +6,6 @@
         <mods:mods>
           <mods:titleInfo>
             <mods:title>Rausch der Verwandlung</mods:title>
-            <mods:note type="signature">SZ-AAP/W2.2</mods:note>
           </mods:titleInfo>
           <mods:name type="personal">
             <mods:displayForm>Stefan Zweig</mods:displayForm>
@@ -17,7 +16,7 @@
           </mods:name>
           <mods:language>
             <mods:languageTerm type="text">Deutsch</mods:languageTerm>
-            <mods:languageTerm authority="iso639-1" type="code">de</mods:languageTerm>
+            <mods:languageTerm authority="rfc5646" type="code">de</mods:languageTerm>
           </mods:language>
           <mods:genre>Typoskript</mods:genre>
           <mods:subject>
@@ -2169,26 +2168,26 @@
     <mets:smLink xlink:from="U.2" xlink:to="DIV.38" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.39" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.40" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.41" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.41" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.42" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.43" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.44" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.45" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.44" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.45" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.46" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.47" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.48" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.49" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.48" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.49" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.50" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.51" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.52" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.53" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.52" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.53" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.54" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.55" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.56" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.57" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.56" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.57" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.58" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.59" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.60" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.60" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.61" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.62" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.63" />
@@ -2229,26 +2228,26 @@
     <mets:smLink xlink:from="U.2" xlink:to="DIV.98" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.99" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.100" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.101" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.102" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.103" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.104" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.105" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.106" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.107" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.108" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.109" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.110" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.111" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.112" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.113" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.114" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.115" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.116" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.117" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.118" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.119" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.120" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.101" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.102" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.103" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.104" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.105" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.106" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.107" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.108" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.109" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.110" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.111" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.112" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.113" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.114" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.115" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.116" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.117" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.118" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.119" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.120" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.121" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.122" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.123" />
@@ -2329,26 +2328,26 @@
     <mets:smLink xlink:from="U.2" xlink:to="DIV.198" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.199" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.200" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.201" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.202" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.203" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.204" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.205" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.206" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.207" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.208" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.209" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.210" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.211" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.212" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.213" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.214" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.215" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.216" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.217" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.218" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.219" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.220" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.201" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.202" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.203" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.204" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.205" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.206" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.207" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.208" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.209" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.210" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.211" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.212" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.213" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.214" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.215" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.216" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.217" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.218" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.219" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.220" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.221" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.222" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.223" />
@@ -2449,26 +2448,26 @@
     <mets:smLink xlink:from="U.2" xlink:to="DIV.318" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.319" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.320" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.321" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.321" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.322" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.323" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.324" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.325" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.324" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.325" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.326" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.327" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.328" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.329" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.328" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.329" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.330" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.331" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.332" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.333" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.332" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.333" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.334" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.335" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.336" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.337" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.336" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.337" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.338" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.339" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.340" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.340" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.341" />
   </mets:structLink>
 </mets:mets>

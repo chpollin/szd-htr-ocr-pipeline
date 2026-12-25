@@ -6,7 +6,6 @@
         <mods:mods>
           <mods:titleInfo>
             <mods:title>Tersites Teil 1.1</mods:title>
-            <mods:note type="signature">SZ-AP2/W-E43.1.1</mods:note>
           </mods:titleInfo>
           <mods:name type="personal">
             <mods:displayForm>Stefan Zweig</mods:displayForm>
@@ -17,7 +16,7 @@
           </mods:name>
           <mods:language>
             <mods:languageTerm type="text">Deutsch</mods:languageTerm>
-            <mods:languageTerm authority="iso639-1" type="code">de</mods:languageTerm>
+            <mods:languageTerm authority="rfc5646" type="code">de</mods:languageTerm>
           </mods:language>
           <mods:genre>Notizbuch</mods:genre>
           <mods:subject>
@@ -814,26 +813,26 @@
     <mets:smLink xlink:from="U.1" xlink:to="DIV.58" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.59" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.60" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.61" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.62" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.63" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.64" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.65" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.66" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.67" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.68" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.69" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.70" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.71" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.72" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.73" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.74" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.75" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.76" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.77" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.78" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.79" />
-    <mets:smLink xlink:from="U.2" xlink:to="DIV.80" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.61" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.62" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.63" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.64" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.65" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.66" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.67" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.68" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.69" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.70" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.71" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.72" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.73" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.74" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.75" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.76" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.77" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.78" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.79" />
+    <mets:smLink xlink:from="U.1" xlink:to="DIV.80" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.81" />
     <mets:smLink xlink:from="U.2" xlink:to="DIV.82" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.83" />

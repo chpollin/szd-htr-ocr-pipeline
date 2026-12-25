@@ -5,7 +5,7 @@
     "title": "Brief an Stefan Zweig vom 18. März 1940, SZ-AAP/B3.11",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-AAP/B3.11",
     "images": [
       "https://gams.uni-graz.at/o:szd.1484/IMG.1",
       "https://gams.uni-graz.at/o:szd.1484/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Czech, Suzanne",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

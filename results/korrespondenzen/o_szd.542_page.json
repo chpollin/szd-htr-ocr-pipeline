@@ -5,7 +5,7 @@
     "title": "Bözsi Wolff an Stefan Zweig, 1930-08-28, SZ-SAM/AK.250",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.250",
     "images": [
       "https://gams.uni-graz.at/o:szd.542/IMG.1",
       "https://gams.uni-graz.at/o:szd.542/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Wolff, Bözsi",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

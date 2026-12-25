@@ -129,10 +129,8 @@
   "confidence": "medium",
   "confidence_notes": "Der Text ist weitgehend lesbar, aber Stefan Zweigs Handschrift weist einige schwierige Passagen auf, insbesondere bei Eigennamen oder spezifischen Begriffen, die durch die schnelle Schreibweise und Tintenverläufe schwer zu entziffern sind.",
   "quality": {
-    "needs_review": true,
-    "needs_review_reasons": [
-      "page_length_anomaly"
-    ],
+    "needs_review": false,
+    "needs_review_reasons": [],
     "total_chars": 4065,
     "total_words": 640,
     "language_detected": "de",

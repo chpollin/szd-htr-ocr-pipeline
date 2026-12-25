@@ -5,7 +5,7 @@
     "title": "Lebisch an Stefan Zweig, 1908-12-30, SZ-SAM/AK.105",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.105",
     "images": [
       "https://gams.uni-graz.at/o:szd.384/IMG.1",
       "https://gams.uni-graz.at/o:szd.384/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Lebisch",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

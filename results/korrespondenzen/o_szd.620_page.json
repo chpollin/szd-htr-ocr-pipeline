@@ -5,7 +5,7 @@
     "title": "Elfriede Eisenprobst an Stefan Zweig, 1928-05-19, SZ-SAM/AK.51",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.51",
     "images": [
       "https://gams.uni-graz.at/o:szd.620/IMG.1",
       "https://gams.uni-graz.at/o:szd.620/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Eisenprobst, Elfriede",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

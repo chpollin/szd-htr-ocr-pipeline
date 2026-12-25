@@ -255,8 +255,10 @@
   "confidence": "high",
   "confidence_notes": "Die Handschrift ist gut lesbar, die Korrekturen und Einfügungen sind durch die violette Tinte und die Kontextualisierung (Zweigs Stil) eindeutig zuzuordnen.",
   "quality": {
-    "needs_review": false,
-    "needs_review_reasons": [],
+    "needs_review": true,
+    "needs_review_reasons": [
+      "page_assignment_unclear"
+    ],
     "total_chars": 13662,
     "total_words": 2138,
     "language_detected": "de",

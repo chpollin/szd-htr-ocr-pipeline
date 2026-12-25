@@ -5,7 +5,7 @@
     "title": "Karte an Max Fleischer, o. D., SZ-LAS/B3.75",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B3.75",
     "images": [
       "https://gams.uni-graz.at/o:szd.1259/IMG.1",
       "https://gams.uni-graz.at/o:szd.1259/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Friderike",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -57,8 +63,10 @@
   "confidence": "high",
   "confidence_notes": "Der Text ist trotz der kursiven Handschrift gut lesbar. Die Orts- und Adressangaben sind eindeutig identifizierbar.",
   "quality": {
-    "needs_review": false,
-    "needs_review_reasons": [],
+    "needs_review": true,
+    "needs_review_reasons": [
+      "page_assignment_unclear"
+    ],
     "total_chars": 161,
     "total_words": 22,
     "language_detected": "",

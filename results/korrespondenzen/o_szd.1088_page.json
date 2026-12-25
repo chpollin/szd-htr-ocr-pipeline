@@ -5,7 +5,7 @@
     "title": "Ansichtspostkarte an Max Fleischer vom 23. Oktober 1901, SZ-LAS/B3.10",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B3.10",
     "images": [
       "https://gams.uni-graz.at/o:szd.1088/IMG.1",
       "https://gams.uni-graz.at/o:szd.1088/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -39,19 +45,102 @@
       "page": 1,
       "type": "content",
       "text": "Hoffentlich bist Du schon tief in der Philoso-\nphie drinnen! Dank für Deine lieben Karten\nViele. Ewig Dein Stefan",
-      "notes": "Die Transkription bezieht sich auf den handschriftlichen Text auf der Bildseite der Postkarte. Der Text ist teilweise über das gedruckte Bild geschrieben."
+      "notes": "Die Transkription bezieht sich auf den handschriftlichen Text auf der Bildseite der Postkarte. Der Text ist teilweise über das gedruckte Bild geschrieben.",
+      "image": "IMG_1.jpg",
+      "image_width": 4912,
+      "image_height": 7360,
+      "regions": [
+        {
+          "id": "r1",
+          "type": "paragraph",
+          "bbox": [
+            19.0,
+            57.0,
+            62.0,
+            4.0
+          ],
+          "reading_order": 1,
+          "lines": 2,
+          "label": "Handschriftliche Nachricht",
+          "source": "vlm_added"
+        },
+        {
+          "id": "r2",
+          "type": "heading",
+          "bbox": [
+            47.5,
+            61.0,
+            33.5,
+            3.0
+          ],
+          "reading_order": 2,
+          "lines": 1,
+          "label": "Unterschrift und Grußformel",
+          "source": "vlm_added"
+        },
+        {
+          "id": "r3",
+          "type": "heading",
+          "bbox": [
+            20.6,
+            61.8,
+            26.5,
+            1.0
+          ],
+          "reading_order": 3,
+          "lines": 1,
+          "label": "Verlagsangabe (gedruckt)",
+          "source": "docling"
+        }
+      ]
     },
     {
       "page": 2,
       "type": "content",
       "text": "Correspondenz-Karte.\nNur für die Adresse\nMax Fleischer\nStud. phil. (nicht jur)\nLeipzig\nMünzgasse 3",
-      "notes": "Die Adressseite enthält einen Poststempel 'WIEN 23.10.01' und eine 5-Heller-Briefmarke. 'Leipzig' wurde handschriftlich korrigiert/ergänzt."
+      "notes": "Die Adressseite enthält einen Poststempel 'WIEN 23.10.01' und eine 5-Heller-Briefmarke. 'Leipzig' wurde handschriftlich korrigiert/ergänzt.",
+      "image": "IMG_2.jpg",
+      "image_width": 4912,
+      "image_height": 7360,
+      "regions": [
+        {
+          "id": "r1",
+          "type": "heading",
+          "bbox": [
+            37.2,
+            39.6,
+            29.2,
+            3.4
+          ],
+          "reading_order": 1,
+          "lines": 2,
+          "label": "Briefkopf, gedruckt",
+          "source": "docling"
+        },
+        {
+          "id": "r2",
+          "type": "heading",
+          "bbox": [
+            24.3,
+            43.1,
+            54.9,
+            16.2
+          ],
+          "reading_order": 2,
+          "lines": 5,
+          "label": "Adressfeld mit Poststempel",
+          "source": "merged"
+        }
+      ]
     },
     {
       "page": 3,
       "type": "color_chart",
       "text": "Hoffentlich bist Du schon tief in der Philoso-\nphie drinnen! Dank für Deine lieben Karten\nViele. Ewi[g] H[?] Stefan\n\nCorrespondenz-Karte.\nNur für die Adresse\nAn\nMax Fleischer\nStud. phil. (nicht jur)\nin Leipzig\nMünzgasse 3",
-      "notes": "Dies ist eine Gesamtaufnahme der Postkarte mit Farbskala. Die Transkription entspricht den Inhalten von Seite 1 und 2."
+      "notes": "Dies ist eine Gesamtaufnahme der Postkarte mit Farbskala. Die Transkription entspricht den Inhalten von Seite 1 und 2.",
+      "image": "IMG_3.jpg",
+      "image_width": 4912,
+      "image_height": 7360
     }
   ],
   "confidence": "high",

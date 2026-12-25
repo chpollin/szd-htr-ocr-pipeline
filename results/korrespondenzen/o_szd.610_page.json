@@ -5,7 +5,7 @@
     "title": "Simeon Danowsky an Stefan Zweig, 1932-07-20, SZ-SAM/AK.41",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.41",
     "images": [
       "https://gams.uni-graz.at/o:szd.610/IMG.1",
       "https://gams.uni-graz.at/o:szd.610/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Danowsky, Simeon",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

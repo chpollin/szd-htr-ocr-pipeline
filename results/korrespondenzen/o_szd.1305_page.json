@@ -5,7 +5,7 @@
     "title": "Brief an Adolf Weisse vom Mai 1912, SZ-SEF/B14",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-SEF/B14",
     "images": [
       "https://gams.uni-graz.at/o:szd.1305/IMG.1",
       "https://gams.uni-graz.at/o:szd.1305/IMG.2",
@@ -15,6 +15,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

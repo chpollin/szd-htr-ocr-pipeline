@@ -10,22 +10,28 @@ GAMS template:  {backup}/o_szd.*/mets.xml
 Usage:
     python pipeline/export_mets.py o_szd.100 -c lebensdokumente
     python pipeline/export_mets.py -c werke
-    python pipeline/export_mets.py --all
-    python pipeline/export_mets.py --all --dry-run
+    python pipeline/export_mets.py --all [--dry-run] [--new]
+
+Rewrites exactly the exports whose content is outdated, see export_metadata.py.
+Links the PAGE XML files present beside the result, so run export_pagexml.py first.
 """
 
-import argparse
-import json
 import sys
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
 from pathlib import Path
 
-from config import BACKUP_ROOT, COLLECTIONS, DATA_DIR, MODEL, RESULTS_BASE, results_dir_for
-from export_page_json import LANG_MAP
-from export_pagexml import load_ocr_and_layout
-from tei_context import parse_tei_full_metadata
-from transcribe import discover_objects, find_ocr_file
+from config import results_dir_for
+from export_metadata import (
+    descriptive_metadata,
+    export_parser,
+    language_code,
+    load_result_and_layout,
+    run_export,
+    warn,
+    warn_missing_fields,
+    write_export,
+    xml_document,
+)
 
 # --- Namespaces ---
 
@@ -44,37 +50,20 @@ ET.register_namespace("exif", EXIF_NS)
 ET.register_namespace("x", XMPMETA_NS)
 
 
-def _normalize_lang(lang_str: str) -> tuple[str, str]:
-    """Return (text_form, iso_code) for a language string."""
-    if not lang_str:
-        return ("", "und")
-    text = lang_str.strip()
-    key = text.lower()
-    code = LANG_MAP.get(key, key[:2].lower())
-    return (text, code)
-
-
 # --- MODS Builder ---
 
-def _build_mods(full_meta: dict, backup_meta: dict, pid: str) -> ET.Element:
-    """Build a MODS element from TEI + backup metadata."""
+def _build_mods(full_meta: dict, pid: str) -> ET.Element:
+    """Build a MODS element from the descriptive metadata of an object."""
     mods = ET.Element(f"{{{MODS_NS}}}mods")
 
     # titleInfo
     title_info = ET.SubElement(mods, f"{{{MODS_NS}}}titleInfo")
     title_el = ET.SubElement(title_info, f"{{{MODS_NS}}}title")
-    title_el.text = (full_meta.get("title", "")
-                     or backup_meta.get("title", "")
-                     or backup_meta.get("label", ""))
-    sig = full_meta.get("signature", "") or backup_meta.get("signature", "")
-    if sig:
-        note_el = ET.SubElement(title_info, f"{{{MODS_NS}}}note", type="signature")
-        note_el.text = sig
+    title_el.text = full_meta["title"]
+    sig = full_meta.get("signature", "")
 
-    # name (creators with roles and GND, fallback to backup)
+    # name (creators with roles and GND)
     creators = full_meta.get("creators", [])
-    if not creators and backup_meta.get("author"):
-        creators = [{"name": backup_meta["author"], "role": "author"}]
     for creator in creators:
         name_el = ET.SubElement(mods, f"{{{MODS_NS}}}name", type="personal")
         display = ET.SubElement(name_el, f"{{{MODS_NS}}}displayForm")
@@ -88,16 +77,15 @@ def _build_mods(full_meta: dict, backup_meta: dict, pid: str) -> ET.Element:
             name_id.text = creator["gnd"]
 
     # language
-    lang_text, lang_code = _normalize_lang(
-        full_meta.get("language", "") or backup_meta.get("language", "")
-    )
-    if lang_text or lang_code != "und":
+    lang_text = full_meta.get("language", "").strip()
+    if lang_text:
+        lang_code = language_code(lang_text)
         lang_el = ET.SubElement(mods, f"{{{MODS_NS}}}language")
-        if lang_text:
+        if lang_text != lang_code:
             lt = ET.SubElement(lang_el, f"{{{MODS_NS}}}languageTerm", type="text")
             lt.text = lang_text
         lt_code = ET.SubElement(lang_el, f"{{{MODS_NS}}}languageTerm",
-                                authority="iso639-1", type="code")
+                                authority="rfc5646", type="code")
         lt_code.text = lang_code
 
     # originInfo
@@ -126,7 +114,6 @@ def _build_mods(full_meta: dict, backup_meta: dict, pid: str) -> ET.Element:
             topic.text = s
 
     # physicalDescription
-    phys_parts = []
     extent = full_meta.get("extent", "")
     dimensions = full_meta.get("dimensions", "")
     writing_instrument = full_meta.get("writing_instrument", "")
@@ -177,7 +164,7 @@ def _build_mods(full_meta: dict, backup_meta: dict, pid: str) -> ET.Element:
             note_el.text = prov
 
     # accessCondition (rights)
-    rights = backup_meta.get("rights", "")
+    rights = full_meta.get("rights", "")
     if rights:
         ac = ET.SubElement(mods, f"{{{MODS_NS}}}accessCondition")
         ac.text = rights
@@ -195,10 +182,10 @@ def _build_mods(full_meta: dict, backup_meta: dict, pid: str) -> ET.Element:
 
 def _build_mets(
     object_id: str,
-    collection: str,
     mods_el: ET.Element,
     image_urls: list[str],
-    pagexml_dir: Path | None,
+    pages: list[dict],
+    pagexml_dir: Path,
     rights_owner: str,
 ) -> ET.Element:
     """Build a complete METS document."""
@@ -213,13 +200,15 @@ def _build_mets(
     # --- amdSec (rights + provenance) ---
     amd = ET.SubElement(mets, f"{{{METS_NS}}}amdSec", ID="AMD.1")
 
-    rights_md = ET.SubElement(amd, f"{{{METS_NS}}}rightsMD", ID="RMD.1")
-    rmd_wrap = ET.SubElement(rights_md, f"{{{METS_NS}}}mdWrap",
-                              MDTYPE="OTHER", MIMETYPE="text/xml", OTHERMDTYPE="DVRIGHTS")
-    rmd_data = ET.SubElement(rmd_wrap, f"{{{METS_NS}}}xmlData")
-    dv_rights = ET.SubElement(rmd_data, f"{{{DV_NS}}}rights")
-    owner_el = ET.SubElement(dv_rights, f"{{{DV_NS}}}owner")
-    owner_el.text = rights_owner or "Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY"
+    # Without a known owner the section is left out; a default would claim a licence.
+    if rights_owner:
+        rights_md = ET.SubElement(amd, f"{{{METS_NS}}}rightsMD", ID="RMD.1")
+        rmd_wrap = ET.SubElement(rights_md, f"{{{METS_NS}}}mdWrap",
+                                  MDTYPE="OTHER", MIMETYPE="text/xml", OTHERMDTYPE="DVRIGHTS")
+        rmd_data = ET.SubElement(rmd_wrap, f"{{{METS_NS}}}xmlData")
+        dv_rights = ET.SubElement(rmd_data, f"{{{DV_NS}}}rights")
+        owner_el = ET.SubElement(dv_rights, f"{{{DV_NS}}}owner")
+        owner_el.text = rights_owner
 
     digiprov = ET.SubElement(amd, f"{{{METS_NS}}}digiprovMD", ID="PMD.1")
     dp_wrap = ET.SubElement(digiprov, f"{{{METS_NS}}}mdWrap",
@@ -241,16 +230,14 @@ def _build_mets(
         flocat.set(f"{{{XLINK_NS}}}href", url)
 
     # PAGE XML fileGrp (if layout data exists)
-    if pagexml_dir and pagexml_dir.exists():
-        page_files = sorted(pagexml_dir.glob("page_*.xml"))
-        if page_files:
-            page_grp = ET.SubElement(file_sec, f"{{{METS_NS}}}fileGrp", USE="PAGE")
-            for pf in page_files:
-                page_num = pf.stem.replace("page_", "").lstrip("0") or "1"
-                file_el = ET.SubElement(page_grp, f"{{{METS_NS}}}file",
-                                         ID=f"PAGE.{page_num}", MIMETYPE="application/xml")
-                flocat = ET.SubElement(file_el, f"{{{METS_NS}}}FLocat", LOCTYPE="URL")
-                flocat.set(f"{{{XLINK_NS}}}href", f"{object_id}_page/{pf.name}")
+    page_files = {int(pf.stem[5:]): pf for pf in pagexml_dir.glob("page_*.xml") if pf.stem[5:].isdigit()}
+    if page_files:
+        page_grp = ET.SubElement(file_sec, f"{{{METS_NS}}}fileGrp", USE="PAGE")
+        for position, pf in sorted(page_files.items()):
+            file_el = ET.SubElement(page_grp, f"{{{METS_NS}}}file",
+                                     ID=f"PAGE.{position}", MIMETYPE="application/xml")
+            flocat = ET.SubElement(file_el, f"{{{METS_NS}}}FLocat", LOCTYPE="URL")
+            flocat.set(f"{{{XLINK_NS}}}href", f"{object_id}_page/{pf.name}")
 
     # --- structMap PHYSICAL ---
     struct_phys = ET.SubElement(mets, f"{{{METS_NS}}}structMap", TYPE="PHYSICAL")
@@ -258,17 +245,17 @@ def _build_mets(
                               ID="PHY.1", TYPE="physSequence")
 
     pid = object_id.replace("o_szd.", "o:szd.")
-    for i in range(1, len(image_urls) + 1):
+    for i, url in enumerate(image_urls, 1):
         page_div = ET.SubElement(phys_seq, f"{{{METS_NS}}}div",
                                   ID=f"DIV.{i}", ORDER=str(i), TYPE="page")
-        page_div.set("CONTENTIDS", f"http://gams.uni-graz.at/{pid}/IMG.{i}")
+        # A scan known only by its file name has no address in GAMS.
+        if "://" in url:
+            page_div.set("CONTENTIDS", f"http://gams.uni-graz.at/{pid}/IMG.{i}")
         ET.SubElement(page_div, f"{{{METS_NS}}}fptr", FILEID=f"IMG.{i}")
 
         # Link PAGE XML if available
-        if pagexml_dir and pagexml_dir.exists():
-            page_path = pagexml_dir / f"page_{i:03d}.xml"
-            if page_path.exists():
-                ET.SubElement(page_div, f"{{{METS_NS}}}fptr", FILEID=f"PAGE.{i}")
+        if i in page_files:
+            ET.SubElement(page_div, f"{{{METS_NS}}}fptr", FILEID=f"PAGE.{i}")
 
     # --- structMap LOGICAL ---
     struct_log = ET.SubElement(mets, f"{{{METS_NS}}}structMap", TYPE="LOGICAL")
@@ -280,15 +267,8 @@ def _build_mets(
     # --- structLink ---
     struct_link = ET.SubElement(mets, f"{{{METS_NS}}}structLink")
 
-    # Load OCR to determine page types for structLink
-    ocr_data, _ = load_ocr_and_layout(object_id, collection)
-    page_types = {}
-    if ocr_data:
-        for p in ocr_data.get("result", {}).get("pages", []):
-            page_types[p.get("page", 0)] = p.get("type", "content")
-
     for i in range(1, len(image_urls) + 1):
-        ptype = page_types.get(i, "content")
+        ptype = pages[i - 1].get("type", "content") if i <= len(pages) else "content"
         target = "U.1" if ptype == "content" else "U.2"
         sm_link = ET.SubElement(struct_link, f"{{{METS_NS}}}smLink")
         sm_link.set(f"{{{XLINK_NS}}}from", target)
@@ -299,128 +279,32 @@ def _build_mets(
 
 # --- Object Export ---
 
-def export_object_mets(
-    object_id: str,
-    collection: str,
-    force: bool = False,
-) -> Path | None:
-    """Export METS/MODS for a single object."""
-    results_dir = results_dir_for(collection)
-    out_path = results_dir / f"{object_id}_mets.xml"
-
-    if out_path.exists() and not force:
-        return None
-
-    # Load OCR data (required for image URLs)
-    ocr_file = find_ocr_file(results_dir, object_id)
-    if not ocr_file or not ocr_file.exists():
-        print(f"  {object_id}: kein OCR-Ergebnis", file=sys.stderr)
-        return None
-
-    ocr_data = json.loads(ocr_file.read_text(encoding="utf-8"))
+def export_object_mets(object_id: str, collection: str, *, new: bool = False, dry_run: bool = False) -> str:
+    """Bring the METS of an object up to date. Returns the outcome of write_export()."""
+    ocr_data, _ = load_result_and_layout(object_id, collection)
     image_urls = ocr_data.get("metadata", {}).get("images", [])
     if not image_urls:
-        print(f"  {object_id}: keine Bild-URLs", file=sys.stderr)
-        return None
+        raise ValueError("das Ergebnis nennt keine Scans")
 
-    # Load TEI metadata
-    pid = object_id.replace("o_szd.", "o:szd.")
-    tei_file = DATA_DIR / COLLECTIONS[collection]["tei"]
-    full_meta = parse_tei_full_metadata(tei_file, pid) or {}
-
-    # Load backup metadata
-    subdir = COLLECTIONS[collection]["subdir"]
-    backup_meta_path = BACKUP_ROOT / subdir / object_id / "metadata.json"
-    backup_meta = {}
-    if backup_meta_path.exists():
-        backup_meta = json.loads(backup_meta_path.read_text(encoding="utf-8"))
-
-    # Check for PAGE XML
-    pagexml_dir = results_dir / f"{object_id}_page"
-
-    # Build MODS
-    mods_el = _build_mods(full_meta, backup_meta, pid)
-
-    # Build METS
-    rights_owner = backup_meta.get("rights", "")
-    mets_el = _build_mets(object_id, collection, mods_el, image_urls, pagexml_dir, rights_owner)
-
-    # Write
-    tree = ET.ElementTree(mets_el)
-    ET.indent(tree, space="  ")
-    tree.write(out_path, encoding="unicode", xml_declaration=True)
-
-    return out_path
-
-
-# --- CLI ---
-
-def main():
-    parser = argparse.ArgumentParser(
-        description="METS/MODS Export: OCR + TEI-Metadaten → METS-Container"
+    folder = results_dir_for(collection)
+    path = folder / f"{object_id}_mets.xml"
+    full_meta = descriptive_metadata(object_id, collection, ocr_data)
+    if new and not path.exists():
+        warn_missing_fields(object_id, full_meta)
+    mets = _build_mets(
+        object_id,
+        _build_mods(full_meta, object_id.replace("o_szd.", "o:szd.")),
+        image_urls,
+        ocr_data.get("result", {}).get("pages", []),
+        folder / f"{object_id}_page",
+        full_meta.get("owner") or full_meta.get("rights", ""),
     )
-    parser.add_argument("object_id", nargs="?", help="Einzelnes Objekt (z.B. o_szd.100)")
-    parser.add_argument("-c", "--collection", help="Sammlung", choices=COLLECTIONS.keys())
-    parser.add_argument("--all", action="store_true", help="Alle Sammlungen")
-    parser.add_argument("--force", action="store_true", help="Bestehende ueberschreiben")
-    parser.add_argument("--dry-run", action="store_true", help="Nur zaehlen, nicht exportieren")
-    args = parser.parse_args()
-
-    objects = []
-    if args.object_id:
-        if not args.collection:
-            print("FEHLER: --collection erforderlich bei Einzelobjekt")
-            sys.exit(1)
-        objects = [{"object_id": args.object_id, "collection": args.collection}]
-    elif args.all:
-        for col in COLLECTIONS:
-            objects.extend(discover_objects(col))
-    elif args.collection:
-        objects = discover_objects(args.collection)
-    else:
-        parser.print_help()
-        sys.exit(1)
-
-    # Filter to objects that have OCR results
-    filtered = []
-    for obj in objects:
-        ocr_file = find_ocr_file(results_dir_for(obj["collection"]), obj["object_id"])
-        if ocr_file and ocr_file.exists():
-            filtered.append(obj)
-
-    if args.dry_run:
-        print(f"METS Export (dry-run): {len(filtered)} Objekte mit OCR-Ergebnis "
-              f"(von {len(objects)} gesamt)")
-        for col in COLLECTIONS:
-            col_count = sum(1 for o in filtered if o["collection"] == col)
-            total_col = sum(1 for o in objects if o["collection"] == col)
-            print(f"  {col}: {col_count}/{total_col}")
-        return
-
-    print(f"METS Export: {len(filtered)} Objekte")
-    print("=" * 60)
-
-    done, skipped, failed = 0, 0, 0
-    for i, obj in enumerate(filtered):
-        oid = obj["object_id"]
-        col = obj["collection"]
-
-        out_path = results_dir_for(col) / f"{oid}_mets.xml"
-        if out_path.exists() and not args.force:
-            skipped += 1
-            continue
-
-        path = export_object_mets(oid, col, args.force)
-        if path:
-            done += 1
-            if done <= 5 or done % 100 == 0:
-                print(f"  [{i + 1}/{len(filtered)}] {path.name}")
-        else:
-            failed += 1
-
-    print("=" * 60)
-    print(f"Fertig: {done} exportiert, {skipped} uebersprungen, {failed} fehlgeschlagen")
+    outcome = write_export(path, xml_document(mets, object_id), new=new, dry_run=dry_run)
+    local = [url for url in image_urls if "://" not in url]
+    if local and outcome == "exported":
+        warn(object_id, f"{len(local)} Scans nur als Dateiname ohne öffentliche Adresse, z.B. {local[0]}")
+    return outcome
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(run_export(export_parser("METS/MODS je Objekt."), export_object_mets))

@@ -5,7 +5,7 @@
     "title": "Brief an Stefan Zweig vom 10. Mai 1938, SZ-AAP/B1.220",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-AAP/B1.220",
     "images": [
       "https://gams.uni-graz.at/o:szd.1786/IMG.1",
       "https://gams.uni-graz.at/o:szd.1786/IMG.2",
@@ -16,6 +16,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Weisflog, Heinrich",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

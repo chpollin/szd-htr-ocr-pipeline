@@ -5,7 +5,7 @@
     "title": "Brief an Stefan Zweig vom 12. November 1935, SZ-SAM/B5.2",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-SAM/B5.2",
     "images": [
       "https://gams.uni-graz.at/o:szd.1269/IMG.1",
       "https://gams.uni-graz.at/o:szd.1269/IMG.2",
@@ -17,6 +17,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Rolland, Romain",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -87,12 +93,17 @@
   "quality": {
     "needs_review": true,
     "needs_review_reasons": [
-      "page_length_anomaly",
       "language_mismatch"
     ],
     "total_chars": 3417,
     "total_words": 589,
     "language_detected": "fr",
     "language_match": false
+  },
+  "review": {
+    "status": "approved",
+    "edited_pages": [],
+    "reviewed_by": "Julia Hintersteiner",
+    "reviewed_at": "2026-08-07T11:48:11.280225+00:00"
   }
 }

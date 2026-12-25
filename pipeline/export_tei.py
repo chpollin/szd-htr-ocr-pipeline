@@ -13,27 +13,35 @@ Abnahme je Datei (gegen die echte teiCrafter-Engine, nicht per Behauptung):
 
 Drei Byte-Identitaets-Fallen, die hier bewusst behandelt sind:
   * JS Math.round() rundet .5 immer auf (round-half-up) -> jsround(), nicht round().
-  * Windows uebersetzt '\\n' -> '\\r\\n' beim Schreiben -> open(..., newline="").
+  * Windows uebersetzt '\\n' -> '\\r\\n' beim Schreiben -> write_export() verhindert das.
   * Template-Whitespace (2-/6-/8-Space-Einrueckung, '\\n        '-Joins) exakt wie im Prototyp.
 
 Usage:
     python pipeline/export_tei.py o_szd.1079 -c korrespondenzen
     python pipeline/export_tei.py -c korrespondenzen
-    python pipeline/export_tei.py --all
-    python pipeline/export_tei.py --all --dry-run
+    python pipeline/export_tei.py --all [--dry-run] [--new]
+
+Liest das Page-JSON, daher zuerst export_page_json.py ausfuehren. Erneuert genau
+die veralteten Exporte, siehe export_metadata.py.
 """
 
-import argparse
-import json
+import functools
 import math
 import re
 import sys
 import unicodedata
-from pathlib import Path
 
-from config import COLLECTIONS, RESULTS_BASE, results_dir_for
-from export_metadata import REVIEW_SCOPES, page_text_sha256
+from config import results_dir_for
+from export_metadata import (
+    REVIEW_SCOPES,
+    export_parser,
+    page_text_sha256,
+    run_export,
+    write_export,
+    xml_safe,
+)
 from marker_enrich import enrich_line
+from result_files import read_json
 from reviewer import reviewer_recorded
 
 
@@ -83,13 +91,15 @@ def build_tei(pj: dict, enrich: bool = False, carry_notes: bool = False) -> str:
     pages = pj.get("pages") or []
 
     # --- persons (standOff) aus descriptive_metadata.creator ---
+    # Eine Person mit zwei Rollen steht dort zweimal, hier einmal.
     persons = []
-    for c in (dm.get("creator") or []):
-        persons.append({
-            "id": "pers_" + slug(c.get("name")),
-            "name": c.get("name"),
-            "gnd": c.get("gnd") or None,
-        })
+    for name, gnd in dict.fromkeys((c.get("name"), c.get("gnd") or None) for c in dm.get("creator") or []):
+        base = person_id = "pers_" + slug(name)
+        number = 2
+        while any(p["id"] == person_id for p in persons):
+            person_id = f"{base}_{number}"
+            number += 1
+        persons.append({"id": person_id, "name": name, "gnd": gnd})
 
     person_xml = "\n".join(
         f'      <person xml:id="{esc_attr(p["id"])}">\n'
@@ -100,7 +110,12 @@ def build_tei(pj: dict, enrich: bool = False, carry_notes: bool = False) -> str:
     )
 
     # --- facsimile: ein surface pro Seite (graphic + zones aus region-bboxes) ---
-    def zones_for(page: dict):
+    # Kommt eine Seitenzahl doppelt vor, zaehlt fuer die IDs die Position der Seite.
+    numbers = [page["page"] for page in pages]
+    if len(set(numbers)) < len(numbers):
+        numbers = list(range(1, len(pages) + 1))
+
+    def zones_for(page: dict, number: int):
         w = page.get("image_width")
         h = page.get("image_height")
         regions = page.get("regions")
@@ -116,7 +131,7 @@ def build_tei(pj: dict, enrich: bool = False, carry_notes: bool = False) -> str:
             lry = jsround(((y + bh) / 100) * h)
             typ = f' type="{esc_attr(r.get("type"))}"' if r.get("type") else ""
             out.append(
-                f'      <zone xml:id="z_{page["page"]}_{esc_attr(r.get("id"))}" '
+                f'      <zone xml:id="z_{number}_{esc_attr(r.get("id"))}" '
                 f'ulx="{ulx}" uly="{uly}" lrx="{lrx}" lry="{lry}"{typ}/>'
             )
         return out
@@ -124,10 +139,10 @@ def build_tei(pj: dict, enrich: bool = False, carry_notes: bool = False) -> str:
     images = src.get("images") or []
     surfaces = []
     surface_pages = set()
-    for i, page in enumerate(pages):
-        sid = f"surf_{page['page']}"
+    for i, (page, number) in enumerate(zip(pages, numbers, strict=True)):
+        sid = f"surf_{number}"
         img = (images[i] if i < len(images) else "") or page.get("image") or ""
-        zs = zones_for(page)
+        zs = zones_for(page, number)
         if not zs and not img:
             continue
         w = page.get("image_width")
@@ -139,15 +154,11 @@ def build_tei(pj: dict, enrich: bool = False, carry_notes: bool = False) -> str:
             + (("\n".join(zs) + "\n") if zs else "")
             + "    </surface>"
         )
-        surface_pages.add(page["page"])
-
-    def has_surface(page: dict) -> bool:
-        return page["page"] in surface_pages
+        surface_pages.add(number)
 
     # --- body: pb pro Seite; Seitentext -> <p> an Leerzeile, <lb/> pro Zeile ---
-    def body_for_page(page: dict) -> str:
-        sid = f"surf_{page['page']}"
-        facs = f' facs="#{sid}"' if has_surface(page) else ""
+    def body_for_page(page: dict, number: int) -> str:
+        facs = f' facs="#surf_{number}"' if number in surface_pages else ""
         head = f'      <pb n="{esc_attr(page["page"])}"{facs}/>'
         if carry_notes:  # opt-in: KI-Seitennotiz, attributiert als maschinell/ungeprueft
             note = (page.get("notes") or "").strip()
@@ -166,7 +177,7 @@ def build_tei(pj: dict, enrich: bool = False, carry_notes: bool = False) -> str:
             paras.append(f"      <p>\n        {inner}\n      </p>")
         return head + "\n" + "\n".join(paras)
 
-    body = "\n".join(body_for_page(p) for p in pages)
+    body = "\n".join(body_for_page(p, n) for p, n in zip(pages, numbers, strict=True))
 
     # --- header aus descriptive metadata ---
     title = src.get("title") or src.get("id") or "Untitled"
@@ -263,112 +274,42 @@ def build_tei(pj: dict, enrich: bool = False, carry_notes: bool = False) -> str:
         "  </text>\n"
         "</TEI>\n"
     )
-    return tei
+    return xml_safe(tei, src.get("id") or "")
 
 
 # --- Objekt-Export ----------------------------------------------------------
-
-def page_json_path(object_id: str, collection: str) -> Path:
-    return RESULTS_BASE / collection / f"{object_id}_page.json"
-
 
 def output_suffix(enrich: bool, carry_notes: bool = False) -> str:
     # Jede Nicht-Default-Option schreibt in .enriched.tei.xml -> Default bleibt byte-identisch.
     return ".enriched.tei.xml" if (enrich or carry_notes) else ".tei.xml"
 
 
-def export_object_tei(object_id: str, collection: str, force: bool = False,
-                      enrich: bool = False, carry_notes: bool = False) -> Path | None:
-    out_path = results_dir_for(collection) / f"{object_id}{output_suffix(enrich, carry_notes)}"
-    if out_path.exists() and not force:
-        return None
-    in_path = page_json_path(object_id, collection)
-    if not in_path.exists():
-        print(f"  {object_id}: kein Page-JSON ({in_path.name})", file=sys.stderr)
-        return None
-    pj = json.loads(in_path.read_text(encoding="utf-8"))
-    tei = build_tei(pj, enrich=enrich, carry_notes=carry_notes)
-    # newline="" verhindert Windows-CRLF-Uebersetzung -> Byte-Identitaet zum Prototyp.
-    with open(out_path, "w", encoding="utf-8", newline="") as f:
-        f.write(tei)
-    return out_path
+def export_object_tei(object_id: str, collection: str, *, enrich: bool = False, carry_notes: bool = False,
+                      new: bool = False, dry_run: bool = False) -> str:
+    """Bring the TEI of an object up to date. Returns the outcome of write_export()."""
+    folder = results_dir_for(collection)
+    path = folder / f"{object_id}{output_suffix(enrich, carry_notes)}"
+    if not path.exists() and not new:
+        return "missing"
+    page_json = folder / f"{object_id}_page.json"
+    if not page_json.exists():
+        raise FileNotFoundError("kein Page-JSON, zuerst pipeline/export_page_json.py ausführen")
+    tei = build_tei(read_json(page_json), enrich=enrich, carry_notes=carry_notes)
+    return write_export(path, tei, new=new, dry_run=dry_run)
 
 
-def discover_page_jsons(collection: str):
-    d = RESULTS_BASE / collection
-    if not d.exists():
-        return []
-    ids = []
-    for p in sorted(d.glob("*_page.json")):
-        ids.append(p.name[:-len("_page.json")])
-    return ids
-
-
-# --- CLI --------------------------------------------------------------------
-
-def main():
-    parser = argparse.ArgumentParser(
-        description="TEI Export: Page-JSON v0.2 -> teiCrafter-target TEI (deterministisch)"
-    )
-    parser.add_argument("object_id", nargs="?", help="Einzelnes Objekt (z.B. o_szd.1079)")
-    parser.add_argument("-c", "--collection", help="Sammlung", choices=COLLECTIONS.keys())
-    parser.add_argument("--all", action="store_true", help="Alle Sammlungen")
-    parser.add_argument("--force", action="store_true", help="Bestehende ueberschreiben")
-    parser.add_argument("--dry-run", action="store_true", help="Nur zaehlen, nicht exportieren")
+def main() -> int:
+    parser = export_parser("TEI fuer teiCrafter, aus dem Page-JSON.")
     parser.add_argument("--enrich-markers", action="store_true",
-                        help="Opt-in: Marker ([Stempel:], [...N...], [...], ~~x~~, {x}, WORT[?]) in "
-                             "TEI-Editorial-Elemente umwandeln. Schreibt {id}.enriched.tei.xml "
-                             "(Standard-TEI bleibt unveraendert). Mehrdeutiges bleibt Literal.")
+                        help="Marker ([Stempel:], [...N...], [...], ~~x~~, {x}, WORT[?]) in TEI-Elemente "
+                             "umwandeln, nach {id}.enriched.tei.xml. Mehrdeutiges bleibt Literal.")
     parser.add_argument("--carry-notes", action="store_true",
-                        help="Opt-in: KI-Seitennotizen (pages[].notes) als <note resp=\"#szd-htr-ai\"> "
-                             "an den <pb> haengen, attributiert als maschinell/ungeprueft. Schreibt "
-                             "ebenfalls {id}.enriched.tei.xml (Standard-TEI bleibt unveraendert).")
+                        help="Seitennotizen des Modells als <note resp=\"#szd-htr-ai\"> an den <pb> haengen, "
+                             "ebenfalls nach {id}.enriched.tei.xml.")
     args = parser.parse_args()
-    enrich = args.enrich_markers
-    carry_notes = args.carry_notes
-
-    objects = []  # (object_id, collection)
-    if args.object_id:
-        if not args.collection:
-            print("FEHLER: --collection erforderlich bei Einzelobjekt")
-            sys.exit(1)
-        objects = [(args.object_id, args.collection)]
-    elif args.all:
-        for col in COLLECTIONS:
-            objects.extend((oid, col) for oid in discover_page_jsons(col))
-    elif args.collection:
-        objects = [(oid, args.collection) for oid in discover_page_jsons(args.collection)]
-    else:
-        parser.print_help()
-        sys.exit(1)
-
-    mode = ((" [enrich-markers]" if enrich else "") + (" [carry-notes]" if carry_notes else ""))
-    if args.dry_run:
-        print(f"TEI Export (dry-run){mode}: {len(objects)} Objekte mit Page-JSON")
-        for col in COLLECTIONS:
-            n = sum(1 for _, c in objects if c == col)
-            if n:
-                print(f"  {col}: {n}")
-        return
-
-    print(f"TEI Export{mode}: {len(objects)} Objekte")
-    print("=" * 60)
-    done, skipped, failed = 0, 0, 0
-    for i, (oid, col) in enumerate(objects):
-        out_path = results_dir_for(col) / f"{oid}{output_suffix(enrich, carry_notes)}"
-        if out_path.exists() and not args.force:
-            skipped += 1
-            continue
-        path = export_object_tei(oid, col, args.force, enrich, carry_notes)
-        if path:
-            done += 1
-            if done <= 5 or done % 200 == 0:
-                print(f"  [{i + 1}/{len(objects)}] {col}/{path.name}")
-        else:
-            failed += 1
-    print("=" * 60)
-    print(f"Fertig: {done} exportiert, {skipped} uebersprungen, {failed} fehlgeschlagen")
+    export = functools.partial(export_object_tei, enrich=args.enrich_markers, carry_notes=args.carry_notes)
+    return run_export(parser, export)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

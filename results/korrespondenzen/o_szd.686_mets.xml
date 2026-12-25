@@ -6,17 +6,16 @@
         <mods:mods>
           <mods:titleInfo>
             <mods:title>Maria Korten an Stefan Zweig, SZ-SAM/AK.99</mods:title>
-            <mods:note type="signature">Literaturarchiv Salzburg, SZ-SAM/AK.99</mods:note>
           </mods:titleInfo>
           <mods:name type="personal">
-            <mods:displayForm>Korten,Maria </mods:displayForm>
+            <mods:displayForm>Korten,Maria</mods:displayForm>
             <mods:role>
               <mods:roleTerm type="text">author</mods:roleTerm>
             </mods:role>
           </mods:name>
           <mods:language>
             <mods:languageTerm type="text">Deutsch</mods:languageTerm>
-            <mods:languageTerm authority="iso639-1" type="code">de</mods:languageTerm>
+            <mods:languageTerm authority="rfc5646" type="code">de</mods:languageTerm>
           </mods:language>
           <mods:location>
             <mods:shelfLocator>Literaturarchiv Salzburg, SZ-SAM/AK.99</mods:shelfLocator>

@@ -5,7 +5,7 @@
     "title": "Erna Alexich-Brettauer an Stefan Zweig, 1930-08-04, SZ-SAM/AK.2",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.2",
     "images": [
       "https://gams.uni-graz.at/o:szd.487/IMG.1",
       "https://gams.uni-graz.at/o:szd.487/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Alexich-Brettauer, Erna",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

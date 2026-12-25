@@ -5,13 +5,19 @@
     "title": "Brief an Frans Masereel vom [Juni 1939], SZ-LAS/B1.58",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B1.58",
     "images": [
       "https://gams.uni-graz.at/o:szd.1642/IMG.1",
       "https://gams.uni-graz.at/o:szd.1642/IMG.2"
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -58,5 +64,11 @@
     "total_words": 343,
     "language_detected": "fr",
     "language_match": false
+  },
+  "review": {
+    "status": "approved",
+    "edited_pages": [],
+    "reviewed_by": "Julia Hintersteiner",
+    "reviewed_at": "2026-08-07T12:08:09.484931+00:00"
   }
 }

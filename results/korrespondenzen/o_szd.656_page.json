@@ -5,7 +5,7 @@
     "title": "Camill Hoffmann an Stefan Zweig, 1912-07-16, SZ-SAM/AK.84",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.84",
     "images": [
       "https://gams.uni-graz.at/o:szd.656/IMG.1",
       "https://gams.uni-graz.at/o:szd.656/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Hoffmann, Camill",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

@@ -6,7 +6,6 @@
         <mods:mods>
           <mods:titleInfo>
             <mods:title>Bau der Wiener Oper</mods:title>
-            <mods:note type="signature">SZ-AAP/W11</mods:note>
           </mods:titleInfo>
           <mods:name type="personal">
             <mods:displayForm>Stefan Zweig</mods:displayForm>
@@ -23,7 +22,7 @@
           </mods:name>
           <mods:language>
             <mods:languageTerm type="text">Deutsch</mods:languageTerm>
-            <mods:languageTerm authority="iso639-1" type="code">de</mods:languageTerm>
+            <mods:languageTerm authority="rfc5646" type="code">de</mods:languageTerm>
           </mods:language>
           <mods:originInfo>
             <mods:dateCreated>1935-1938</mods:dateCreated>
@@ -1104,379 +1103,379 @@
       <mets:div ID="DIV.107" ORDER="107" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.107">
         <mets:fptr FILEID="IMG.107" />
       </mets:div>
-      <mets:div ID="DIV.108" ORDER="108" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.108">
+      <mets:div ID="DIV.108" ORDER="108" TYPE="page">
         <mets:fptr FILEID="IMG.108" />
       </mets:div>
-      <mets:div ID="DIV.109" ORDER="109" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.109">
+      <mets:div ID="DIV.109" ORDER="109" TYPE="page">
         <mets:fptr FILEID="IMG.109" />
       </mets:div>
-      <mets:div ID="DIV.110" ORDER="110" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.110">
+      <mets:div ID="DIV.110" ORDER="110" TYPE="page">
         <mets:fptr FILEID="IMG.110" />
       </mets:div>
-      <mets:div ID="DIV.111" ORDER="111" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.111">
+      <mets:div ID="DIV.111" ORDER="111" TYPE="page">
         <mets:fptr FILEID="IMG.111" />
       </mets:div>
-      <mets:div ID="DIV.112" ORDER="112" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.112">
+      <mets:div ID="DIV.112" ORDER="112" TYPE="page">
         <mets:fptr FILEID="IMG.112" />
       </mets:div>
-      <mets:div ID="DIV.113" ORDER="113" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.113">
+      <mets:div ID="DIV.113" ORDER="113" TYPE="page">
         <mets:fptr FILEID="IMG.113" />
       </mets:div>
-      <mets:div ID="DIV.114" ORDER="114" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.114">
+      <mets:div ID="DIV.114" ORDER="114" TYPE="page">
         <mets:fptr FILEID="IMG.114" />
       </mets:div>
-      <mets:div ID="DIV.115" ORDER="115" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.115">
+      <mets:div ID="DIV.115" ORDER="115" TYPE="page">
         <mets:fptr FILEID="IMG.115" />
       </mets:div>
-      <mets:div ID="DIV.116" ORDER="116" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.116">
+      <mets:div ID="DIV.116" ORDER="116" TYPE="page">
         <mets:fptr FILEID="IMG.116" />
       </mets:div>
-      <mets:div ID="DIV.117" ORDER="117" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.117">
+      <mets:div ID="DIV.117" ORDER="117" TYPE="page">
         <mets:fptr FILEID="IMG.117" />
       </mets:div>
-      <mets:div ID="DIV.118" ORDER="118" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.118">
+      <mets:div ID="DIV.118" ORDER="118" TYPE="page">
         <mets:fptr FILEID="IMG.118" />
       </mets:div>
-      <mets:div ID="DIV.119" ORDER="119" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.119">
+      <mets:div ID="DIV.119" ORDER="119" TYPE="page">
         <mets:fptr FILEID="IMG.119" />
       </mets:div>
-      <mets:div ID="DIV.120" ORDER="120" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.120">
+      <mets:div ID="DIV.120" ORDER="120" TYPE="page">
         <mets:fptr FILEID="IMG.120" />
       </mets:div>
-      <mets:div ID="DIV.121" ORDER="121" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.121">
+      <mets:div ID="DIV.121" ORDER="121" TYPE="page">
         <mets:fptr FILEID="IMG.121" />
       </mets:div>
-      <mets:div ID="DIV.122" ORDER="122" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.122">
+      <mets:div ID="DIV.122" ORDER="122" TYPE="page">
         <mets:fptr FILEID="IMG.122" />
       </mets:div>
-      <mets:div ID="DIV.123" ORDER="123" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.123">
+      <mets:div ID="DIV.123" ORDER="123" TYPE="page">
         <mets:fptr FILEID="IMG.123" />
       </mets:div>
-      <mets:div ID="DIV.124" ORDER="124" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.124">
+      <mets:div ID="DIV.124" ORDER="124" TYPE="page">
         <mets:fptr FILEID="IMG.124" />
       </mets:div>
-      <mets:div ID="DIV.125" ORDER="125" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.125">
+      <mets:div ID="DIV.125" ORDER="125" TYPE="page">
         <mets:fptr FILEID="IMG.125" />
       </mets:div>
-      <mets:div ID="DIV.126" ORDER="126" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.126">
+      <mets:div ID="DIV.126" ORDER="126" TYPE="page">
         <mets:fptr FILEID="IMG.126" />
       </mets:div>
-      <mets:div ID="DIV.127" ORDER="127" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.127">
+      <mets:div ID="DIV.127" ORDER="127" TYPE="page">
         <mets:fptr FILEID="IMG.127" />
       </mets:div>
-      <mets:div ID="DIV.128" ORDER="128" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.128">
+      <mets:div ID="DIV.128" ORDER="128" TYPE="page">
         <mets:fptr FILEID="IMG.128" />
       </mets:div>
-      <mets:div ID="DIV.129" ORDER="129" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.129">
+      <mets:div ID="DIV.129" ORDER="129" TYPE="page">
         <mets:fptr FILEID="IMG.129" />
       </mets:div>
-      <mets:div ID="DIV.130" ORDER="130" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.130">
+      <mets:div ID="DIV.130" ORDER="130" TYPE="page">
         <mets:fptr FILEID="IMG.130" />
       </mets:div>
-      <mets:div ID="DIV.131" ORDER="131" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.131">
+      <mets:div ID="DIV.131" ORDER="131" TYPE="page">
         <mets:fptr FILEID="IMG.131" />
       </mets:div>
-      <mets:div ID="DIV.132" ORDER="132" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.132">
+      <mets:div ID="DIV.132" ORDER="132" TYPE="page">
         <mets:fptr FILEID="IMG.132" />
       </mets:div>
-      <mets:div ID="DIV.133" ORDER="133" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.133">
+      <mets:div ID="DIV.133" ORDER="133" TYPE="page">
         <mets:fptr FILEID="IMG.133" />
       </mets:div>
-      <mets:div ID="DIV.134" ORDER="134" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.134">
+      <mets:div ID="DIV.134" ORDER="134" TYPE="page">
         <mets:fptr FILEID="IMG.134" />
       </mets:div>
-      <mets:div ID="DIV.135" ORDER="135" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.135">
+      <mets:div ID="DIV.135" ORDER="135" TYPE="page">
         <mets:fptr FILEID="IMG.135" />
       </mets:div>
-      <mets:div ID="DIV.136" ORDER="136" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.136">
+      <mets:div ID="DIV.136" ORDER="136" TYPE="page">
         <mets:fptr FILEID="IMG.136" />
       </mets:div>
-      <mets:div ID="DIV.137" ORDER="137" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.137">
+      <mets:div ID="DIV.137" ORDER="137" TYPE="page">
         <mets:fptr FILEID="IMG.137" />
       </mets:div>
-      <mets:div ID="DIV.138" ORDER="138" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.138">
+      <mets:div ID="DIV.138" ORDER="138" TYPE="page">
         <mets:fptr FILEID="IMG.138" />
       </mets:div>
-      <mets:div ID="DIV.139" ORDER="139" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.139">
+      <mets:div ID="DIV.139" ORDER="139" TYPE="page">
         <mets:fptr FILEID="IMG.139" />
       </mets:div>
-      <mets:div ID="DIV.140" ORDER="140" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.140">
+      <mets:div ID="DIV.140" ORDER="140" TYPE="page">
         <mets:fptr FILEID="IMG.140" />
       </mets:div>
-      <mets:div ID="DIV.141" ORDER="141" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.141">
+      <mets:div ID="DIV.141" ORDER="141" TYPE="page">
         <mets:fptr FILEID="IMG.141" />
       </mets:div>
-      <mets:div ID="DIV.142" ORDER="142" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.142">
+      <mets:div ID="DIV.142" ORDER="142" TYPE="page">
         <mets:fptr FILEID="IMG.142" />
       </mets:div>
-      <mets:div ID="DIV.143" ORDER="143" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.143">
+      <mets:div ID="DIV.143" ORDER="143" TYPE="page">
         <mets:fptr FILEID="IMG.143" />
       </mets:div>
-      <mets:div ID="DIV.144" ORDER="144" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.144">
+      <mets:div ID="DIV.144" ORDER="144" TYPE="page">
         <mets:fptr FILEID="IMG.144" />
       </mets:div>
-      <mets:div ID="DIV.145" ORDER="145" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.145">
+      <mets:div ID="DIV.145" ORDER="145" TYPE="page">
         <mets:fptr FILEID="IMG.145" />
       </mets:div>
-      <mets:div ID="DIV.146" ORDER="146" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.146">
+      <mets:div ID="DIV.146" ORDER="146" TYPE="page">
         <mets:fptr FILEID="IMG.146" />
       </mets:div>
-      <mets:div ID="DIV.147" ORDER="147" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.147">
+      <mets:div ID="DIV.147" ORDER="147" TYPE="page">
         <mets:fptr FILEID="IMG.147" />
       </mets:div>
-      <mets:div ID="DIV.148" ORDER="148" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.148">
+      <mets:div ID="DIV.148" ORDER="148" TYPE="page">
         <mets:fptr FILEID="IMG.148" />
       </mets:div>
-      <mets:div ID="DIV.149" ORDER="149" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.149">
+      <mets:div ID="DIV.149" ORDER="149" TYPE="page">
         <mets:fptr FILEID="IMG.149" />
       </mets:div>
-      <mets:div ID="DIV.150" ORDER="150" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.150">
+      <mets:div ID="DIV.150" ORDER="150" TYPE="page">
         <mets:fptr FILEID="IMG.150" />
       </mets:div>
-      <mets:div ID="DIV.151" ORDER="151" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.151">
+      <mets:div ID="DIV.151" ORDER="151" TYPE="page">
         <mets:fptr FILEID="IMG.151" />
       </mets:div>
-      <mets:div ID="DIV.152" ORDER="152" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.152">
+      <mets:div ID="DIV.152" ORDER="152" TYPE="page">
         <mets:fptr FILEID="IMG.152" />
       </mets:div>
-      <mets:div ID="DIV.153" ORDER="153" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.153">
+      <mets:div ID="DIV.153" ORDER="153" TYPE="page">
         <mets:fptr FILEID="IMG.153" />
       </mets:div>
-      <mets:div ID="DIV.154" ORDER="154" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.154">
+      <mets:div ID="DIV.154" ORDER="154" TYPE="page">
         <mets:fptr FILEID="IMG.154" />
       </mets:div>
-      <mets:div ID="DIV.155" ORDER="155" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.155">
+      <mets:div ID="DIV.155" ORDER="155" TYPE="page">
         <mets:fptr FILEID="IMG.155" />
       </mets:div>
-      <mets:div ID="DIV.156" ORDER="156" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.156">
+      <mets:div ID="DIV.156" ORDER="156" TYPE="page">
         <mets:fptr FILEID="IMG.156" />
       </mets:div>
-      <mets:div ID="DIV.157" ORDER="157" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.157">
+      <mets:div ID="DIV.157" ORDER="157" TYPE="page">
         <mets:fptr FILEID="IMG.157" />
       </mets:div>
-      <mets:div ID="DIV.158" ORDER="158" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.158">
+      <mets:div ID="DIV.158" ORDER="158" TYPE="page">
         <mets:fptr FILEID="IMG.158" />
       </mets:div>
-      <mets:div ID="DIV.159" ORDER="159" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.159">
+      <mets:div ID="DIV.159" ORDER="159" TYPE="page">
         <mets:fptr FILEID="IMG.159" />
       </mets:div>
-      <mets:div ID="DIV.160" ORDER="160" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.160">
+      <mets:div ID="DIV.160" ORDER="160" TYPE="page">
         <mets:fptr FILEID="IMG.160" />
       </mets:div>
-      <mets:div ID="DIV.161" ORDER="161" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.161">
+      <mets:div ID="DIV.161" ORDER="161" TYPE="page">
         <mets:fptr FILEID="IMG.161" />
       </mets:div>
-      <mets:div ID="DIV.162" ORDER="162" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.162">
+      <mets:div ID="DIV.162" ORDER="162" TYPE="page">
         <mets:fptr FILEID="IMG.162" />
       </mets:div>
-      <mets:div ID="DIV.163" ORDER="163" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.163">
+      <mets:div ID="DIV.163" ORDER="163" TYPE="page">
         <mets:fptr FILEID="IMG.163" />
       </mets:div>
-      <mets:div ID="DIV.164" ORDER="164" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.164">
+      <mets:div ID="DIV.164" ORDER="164" TYPE="page">
         <mets:fptr FILEID="IMG.164" />
       </mets:div>
-      <mets:div ID="DIV.165" ORDER="165" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.165">
+      <mets:div ID="DIV.165" ORDER="165" TYPE="page">
         <mets:fptr FILEID="IMG.165" />
       </mets:div>
-      <mets:div ID="DIV.166" ORDER="166" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.166">
+      <mets:div ID="DIV.166" ORDER="166" TYPE="page">
         <mets:fptr FILEID="IMG.166" />
       </mets:div>
-      <mets:div ID="DIV.167" ORDER="167" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.167">
+      <mets:div ID="DIV.167" ORDER="167" TYPE="page">
         <mets:fptr FILEID="IMG.167" />
       </mets:div>
-      <mets:div ID="DIV.168" ORDER="168" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.168">
+      <mets:div ID="DIV.168" ORDER="168" TYPE="page">
         <mets:fptr FILEID="IMG.168" />
       </mets:div>
-      <mets:div ID="DIV.169" ORDER="169" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.169">
+      <mets:div ID="DIV.169" ORDER="169" TYPE="page">
         <mets:fptr FILEID="IMG.169" />
       </mets:div>
-      <mets:div ID="DIV.170" ORDER="170" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.170">
+      <mets:div ID="DIV.170" ORDER="170" TYPE="page">
         <mets:fptr FILEID="IMG.170" />
       </mets:div>
-      <mets:div ID="DIV.171" ORDER="171" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.171">
+      <mets:div ID="DIV.171" ORDER="171" TYPE="page">
         <mets:fptr FILEID="IMG.171" />
       </mets:div>
-      <mets:div ID="DIV.172" ORDER="172" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.172">
+      <mets:div ID="DIV.172" ORDER="172" TYPE="page">
         <mets:fptr FILEID="IMG.172" />
       </mets:div>
-      <mets:div ID="DIV.173" ORDER="173" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.173">
+      <mets:div ID="DIV.173" ORDER="173" TYPE="page">
         <mets:fptr FILEID="IMG.173" />
       </mets:div>
-      <mets:div ID="DIV.174" ORDER="174" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.174">
+      <mets:div ID="DIV.174" ORDER="174" TYPE="page">
         <mets:fptr FILEID="IMG.174" />
       </mets:div>
-      <mets:div ID="DIV.175" ORDER="175" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.175">
+      <mets:div ID="DIV.175" ORDER="175" TYPE="page">
         <mets:fptr FILEID="IMG.175" />
       </mets:div>
-      <mets:div ID="DIV.176" ORDER="176" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.176">
+      <mets:div ID="DIV.176" ORDER="176" TYPE="page">
         <mets:fptr FILEID="IMG.176" />
       </mets:div>
-      <mets:div ID="DIV.177" ORDER="177" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.177">
+      <mets:div ID="DIV.177" ORDER="177" TYPE="page">
         <mets:fptr FILEID="IMG.177" />
       </mets:div>
-      <mets:div ID="DIV.178" ORDER="178" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.178">
+      <mets:div ID="DIV.178" ORDER="178" TYPE="page">
         <mets:fptr FILEID="IMG.178" />
       </mets:div>
-      <mets:div ID="DIV.179" ORDER="179" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.179">
+      <mets:div ID="DIV.179" ORDER="179" TYPE="page">
         <mets:fptr FILEID="IMG.179" />
       </mets:div>
-      <mets:div ID="DIV.180" ORDER="180" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.180">
+      <mets:div ID="DIV.180" ORDER="180" TYPE="page">
         <mets:fptr FILEID="IMG.180" />
       </mets:div>
-      <mets:div ID="DIV.181" ORDER="181" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.181">
+      <mets:div ID="DIV.181" ORDER="181" TYPE="page">
         <mets:fptr FILEID="IMG.181" />
       </mets:div>
-      <mets:div ID="DIV.182" ORDER="182" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.182">
+      <mets:div ID="DIV.182" ORDER="182" TYPE="page">
         <mets:fptr FILEID="IMG.182" />
       </mets:div>
-      <mets:div ID="DIV.183" ORDER="183" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.183">
+      <mets:div ID="DIV.183" ORDER="183" TYPE="page">
         <mets:fptr FILEID="IMG.183" />
       </mets:div>
-      <mets:div ID="DIV.184" ORDER="184" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.184">
+      <mets:div ID="DIV.184" ORDER="184" TYPE="page">
         <mets:fptr FILEID="IMG.184" />
       </mets:div>
-      <mets:div ID="DIV.185" ORDER="185" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.185">
+      <mets:div ID="DIV.185" ORDER="185" TYPE="page">
         <mets:fptr FILEID="IMG.185" />
       </mets:div>
-      <mets:div ID="DIV.186" ORDER="186" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.186">
+      <mets:div ID="DIV.186" ORDER="186" TYPE="page">
         <mets:fptr FILEID="IMG.186" />
       </mets:div>
-      <mets:div ID="DIV.187" ORDER="187" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.187">
+      <mets:div ID="DIV.187" ORDER="187" TYPE="page">
         <mets:fptr FILEID="IMG.187" />
       </mets:div>
-      <mets:div ID="DIV.188" ORDER="188" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.188">
+      <mets:div ID="DIV.188" ORDER="188" TYPE="page">
         <mets:fptr FILEID="IMG.188" />
       </mets:div>
-      <mets:div ID="DIV.189" ORDER="189" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.189">
+      <mets:div ID="DIV.189" ORDER="189" TYPE="page">
         <mets:fptr FILEID="IMG.189" />
       </mets:div>
-      <mets:div ID="DIV.190" ORDER="190" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.190">
+      <mets:div ID="DIV.190" ORDER="190" TYPE="page">
         <mets:fptr FILEID="IMG.190" />
       </mets:div>
-      <mets:div ID="DIV.191" ORDER="191" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.191">
+      <mets:div ID="DIV.191" ORDER="191" TYPE="page">
         <mets:fptr FILEID="IMG.191" />
       </mets:div>
-      <mets:div ID="DIV.192" ORDER="192" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.192">
+      <mets:div ID="DIV.192" ORDER="192" TYPE="page">
         <mets:fptr FILEID="IMG.192" />
       </mets:div>
-      <mets:div ID="DIV.193" ORDER="193" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.193">
+      <mets:div ID="DIV.193" ORDER="193" TYPE="page">
         <mets:fptr FILEID="IMG.193" />
       </mets:div>
-      <mets:div ID="DIV.194" ORDER="194" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.194">
+      <mets:div ID="DIV.194" ORDER="194" TYPE="page">
         <mets:fptr FILEID="IMG.194" />
       </mets:div>
-      <mets:div ID="DIV.195" ORDER="195" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.195">
+      <mets:div ID="DIV.195" ORDER="195" TYPE="page">
         <mets:fptr FILEID="IMG.195" />
       </mets:div>
-      <mets:div ID="DIV.196" ORDER="196" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.196">
+      <mets:div ID="DIV.196" ORDER="196" TYPE="page">
         <mets:fptr FILEID="IMG.196" />
       </mets:div>
-      <mets:div ID="DIV.197" ORDER="197" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.197">
+      <mets:div ID="DIV.197" ORDER="197" TYPE="page">
         <mets:fptr FILEID="IMG.197" />
       </mets:div>
-      <mets:div ID="DIV.198" ORDER="198" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.198">
+      <mets:div ID="DIV.198" ORDER="198" TYPE="page">
         <mets:fptr FILEID="IMG.198" />
       </mets:div>
-      <mets:div ID="DIV.199" ORDER="199" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.199">
+      <mets:div ID="DIV.199" ORDER="199" TYPE="page">
         <mets:fptr FILEID="IMG.199" />
       </mets:div>
-      <mets:div ID="DIV.200" ORDER="200" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.200">
+      <mets:div ID="DIV.200" ORDER="200" TYPE="page">
         <mets:fptr FILEID="IMG.200" />
       </mets:div>
-      <mets:div ID="DIV.201" ORDER="201" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.201">
+      <mets:div ID="DIV.201" ORDER="201" TYPE="page">
         <mets:fptr FILEID="IMG.201" />
       </mets:div>
-      <mets:div ID="DIV.202" ORDER="202" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.202">
+      <mets:div ID="DIV.202" ORDER="202" TYPE="page">
         <mets:fptr FILEID="IMG.202" />
       </mets:div>
-      <mets:div ID="DIV.203" ORDER="203" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.203">
+      <mets:div ID="DIV.203" ORDER="203" TYPE="page">
         <mets:fptr FILEID="IMG.203" />
       </mets:div>
-      <mets:div ID="DIV.204" ORDER="204" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.204">
+      <mets:div ID="DIV.204" ORDER="204" TYPE="page">
         <mets:fptr FILEID="IMG.204" />
       </mets:div>
-      <mets:div ID="DIV.205" ORDER="205" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.205">
+      <mets:div ID="DIV.205" ORDER="205" TYPE="page">
         <mets:fptr FILEID="IMG.205" />
       </mets:div>
-      <mets:div ID="DIV.206" ORDER="206" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.206">
+      <mets:div ID="DIV.206" ORDER="206" TYPE="page">
         <mets:fptr FILEID="IMG.206" />
       </mets:div>
-      <mets:div ID="DIV.207" ORDER="207" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.207">
+      <mets:div ID="DIV.207" ORDER="207" TYPE="page">
         <mets:fptr FILEID="IMG.207" />
       </mets:div>
-      <mets:div ID="DIV.208" ORDER="208" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.208">
+      <mets:div ID="DIV.208" ORDER="208" TYPE="page">
         <mets:fptr FILEID="IMG.208" />
       </mets:div>
-      <mets:div ID="DIV.209" ORDER="209" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.209">
+      <mets:div ID="DIV.209" ORDER="209" TYPE="page">
         <mets:fptr FILEID="IMG.209" />
       </mets:div>
-      <mets:div ID="DIV.210" ORDER="210" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.210">
+      <mets:div ID="DIV.210" ORDER="210" TYPE="page">
         <mets:fptr FILEID="IMG.210" />
       </mets:div>
-      <mets:div ID="DIV.211" ORDER="211" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.211">
+      <mets:div ID="DIV.211" ORDER="211" TYPE="page">
         <mets:fptr FILEID="IMG.211" />
       </mets:div>
-      <mets:div ID="DIV.212" ORDER="212" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.212">
+      <mets:div ID="DIV.212" ORDER="212" TYPE="page">
         <mets:fptr FILEID="IMG.212" />
       </mets:div>
-      <mets:div ID="DIV.213" ORDER="213" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.213">
+      <mets:div ID="DIV.213" ORDER="213" TYPE="page">
         <mets:fptr FILEID="IMG.213" />
       </mets:div>
-      <mets:div ID="DIV.214" ORDER="214" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.214">
+      <mets:div ID="DIV.214" ORDER="214" TYPE="page">
         <mets:fptr FILEID="IMG.214" />
       </mets:div>
-      <mets:div ID="DIV.215" ORDER="215" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.215">
+      <mets:div ID="DIV.215" ORDER="215" TYPE="page">
         <mets:fptr FILEID="IMG.215" />
       </mets:div>
-      <mets:div ID="DIV.216" ORDER="216" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.216">
+      <mets:div ID="DIV.216" ORDER="216" TYPE="page">
         <mets:fptr FILEID="IMG.216" />
       </mets:div>
-      <mets:div ID="DIV.217" ORDER="217" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.217">
+      <mets:div ID="DIV.217" ORDER="217" TYPE="page">
         <mets:fptr FILEID="IMG.217" />
       </mets:div>
-      <mets:div ID="DIV.218" ORDER="218" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.218">
+      <mets:div ID="DIV.218" ORDER="218" TYPE="page">
         <mets:fptr FILEID="IMG.218" />
       </mets:div>
-      <mets:div ID="DIV.219" ORDER="219" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.219">
+      <mets:div ID="DIV.219" ORDER="219" TYPE="page">
         <mets:fptr FILEID="IMG.219" />
       </mets:div>
-      <mets:div ID="DIV.220" ORDER="220" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.220">
+      <mets:div ID="DIV.220" ORDER="220" TYPE="page">
         <mets:fptr FILEID="IMG.220" />
       </mets:div>
-      <mets:div ID="DIV.221" ORDER="221" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.221">
+      <mets:div ID="DIV.221" ORDER="221" TYPE="page">
         <mets:fptr FILEID="IMG.221" />
       </mets:div>
-      <mets:div ID="DIV.222" ORDER="222" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.222">
+      <mets:div ID="DIV.222" ORDER="222" TYPE="page">
         <mets:fptr FILEID="IMG.222" />
       </mets:div>
-      <mets:div ID="DIV.223" ORDER="223" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.223">
+      <mets:div ID="DIV.223" ORDER="223" TYPE="page">
         <mets:fptr FILEID="IMG.223" />
       </mets:div>
-      <mets:div ID="DIV.224" ORDER="224" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.224">
+      <mets:div ID="DIV.224" ORDER="224" TYPE="page">
         <mets:fptr FILEID="IMG.224" />
       </mets:div>
-      <mets:div ID="DIV.225" ORDER="225" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.225">
+      <mets:div ID="DIV.225" ORDER="225" TYPE="page">
         <mets:fptr FILEID="IMG.225" />
       </mets:div>
-      <mets:div ID="DIV.226" ORDER="226" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.226">
+      <mets:div ID="DIV.226" ORDER="226" TYPE="page">
         <mets:fptr FILEID="IMG.226" />
       </mets:div>
-      <mets:div ID="DIV.227" ORDER="227" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.227">
+      <mets:div ID="DIV.227" ORDER="227" TYPE="page">
         <mets:fptr FILEID="IMG.227" />
       </mets:div>
-      <mets:div ID="DIV.228" ORDER="228" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.228">
+      <mets:div ID="DIV.228" ORDER="228" TYPE="page">
         <mets:fptr FILEID="IMG.228" />
       </mets:div>
-      <mets:div ID="DIV.229" ORDER="229" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.229">
+      <mets:div ID="DIV.229" ORDER="229" TYPE="page">
         <mets:fptr FILEID="IMG.229" />
       </mets:div>
-      <mets:div ID="DIV.230" ORDER="230" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.230">
+      <mets:div ID="DIV.230" ORDER="230" TYPE="page">
         <mets:fptr FILEID="IMG.230" />
       </mets:div>
-      <mets:div ID="DIV.231" ORDER="231" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.231">
+      <mets:div ID="DIV.231" ORDER="231" TYPE="page">
         <mets:fptr FILEID="IMG.231" />
       </mets:div>
-      <mets:div ID="DIV.232" ORDER="232" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.267/IMG.232">
+      <mets:div ID="DIV.232" ORDER="232" TYPE="page">
         <mets:fptr FILEID="IMG.232" />
       </mets:div>
     </mets:div>
@@ -1489,7 +1488,7 @@
   </mets:structMap>
   <mets:structLink>
     <mets:smLink xlink:from="U.1" xlink:to="DIV.1" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.2" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.2" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.3" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.4" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.5" />
@@ -1509,49 +1508,49 @@
     <mets:smLink xlink:from="U.1" xlink:to="DIV.19" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.20" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.21" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.22" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.22" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.23" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.24" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.24" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.25" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.26" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.26" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.27" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.28" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.28" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.29" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.30" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.30" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.31" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.32" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.32" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.33" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.34" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.34" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.35" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.36" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.36" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.37" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.38" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.38" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.39" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.40" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.40" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.41" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.42" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.42" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.43" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.44" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.44" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.45" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.46" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.46" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.47" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.48" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.48" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.49" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.50" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.50" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.51" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.52" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.52" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.53" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.54" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.54" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.55" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.56" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.56" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.57" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.58" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.58" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.59" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.60" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.60" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.61" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.62" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.62" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.63" />
-    <mets:smLink xlink:from="U.1" xlink:to="DIV.64" />
+    <mets:smLink xlink:from="U.2" xlink:to="DIV.64" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.65" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.66" />
     <mets:smLink xlink:from="U.1" xlink:to="DIV.67" />

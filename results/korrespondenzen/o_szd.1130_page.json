@@ -5,7 +5,7 @@
     "title": "Briefkarte an Max Fleischer vom 27. August 1901, SZ-LAS/B3.9",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B3.9",
     "images": [
       "https://gams.uni-graz.at/o:szd.1130/IMG.1",
       "https://gams.uni-graz.at/o:szd.1130/IMG.2",
@@ -17,6 +17,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -85,10 +91,8 @@
   "confidence": "high",
   "confidence_notes": "Die Handschrift von Stefan Zweig ist gut lesbar, der gedruckte Text ist in sehr guter Qualität erhalten.",
   "quality": {
-    "needs_review": true,
-    "needs_review_reasons": [
-      "page_length_anomaly"
-    ],
+    "needs_review": false,
+    "needs_review_reasons": [],
     "total_chars": 6882,
     "total_words": 1069,
     "language_detected": "de",

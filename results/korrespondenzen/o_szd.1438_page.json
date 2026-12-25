@@ -5,7 +5,7 @@
     "title": "Brief an Stefan Zweig vom 22. Mai 1935, SZ-AAP/B5.3",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-AAP/B5.3",
     "images": [
       "https://gams.uni-graz.at/o:szd.1438/IMG.1",
       "https://gams.uni-graz.at/o:szd.1438/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Nygaard, Mads",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

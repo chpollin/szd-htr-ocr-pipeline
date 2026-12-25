@@ -6,7 +6,6 @@
         <mods:mods>
           <mods:titleInfo>
             <mods:title>Berta Schleicher an Stefan Zweig, 1929-09-10, SZ-SAM/AK.176</mods:title>
-            <mods:note type="signature">Literaturarchiv Salzburg, SZ-SAM/AK.176</mods:note>
           </mods:titleInfo>
           <mods:name type="personal">
             <mods:displayForm>Schleicher, Berta</mods:displayForm>
@@ -16,7 +15,7 @@
           </mods:name>
           <mods:language>
             <mods:languageTerm type="text">Deutsch</mods:languageTerm>
-            <mods:languageTerm authority="iso639-1" type="code">de</mods:languageTerm>
+            <mods:languageTerm authority="rfc5646" type="code">de</mods:languageTerm>
           </mods:language>
           <mods:location>
             <mods:shelfLocator>Literaturarchiv Salzburg, SZ-SAM/AK.176</mods:shelfLocator>

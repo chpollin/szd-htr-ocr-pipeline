@@ -5,7 +5,7 @@
     "title": "Brief an Unbekannt, o. D., SZ-LAS/B4.1",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B4.1",
     "images": [
       "https://gams.uni-graz.at/o:szd.1407/IMG.1",
       "https://gams.uni-graz.at/o:szd.1407/IMG.2",
@@ -15,6 +15,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

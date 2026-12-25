@@ -5,7 +5,7 @@
     "title": "Gisella Selden-Goth an Friderike Zweig, SZ-SAM/AK.296",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-SAM/AK.296",
     "images": [
       "https://gams.uni-graz.at/o:szd.1663/IMG.1",
       "https://gams.uni-graz.at/o:szd.1663/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Selden-Goth, Gisella",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

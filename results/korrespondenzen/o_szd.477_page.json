@@ -5,7 +5,7 @@
     "title": "Maria Tibaldi Chiesa an Stefan Zweig, 1934-05-09, SZ-SAM/AK.190",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.190",
     "images": [
       "https://gams.uni-graz.at/o:szd.477/IMG.1",
       "https://gams.uni-graz.at/o:szd.477/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Tibaldi Chiesa, Maria",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

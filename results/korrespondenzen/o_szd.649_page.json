@@ -5,7 +5,7 @@
     "title": "Karl Ernst Henrici an Stefan Zweig, 1931-07-26, SZ-SAM/AK.78",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.78",
     "images": [
       "https://gams.uni-graz.at/o:szd.649/IMG.1",
       "https://gams.uni-graz.at/o:szd.649/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Henrici, Karl Ernst",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -34,15 +40,36 @@
       "temperature": 0.1
     }
   },
-  "pages": [],
+  "pages": [
+    {
+      "page": 1,
+      "type": "content",
+      "text": "Lommatzsch i. Sa. Das Blatt in der Erlanger [?] Ausg. 2. Aufl.\n15. Seite 90 letzte Zeile bis Seite 92 Mitte. - Wien Aug 19.\n147, 27 bis 148, 32.",
+      "notes": "Vorderseite einer Ansichtskarte mit handschriftlichen Notizen in Tinte."
+    },
+    {
+      "page": 2,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    },
+    {
+      "page": 3,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    }
+  ],
+  "confidence": "low",
+  "confidence_notes": "Modellantwort abgebrochen; nur die vollstaendigen Seiten vor dem Abbruch sind uebernommen.",
   "quality": {
     "needs_review": true,
     "needs_review_reasons": [
-      "page_image_mismatch"
+      "transcription_partial"
     ],
-    "total_chars": 0,
-    "total_words": 0,
-    "language_detected": "",
+    "total_chars": 144,
+    "total_words": 30,
+    "language_detected": "de",
     "language_match": true
   }
 }

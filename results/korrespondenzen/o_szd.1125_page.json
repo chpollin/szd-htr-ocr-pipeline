@@ -5,7 +5,7 @@
     "title": "Brief an Victor Fleischer vom 7. März [1909], SZ-LAS/B3.45",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B3.45",
     "images": [
       "https://gams.uni-graz.at/o:szd.1125/IMG.1",
       "https://gams.uni-graz.at/o:szd.1125/IMG.2",
@@ -15,6 +15,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -71,10 +77,8 @@
   "confidence": "high",
   "confidence_notes": "Der Text ist gut lesbar, trotz der kursiven Handschrift und der Randnotizen. Die Datierung 1909 ergibt sich aus dem Poststempel auf dem Umschlag (10. III. 09).",
   "quality": {
-    "needs_review": true,
-    "needs_review_reasons": [
-      "page_length_anomaly"
-    ],
+    "needs_review": false,
+    "needs_review_reasons": [],
     "total_chars": 1523,
     "total_words": 241,
     "language_detected": "de",

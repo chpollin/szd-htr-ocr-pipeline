@@ -5,7 +5,7 @@
     "title": "Brief an Max Fleischer vom 23. März 1903, SZ-LAS/B3.37",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B3.37",
     "images": [
       "https://gams.uni-graz.at/o:szd.1117/IMG.1",
       "https://gams.uni-graz.at/o:szd.1117/IMG.2",
@@ -17,6 +17,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -85,10 +91,8 @@
   "confidence": "high",
   "confidence_notes": "Die Handschrift ist gut lesbar, der Kontext der Korrespondenz ist klar.",
   "quality": {
-    "needs_review": true,
-    "needs_review_reasons": [
-      "page_length_anomaly"
-    ],
+    "needs_review": false,
+    "needs_review_reasons": [],
     "total_chars": 1199,
     "total_words": 208,
     "language_detected": "de",

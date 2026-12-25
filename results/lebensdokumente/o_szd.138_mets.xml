@@ -6,7 +6,6 @@
         <mods:mods>
           <mods:titleInfo>
             <mods:title>Karte von Herrmann Hesse 1904</mods:title>
-            <mods:note type="signature">SZ-AAP/L15</mods:note>
           </mods:titleInfo>
           <mods:name type="personal">
             <mods:displayForm>Hermann Hesse</mods:displayForm>
@@ -24,7 +23,7 @@
           </mods:name>
           <mods:language>
             <mods:languageTerm type="text">Deutsch</mods:languageTerm>
-            <mods:languageTerm authority="iso639-1" type="code">de</mods:languageTerm>
+            <mods:languageTerm authority="rfc5646" type="code">de</mods:languageTerm>
           </mods:language>
           <mods:originInfo>
             <mods:dateCreated>Pfingsten 1904</mods:dateCreated>

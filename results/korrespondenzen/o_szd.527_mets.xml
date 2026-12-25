@@ -5,8 +5,7 @@
       <mets:xmlData>
         <mods:mods>
           <mods:titleInfo>
-            <mods:title> Unidentified an Stefan Zweig, 1906-03-20, SZ-SAM/AK.235</mods:title>
-            <mods:note type="signature">Literaturarchiv Salzburg, SZ-SAM/AK.235</mods:note>
+            <mods:title>Unidentified an Stefan Zweig, 1906-03-20, SZ-SAM/AK.235</mods:title>
           </mods:titleInfo>
           <mods:name type="personal">
             <mods:displayForm>Unidentified</mods:displayForm>
@@ -16,7 +15,7 @@
           </mods:name>
           <mods:language>
             <mods:languageTerm type="text">Deutsch</mods:languageTerm>
-            <mods:languageTerm authority="iso639-1" type="code">de</mods:languageTerm>
+            <mods:languageTerm authority="rfc5646" type="code">de</mods:languageTerm>
           </mods:language>
           <mods:location>
             <mods:shelfLocator>Literaturarchiv Salzburg, SZ-SAM/AK.235</mods:shelfLocator>

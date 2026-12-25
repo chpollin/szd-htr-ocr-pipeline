@@ -5,7 +5,7 @@
     "title": "Fritz Meyer an Stefan Zweig, 1924-08-07, SZ-SAM/AK.121",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.121",
     "images": [
       "https://gams.uni-graz.at/o:szd.402/IMG.1",
       "https://gams.uni-graz.at/o:szd.402/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Meyer, Fritz",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

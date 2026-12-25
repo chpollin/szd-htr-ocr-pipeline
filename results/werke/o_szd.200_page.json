@@ -634,10 +634,8 @@
   "confidence": "high",
   "confidence_notes": "Die Transkription ist aufgrund der klaren Maschinenschrift sehr zuverlässig. Einige Blätter sind Duplikate oder Rückseiten mit Farbskalen, was die hohe Konfidenz stützt.",
   "quality": {
-    "needs_review": true,
-    "needs_review_reasons": [
-      "page_length_anomaly"
-    ],
+    "needs_review": false,
+    "needs_review_reasons": [],
     "total_chars": 49463,
     "total_words": 7571,
     "language_detected": "de",

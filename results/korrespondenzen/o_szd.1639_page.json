@@ -5,13 +5,19 @@
     "title": "Brief an Frans Masereel vom [Januar 1936], SZ-LAS/B1.55",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B1.55",
     "images": [
       "https://gams.uni-graz.at/o:szd.1639/IMG.1",
       "https://gams.uni-graz.at/o:szd.1639/IMG.2"
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -37,13 +43,13 @@
     {
       "page": 1,
       "type": "content",
-      "text": "Mon cher Frans, ce n'est pas une bête excuse de\nma part, mais je suis vraiment fatigué. Je ne me\nsens pas bien, tout ce que j'ai essayé d'ecrire les\nderniers temps est mauvais faute a des malf de tête.\nJ'ai fait un grand effort. J'ai cesé de fumer (et tu\nsais que je fumais les plus lourds cigars une apres l'autre)\net j'espere de me retaper.\nMais un discours en hâte et mal fait, cela serait\noffenser Rollant. J'ai ecrit un texte pour un discours\nque Bloh lira pour moi (ou un autre.) ~~[...10...]~~ -\nJe suis le dernier d'être ingrat vers un ami tel Rollant.\nMais j'ai besoin encore du repos complet. Amitiés\nde ton\n\nStefan",
+      "text": "Mon cher Frans, ce n'est pas une bête excuse de\nma part, mais je suis vraiment fatigué. Je ne me\nsens pas bien, tout ce que j'ai essayé d'ecrire les\nderniers temps est mauvais faute a des malf de tête.\nJ'ai fait un grand effort. J'ai cesé de fumer (et tu\nsais que je fumais les plus lourds cigars une apres l'autre)\net j'espere de me retaper.\nMais un discours en hâte et mal fait, cela serait\noffenser Rollant. J'ai ecrit un texte pour un discours\nque Bloh lira pour moi (ou un autre.) ~~[Mais que fonde]~~ -\nJe suis le dernier d'être ingrat vers un ami del Rollant.\nMais j'ai besoin encore du repos complet. Amitiés\nde ton\n\nStefan",
       "notes": "Handschriftlicher Brief in französischer Sprache. Unten mittig ein Prägestempel 'EX LIBRIS'."
     },
     {
       "page": 2,
       "type": "blank",
-      "text": "",
+      "text": "[Stempel: CHRISTIAN ANDREE EX LIBIRIS ET AUTOGRAPHIS]",
       "notes": "Rückseite des Dokuments, leer, mit einem Ex-Libris-Stempel 'CHRISTIAN ANDREE ET AUTOGRAPHIS' am unteren Rand."
     }
   ],
@@ -58,5 +64,13 @@
     "total_words": 118,
     "language_detected": "fr",
     "language_match": false
+  },
+  "review": {
+    "status": "approved",
+    "edited_pages": [
+      2
+    ],
+    "reviewed_by": "Julia Hintersteiner",
+    "reviewed_at": "2026-08-07T12:00:56.699050+00:00"
   }
 }

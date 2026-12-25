@@ -2,10 +2,10 @@
   "page_json": "0.2",
   "source": {
     "id": "o_szd.570",
-    "title": " Unidentified an Stefan Zweig, 1917-08-18, SZ-SAM/AK.276",
+    "title": "Unidentified an Stefan Zweig, 1917-08-18, SZ-SAM/AK.276",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.276",
     "images": [
       "https://gams.uni-graz.at/o:szd.570/IMG.1",
       "https://gams.uni-graz.at/o:szd.570/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Unidentified",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

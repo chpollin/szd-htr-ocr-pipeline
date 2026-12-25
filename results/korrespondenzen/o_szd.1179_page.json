@@ -5,7 +5,7 @@
     "title": "Anna Meingast an Willi Meingast, SZ-SAM/B20",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-SAM/B20",
     "images": [
       "https://gams.uni-graz.at/o:szd.1179/IMG.1",
       "https://gams.uni-graz.at/o:szd.1179/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Meingast, Anna",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

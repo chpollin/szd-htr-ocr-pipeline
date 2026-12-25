@@ -5,7 +5,7 @@
     "title": "Karl Geigy-Hagenbach an Stefan Zweig, 1927-10-08, SZ-SAM/AK.68",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.68",
     "images": [
       "https://gams.uni-graz.at/o:szd.638/IMG.1",
       "https://gams.uni-graz.at/o:szd.638/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Geigy-Hagenbach, Karl",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

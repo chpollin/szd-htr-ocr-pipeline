@@ -5,7 +5,7 @@
     "title": "Jüdischer Jugendverein an Stefan Zweig, SZ-SAM/AK.4",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-SAM/AK.4",
     "images": [
       "https://gams.uni-graz.at/o:szd.1672/IMG.1",
       "https://gams.uni-graz.at/o:szd.1672/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Jüdischer Jugendverein",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -34,14 +40,35 @@
       "temperature": 0.1
     }
   },
-  "pages": [],
+  "pages": [
+    {
+      "page": 1,
+      "type": "content",
+      "text": "6.3.30\n[...]\n[...]\nR. Simons\n[...]\nJuse Winter\n[...]\nRudolf Bar",
+      "notes": "Vorderseite einer Ansichtskarte mit handschriftlichen Notizen. Die Tinte ist teilweise verblasst oder durch das Papierbild schwer lesbar."
+    },
+    {
+      "page": 2,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    },
+    {
+      "page": 3,
+      "type": "content",
+      "text": "",
+      "notes": "Nicht transkribiert: Modellantwort nach Seite 1 abgebrochen."
+    }
+  ],
+  "confidence": "low",
+  "confidence_notes": "Modellantwort abgebrochen; nur die vollstaendigen Seiten vor dem Abbruch sind uebernommen.",
   "quality": {
     "needs_review": true,
     "needs_review_reasons": [
-      "page_image_mismatch"
+      "transcription_partial"
     ],
-    "total_chars": 0,
-    "total_words": 0,
+    "total_chars": 63,
+    "total_words": 11,
     "language_detected": "",
     "language_match": true
   }

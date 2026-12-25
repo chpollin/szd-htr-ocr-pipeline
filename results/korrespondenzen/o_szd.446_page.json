@@ -5,7 +5,7 @@
     "title": "Hans Rosenkranz an Stefan Zweig, 1924-02-20, SZ-SAM/AK.162",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.162",
     "images": [
       "https://gams.uni-graz.at/o:szd.446/IMG.1",
       "https://gams.uni-graz.at/o:szd.446/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Rosenkranz, Hans",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

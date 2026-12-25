@@ -49,18 +49,17 @@ def test_forced_export_replays(
     rights = expected["source"]["descriptive_metadata"]["rights"]
     (backup_item / "metadata.json").write_text(json.dumps({"rights": rights}), encoding="utf-8")
     monkeypatch.setattr(config, "RESULTS_BASE", results)
-    monkeypatch.setattr(export_page_json, "RESULTS_BASE", results)
-    monkeypatch.setattr(export_page_json, "BACKUP_ROOT", backup)
-    monkeypatch.setattr(export_tei, "RESULTS_BASE", results)
+    monkeypatch.setattr(config, "BACKUP_ROOT", backup)
 
     prior_replay = None
     for _ in range(2):
-        page_path = export_page_json.export_object(object_id, COLLECTION, force=True)
-        plain = export_tei.export_object_tei(object_id, COLLECTION, force=True)
-        enriched = export_tei.export_object_tei(
-            object_id, COLLECTION, force=True, enrich=True,
-        )
-        assert page_path is not None and plain is not None and enriched is not None
+        outcome = "exported" if prior_replay is None else "unchanged"
+        assert export_page_json.export_object(object_id, COLLECTION, new=True) == outcome
+        assert export_tei.export_object_tei(object_id, COLLECTION, new=True) == outcome
+        assert export_tei.export_object_tei(object_id, COLLECTION, new=True, enrich=True) == outcome
+        page_path = scratch / f"{object_id}_page.json"
+        plain = scratch / f"{object_id}.tei.xml"
+        enriched = scratch / f"{object_id}.enriched.tei.xml"
         page_json = read_json(page_path)
         jsonschema.validate(page_json, schema)
         assert page_json["review"] == raw["review"]
@@ -93,8 +92,8 @@ def test_forced_export_replays(
                 note = "" if reviewer_recorded(raw["review"]) else ", reviewer not recorded"
                 assert f"transcription {raw['review']['status']}{note}." in statement
 
-        # The existing exporter records a fresh export time on every run.
-        del page_json["provenance"]["created_at"]
+        # A first export states no time, because the result file records none.
+        assert "created_at" not in page_json["provenance"]
         if object_id == "o_szd.2215":
             assert page_json == {
                 **expected,

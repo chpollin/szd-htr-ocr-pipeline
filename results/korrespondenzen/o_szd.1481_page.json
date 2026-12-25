@@ -5,7 +5,7 @@
     "title": "Deckblatt \"Copyr. Bureau Korresp. 1939\", o. D., SZ-AAP/B3.0",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-AAP/B3.0",
     "images": [
       "https://gams.uni-graz.at/o:szd.1481/IMG.1",
       "https://gams.uni-graz.at/o:szd.1481/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

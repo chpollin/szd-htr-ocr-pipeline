@@ -5,7 +5,7 @@
     "title": "Gert René Podbieliki an Anna Meingast, SZ-SAM/B16",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-SAM/B16",
     "images": [
       "https://gams.uni-graz.at/o:szd.1173/IMG.1",
       "https://gams.uni-graz.at/o:szd.1173/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Podbieliki, Gert René",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

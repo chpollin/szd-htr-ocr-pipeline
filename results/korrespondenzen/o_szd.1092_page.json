@@ -5,7 +5,7 @@
     "title": "Postkarte an Max Fleischer vom 12. Dezember 1901, SZ-LAS/B3.14",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B3.14",
     "images": [
       "https://gams.uni-graz.at/o:szd.1092/IMG.1",
       "https://gams.uni-graz.at/o:szd.1092/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

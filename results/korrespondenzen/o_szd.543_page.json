@@ -5,7 +5,7 @@
     "title": "Otto Zarek an Stefan Zweig, 1921-06-20, SZ-SAM/AK.251",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.251",
     "images": [
       "https://gams.uni-graz.at/o:szd.543/IMG.1",
       "https://gams.uni-graz.at/o:szd.543/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zarek, Otto",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

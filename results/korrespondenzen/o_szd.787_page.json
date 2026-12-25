@@ -5,7 +5,7 @@
     "title": "Brief an Stefan Zweig vom 30. März 1937, SZ-AAP/B1.19",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-AAP/B1.19",
     "images": [
       "https://gams.uni-graz.at/o:szd.787/IMG.1",
       "https://gams.uni-graz.at/o:szd.787/IMG.2",
@@ -14,6 +14,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Reichner, Herbert",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

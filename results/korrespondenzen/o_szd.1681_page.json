@@ -5,7 +5,7 @@
     "title": "Tóni Devora Hyrkan an Stefan Zweig, SZ-SAM/AK.93",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-SAM/AK.93",
     "images": [
       "https://gams.uni-graz.at/o:szd.1681/IMG.1",
       "https://gams.uni-graz.at/o:szd.1681/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Hyrkan, Tóni Devora",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

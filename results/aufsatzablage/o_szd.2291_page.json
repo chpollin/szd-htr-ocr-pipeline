@@ -136,121 +136,121 @@
   "pages": [
     {
       "page": 1,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 2,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 3,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 4,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 5,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 6,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 7,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 8,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 9,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 10,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 11,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 12,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 13,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 14,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 15,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 16,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 17,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 18,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 19,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
     {
       "page": 20,
-      "type": "blank",
+      "type": "content",
       "text": "",
       "notes": "Chunk-Fehler: API-Aufruf fehlgeschlagen."
     },
@@ -554,6 +554,7 @@
   "quality": {
     "needs_review": true,
     "needs_review_reasons": [
+      "transcription_partial",
       "page_length_anomaly"
     ],
     "total_chars": 39229,

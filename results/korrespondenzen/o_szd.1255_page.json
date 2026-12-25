@@ -5,7 +5,7 @@
     "title": "Brief an Max Fleischer vom 27. Dezember 1927, SZ-LAS/B3.71",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B3.71",
     "images": [
       "https://gams.uni-graz.at/o:szd.1255/IMG.1",
       "https://gams.uni-graz.at/o:szd.1255/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

@@ -6,7 +6,6 @@
         <mods:mods>
           <mods:titleInfo>
             <mods:title>Rede über Stefan Zweig [II], SZ-AP2/L-S5.2</mods:title>
-            <mods:note type="signature">SZ-AP2/L</mods:note>
           </mods:titleInfo>
           <mods:name type="personal">
             <mods:displayForm>Zweig, Stefan</mods:displayForm>
@@ -16,7 +15,7 @@
           </mods:name>
           <mods:language>
             <mods:languageTerm type="text">Französisch</mods:languageTerm>
-            <mods:languageTerm authority="iso639-1" type="code">fr</mods:languageTerm>
+            <mods:languageTerm authority="rfc5646" type="code">fr</mods:languageTerm>
           </mods:language>
           <mods:location>
             <mods:shelfLocator>SZ-AP2/L</mods:shelfLocator>
@@ -126,7 +125,7 @@
       <mets:div ID="DIV.9" ORDER="9" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.197/IMG.9">
         <mets:fptr FILEID="IMG.9" />
       </mets:div>
-      <mets:div ID="DIV.10" ORDER="10" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.197/IMG.10">
+      <mets:div ID="DIV.10" ORDER="10" TYPE="page">
         <mets:fptr FILEID="IMG.10" />
       </mets:div>
       <mets:div ID="DIV.11" ORDER="11" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.197/IMG.11">

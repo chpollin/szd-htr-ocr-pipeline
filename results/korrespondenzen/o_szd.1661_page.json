@@ -5,7 +5,7 @@
     "title": "Bad Schallerbach, Werbepostkarte an Friderike Zweig, SZ-SAM/AK.294",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Werbepostkarte an Friderike Zweig, SZ-SAM/AK.294",
     "images": [
       "https://gams.uni-graz.at/o:szd.1661/IMG.1",
       "https://gams.uni-graz.at/o:szd.1661/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Bad Schallerbach",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

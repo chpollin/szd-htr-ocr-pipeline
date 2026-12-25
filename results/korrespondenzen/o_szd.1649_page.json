@@ -5,7 +5,7 @@
     "title": "Brief an Frans Masereel vom [15. August 1941], SZ-LAS/B1.65",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B1.65",
     "images": [
       "https://gams.uni-graz.at/o:szd.1649/IMG.1",
       "https://gams.uni-graz.at/o:szd.1649/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -44,7 +50,7 @@
     {
       "page": 2,
       "type": "blank",
-      "text": "",
+      "text": "[Stempel: CHRISTIAN ANDREE EX LIBRIS ET AUTOGRAPHIS]",
       "notes": "Rückseite des Dokuments, leer (abgesehen von durchscheinendem Text der Vorderseite)."
     },
     {
@@ -65,5 +71,13 @@
     "total_words": 185,
     "language_detected": "fr",
     "language_match": false
+  },
+  "review": {
+    "status": "approved",
+    "edited_pages": [
+      2
+    ],
+    "reviewed_by": "Julia Hintersteiner",
+    "reviewed_at": "2026-08-07T13:50:12.497821+00:00"
   }
 }

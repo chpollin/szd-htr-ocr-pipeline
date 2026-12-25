@@ -8,6 +8,7 @@ import json
 import re
 import xml.etree.ElementTree as ET
 
+import config
 import export_pagexml
 import transcribe
 
@@ -58,7 +59,8 @@ def test_page_numbers_follow_the_scans_over_all_chunks(monkeypatch):
 
 
 def test_page_xml_holds_the_text_of_its_page(tmp_path, monkeypatch):
-    monkeypatch.setattr(export_pagexml, "results_dir_for", lambda _: tmp_path)
+    monkeypatch.setattr(config, "RESULTS_BASE", tmp_path)
+    folder = config.results_dir_for(COLLECTION)
     texts = {1: "erste Seite", 3: "dritte Seite", 4: "vierte Seite"}
     pages = [
         _page(1, texts[1]),
@@ -69,13 +71,13 @@ def test_page_xml_holds_the_text_of_its_page(tmp_path, monkeypatch):
     layout = [
         {"page": n, "regions": [{"id": "r1", "type": "paragraph", "lines": 1}]} for n in texts
     ]
-    (tmp_path / f"{OBJECT_ID}_{MODEL}.json").write_text(
+    (folder / f"{OBJECT_ID}_{MODEL}.json").write_text(
         json.dumps({"result": {"pages": pages}}), encoding="utf-8"
     )
-    (tmp_path / f"{OBJECT_ID}_layout.json").write_text(
+    (folder / f"{OBJECT_ID}_layout.json").write_text(
         json.dumps({"pages": layout}), encoding="utf-8"
     )
-    _, folder = export_pagexml.export_object_pagexml(OBJECT_ID, COLLECTION)
+    assert export_pagexml.export_object_pagexml(OBJECT_ID, COLLECTION, new=True) == "exported"
     assert texts == {
-        n: ET.parse(folder / f"page_{n:03d}.xml").findtext(".//{*}Unicode") for n in texts
+        n: ET.parse(folder / f"{OBJECT_ID}_page" / f"page_{n:03d}.xml").findtext(".//{*}Unicode") for n in texts
     }

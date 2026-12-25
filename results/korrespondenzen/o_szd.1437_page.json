@@ -5,7 +5,7 @@
     "title": "Brief an Stefan Zweig vom 27. Juni 1944, SZ-AAP/B14",
     "language": "en",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-AAP/B14",
     "images": [
       "https://gams.uni-graz.at/o:szd.1437/IMG.1",
       "https://gams.uni-graz.at/o:szd.1437/IMG.2",
@@ -35,6 +35,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Cohen, Betty",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

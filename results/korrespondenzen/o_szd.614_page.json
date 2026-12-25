@@ -5,7 +5,7 @@
     "title": "Ernst Deutsch an Stefan Zweig, 1914-12-15, SZ-SAM/AK.45",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.45",
     "images": [
       "https://gams.uni-graz.at/o:szd.614/IMG.1",
       "https://gams.uni-graz.at/o:szd.614/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Deutsch, Ernst",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

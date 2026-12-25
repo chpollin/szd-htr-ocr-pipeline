@@ -5,7 +5,7 @@
     "title": "Brief an Friderike Zweig vom Oktober 1922, SZ-SEF/B11",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-SEF/B11",
     "images": [
       "https://gams.uni-graz.at/o:szd.1301/IMG.1",
       "https://gams.uni-graz.at/o:szd.1301/IMG.2",
@@ -15,6 +15,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

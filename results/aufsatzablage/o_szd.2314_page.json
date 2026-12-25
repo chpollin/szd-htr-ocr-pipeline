@@ -2,7 +2,7 @@
   "page_json": "0.2",
   "source": {
     "id": "o_szd.2314",
-    "title": "\"An Caliban\". Epilog zu Shakespeares\n                        \"Sturm\".",
+    "title": "\"An Caliban\". Epilog zu Shakespeares \"Sturm\".",
     "language": "de",
     "collection": "aufsatzablage",
     "shelfmark": "SZ-AAP/W-AA172.2",
@@ -62,6 +62,7 @@
   "quality": {
     "needs_review": true,
     "needs_review_reasons": [
+      "transcription_failed",
       "page_image_mismatch"
     ],
     "total_chars": 0,

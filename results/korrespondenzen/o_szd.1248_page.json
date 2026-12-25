@@ -5,7 +5,7 @@
     "title": "Brief an Victor Fleischer vom 7. Januar 1918, SZ-LAS/B3.64",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B3.64",
     "images": [
       "https://gams.uni-graz.at/o:szd.1248/IMG.1",
       "https://gams.uni-graz.at/o:szd.1248/IMG.2",
@@ -15,6 +15,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Stefan",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

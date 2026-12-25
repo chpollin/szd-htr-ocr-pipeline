@@ -6,7 +6,6 @@
         <mods:mods>
           <mods:titleInfo>
             <mods:title>Brief an Stefan Zweig vom 22. Juli 1938, SZ-AAP/B1.263</mods:title>
-            <mods:note type="signature">SZ-AAP/B1.263</mods:note>
           </mods:titleInfo>
           <mods:name type="personal">
             <mods:displayForm>Meulenhoff, Johannes Marius</mods:displayForm>
@@ -16,7 +15,7 @@
           </mods:name>
           <mods:language>
             <mods:languageTerm type="text">Deutsch</mods:languageTerm>
-            <mods:languageTerm authority="iso639-1" type="code">de</mods:languageTerm>
+            <mods:languageTerm authority="rfc5646" type="code">de</mods:languageTerm>
           </mods:language>
           <mods:location>
             <mods:shelfLocator>SZ-AAP/B1.263</mods:shelfLocator>
@@ -72,10 +71,10 @@
       <mets:div ID="DIV.2" ORDER="2" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.1618/IMG.2">
         <mets:fptr FILEID="IMG.2" />
       </mets:div>
-      <mets:div ID="DIV.3" ORDER="3" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.1618/IMG.3">
+      <mets:div ID="DIV.3" ORDER="3" TYPE="page">
         <mets:fptr FILEID="IMG.3" />
       </mets:div>
-      <mets:div ID="DIV.4" ORDER="4" TYPE="page" CONTENTIDS="http://gams.uni-graz.at/o:szd.1618/IMG.4">
+      <mets:div ID="DIV.4" ORDER="4" TYPE="page">
         <mets:fptr FILEID="IMG.4" />
       </mets:div>
     </mets:div>

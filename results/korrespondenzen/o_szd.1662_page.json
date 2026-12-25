@@ -5,7 +5,7 @@
     "title": "Katharina Kippenberg an Stefan Zweig, SZ-SAM/AK.295",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-SAM/AK.295",
     "images": [
       "https://gams.uni-graz.at/o:szd.1662/IMG.1",
       "https://gams.uni-graz.at/o:szd.1662/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Kippenberg, Katharina",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {

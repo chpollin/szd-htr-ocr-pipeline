@@ -88,7 +88,7 @@
     },
     {
       "page": 4,
-      "type": "content",
+      "type": "blank",
       "text": "",
       "notes": "Spiegelverkehrte Ansicht des Hauptblattes (Durchscheinung)."
     },
@@ -100,7 +100,7 @@
     },
     {
       "page": 6,
-      "type": "content",
+      "type": "blank",
       "text": "",
       "notes": "Spiegelverkehrte Ansicht des Hauptblattes."
     },
@@ -116,8 +116,8 @@
   "quality": {
     "needs_review": false,
     "needs_review_reasons": [],
-    "total_chars": 457,
-    "total_words": 45,
+    "total_chars": 357,
+    "total_words": 35,
     "language_detected": "",
     "language_match": true
   },

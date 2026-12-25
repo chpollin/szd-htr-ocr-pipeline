@@ -5,7 +5,7 @@
     "title": "Unidentified an Stefan Zweig, , SZ-SAM/AK.232",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": ", SZ-SAM/AK.232",
     "images": [
       "https://gams.uni-graz.at/o:szd.524/IMG.1",
       "SZ_SAM_AK.232-2.jpg",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Unidentified",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -57,8 +63,10 @@
   "confidence": "medium",
   "confidence_notes": "Die Handschrift des Absenders ist kursiv und teilweise schwer zu entziffern, insbesondere die Unterschrift.",
   "quality": {
-    "needs_review": false,
-    "needs_review_reasons": [],
+    "needs_review": true,
+    "needs_review_reasons": [
+      "page_assignment_unclear"
+    ],
     "total_chars": 139,
     "total_words": 19,
     "language_detected": "",

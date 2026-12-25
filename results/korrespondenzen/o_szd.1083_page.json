@@ -5,7 +5,7 @@
     "title": "Friderike Zweig an Frans Masereel, [28. Dezember 1920], SZ-LAS/B1.22",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "SZ-LAS/B1.22",
     "images": [
       "https://gams.uni-graz.at/o:szd.1083/IMG.1",
       "https://gams.uni-graz.at/o:szd.1083/IMG.2",
@@ -14,6 +14,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Zweig, Friderike",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -39,13 +45,13 @@
     {
       "page": 1,
       "type": "content",
-      "text": "Noël 20\n\nCher ami,\n\nje profite de l'occasion que Stefan\nen revenant hier de Vienne a trouvé\n45 lettres à repondre et ne peut\npas écrire aujourd'hui, pour vous\ndire comme nous sommes heureux\nde vos travaux. L'Solée vous\na ravi et maintenant les\ncontes de Verhaeren[?], quelle\nrichesse, quelle capacité de\ntrouver la même vision que\nle poète avec une vivacité\nd'imagination qui est tout à\nfait étonnante. Cette variation",
+      "text": "Noël 20\n\nCher ami,\n\nje profite de l'occasion que Stefan\nen revenant hier de Vienne a trouvé\n45 lettres à repondre et ne peut\npas écrire aujourd'hui, pour vous\ndire comme nous sommes heureux\nde vos travaux. L'Solée vous\na ravi et maintenant les\ncontes de Verhaeren, quelle\nrichesse, quelle capacité de\ntrouver la même vision que\nle poète avec une vivacité\nd'imagination qui est tout à\nfait étonnante. Cette variation",
       "notes": "Der Text ist in französischer Sprache verfasst. Das Wort 'Verhaeren' ist über der Zeile eingefügt."
     },
     {
       "page": 2,
       "type": "content",
-      "text": "du soir cher ami. J'espère que vos\ndames vont bien, saluez les de ma part\nsincèrement. Les enfants sont grandes,\nelles vous aiment et vous présentent aussi de vœux.\nLui a passé l'été au Danemark. La vie a\nfait beaucoup de bien, la petite est très\ndélicate. Je vous serre la main.\n\nde tout coeur votre\nFriderike Zweig",
+      "text": "du soir cher ami. J'espère que vos\ndames vont bien, saluez les de ma part\nsincèrement. Les enfants sont grandes,\nelles vous aiment et vous présentent aussi de vœux.\nLui a passé l'été au Danemark. La vie a\nfait beaucoup de bien, la petite est très\ndélicate. Je vous serre la main.\n\nde tout coeur votre\nBon [] des choses aux [Ereos] et leur petite",
       "notes": "Die Handschrift ist flüssig und gut lesbar."
     },
     {
@@ -72,5 +78,13 @@
     "total_words": 266,
     "language_detected": "fr",
     "language_match": false
+  },
+  "review": {
+    "status": "approved",
+    "edited_pages": [
+      2
+    ],
+    "reviewed_by": "Julia Hintersteiner",
+    "reviewed_at": "2026-08-07T11:35:50.200561+00:00"
   }
 }

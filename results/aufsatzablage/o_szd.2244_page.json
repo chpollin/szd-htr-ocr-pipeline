@@ -81,8 +81,10 @@
   "confidence": "high",
   "confidence_notes": "Die Transkription ist aufgrund der klaren Druckvorlage sehr zuverlässig. Einige wenige Stellen (z.B. 'Aeters' statt 'Aethers' oder 'Sige' statt 'Sitz') könnten Druckfehler im Original oder leichte Leseschwierigkeiten sein, wurden aber buchstabengetreu übernommen.",
   "quality": {
-    "needs_review": false,
-    "needs_review_reasons": [],
+    "needs_review": true,
+    "needs_review_reasons": [
+      "page_assignment_unclear"
+    ],
     "total_chars": 13344,
     "total_words": 2056,
     "language_detected": "de",

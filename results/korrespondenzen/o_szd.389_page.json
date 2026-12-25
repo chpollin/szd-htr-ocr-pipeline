@@ -5,7 +5,7 @@
     "title": "Léon Bazalgette an Stefan Zweig, 1924-09-16, SZ-SAM/AK.11",
     "language": "de",
     "collection": "korrespondenzen",
-    "shelfmark": "",
+    "shelfmark": "Literaturarchiv Salzburg, SZ-SAM/AK.11",
     "images": [
       "https://gams.uni-graz.at/o:szd.389/IMG.1",
       "https://gams.uni-graz.at/o:szd.389/IMG.2",
@@ -13,6 +13,12 @@
     ],
     "document_type": "letter",
     "descriptive_metadata": {
+      "creator": [
+        {
+          "name": "Bazalgette, Léon",
+          "role": "author"
+        }
+      ],
       "rights": "CC-BY"
     },
     "additional": {
@@ -44,7 +50,7 @@
     {
       "page": 2,
       "type": "content",
-      "text": "16 Sept 24\nVieux frère, j'étais hier sur la\ntour de droite de cette etonnante\ncathédrale, à envoyer des messages\nsans fil aux amis. Transmets-le\ntout chaud à notre cher Scheyer,\net gardes-en pour toi-même ce\nque tu ne donneras pas, de ma part,\nà Mme Zweig - Ton Bazalgette",
+      "text": "16 Sept 24\nVieux frère, j'étais hier sur la\ntour de droite de cette etonnante\ncathédrale, à envoyer des messages\nsans fil aux amis. Transmets-le\ntout chaud à notre cher Scheyer,\net gardes-en pour toi-même ce\nque tu ne donneras pas, de ma part,\nà Mme Zweig - Ton Bazalgette\n\nMs. Stefan Zweig\nKapuzinerberg 5\nSalzburg\n(Autriche)",
       "notes": "Rückseite der Ansichtskarte. Handschriftlicher Text in französischer Sprache. Adressfeld enthält: 'M. Stefan Zweig, Kapuzinerberg 5, Salzburg' sowie 'Autriche'. Briefmarken und Poststempel vorhanden."
     },
     {
@@ -65,5 +71,13 @@
     "total_words": 56,
     "language_detected": "fr",
     "language_match": false
+  },
+  "review": {
+    "status": "approved",
+    "edited_pages": [
+      2
+    ],
+    "reviewed_by": "Julia Hintersteiner",
+    "reviewed_at": "2026-08-07T14:02:05.852714+00:00"
   }
 }
