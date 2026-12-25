@@ -15,6 +15,7 @@ import re
 import sys
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 
 from config import (
     BACKUP_ROOT, BATCH_DELAY, CHUNK_SIZE, COLLECTIONS, DATA_DIR, GOOGLE_API_KEY,
@@ -771,14 +772,29 @@ def transcribe_once(object_id: str, collection: str, model: str, max_images: int
 
 # --- Transcription ---
 
+MISSING_SCAN = "Scan fehlt im Bild-Backup."
+
+
+def _image_folder(object_id: str, collection: str) -> Path:
+    return BACKUP_ROOT / COLLECTIONS[collection]["subdir"] / object_id / "images"
+
+
+def _is_open(page: dict, folder: Path) -> bool:
+    """True for a page a new run can fill: a missing scan counts once it is in the backup."""
+    if not is_untranscribed(page):
+        return False
+    return MISSING_SCAN not in page["notes"] or (folder / f"IMG_{page['page']}.jpg").exists()
+
+
 def is_incomplete(stored: dict) -> bool:
     """True if the stored result lacks text for some scan or may have it beside the wrong one."""
     result = stored.get("result") or {}
     pages = result.get("pages") or []
+    folder = _image_folder(stored["object_id"], stored["collection"])
     return (
         "raw" in result or not pages
         or len(pages) < len((stored.get("metadata") or {}).get("images") or [])
-        or any(is_untranscribed(p) for p in pages)
+        or any(_is_open(p, folder) for p in pages)
         or bool(find_unassigned_pages(result))
     )
 
@@ -838,14 +854,14 @@ def transcribe_object(
     # Every scan of the object gets a page, also one that was not sent.
     backup_meta = load_backup_metadata(object_id, collection)
     gams_images = [img["url"].replace("http://", "https://") for img in backup_meta.get("images", [])]
-    folder = BACKUP_ROOT / COLLECTIONS[collection]["subdir"] / object_id / "images"
+    folder = _image_folder(object_id, collection)
     on_disk = {_scan_number(p.name) for p in folder.glob("IMG_*.jpg")}
     total = max(len(gams_images), *on_disk)
     if "raw" not in result:
         known = {p["page"] for p in result["pages"]}
         for n in sorted(set(range(1, total + 1)) - known):
             result["pages"].append(untranscribed_placeholder(
-                n, "nicht gesendet (--max-images)." if n in on_disk else "Scan fehlt im Bild-Backup."))
+                n, "nicht gesendet (--max-images)." if n in on_disk else MISSING_SCAN))
         result["pages"].sort(key=lambda p: p["page"])
 
     read = _read_pages(result)

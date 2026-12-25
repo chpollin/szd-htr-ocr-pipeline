@@ -226,7 +226,7 @@ Ersatz: automatisch berechenbare Textstatistik-Signale, nach der Transkription o
 | Signal | Berechnung (v1.8) | Rolle | Empirische Precision* |
 |---|---|---|---|
 | `transcription_status` | `failed`: `result` hat nur `raw` (Antwort nicht auswertbar, kein Text); `partial`: mindestens ein Platzhalter-Scan (`untranscribed_pages`); sonst `complete` | → needs_review (`transcription_failed` / `transcription_partial`) | kein Schaetzwert, sondern ein Befund — jeder Treffer braucht einen Neulauf |
-| `page_assignment_unclear` | Die Antwort nennt mehr Seiten als Scans oder Nummern, die zu keinem Scan passen (`unassigned_pages`) | → needs_review | kein Schaetzwert; ob ein Text wirklich am falschen Scan steht, zeigt erst der Bildvergleich ([[evaluation-results]] §9.9) |
+| `page_assignment_unclear` | Das Modell lieferte weniger Seiten als Scans, und das Ende wurde mit Leerseiten aufgefüllt, oder ein Text passt zu keinem Scan (`unassigned_pages`) | → needs_review | kein Schaetzwert; ob ein Text wirklich am falschen Scan steht, zeigt erst der Bildvergleich ([[evaluation-results]] §9.9) |
 | `page_length_anomaly` | Content-Seite mit 0 < Zeichen < 10% des Medians; Umschlag-/Adressseiten ausgenommen (Notes-Erkennung, v1.6) | → needs_review | 100% (2/2) auf Session-21-Set; im Brief-Set SZ-AAL waren 7/28 Flags Umschlag-False-Positives (Agent-Triage 2026-06-10) |
 | `page_image_mismatch` | `n_pages != n_images` ODER >75% der Content-Seiten leer | → needs_review | 100% (3/3) |
 | `language_mismatch` | Stoppwort-Heuristik (Top-20 DE/FR/EN) vs. TEI-Sprache; nur bei ≥50 Woertern und klarer Erkennung | → needs_review | 50% (4/8) — misst eher Metadaten-Inkonsistenz |

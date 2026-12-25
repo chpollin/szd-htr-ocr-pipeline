@@ -64,6 +64,7 @@ Agenten sind kein Ersatz, der Pilot verfehlte das Kriterium ([[evaluation-result
 - [ ] Layoutanalyse über den Bestand, nach Sichtprüfung der zweiten Welle ([[layout-analysis-architecture]]), dabei Sachfotos als eigenen Seitentyp erkennen. Braucht Bild-Backup und API-Zugang.
 - [ ] GAMS-Reingest mit METS/MODS erproben. Zuständig sind GAMS und Projektleitung.
 - [ ] Exporte für Objekte ohne Export (Briefkonvolute SZ-AAL, Bestände 99001 bis 99005). Vorher sind die Rechte mit dem Archiv zu klären und bei den Briefkonvoluten der Dokumenttyp im Export zu prüfen, der sonst `manuscript` statt Brief lautet.
+- [ ] Rolle der Personen in der TEI-Ausgabe. Der Vertrag mit teiCrafter schreibt immer `contributor`, das Page-JSON unterscheidet Verfasser und Beteiligte. Beide Repositories zusammen ändern.
 - [ ] TEI-Ausgabe gegen das offizielle RelaxNG-Schema validieren.
 - [ ] Zuordnung der `correspDesc`-Einträge zu einzelnen Briefen.
 - [ ] Im teiCrafter-Repository: JSON-Import, Sprachen und Epoche, Erweiterung des DTABf-Schemas, SZD-Vorlagen ([[teicrafter-integration]]).

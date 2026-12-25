@@ -165,6 +165,15 @@ def test_correction_protects_too_and_incomplete_selects(run):
     assert transcribe.reason_to_skip(gap, False, False) == "übersprungen"
 
 
+def test_missing_scan_is_asked_for_again_only_once_it_exists(run):
+    """Otherwise every further --incomplete run would pay for the whole object again."""
+    _, stored = run([1, 3], [_answer(_page(1, "a"), _page(3, "c"))])
+    assert transcribe.is_untranscribed(stored["result"]["pages"][1])
+    assert transcribe.reason_to_skip(stored, False, True) == "übersprungen"
+    (transcribe._image_folder(OBJECT_ID, COLLECTION) / "IMG_2.jpg").write_bytes(b"")
+    assert transcribe.reason_to_skip(stored, False, True) == ""
+
+
 def _main(monkeypatch, *args):
     monkeypatch.setattr(sys, "argv", ["transcribe.py", *args])
     transcribe.main()

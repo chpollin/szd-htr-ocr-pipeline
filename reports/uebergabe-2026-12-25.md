@@ -4,11 +4,13 @@ Was nach dem Abschluss des Werkzeugs offen bleibt, getrennt nach Zuständigkeit.
 
 ## Projektleitung
 
-1. Neulauf. 108 Objekte haben ungelesene Scans oder eine unklare Zuordnung von Text und Scan, zusammen 1.784 ungelesene Scans, davon 1.315 Handschrift. Es fehlen Modellwahl, gültiger Schlüssel und Freigabe der Kosten. Ablauf unten.
+1. Neulauf. 108 Objekte haben ungelesene Scans oder eine unklare Zuordnung von Text und Scan, zusammen 1.784 ungelesene Scans, davon 1.315 Handschrift. Es fehlen Modellwahl, gültiger Schlüssel und Freigabe der Kosten. Bei Chunks von 20 Bildern sind das mindestens rund 260 Aufrufe. Die Zahl enthält auch leere Rückseiten und Seiten, die im Dezember nachgelesen, aber nicht übernommen wurden. `o:szd.2745` ist nicht darunter, weil sein flüssig umgedichteter Text kein Signal auslöst. Wer es neu lesen will, nennt es einzeln mit `--force`. Ablauf unten.
 2. Tag, Release und Zenodo. Vorbereitet unten.
-3. Issues 1 und 2 kommentieren und schließen. Texte unten.
+3. Issue 1 kommentieren und offen lassen, Issue 2 kommentieren und schließen. Texte unten.
 4. Rechte an den Briefkonvoluten SZ-AAL und den Beständen 99001 bis 99005 mit dem Archiv klären. Bis dahin gibt es für sie keine Exporte. Bei `o:szd.263` und `o:szd.947` nennt das METS CC BY nur aus einem früheren Vorgabewert, eine Quelle dafür fehlt.
 5. Label-Vokabular und Kompetenzgrundlage einer Freigabe gemeinsam mit der Projekt-Reviewer:in festlegen (`knowledge/governance.md` §5 und 6).
+
+6. Die TEI-Ausgabe nennt jede Person `contributor`, auch wo das Page-JSON `author` angibt (`o:szd.72`, `o:szd.1079`, `o:szd.2215`). Das folgt dem gemeinsamen Vertrag mit teiCrafter (`knowledge/converter-reference.md`) und wäre dort und hier zusammen zu ändern.
 
 ## Projekt-Reviewer:in (Universität Salzburg)
 
@@ -57,12 +59,12 @@ Mit derselben Entscheidung zu klären ist, ob Stempel und Randnotizen im Text st
 1. In `.env` `GOOGLE_API_KEY`, `HTR_MODEL` und `SZD_BACKUP_ROOT` setzen, `pip install -r requirements-transcription.txt`.
 2. `python pipeline/transcribe.py --all --incomplete --dry-run` zeigt die Objekte.
 3. Ein Objekt zur Probe, zum Beispiel `python pipeline/transcribe.py o_szd.2491 -c aufsatzablage --incomplete`, Text am Bild vergleichen und die Kosten beim Anbieter ablesen.
-4. Nach Freigabe `python pipeline/transcribe.py --all --incomplete`. Abgebrochene Läufe lassen sich mit demselben Befehl fortsetzen.
+4. Nach Freigabe `python pipeline/transcribe.py --all --incomplete`. Abgebrochene Läufe lassen sich mit demselben Befehl fortsetzen. Scans, die im Bild-Backup fehlen, lösen keinen weiteren Lauf aus, bis sie dort liegen.
 5. Den Modellnamen in `STORED_MODELS` in `pipeline/config.py` vorn eintragen, `python pipeline/publish.py` ausführen, testen.
 
 ## Kommentar zu Issue 1
 
-> Alle Befunde sind bearbeitet. Die vollständige Sammlung mit den Befunden 3 bis 8 steht in [reports/issue-review-fehlersammlung.md](https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/reports/issue-review-fehlersammlung.md).
+> Stand der Befunde nach der Überarbeitung vom 25. Dezember 2026. Die vollständige Sammlung mit den Befunden 3 bis 8 steht in [reports/issue-review-fehlersammlung.md](https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/reports/issue-review-fehlersammlung.md).
 >
 > Behoben: Objekte ohne Text zeigen ihr Faksimile und lassen sich nicht freigeben (1). Zeichensalat ist repariert und wird von einem Test erkannt (7). Eine Speicherung aus einer veralteten Ansicht wird abgelehnt, der eigene Text bleibt erhalten (8).
 >

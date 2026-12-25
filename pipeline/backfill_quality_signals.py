@@ -24,6 +24,12 @@ from result_files import list_result_files, write_json
 RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 
 
+def _machine_text(result: dict) -> dict:
+    """The result as the model gave it: the signals describe that text, not the correction."""
+    pages = [{**p, "transcription": p.get("transcription_llm", p.get("transcription", ""))} for p in result.get("pages", [])]
+    return {**result, "pages": pages}
+
+
 def main():
     parser = argparse.ArgumentParser(description="Recompute quality_signals on all results.")
     parser.add_argument("--dry-run", action="store_true")
@@ -53,7 +59,7 @@ def main():
             meta = data.get("metadata", {})
             input_images = old_qs.get("input_images", len(result.get("pages", [])))
 
-            new_qs = compute_signals(result, meta, input_images)
+            new_qs = compute_signals(_machine_text(result), meta, input_images)
             old_reasons = set(old_qs.get("needs_review_reasons", []))
             new_reasons = set(new_qs.get("needs_review_reasons", []))
 

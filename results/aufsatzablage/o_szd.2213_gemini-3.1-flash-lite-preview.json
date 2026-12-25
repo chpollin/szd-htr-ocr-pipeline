@@ -80,8 +80,8 @@
   },
   "quality_signals": {
     "version": "1.8",
-    "total_chars": 7215,
-    "total_words": 1110,
+    "total_chars": 7156,
+    "total_words": 1103,
     "total_pages": 3,
     "empty_pages": 1,
     "blank_pages": 1,
@@ -96,13 +96,13 @@
       "blank"
     ],
     "chars_per_page": [
-      1973,
+      1914,
       2371,
       1928,
       943,
       0
     ],
-    "chars_per_page_median": 1973,
+    "chars_per_page_median": 1928,
     "marker_uncertain_count": 0,
     "marker_illegible_count": 0,
     "marker_density": 0.0,

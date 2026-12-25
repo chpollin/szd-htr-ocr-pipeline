@@ -186,7 +186,7 @@ def _dates(path: Path, page: dict) -> tuple[str, str]:
 
 
 def _as_time(value: str) -> datetime:
-    time = datetime.fromisoformat(value)
+    time = datetime.fromisoformat(value.replace("Z", "+00:00"))  # Python 3.10 does not read "Z"
     return time if time.tzinfo else time.replace(tzinfo=timezone.utc)
 
 
