@@ -270,7 +270,7 @@ Zuerst entscheiden, dann umsetzen:
 
 Gemeldet von der Projekt-Reviewer:in (Universität Salzburg), 2026-10-19
 
-Status: als Grenze dokumentiert (2026-12-25), kein Signal erkennt flüssig umgedichteten Text, Vorschlag in `knowledge/plan.md`, Qualitätssignale
+Status: als Grenze dokumentiert (2026-12-25), kein Signal erkennt flüssig umgedichteten Text. Offen als [Issue 3](https://github.com/chpollin/szd-htr-ocr-pipeline/issues/3), Vorschlag in `knowledge/plan.md`, Qualitätssignale
 
 ### Symptom
 

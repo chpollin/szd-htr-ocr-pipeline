@@ -6,7 +6,7 @@ Was nach dem Abschluss des Werkzeugs offen bleibt, getrennt nach Zuständigkeit.
 
 1. Neulauf. 108 Objekte haben ungelesene Scans oder eine unklare Zuordnung von Text und Scan, zusammen 1.784 als ungelesen vermerkte Scans, davon 1.315 Handschrift. Dazu kommen 694 Scans, die im Bild-Backup und deshalb auch in den Ergebnissen fehlen (unten, die zwei von `o_szd.351` sind schon als ungelesen gezählt). Es fehlen Modellwahl, gültiger Schlüssel und Freigabe der Kosten. Ein Neulauf liest jedes Objekt ganz. Bei höchstens 20 Bildern je Aufruf sind das rund 340 Aufrufe ohne und rund 370 mit den fehlenden Scans, Wiederholungen nicht gerechnet. Die frühere Schätzung von rund 260 war zu niedrig. Die Zahl der ungelesenen Scans enthält auch leere Rückseiten und Seiten, die im Dezember nachgelesen, aber nicht übernommen wurden. `o:szd.2745` ist nicht darunter, weil sein flüssig umgedichteter Text kein Signal auslöst. Wer es neu lesen will, nennt es einzeln mit `--force`. Ablauf unten.
 2. Tag, Release und Zenodo. Vorbereitet unten.
-3. Befund 4 als eigenes Issue anlegen, Issue 1 und 2 kommentieren und schließen. Texte unten.
+3. Erledigt. Issue 1 und 2 sind geschlossen, Befund 4 steht als Issue 3.
 4. Erledigt. Alle Transkriptionen stehen unter CC BY 4.0 (Entscheidung der Projektleitung, 2026-12-25). Exporte der Briefkonvolute SZ-AAL und der Bestände 99001 bis 99005 fehlen noch. 99001 bis 99005 sind Dubletten von 3020, 3132, 3144, 3155 und 3166 und im Katalog so gekennzeichnet. Bei `o:szd.263` und `o:szd.947` nennt GAMS keinen Rechteinhaber. Die Exporte geben die Angabe von GAMS wieder und nennen deshalb dort keinen, die Lizenz des Textes ist davon unberührt.
 5. Label-Vokabular und Kompetenzgrundlage einer Freigabe gemeinsam mit der Projekt-Reviewer:in festlegen (`knowledge/governance.md` §5 und 6).
 
@@ -51,35 +51,9 @@ Der Katalogfilter „Klammern prüfen“ zeigt 238 Objekte mit 368 Seiten, auf d
 4. Nach Freigabe `python pipeline/transcribe.py --all --incomplete`. Abgebrochene Läufe lassen sich mit demselben Befehl fortsetzen. Scans, die im Bild-Backup fehlen, lösen keinen weiteren Lauf aus, bis sie dort liegen.
 5. Den Modellnamen in `STORED_MODELS` in `pipeline/config.py` vorn eintragen, `python pipeline/publish.py` ausführen, testen.
 
-## Kommentar zu Issue 1
+## Issues
 
-> Stand der Befunde nach der Überarbeitung vom 25. Dezember 2026. Die vollständige Sammlung mit den Befunden 3 bis 8 steht in [reports/issue-review-fehlersammlung.md](https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/reports/issue-review-fehlersammlung.md).
->
-> Behoben: Objekte ohne Text zeigen ihr Faksimile und lassen sich nicht freigeben (1). Zeichensalat ist repariert und wird von einem Test erkannt (7). Eine Speicherung aus einer veralteten Ansicht wird abgelehnt, der eigene Text bleibt erhalten (8).
->
-> Geregelt am 25. Dezember 2026: Abbildungen (2), Text am Bildrand (3), Stempel und Randnotizen (5) und Umstellungen (6). Die Regeln stehen in den [Transkriptionsrichtlinien](https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/knowledge/transcription-guidelines.md), §3.5, §3.8, §3.9, §4.2 und §4.5. Prompts, Werkzeugleiste, Leseansicht, Fehlerrate und TEI-Export folgen ihnen. Einwände sind willkommen.
->
-> Bestehende Texte sind nicht geändert, weil in manchen Klammern gedruckter Text steckt. Der Katalogfilter „Klammern prüfen“ zeigt die Seiten, korrigiert wird am Bild.
->
-> Offen bleibt Befund 4. Flüssig umgedichteter Text löst kein Signal aus, verlässlich findet ihn nur das Gegenlesen am Bild. Er bekommt ein eigenes Issue.
-
-Empfehlung: Befund 4 in ein eigenes Issue übertragen, dann kommentieren und schließen.
-
-## Neues Issue zu Befund 4
-
-Titel: Flüssig umgedichteter Text löst kein Qualitätssignal aus
-
-> Das Modell schreibt Fraktur-Drucke stellenweise plausibel um, zum Beispiel in `o:szd.2745` „Gatten“ statt „Genien“, schwächer in `o:szd.2759`, in Handschrift bei `o:szd.263`. Länge, Marker und Sprache bleiben unauffällig, deshalb schlägt kein Signal an.
->
-> Ein möglicher Weg ist eine zweite Lesung durch ein anderes Modell, deren Abweichung auf solche Seiten hinweist. Vor einem größeren Lauf wird das an wenigen Drucken erprobt. Dafür fehlen Modellwahl, Schlüssel und Kostenfreigabe.
->
-> Belege: Befund 4 in [reports/issue-review-fehlersammlung.md](https://github.com/chpollin/szd-htr-ocr-pipeline/blob/main/reports/issue-review-fehlersammlung.md).
-
-## Kommentar zu Issue 2
-
-> Umgesetzt. Neben „Bearbeiten“ steht im lokalen Prüfwerkzeug „Rückfrage“. Eine Rückfrage gehört zu einer Seite und besteht neben dem Prüfstatus, ein freigegebenes Objekt kann also eine offene Stelle haben. Der Katalog hat den Filter „Rückfrage offen“, auch auf der öffentlichen Seite. Wer die Stelle gelesen hat, trägt die Lesung ein und schließt die Rückfrage mit einer kurzen Antwort, die erhalten bleibt. Bis dahin zählt die Seite nicht für die Fehlerrate, die übrigen Seiten des Objekts zählen weiter. An wen die Rückfrage geht, steht in ihrer Notiz ohne Namen.
-
-Empfehlung: kommentieren und schließen.
+Erledigt am 2026-12-25 mit Zustimmung der Projektleitung. [Issue 1](https://github.com/chpollin/szd-htr-ocr-pipeline/issues/1) und [Issue 2](https://github.com/chpollin/szd-htr-ocr-pipeline/issues/2) sind kommentiert und geschlossen. Der flüssig umgedichtete Text (Befund 4) steht als [Issue 3](https://github.com/chpollin/szd-htr-ocr-pipeline/issues/3) und bleibt offen.
 
 ## Tag, Release und Zenodo
 
