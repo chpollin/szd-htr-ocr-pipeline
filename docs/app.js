@@ -236,7 +236,10 @@ function bareId(id) {
   return id.split('_').slice(0, 2).join('_');
 }
 
-function percent(fraction) {
+/* The distance of two texts counts insertions too and can exceed the length of the
+   first text, so a value above 1 is no share and is not shown as one. */
+function difference(fraction) {
+  if (fraction > 1) return 'über 100 %';
   return `${(fraction * 100).toLocaleString('de', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
 }
 
@@ -1611,15 +1614,15 @@ function consensusSummary(obj) {
   if (!compared) return null;
   const hidden = consensus.pages.filter(wasCompared).length - compared;
   // Two early files carry no effective value.
-  const cer = percent(consensus.content_pages ? consensus.effective_cer : consensus.overall_cer);
+  const cer = difference(consensus.content_pages ? consensus.effective_cer : consensus.overall_cer);
   const total = obj.pages.length;
-  const scope = `${cer} der Zeichen verschieden auf ${compared} von ${total} ${total === 1 ? 'Seite' : 'Seiten'}`;
+  const scope = `Unterschied ${cer} auf ${compared} von ${total} ${total === 1 ? 'Seite' : 'Seiten'}`;
   return {
     cls: consensus.category.replace('consensus_', ''),
     label: CONSENSUS_LABELS[consensus.category] || consensus.category,
     cer,
     scope,
-    tip: `${CONSENSUS_TOOLTIPS[consensus.category] || 'Vergleich zweier Modelle'}. Gemessen ist die Zeichenabweichung (CER) zwischen den Texten zweier Modelle: ${scope}${hidden > 0 ? `, dazu ${hidden} ausgeblendete Aufnahme${hidden > 1 ? 'n' : ''}` : ''}. Das sagt nichts darüber, ob der Text stimmt`,
+    tip: `${CONSENSUS_TOOLTIPS[consensus.category] || 'Vergleich zweier Modelle'}. Gemessen ist der Abstand der beiden Texte in Zeichen, bezogen auf die Länge des einen (CER): ${scope}${hidden > 0 ? `, dazu ${hidden} ausgeblendete Aufnahme${hidden > 1 ? 'n' : ''}` : ''}. Das sagt nichts darüber, ob der Text stimmt`,
   };
 }
 
@@ -1733,7 +1736,7 @@ function renderViewerNav() {
   let agreementDot = '';
   const compared = obj.consensus && comparedPage(obj.consensus, page, state.currentPage);
   if (wasCompared(compared)) {
-    const label = `Modellkonsensus auf dieser Seite: ${AGREEMENT_LABELS[compared.agreement] || compared.agreement}, ${percent(pageCer(compared))} Abweichung`;
+    const label = `Modellkonsensus auf dieser Seite: ${AGREEMENT_LABELS[compared.agreement] || compared.agreement}, ${difference(pageCer(compared))} Abweichung`;
     agreementDot = ` <span class="viewer__page-agreement agreement-${escapeHtml(compared.agreement)}" tabindex="0" role="img" aria-label="${escapeHtml(label)}" data-tooltip="${escapeHtml(label)}"></span>`;
   }
 
@@ -2694,7 +2697,7 @@ function consensusView(obj, page, summary) {
   }
   const ops = diffWords(compared.transcription_a, compared.transcription_b);
   return [
-    `<span>Diese Seite: ${percent(pageCer(compared))} Abweichung</span>
+    `<span>Diese Seite: ${difference(pageCer(compared))} Abweichung</span>
      <span>${countWords(ops, 'match')} Wörter gleich, ${countWords(ops, 'delete')} nur in A, ${countWords(ops, 'insert')} nur in B</span>
      ${overall}`,
     diffColumns(ops, [

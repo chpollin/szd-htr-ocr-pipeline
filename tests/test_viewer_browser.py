@@ -1368,6 +1368,12 @@ def test_consensus_names_the_number_of_compared_pages(site, page):
     sync_api.expect(page.locator("#diffContent")).to_contain_text("nicht verglichen")
 
 
+def test_difference_of_two_models_is_never_a_share_above_all(site, page):
+    page.goto(site + f"#view/o_szd.206{SUFFIX}/1")
+    sync_api.expect(page.locator("#diffBtn")).to_contain_text("über 100 % Abweichung")
+    sync_api.expect(page.locator("#viewerContext")).to_contain_text("Unterschied über 100 % auf 3 von 17 Seiten")
+
+
 def test_page_length_warning_stands_on_its_page(site, page):
     """A colour chart before page 43 is hidden, so the signal counts one further."""
     for number, warned in ((43, 1), (44, 0)):

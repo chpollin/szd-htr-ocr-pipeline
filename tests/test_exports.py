@@ -20,7 +20,13 @@ import export_tei
 import jsonschema
 import publish
 import pytest
-from export_metadata import PUBLIC_PAGE_NOTES, export_parser, run_export, write_export
+from export_metadata import (
+    PUBLIC_PAGE_NOTES,
+    descriptive_metadata,
+    export_parser,
+    run_export,
+    write_export,
+)
 from result_files import list_result_files, read_json
 
 MODEL = "gemini-3.1-flash-lite-preview"
@@ -168,6 +174,14 @@ def test_no_licence_where_gams_names_no_owner(repo_root, object_id):
     for path in (repo_root / "results" / "werke").glob(f"{object_id}_*"):
         if path.is_file():
             assert "CC-BY" not in path.read_text(encoding="utf-8"), path.name
+
+
+def test_licence_without_a_rights_holder_in_the_backup_is_not_taken_over(results, monkeypatch, tmp_path):
+    item = tmp_path / "backup" / config.COLLECTIONS["werke"]["subdir"] / "o_szd.263"
+    item.mkdir(parents=True)
+    (item / "metadata.json").write_text('{"title": "T", "rights": "CC-BY"}', encoding="utf-8")
+    monkeypatch.setattr(config, "BACKUP_ROOT", tmp_path / "backup")
+    assert "rights" not in descriptive_metadata("o_szd.263", "werke", {})
 
 
 def test_first_export_needs_new_and_claims_no_rights(results, monkeypatch, capsys):

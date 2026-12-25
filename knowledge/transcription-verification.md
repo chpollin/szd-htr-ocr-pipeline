@@ -384,7 +384,7 @@ Die Validierung (27 Objekte, §4.3) und die GT-Pipeline (18 Objekte, „Empirisc
 
 Menschliches Review skaliert nicht ueber tausende Objekte; rein automatische Messung (quality_signals, Modellkonsensus) ist blind fuer Fehler, die nur im Bild-Text-Vergleich sichtbar werden (z.B. Fraktur-f/s-Verwechslungen, die echte Woerter ergeben). Agent-Verifikation schliesst die Luecke: Ein Claude-Vision-Agent vergleicht systematisch Faksimile gegen Gemini-Transkription — ein automatisierter Cross-Provider-Check mit Vision, die Operationalisierung von VbV (§5).
 
-Im Drei-Status-Modell bezeichnet `agent_verified` die mittlere Stufe. Der Prüfvermerk kann Hinweise für die menschliche Nachprüfung liefern. Ob eine Lesung geändert wurde, lässt sich an der betroffenen Stelle vor und nach der Bearbeitung feststellen. Das Feld `estimated_accuracy` enthält eine Schätzung des Agenten. Für eine gemessene Zeichenfehlerrate braucht es einen Vergleich mit einer unabhängigen Referenz derselben Passage.
+`agent_verified` steht zwischen ungeprüft und menschlich geprüft. Der Prüfvermerk kann Hinweise für die menschliche Nachprüfung liefern. Ob eine Lesung geändert wurde, lässt sich an der betroffenen Stelle vor und nach der Bearbeitung feststellen. Das Feld `estimated_accuracy` enthält eine Schätzung des Agenten. Für eine gemessene Zeichenfehlerrate braucht es einen Vergleich mit einer unabhängigen Referenz derselben Passage.
 
 ### 8.2 Technische Umsetzung
 

@@ -64,7 +64,6 @@ UNIT_TERMS = {
     "autographen":     "Konvolut",
 }
 
-# Human-readable description per ingest label (viewer tooltips).
 # Provisional entries whose images are byte-identical to those of an object that
 # has a number in GAMS (knowledge/journal.md). They stay in the holdings and are marked.
 DUPLICATES = {
@@ -75,6 +74,7 @@ DUPLICATES = {
     "o_szd.99005": "o_szd.3166",
 }
 
+# Human-readable description per ingest label (viewer tooltips).
 INGEST_INFO = {
     "SZ-AAL-2026-06": (
         "Lieferung Juni 2026: Briefkonvolute SZ-AAL/B1–B10 an/von Stefan "

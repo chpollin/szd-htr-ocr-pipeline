@@ -52,7 +52,7 @@ Mit derselben Entscheidung zu klären ist, ob Stempel und Randnotizen im Text st
 - Sprachfeld der SZ-AAL-Objekte, in dem Cirilo pauschal „Deutsch“ setzt, und die übrigen Punkte in `reports/aal-ingest-restliste.md`.
 - 51 Korrespondenzen ohne Signaturfeld im METS von GAMS, bei `o:szd.996` steht die Signatur im Titel.
 - Fehlende Scans im Bild-Backup nach Metadaten und Ergebnisdateien: `o_szd.939` (99 von 427 vorhanden), `o_szd.268` (91 von 321), `o_szd.267` (107 von 232), `o_szd.231` (189 von 195), `o_szd.351` (232 von 234), je einer bei `o_szd.227`, `o_szd.315`, `o_szd.2574`, `o_szd.2743` und `o_szd.2934`. Zu prüfen ist, ob GAMS sie ausliefert.
-- Lizenz. Die METS von GAMS nennen als Rechteinhaber „Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY“, die vier Katalogdateien von Stefan Zweig Digital stehen dagegen unter CC BY-NC 4.0. Zu klären ist, was für Faksimiles und Transkriptionen gilt.
+- Lizenz. Die METS von GAMS nennen als Rechteinhaber „Literaturarchiv Salzburg, https://stefanzweig.digital, CC-BY“, die vier Katalogdateien von Stefan Zweig Digital stehen dagegen unter CC BY-NC 4.0. Dieselbe CC-BY-Angabe steht in GAMS auch bei Briefkonvoluten SZ-AAL (geprüft an `o:szd.3020`, `o:szd.3120` und `o:szd.3132`), deren Rechte hier als ungeklärt geführt werden. Zu klären ist, was für Faksimiles und Transkriptionen gilt.
 - Probelauf für den Reingest der METS/MODS-Dateien.
 
 ## Ablauf des Neulaufs

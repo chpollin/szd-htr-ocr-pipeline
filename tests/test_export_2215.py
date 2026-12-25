@@ -50,9 +50,9 @@ def test_forced_export_replays(
     expected = read_json(published / f"{object_id}_page.json")
     schema = read_json(repo_root / "schemas" / "page-json-v0.2.json")
 
-    # Recreate the only backup field read by this exporter from the public fixture.
+    # Recreate the backup from the public fixture. The rights come from its owner field.
     rights = expected["source"]["descriptive_metadata"]["rights"]
-    (backup_item / "metadata.json").write_text(json.dumps({"rights": rights}), encoding="utf-8")
+    (backup_item / "metadata.json").write_text(json.dumps({"owner": rights}), encoding="utf-8")
     monkeypatch.setattr(config, "RESULTS_BASE", results)
     monkeypatch.setattr(config, "BACKUP_ROOT", backup)
 

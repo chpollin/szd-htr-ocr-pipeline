@@ -161,8 +161,7 @@ def descriptive_metadata(object_id: str, collection: str, result: dict) -> dict:
             "creators": [{"name": author.strip(), "role": "author"}] if author else None,
             "owner": data.get("owner"),
         })
-        # The backup shortens the statement to the licence, so it only fills a gap.
-        values |= _filled({"rights": values.get("rights") or data.get("rights")})
+        # Its "rights" field is ignored: a licence without a rights holder proves nothing.
     if values.get("owner"):
         values["rights"] = values["owner"]
 
