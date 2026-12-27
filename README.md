@@ -225,6 +225,8 @@ Checking is layered. Verification runs automated tests, and rule-based quality s
 - Transcriptions: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Facsimiles: see [Data and rights](#data-and-rights).
 
+Version 0.1.0 (pre-release, reviewed). See the [changelog](CHANGELOG.md) for the scope of verification and the [release list](https://github.com/chpollin/szd-htr-ocr-pipeline/releases) for publication status.
+
 Citation metadata is in [`CITATION.cff`](CITATION.cff) and [`codemeta.json`](codemeta.json).
 
 ## Related projects
