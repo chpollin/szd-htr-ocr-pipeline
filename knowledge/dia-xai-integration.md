@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-integration"
 status: active
 created: 2026-04-01
-updated: 2026-12-25
+updated: 2026-12-27
 authors: [Christopher Pollin]
 type: concept
 related:
@@ -52,7 +52,7 @@ Die Pipeline fuehrt zwei weitere Bewertungen, die bewusst nicht mit der Vertraue
 
 ### 3.3 Erhaltung des Maschinenzustands
 
-Korrigiert ein Mensch eine Seite, geht der maschinell erzeugte Zustand nicht verloren. Beim ersten Edit einer Seite schreibt `serve.py` den Roh-Output einmalig nach `transcription_llm` und legt fuer jede Aenderung einen Eintrag in `edit_history` an, mit dem Text vor der Aenderung, dem Zeitstempel und dem Feld `source`, das menschliche von agentischen Korrekturen trennt. `transcription` bleibt die Arbeitsfassung. Daraus folgt eine Messmoeglichkeit, die es ohne diese Trennung nicht gaebe, jede menschliche Korrektur ist eine CER-Messung gegen den Roh-Output (`pipeline/report_cer_from_edits.py`).
+Für DIA-XAI sind drei Fragen zu unterscheiden. Wer hat das Objekt freigegeben, wer hat die Seite geändert und wie weit weicht die Arbeitsfassung vom Modelltext ab? `review` dokumentiert den Objektstatus, `edit_history` die einzelnen Eingriffe. `transcription_llm` bewahrt die Modellfassung für den Vergleich mit `transcription`. Eine Freigabe allein erlaubt keine Zuschreibung der Änderungen. Die Auswahl der Seiten und den Umgang mit fehlenden Quellen beschreibt [[transcription-verification]] unter „Umgesetzter Stand“.
 
 ### 3.4 Was WP1 daraus uebernehmen kann
 
@@ -88,7 +88,7 @@ Das Konvolut der Exilbriefe von Stefan und Lotte Zweig (1933–1958) ist der Anw
 
 Die Kuratorinnen prüfen in einem Arbeitsgang die GAMS-Ingestion, also Bilder, Reihenfolge und Metadaten, und die VLM-Transkription. Die Korrektur findet bewusst getrennt vom Publikationssystem im lokalen Betrieb eines Repository-Klons statt ([[editorial-methodology]], Eine Anwendung in zwei Betriebskontexten). `pipeline/serve.py` schreibt die Korrekturen in die Ergebnis-JSONs, Git versioniert sie, und erst danach werden korrigierte Exporte nach GAMS eingespielt.
 
-Jede Korrektur schreibt einen Eintrag in die seitenweise `edit_history` mit der Quelle `human` oder `agent`, und beim ersten Eingriff wird der Roh-Output als `transcription_llm` festgeschrieben (§3.3). Daraus ergibt sich die korrekturbasierte CER als Differenz zwischen `transcription_llm` und korrigiertem Text. Normalisierung, Aggregation und Grenzen dieser Messung behandelt der Entwurf in [[transcription-verification]], Abschnitt Normalisierungsprofil und Aggregation der CER (Entwurf).
+Für die Auswertung der Exilbriefe ist anzugeben, ob die CER alle geeigneten Seiten freigegebener Objekte oder ausschließlich bearbeitete Seiten einer Korrekturquelle umfasst (§3.3). Die beiden Auswertungen beantworten unterschiedliche Fragen.
 
 ## 7. Welche Provenienzmerkmale findet eine Suche im Briefbestand?
 

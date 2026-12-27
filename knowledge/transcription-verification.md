@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-verification"
 status: active
 created: 2026-04-01
-updated: 2026-12-25
+updated: 2026-12-27
 authors: [Christopher Pollin]
 type: concept
 related:
@@ -464,14 +464,18 @@ Das Skript prüft die Orts- und Hashbindung bis zur aktuellen lokalen Bilddatei,
 
 ## Normalisierungsprofil und Aggregation der CER (Entwurf)
 
-Dieser Abschnitt ist ein Vorschlag und im Code nicht umgesetzt. Er stand bis zum 2026-12-10 nur im Vault-Projektdokument zu SZD-HTR und wurde an diesem Tag hierher übernommen. Formuliert wurde er für die korrekturbasierte CER am Exilbrief-Konvolut ([[dia-xai-integration]] §6). Über Profil, Aggregation und Vergleichsmenge entscheidet die Projektleitung, die offenen Punkte stehen in [[plan]] unter 4a.
+Der erste Abschnitt beschreibt das implementierte Verfahren. Die folgenden Vorschläge zum Exilbrief-Konvolut ([[dia-xai-integration]] §6) wurden am 10. Dezember 2026 aus dem Vault-Projektdokument übernommen. Über das künftige Profil und die Aggregation entscheidet die Projektleitung ([[plan]] 4a).
 
 ### Umgesetzter Stand
 
-- `evaluate.normalize_text` normalisiert nach [[transcription-guidelines]] §5, also Unicode NFC, Whitespace, Zusammenfügen der Silbentrennung, Zeilenumbrüche und Entfernung des Markups. Langes s, Ligaturen und kombinierende Diakritika behandelt die Funktion nicht eigens, und die Berichte nennen keine Version der Normalisierung.
-- `pipeline/report_cer_confirmed.py` misst die Levenshtein-Distanz nach `normalize_text` und teilt die über alle Seiten summierte Distanz durch die Zeichenzahl des bestätigten Textes, also ein zeichengewichtetes Mittel. Bei vielen Einfügungen kann der Wert über 1 liegen, er ist deshalb kein Anteil falscher Zeichen.
-- `pipeline/report_cer_from_edits.py` wendet dieselbe Normalisierung und Levenshtein-Distanz nur auf bearbeitete Seiten an, getrennt nach Korrekturquelle. Beide Berichte zählen Einfügungen auf Seiten mit leerer Referenz. Ist der Nenner null, bleibt die Rate undefiniert. Der Vergleich misst Änderungen an einer vorhandenen Transkription und belegt keine unabhängige Erkennungsgenauigkeit.
-- Die ursprüngliche Modellhypothese bleibt je Seite erhalten, weil `transcription_llm` beim ersten Eingriff gesetzt und danach nicht überschrieben wird (Snapshot-first, [[specification]] FR-05). Der zeichengenaue Vergleich liegt damit je Seite in `transcription_llm` und `edit_history` vor.
+`evaluate.normalize_text` normalisiert nach [[transcription-guidelines]] §5, also Unicode NFC, Whitespace, Zusammenfügen der Silbentrennung, Zeilenumbrüche und Entfernung des Markups. Langes s, Ligaturen und kombinierende Diakritika behandelt die Funktion nicht eigens, und die Berichte nennen keine Version der Normalisierung.
+
+Beide Berichte schließen Objekte mit `reviewer_recorded: false` und Seiten mit einer offenen Rückfrage aus. Sie summieren die Levenshtein-Distanzen der normalisierten Textpaare und teilen durch die Summe der Zeichen in den Referenztexten. Einfügungen bei leerer Referenz zählen mit. Die Rate kann größer als eins sein und bleibt bei insgesamt leerer Referenz undefiniert.
+
+- `pipeline/report_cer_confirmed.py` wählt Objekte mit `approved` oder `gt_verified` aus. Bei einer späteren Korrektur kann `approved` bestehen bleiben. Der Bericht verwendet dann die aktuelle Arbeitsfassung ohne Prüfung einer erneuten Freigabe. Auch unveränderte Seiten gehen ein. Dort gilt die Modellfassung als Referenz, die Distanz ist null. Was eine historische Freigabe belegt, erläutert [[specification]] im Review-Modell.
+- `pipeline/report_cer_from_edits.py` wählt Seiten mit `transcription_llm` auch ohne Freigabe aus. Für jede Seite zählt der gesamte Änderungsverlauf. Ausschließlich menschliche, ausschließlich agentische und gemischte Eingriffe bilden getrennte Gruppen. Fehlt der Verlauf oder ist eine Quelle unbekannt, bleibt die Zuordnung offen. Die gesonderte Zahl unverändert freigegebener Objekte setzt mindestens eine auswertbare Seite und das Fehlen gespeicherter Eingriffe im ganzen Objekt voraus.
+
+Beim ersten Eingriff bleibt die Modellfassung in `transcription_llm` erhalten ([[specification]] FR-05). Die Distanz zur aktuellen `transcription` misst die verbleibende Differenz, auch wenn mehrere Bearbeitungen einander aufheben. Eine unabhängig erstellte Referenz liegt diesem Vergleich nicht zugrunde.
 
 ### Vorgeschlagenes Normalisierungsprofil
 

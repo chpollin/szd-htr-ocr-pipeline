@@ -28,17 +28,25 @@ related:
 
 ## Open
 
-Die Übergaben mit Beispielen und Empfehlung stehen in `reports/uebergabe-2026-12-25.md`, die angenommene Arbeit in [[plan]].
+Die offenen Arbeiten stehen in [[plan]]. Für die Veröffentlichung gilt dort der Abschnitt „Veröffentlichung und Anschlussprojekt“. Die Beispiele für die Bildprüfung stehen im [Bericht vom 25. Dezember](../reports/uebergabe-2026-12-25.md).
 
 - Fachredaktion. Bei der Volpone-Notiz die Zuordnung zur Zeile „Okt 37“ und die Lesung der Währungszeichen an Bild 1 prüfen. Bild 3 zeigt dieselbe Seite mit Farbkarte. Die Katalogbeziehung zwischen 1338 und 1475 bleibt bis zur Prüfung der Ingest-Geschichte offen. Belege in [[evaluation-results]] §9.8.
 - Katalogredaktion. Bei 878, 883 und 1757 die abweichenden Verweise auf den Aufbewahrungsort anhand von `authority-check-v2.json` und SZDSTA.1 prüfen. Für die Bildpositionen gilt die Bildlektüre ab candidate-v7. Die Zuordnung von SZDAUT bleibt offen. Die gemeinsame Edition braucht noch das verbindliche Projektprofil und eine fachliche Prüfung der einzelnen Stücke.
 - Projekt-Reviewer:in. Bei 2213, 2217, 2264 und 2322 am Bild prüfen, ob jeder Text beim richtigen Scan steht ([[evaluation-results]] §9.9). Bei 1083, 1270 und 2846 widersprechen Bildlesungen von Agenten dem freigegebenen Text ([[evaluation-results]] §9.11).
 - Projekt-Reviewer:in. Die fünf Editionsregeln vom 2026-12-25 bestätigen, die Klammern im Bestand am Bild prüfen und an `o:szd.2215` die erste Rückfrage stellen ([[plan]] 4a).
-- Projektleitung. Modellwahl, Schlüssel und Kostenfreigabe für den Neulauf ([[plan]] 4b), Tag, Release und Zenodo. Außerdem, ob der Nachzug von 117 Objekten zum Neulauf gehört und ob [[converter-reference]] dem Exporter folgt oder umgekehrt.
+- Projektleitung. Tag und Vorabversion auf GitHub anlegen, bei gewünschter DOI zuvor Zenodo prüfen. Der Neulauf bleibt zurückgestellt. Vor seinem Beginn sind Modell, Schlüssel, Kosten und Umfang des Nachzugs zu klären ([[plan]] 4b). Offen bleibt auch, ob [[converter-reference]] dem Exporter folgt oder umgekehrt.
 
 ## Einträge
 
 Ältere Einträge sind zu Meilensteinen verdichtet, ihr voller Wortlaut steht in [[journal-archive]].
+
+### 2026-12-27 Vorabversion und Reichweite der Messungen
+
+- Anlass. Die Projektleitung hat die Vorbereitung der Vorabversion und die Kuration der Prüfergebnisse beauftragt.
+- Befund. Unabhängige Agentenprüfungen und der Abgleich mit den Ergebnisdateien ergaben, dass weder der Objektstatus noch die letzte Änderung allein belegt, wer welche Textstelle geprüft hat. Die Korrekturen der Auswertung stehen im folgenden Eintrag.
+- Geändert. [[transcription-verification]] beschreibt die beiden Referenzmengen. [[evaluation-results]] begrenzt die Aussage über frühere Freigaben. [[dia-xai-integration]] unterscheidet Prüfstatus, Eingriffe und Textdifferenz. [[plan]] verweist für die Veröffentlichung auf den geprüften Stand.
+- Prüfstand. Die Vorabversion ist `reviewed`. Die fachliche Abnahme steht aus. Die Tests unter Windows und Linux liefen ohne die private TEI-Prüfung. Das lokale Prüfmaterial dafür fehlte.
+- Belege. `92e265b5`, [Prüflauf zu b9c6552c](https://github.com/chpollin/szd-htr-ocr-pipeline/actions/runs/52078812034), [Changelog](../CHANGELOG.md), `tests/test_cer_from_edits.py`.
 
 ### 2026-12-27 Freigaben ohne belegte Prüfperson in der Korrekturauswertung
 

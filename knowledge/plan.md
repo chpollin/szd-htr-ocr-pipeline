@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-plan"
 status: active
 created: 2026-03-30
-updated: 2026-12-25
+updated: 2026-12-27
 language: de
 authors: [Christopher Pollin]
 type: plan
@@ -26,7 +26,7 @@ related:
 ---
 # Plan
 
-Das Werkzeug zum Prüfen, Korrigieren, Freigeben und Exportieren ist seit dem 2026-12-25 abgeschlossen. Der Plan nennt, was darüber hinaus angenommen oder zu entscheiden ist, und wer dafür zuständig ist. Gefallene Entscheidungen stehen in [[specification]], Abgeschlossenes im [[journal]]. Die Fassung mit allen früheren Aufgaben steht in der Git-Historie (`d636e5c`). Die Übergabeliste mit Beispielen, Empfehlungen und vorbereiteten Texten ist `reports/uebergabe-2026-12-25.md`.
+Die Projektleitung hat die Vorbereitung der ersten Vorabversion beauftragt. Die Veröffentlichung steht unter „Veröffentlichung und Anschlussprojekt“. Die [Übergabeliste vom 25. Dezember](../reports/uebergabe-2026-12-25.md) hält Beispiele und Empfehlungen zum damaligen Stand fest. Die Release-Entwürfe darin sind überholt. Entscheidungen stehen in [[specification]], abgeschlossene Arbeiten im [[journal]], die frühere Aufgabenliste in `d636e5c`.
 
 ## Zielbild
 
@@ -74,7 +74,7 @@ Agenten sind kein Ersatz, der Pilot verfehlte das Kriterium ([[evaluation-result
 
 ## Veröffentlichung und Anschlussprojekt
 
-- [ ] Versionstag und Zenodo-Release mit DOI. Schritte und Texte sind in der Übergabeliste vorbereitet, ausführen kann sie nur die Projektleitung.
+- [ ] Die Projektleitung veröffentlicht den [geprüften Stand](../CHANGELOG.md) mit dem Tag `v0.1.0` auf GitHub als Vorabversion. Für eine DOI vorher die Zenodo-Anbindung des Repositorys prüfen, danach die Archivierung kontrollieren. Erst eine vergebene DOI in `CITATION.cff`, `codemeta.json` und README übernehmen.
 - [ ] Ergebnisse als Eingabe für den Expert-in-the-Loop-Workflow von DIA-XAI ([[dia-xai-integration]]). Hängt am Pilotprojekt.
 
 ## Als Grenze dokumentiert

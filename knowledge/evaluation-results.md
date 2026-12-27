@@ -14,7 +14,7 @@ template:
   alias: "https://dhcraft.org/Promptotyping/#promptotyping-document-verification"
 status: active
 created: 2026-12-17
-updated: 2026-12-25
+updated: 2026-12-27
 authors: [Christopher Pollin]
 type: concept
 related:
@@ -31,7 +31,7 @@ Gemessene und beobachtete Ergebnisse zur Transkriptionsqualität, nämlich die R
 
 Stand 2026-12-17, ausgezählt an `results/` mit `evaluate.normalize_text` und der Korrekturquelle je Seite aus `edit_history.source`.
 
-Die Projekt-Reviewer:in hat 42 Objekte am Faksimile geprüft und freigegeben, nämlich 24 Korrespondenzen, 13 Stücke der Aufsatzablage, drei Briefe aus SZ-AAL und zwei Werkstücke. Auf 48 von 178 Textseiten weicht die heutige Fassung von der Modellfassung ab. Von diesen Seiten gehen 37 auf menschliche, 5 auf agentische und 6 auf gemischte Korrekturen zurück.
+Die damalige Auswertung umfasst 42 Objekte mit menschlichem Prüfstatus und erfasster Prüfperson, darunter 24 Korrespondenzen, 13 Stücke der Aufsatzablage, drei Briefe aus SZ-AAL und zwei Werkstücke. Bis einschließlich 24. Dezember 2026 setzte das Werkzeug bereits beim Speichern einer Korrektur das gesamte Objekt auf `approved`. Wie viele Objekte vollständig am Bild geprüft wurden, lässt sich aus diesem Status nicht rekonstruieren ([[specification]], Review-Modell). Auf 48 von 178 Textseiten wich die Arbeitsfassung von der Modellfassung ab. Davon entfielen 37 auf menschliche, fünf auf agentische und sechs auf gemischte Korrekturen.
 
 | Teilmenge | Änderungsrate | Einordnung |
 |---|---|---|
@@ -40,7 +40,7 @@ Die Projekt-Reviewer:in hat 42 Objekte am Faksimile geprüft und freigegeben, n�
 | Zweigs Briefe an Lotte Altmann (3255, 3256) | 1,0 % | Korrigierte Lesungen, einzelne Stellen mit `[?]` offen |
 | Briefe Rollands an Zweig (1268, 1269, 1270) | 1,0 % | Fast vollständig ein ergänzter Poststempel |
 
-Für Zweigs Handschrift liegen damit acht von der Projekt-Reviewer:in geprüfte Briefe vor. Die CER der Modellfassung gegen ihren geprüften Text beträgt 2,6 %, ohne die drei nachgetragenen Sammlerstempel 1,7 %. Das ist eine CER gegen eine menschlich korrigierte Referenz. Sie ist vermutlich eine Untergrenze, denn die Prüfende hatte die Modellfassung vor sich, die Auswahl folgt editorischen Prioritäten, und übersehene Lesefehler zählen als richtig. Die Rate vermischt außerdem Lesefehler mit Auslassungen wie Stempeln und Briefköpfen. Die Prompt-Gruppe bezeichnet auch nicht verlässlich die Schrift, denn die drei genannten Drucke stehen in der Gruppe `handschrift`.
+Für die acht handschriftlichen Briefe in der Auswertung lag die CER bei 2,6 %, ohne die drei nachgetragenen Sammlerstempel bei 1,7 %. Die Prüfende sah die Modellfassung. Übersehene Lesefehler zählen als Übereinstimmungen, weshalb die Rate den Fehler vermutlich unterschätzt. Die Auswahl folgt editorischen Prioritäten. Auch ergänzte Stempel und Briefköpfe verändern die Rate. Für die Auswahl nach Schrift reicht die Prompt-Gruppe nicht aus, denn die drei genannten Drucke stehen in der Gruppe `handschrift`.
 
 Bei Zweigs Handschrift liegt eine weitere Grenze. Die Projekt-Reviewer:in hält im [Issue zur Expertenrückfrage](https://github.com/chpollin/szd-htr-ocr-pipeline/issues/2) fest, dass sie einzelne Passagen schwer oder gar nicht lesen kann, und nennt zwei Personen für Rückfragen. Das betrifft einzelne Stellen und stellt ihre übrigen Prüfungen nicht in Frage. Bei `o:szd.2215` ist der Druck freigegeben, während handschriftliche Zusätze offen sind. Der Objektstatus zeigt das nicht an. Seit dem 2026-12-25 lassen sich solche Stellen als Rückfrage markieren ([[specification]]).
 
@@ -48,7 +48,9 @@ Eine zusätzliche blinde Vergleichstranskription wurde am 2026-12-17 erwogen und
 
 ### Herkunft der früher genannten Korpus-CER
 
-Das im Juli 2026 verfasste Manuskript nannte eine Korpus-CER von 0,962 Prozent (56 Seiten, 40 Objekte) als Rate gegen menschliche Korrekturen. Diese Bezeichnung ist falsch. Ein Audit vom 2026-10-30 ergab, dass alle 56 Seiten auf agentischen Korrekturen beruhen und das Skript die Korrekturquellen damals nicht trennte. Der Neulauf vom selben Tag ergab 0,948 Prozent für agentisch korrigierte Seiten (56 Seiten, 40 Objekte) und 11,875 Prozent für menschlich korrigierte Seiten (34 Seiten, 23 Objekte). 27 menschlich geprüfte Objekte ohne gespeicherte Änderungen lagen außerhalb dieser Auswertung. Die beiden Raten umfassen verschiedene Seiten, und beide zählen nur Seiten mit Korrekturen. Sie messen daher weder denselben Bestand noch die Erkennungsleistung des Modells. Der heutige Stand mit getrennten Quellen steht in `reports/cer-from-edits.md`, die Rate über alle menschlich geprüften Seiten im vorigen Abschnitt.
+Das Manuskript vom Juli 2026 bezeichnete eine CER von 0,962 Prozent für 56 Seiten aus 40 Objekten als Rate gegen menschliche Korrekturen. Der Abgleich vom 30. Oktober ergab, dass alle 56 Seiten agentisch korrigiert waren. Nach Trennung der Quellen lag die Rate damals bei 0,948 Prozent für 56 agentisch korrigierte Seiten und bei 11,875 Prozent für 34 menschlich korrigierte Seiten aus 23 Objekten. 27 als menschlich geprüft geführte Objekte ohne gespeicherte Änderungen blieben außerhalb dieser Auswertung. Die Gruppen umfassen verschiedene Seiten und erlauben keinen Leistungsvergleich.
+
+Der [aktuelle Korrekturbericht](../reports/cer-from-edits.md) trennt die Quellen je Seite. Die Rate über freigegebene Objekte einschließlich unveränderter Seiten berechnet `python pipeline/report_cer_confirmed.py`. Die Auswahlregeln beider Verfahren stehen in [[transcription-verification]] unter „Umgesetzter Stand“.
 
 Nicht dokumentiert sind Gesamtzahl der Token, Kosten und Dauer des Produktionslaufs. Die Ergebnisdateien enthalten diese Angaben nicht.
 

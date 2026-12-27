@@ -16,7 +16,7 @@ status: active
 language: de
 version: 0.3
 created: 2026-04-01
-updated: 2026-12-25
+updated: 2026-12-27
 authors: [Christopher Pollin]
 related: [project, data, specification, architecture, governance, journal]
 ---
@@ -172,6 +172,7 @@ Verwendet in [[data]].
 
 ## Außerhalb von knowledge/
 
+- [CHANGELOG.md](../CHANGELOG.md) dokumentiert Prüfstand und Grenzen der Software. Die [GitHub-Releases](https://github.com/chpollin/szd-htr-ocr-pipeline/releases) belegen, welche Versionen erschienen sind.
 - [CLAUDE.md](../CLAUDE.md), Action-Layer für Agenten
 - [README.md, Abschnitt How this was built](../README.md#how-this-was-built), Methode, beteiligte Modelle, Verifikationsschichten und bekannte Grenzen für Lesende von außen
 - [results/README.md](../results/README.md), Aufbau der Ergebnisdateien
