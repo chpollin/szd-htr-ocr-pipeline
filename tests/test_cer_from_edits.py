@@ -57,6 +57,11 @@ def test_mixed_and_missing_sources_stay_out_of_human() -> None:
     )
     assert edit_source({"edit_history": [{}]}) == "unknown"
     assert edit_source({}) == "unknown"
+    for source in ("human", "agent"):
+        for extra in ({}, {"source": "other"}):
+            assert (
+                edit_source({"edit_history": [{"source": source}, extra]}) == "unknown"
+            )
 
 
 def test_normalized_counts_include_insertions_on_empty_references(
@@ -78,3 +83,33 @@ def test_normalized_counts_include_insertions_on_empty_references(
     assert "| a | werke | 1 | human | approved | undefiniert | 0 | 3 |" in render(
         rows, approved_clean
     )
+
+
+def test_unrecorded_approvals_contribute_neither_edits_nor_clean_objects(
+    tmp_path: Path,
+) -> None:
+    collection = tmp_path / "korrespondenzen"
+    collection.mkdir()
+    review = {"status": "approved", "reviewer_recorded": False}
+    for edited in (True, False):
+        path = collection / f"{edited}.json"
+        _write(path, path.stem, "approved", "human", "abc", "ab")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["review"] = review
+        if not edited:
+            data["result"]["pages"] = [{"page": 1, "transcription": "ab"}]
+        path.write_text(json.dumps(data), encoding="utf-8")
+
+    assert collect(tmp_path, None) == ([], 0)
+
+
+def test_query_does_not_turn_an_edit_into_a_clean_approval(tmp_path: Path) -> None:
+    collection = tmp_path / "werke"
+    collection.mkdir()
+    path = collection / "a.json"
+    _write(path, "a", "approved", "human", "abc", "ab")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["result"]["pages"].append({"page": 2, "transcription": "ab"})
+    data["consult"] = [{"page_position": 1}]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert collect(tmp_path, None) == ([], 0)

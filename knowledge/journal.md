@@ -15,7 +15,7 @@ template:
 status: active
 language: de
 created: 2026-03-30
-updated: 2026-12-25
+updated: 2026-12-27
 authors: [Christopher Pollin]
 related:
   - "[[plan]]"
@@ -39,6 +39,14 @@ Die Übergaben mit Beispielen und Empfehlung stehen in `reports/uebergabe-2026-1
 ## Einträge
 
 Ältere Einträge sind zu Meilensteinen verdichtet, ihr voller Wortlaut steht in [[journal-archive]].
+
+### 2026-12-27 Freigaben ohne belegte Prüfperson in der Korrekturauswertung
+
+- Anlass. Bei der unabhängigen Prüfung vor der ersten Vorabversion fiel eine Abweichung von [[specification]] auf.
+- Befund. Der Korrekturbericht zählte ältere Freigaben ohne belegte Prüfperson sowohl bei den bearbeiteten Seiten als auch bei den Objekten ohne Korrektur mit. Die Auswertung bestätigter Texte schloss sie bereits aus.
+- Korrigiert. Beide Auswertungen prüfen jetzt die Angabe zur Prüfperson mit derselben Funktion. Offene Rückfragen schließen die betroffenen Seiten aus der Berechnung aus. Gespeicherte Änderungen auf diesen Seiten zählen weiterhin bei der Unterscheidung zwischen bearbeiteten und unveränderten Objekten. Fehlt die Quelle eines einzelnen Eingriffs oder ist sie unbekannt, bleibt die Korrekturquelle der Seite ungeklärt. Status und Rohdaten bleiben erhalten.
+- Geändert. Die Anleitungen erläutern, welche Angaben beim Hochladen öffentlich werden.
+- Belege. `tests/test_cer_from_edits.py`, `reports/cer-from-edits.md`, [[architecture]].
 
 ### 2026-12-25 Prompts gegen das Annotationsprotokoll abgeglichen
 

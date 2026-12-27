@@ -1,13 +1,14 @@
 """CER report from corrections, reported separately per correction source.
 
-Every edited page contributes Levenshtein edits and normalized reference
+Approvals without a recorded reviewer are excluded as in report_cer_confirmed.py.
+Every eligible edited page contributes Levenshtein edits and normalized reference
 characters, using the same normalization as report_cer_confirmed.py.
 Pages with an open query are left out. Empty references contribute insertions, and a zero denominator leaves CER
 undefined. The reference is the corrected working text (transcription). Who
 corrected the page decides what the figure means, so pages are grouped by
 the `source` values in their edit_history and never pooled: "human" pages
 measure against human corrections, "agent" pages against a vision agent's
-corrections, "mixed" pages carry both, "unknown" pages lack a source field.
+corrections, "mixed" pages carry both, "unknown" pages have missing or unrecognised sources.
 Human-checked objects WITHOUT edits count as confirmed error-free (CER 0)
 under the project convention that approve means collated against the
 facsimile; they are reported separately because they were not
@@ -29,25 +30,25 @@ from report_cer_confirmed import (
     cer_rate,
 )
 from result_files import pages_without_open_query
+from reviewer import reviewer_recorded
 
 SOURCE_ORDER = ("human", "agent", "mixed", "unknown")
 SOURCE_LABELS = {
     "human": "Menschliche Korrekturen",
     "agent": "Agentische Korrekturen",
     "mixed": "Gemischte Korrekturen (Mensch und Agent)",
-    "unknown": "Korrekturen ohne Quellenangabe",
+    "unknown": "Korrekturen mit ungeklärter Quelle",
 }
 
 
 def edit_source(page: dict) -> str:
     """Classify a page by the sources recorded in its edit_history."""
     sources = {h.get("source") for h in page.get("edit_history") or []}
-    sources.discard(None)
     if sources == {"human"}:
         return "human"
     if sources == {"agent"}:
         return "agent"
-    if "human" in sources:
+    if sources == {"human", "agent"}:
         return "mixed"
     return "unknown"
 
@@ -67,10 +68,17 @@ def collect(
                 continue
             data = json.loads(f.read_text(encoding="utf-8"))
             review = data.get("review") or {}
+            if not reviewer_recorded(review):
+                continue
             pages = pages_without_open_query(data)
             edited = [p for p in pages if "transcription_llm" in p]
             if not edited:
-                if review.get("status") in HUMAN_STATUSES:
+                all_pages = (data.get("result") or {}).get("pages") or []
+                if (
+                    pages
+                    and review.get("status") in HUMAN_STATUSES
+                    and not any("transcription_llm" in page for page in all_pages)
+                ):
                     approved_without_edits += 1
                 continue
             for p in edited:
@@ -122,7 +130,8 @@ def render(rows: list[dict], approved_clean: int) -> str:
             "Die CER teilt die Summe der Levenshtein-Distanzen durch die Summe der "
             "Referenzzeichen. Auch bei leerer Referenz zählen Einfügungen. "
             "Die Gruppen folgen `edit_history.source` und umfassen unterschiedliche Seiten. "
-            "Der Bericht erfasst ausschließlich bearbeitete Seiten."
+            "Die CER umfasst nur bearbeitete Seiten. Seiten mit offener Rückfrage und "
+            "Objekte mit Freigabe ohne belegte Prüfperson bleiben ausgeschlossen."
         ),
         "",
     ]

@@ -1,11 +1,11 @@
 # CER aus Korrekturen, getrennt nach Korrekturquelle
 
-Beide Texte werden pro Seite mit `evaluate.normalize_text` normalisiert. Die CER teilt die Summe der Levenshtein-Distanzen durch die Summe der Referenzzeichen. Auch bei leerer Referenz zählen Einfügungen. Die Gruppen folgen `edit_history.source` und umfassen unterschiedliche Seiten. Der Bericht erfasst ausschließlich bearbeitete Seiten.
+Beide Texte werden pro Seite mit `evaluate.normalize_text` normalisiert. Die CER teilt die Summe der Levenshtein-Distanzen durch die Summe der Referenzzeichen. Auch bei leerer Referenz zählen Einfügungen. Die Gruppen folgen `edit_history.source` und umfassen unterschiedliche Seiten. Die CER umfasst nur bearbeitete Seiten. Seiten mit offener Rückfrage und Objekte mit Freigabe ohne belegte Prüfperson bleiben ausgeschlossen.
 
-- Menschliche Korrekturen: 47 Seiten (31 Objekte, 35,410 Zeichen Referenz, 1,195 Edits), Korpus-CER **3.375%**
+- Menschliche Korrekturen: 40 Seiten (26 Objekte, 33,753 Zeichen Referenz, 1,029 Edits), Korpus-CER **3.049%**
 - Agentische Korrekturen: 52 Seiten (36 Objekte, 103,672 Zeichen Referenz, 1,594 Edits), Korpus-CER **1.538%**
 - Gemischte Korrekturen (Mensch und Agent): 6 Seiten (5 Objekte, 10,542 Zeichen Referenz, 378 Edits), Korpus-CER **3.586%**
-- Menschlich geprüfte Objekte ohne gespeicherte Änderungen außerhalb dieser Auswertung: 28 Objekte
+- Menschlich geprüfte Objekte ohne gespeicherte Änderungen außerhalb dieser Auswertung: 12 Objekte
 
 | Objekt | Sammlung | Seite | Quelle | Review-Status | CER | Zeichen | Edits |
 |---|---|---|---|---|---|---|---|
@@ -22,10 +22,8 @@ Beide Texte werden pro Seite mit `evaluate.normalize_text` normalisiert. Die CER
 | o_szd.1643 | korrespondenzen | 2 | human | approved | 9.03% | 476 | 43 |
 | o_szd.1641 | korrespondenzen | 1 | human | approved | 7.07% | 792 | 56 |
 | o_szd.1641 | korrespondenzen | 2 | human | approved | 6.99% | 715 | 50 |
-| o_szd.1432 | korrespondenzen | 1 | human | approved | 6.46% | 480 | 31 |
 | o_szd.1188 | korrespondenzen | 2 | human | approved | 6.30% | 270 | 17 |
 | o_szd.1620 | korrespondenzen | 1 | human | approved | 5.34% | 431 | 23 |
-| o_szd.139 | lebensdokumente | 1 | human | approved | 3.96% | 202 | 8 |
 | o_szd.1647 | korrespondenzen | 1 | human | approved | 3.48% | 1494 | 52 |
 | o_szd.1646 | korrespondenzen | 1 | human | approved | 3.08% | 2406 | 74 |
 | o_szd.1639 | korrespondenzen | 1 | human | approved | 2.88% | 624 | 18 |
@@ -33,7 +31,6 @@ Beide Texte werden pro Seite mit `evaluate.normalize_text` normalisiert. Die CER
 | o_szd.1650 | korrespondenzen | 1 | human | approved | 2.15% | 1905 | 41 |
 | o_szd.3256 | autographen | 2 | human | approved | 1.88% | 958 | 18 |
 | o_szd.1690 | korrespondenzen | 2 | human | approved | 1.82% | 715 | 13 |
-| o_szd.2846 | aufsatzablage | 1 | human | approved | 1.74% | 975 | 17 |
 | o_szd.3255 | autographen | 2 | human | approved | 1.72% | 987 | 17 |
 | o_szd.316 | werke | 3 | human | approved | 1.57% | 319 | 5 |
 | o_szd.3256 | autographen | 1 | human | approved | 1.54% | 1433 | 22 |
@@ -49,11 +46,7 @@ Beide Texte werden pro Seite mit `evaluate.normalize_text` normalisiert. Die CER
 | o_szd.1648 | korrespondenzen | 1 | human | approved | 0.20% | 1467 | 3 |
 | o_szd.3202 | autographen | 3 | human | gt_verified | 0.16% | 3076 | 5 |
 | o_szd.1643 | korrespondenzen | 1 | human | approved | 0.15% | 666 | 1 |
-| o_szd.2219 | aufsatzablage | 4 | human | approved | undefiniert | 0 | 50 |
-| o_szd.2219 | aufsatzablage | 6 | human | approved | undefiniert | 0 | 50 |
 | o_szd.2224 | aufsatzablage | 2 | human | approved | 0.00% | 1552 | 0 |
-| o_szd.2229 | aufsatzablage | 4 | human | approved | undefiniert | 0 | 5 |
-| o_szd.2229 | aufsatzablage | 6 | human | approved | undefiniert | 0 | 5 |
 | o_szd.1083 | korrespondenzen | 1 | human | approved | 0.00% | 413 | 0 |
 | o_szd.316 | werke | 24 | human | approved | 0.00% | 1020 | 0 |
 | o_szd.1090 | korrespondenzen | 1 | agent | agent_verified | 29.17% | 72 | 21 |

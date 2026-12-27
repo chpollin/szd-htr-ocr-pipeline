@@ -58,6 +58,8 @@ SZD-HTR Prüfserver: http://localhost:8000
 
 Das Fenster bleibt offen, im Browser <http://localhost:8000> öffnen. Über dem Katalog muss die Zeile „Arbeitsbereich“ stehen. Fehlt sie, ist die öffentliche Seite offen oder der Server läuft nicht, und es lässt sich nichts bearbeiten.
 
+Mit dem Hochladen werden Prüfnamen, Änderungsverläufe, Rückfragen und Antworten öffentlich. Persönliche Nachrichten gehören deshalb außerhalb des Prüfwerkzeugs in die direkte Korrespondenz.
+
 1. Beim ersten Mal unter „Prüfname festlegen“ den eigenen Namen bestätigen. Auf einem gemeinsam genutzten Rechner vor jeder Sitzung prüfen, ob der richtige Name dort steht.
 2. Objekt öffnen, „Bearbeiten“ wählen und Seite für Seite am Faksimile korrigieren.
 3. „Speichern“ legt den Text der Seite ab, ebenso das Blättern und das Verlassen der Bearbeitung. Das ist keine Freigabe.
